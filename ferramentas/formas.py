@@ -63,7 +63,7 @@ def submarino(img,f):
     c.save(); c.translate(x+cw*.60,y); c.scale(1,.50); c.new_path(); c.arc(0,0,cw*.47,0,7); c.restore(); c.set_source_rgba(.45,1,.95,.22); c.fill_preserve(); c.set_line_width(9); c.set_source_rgb(.06,.04,.06); c.stroke_preserve(); c.set_line_width(5); c.set_source_rgb(*cl('4ae060')); c.stroke()
     c.move_to(x+cw*.95,y+22); c.curve_to(x+cw*1.25,y+18,x+cw*1.14,y-20,x+cw*1.10,t-22); p=c.copy_path(); c.set_line_cap(C.LINE_CAP_ROUND); c.set_line_width(13); c.set_source_rgb(.06,.04,.06); c.stroke(); c.append_path(p); c.set_line_width(7); c.set_source_rgb(*cl('ff9a2a')); c.stroke(); return arr(s)
 def mineiro(img,f):
-    big,s,c,(x,t,cw,b)=base(img); y=t+(b-t)*.27; pinta(c,big); c.new_path(); c.move_to(x-7,y+4); c.curve_to(x-8,t-20,x+cw+6,t-20,x+cw+2,y); c.close_path(); tr(c,lambda:g2(c,t-16,y+4,'ffe05a','e8901a'),4); c.new_path(); c.move_to(x-12,y+7); c.line_to(x+cw+11,y+1); c.line_to(x+cw+10,y-6); c.line_to(x-11,y-1); c.close_path(); tr(c,'ffc83a',3.5)
+    big,s,c,(x,t,cw,b)=base(img); y=t+(b-t)*.33; pinta(c,big); c.new_path(); c.move_to(x-7,y+4); c.curve_to(x-8,t-20,x+cw+6,t-20,x+cw+2,y); c.close_path(); tr(c,lambda:g2(c,t-16,y+4,'ffe05a','e8901a'),4); c.new_path(); c.move_to(x-12,y+7); c.line_to(x+cw+11,y+1); c.line_to(x+cw+10,y-6); c.line_to(x-11,y-1); c.close_path(); tr(c,'ffc83a',3.5)
     g=C.RadialGradient(x+cw*.72,t-3,1,x+cw*.72,t-3,26); g.add_color_stop_rgba(0,1,1,.8,.9); g.add_color_stop_rgba(1,1,.95,.5,0); c.new_path(); c.arc(x+cw*.72,t-3,9,0,7); tr(c,'fffbe0',3); c.set_source(g); c.arc(x+cw*.72,t-3,26,0,7); c.fill(); return arr(s)
 FORMAS=dict(cabeludo=cabeludo,eletrico=eletrico,gelo=gelo,ninja=ninja,submarino=submarino,mineiro=mineiro)
 if __name__=='__main__':

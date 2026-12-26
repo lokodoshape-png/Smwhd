@@ -4,7 +4,7 @@ signal acabou(como: String, seg: bool, mascara: int)
 var f: Fase; var r: Ricky; var q := 0; var ctl := {"d": 0, "p": false, "c": false, "b": false, "u": false}
 var inim := []; var novos := []; var tiros := []; var itens := []; var fx := []; var chefe: Chefe = null; var arena := Vector2.ZERO; var lutando := false; var fila := []
 var cam := Vector2.ZERO; var tela := Vector2(960, 540); var treme := 0; var estado := "joga"; var et := 0; var volta := Vector2.ZERO; var marco := -1; var pego := 0; var com_chave := false; var seg := false
-var cor := 3; var moedas_f := 0; var npoder := 0; var batidas := {}; var pausado := false; var mortes := 0; var danos := 0; var mudo := false; var capa := []; var titulo := 170; var rng := RandomNumberGenerator.new(); var tema := "colinas"; var mata := {}; var combo := 0; var causa := ""; var abertos := 0; var salvou := 0; var trocar := false; var gelos := []; var hud: Node2D; var frente := false; var aviso := ""; var aviso_t := 0
+var cor := 3; var moedas_f := 0; var npoder := 0; var batidas := {}; var pausado := false; var mortes := 0; var danos := 0; var mudo := false; var capa := []; var titulo := 170; var rng := RandomNumberGenerator.new(); var tema := "colinas"; var mata := {}; var combo := 0; var causa := ""; var abertos := 0; var salvou := 0; var transf := 0; var amassa := 0; var trocar := false; var gelos := []; var hud: Node2D; var frente := false; var aviso := ""; var aviso_t := 0
 
 func monta(id: String) -> void:
 	f = Fase.abre(id); tema = f.info.tema; r = Ricky.new(); r.x = f.inicio.x; r.y = f.inicio.y; volta = f.inicio; cor = int(Dados.jog.coracoes); r.poder = Dados.jog.poder; rng.seed = hash(id)
@@ -80,6 +80,7 @@ func passo() -> void:
 	if titulo > 0: titulo -= 1
 	if aviso_t > 0: aviso_t -= 1
 	if treme > 0: treme -= 1
+	if amassa > 0: amassa -= 1
 	for i in range(fx.size() - 1, -1, -1):
 		var p: Dictionary = fx[i]; p.t += 1; p.x += p.vx / 60; p.y += p.vy / 60; if p.k == "caco": p.vy += 24
 		if p.t > p.d: fx.remove_at(i)
@@ -92,6 +93,8 @@ func passo() -> void:
 		if et % 9 == 0: faisca(r.x + rng.randf_range(-90, 90), r.y - rng.randf_range(60, 150), Color.from_hsv(rng.randf(), .6, 1), 10)
 		if et == 190: Dados.jog.coracoes = maxi(cor, 1); Dados.jog.poder = r.poder; acabou.emit("venceu", seg, pego)
 		cam = cam.lerp(_alvo(), .1); return
+	if transf > 0:
+		transf -= 1; return
 	f.move_plats(q); r.passo(ctl, f); _eventos()
 	if lutando: r.x = clampf(r.x, arena.x + 18, arena.y - 18)
 	r.x = maxf(r.x, 16); _tecido()
@@ -108,7 +111,7 @@ func _eventos() -> void:
 		match e[0]:
 			"som": som(e[1])
 			"poeira": if q % 3 == 0: poeira(e[1], e[2], 1)
-			"pousa": combo = 0; if e[1] > 380: poeira(r.x, r.y, 3); som("pousa")
+			"pousa": combo = 0; amassa = 6 if e[1] > 380 else 0; if e[1] > 380: poeira(r.x, r.y, 3); som("pousa")
 			"cabeca": bate(e[1], e[2], 0)
 			"parede": if r.poder in ["blindado", "gigante"]: bate(e[1], e[2], 2)
 			"fogo":
@@ -165,6 +168,7 @@ func veste(k: String, guarda := true) -> void:
 	var novo: bool = not Dados.jog.desbloq.has(k); Dados.jog.desbloq[k] = true
 	if k == "gigante": r.antes = r.poder if r.poder != "gigante" else r.antes; r.forma_t = 900
 	else: r.forma_t = 0
+	if r.poder != k: transf = 34
 	r.poder = k; r.racha = false; r.voo = 0; som("poder"); faisca(r.x, r.y - 34, COR_F.get(k, Color(1, .9, .4)), 26, 320); fx.append({"k": "anel", "x": r.x, "y": r.y - 34, "vx": 0.0, "vy": 0.0, "t": 0, "d": 26, "r": 70, "c": COR_F.get(k, Color(1, .9, .4))}); diz(("Nova forma! " if novo else "") + NOMES[k][0] + ": " + NOMES[k][1] + ".")
 const COR_F := {"cabeludo": Color(1, .5, .1), "capa": Color(1, .2, .25), "eletrico": Color(1, .9, .2), "gelo": Color(.5, .85, 1), "blindado": Color(.65, .65, .72), "ninja": Color(.75, .35, 1), "submarino": Color(.2, .9, .85), "mineiro": Color(1, .7, .15), "mini": Color(.4, .95, .4), "gigante": Color(.7, .4, 1), "nuvem": Color(.95, .97, 1)}
 const ITEM := {"cabeludo": "tonico", "capa": "capa_item", "eletrico": "raio_item", "gelo": "floco", "blindado": "armadura", "ninja": "bandana", "submarino": "barbatana", "mineiro": "picareta", "mini": "frasco_mini", "gigante": "halter", "nuvem": "nuvem_item"}
@@ -180,7 +184,7 @@ func _coleta(cx: int, cy: int) -> void:
 		if i > marco and absf(r.x - b.x) < 40 and absf(r.y - b.y) < 200: marco = i; volta = b; som("bandeira"); cor = maxi(cor, 2); faisca(b.x, b.y - 80, Color(1, .3, .3), 14); diz("Ponto de retorno!"); guarda()
 	for m in f.molas:
 		if m.t > 0: m.t -= 1
-		if r.vy >= 0 and absf(r.x - m.x) < 34 and r.y > m.y - 34 and r.y < m.y + 12 and m.t < 8: r.y = m.y - 36; r.vy = -1290; r.chao = false; r.voo = 0; r.plat = null; m.t = 16; som("mola")
+		if r.vy >= 0 and absf(r.x - m.x) < 34 and r.y > m.y - 34 and r.y < m.y + 12 and m.t < 8: r.y = m.y - 36; r.vy = -1330; r.chao = false; r.voo = 0; r.plat = null; m.t = 16; som("mola")
 	for p in f.peds:
 		if p.t > 0: p.t -= 1
 		elif absf(r.x - p.x) < 34 and absf(r.y - p.y) < 70 and r.poder != p.k: p.t = 200; veste(p.k)
@@ -218,7 +222,7 @@ func _inimigos() -> void:
 			if r.estrela > 0 or r.poder == "gigante" and e.fere or r.desliza and absf(r.vx) > 200: e.leva(self, "capa", 3)
 			elif r.vy > 40 and r.y < e.y - e.h * .35 + r.vy / 60 and (e.pisa or not e.fere):
 				if e.pisa and e.leva(self, "pisao"): combo += 1; faisca(e.x, e.y - e.h, Color(1, 1, .7), 6); if combo == 8: Dados.jog.vidas += 1; som("vida")
-				if e.pisa: r.vy = -930 if ctl.p else -560; r.voo = 0; r.y = minf(r.y, e.y - e.h); r.coiote = 0; r.pulos = 0
+				if e.pisa: r.vy = -900 if ctl.p else -520; r.voo = 0; r.y = minf(r.y, e.y - e.h); r.coiote = 0; r.pulos = 0
 			elif e.fere and e.inv == 0:
 				if e.fam == "corvo": if e.est == 1: e._est(2); Dados.jog.moedas = maxi(0, Dados.jog.moedas - 10); som("perde"); diz("O corvo roubou 10 moedas!")
 				else: machuca(e.fam)
@@ -284,7 +288,7 @@ func _chefe() -> void:
 func arena_y() -> float: return f.chao(arena.x + 60, 96, f.alt)
 # ------------------------------------------------ desenho
 func _tecido() -> void:
-	if mudo or r.poder != "capa": return
+	return
 	var o := Vector2(r.x - r.dir * 9, r.y - r.h * .62); var vento := Vector2(-r.vx * .020 - r.dir * .25 + sin(q * .13) * .35, .55 - r.vy * .006 + sin(q * .21) * .15)
 	if r.voo >= Ricky.Voo.PLANANDO: o = Vector2(r.x + r.dir * 16, r.y - 34 - clampf(-r.vy * .02, -8, 8))
 	if r.voo > 0: vento = Vector2(-r.dir * 2.6, -.25 + sin(q * .35) * .5)
@@ -360,7 +364,7 @@ func _terreno(o: Vector2) -> void:
 			if c == 0:
 				if f.em(x, y + 1) == Fase.SOLIDO and Dados.meta.has(dec):
 					var z := (x * 7919 + y * 104729) % 97
-					if z < 21: Dados.sp(self, dec, z % Dados.meta[dec].q.size(), p.x + 24, p.y + 50, 1 if z % 2 else -1, 1.0 + (z % 5) * .08)
+					if z < 21: _enfeite(dec, z, p)
 			elif c == Fase.SOLIDO:
 				draw_texture_rect_region(so, Rect2(p, Vector2(48.5, 48.5)), Rect2((x % 3) * 96, (y % 3) * 96, 96, 96))
 				var ac := f.em(x, y - 1); if ac != Fase.SOLIDO and ac != Fase.RAMPA_D and ac != Fase.RAMPA_E: topos.append(p)
@@ -407,6 +411,10 @@ func _terreno(o: Vector2) -> void:
 	for k in f.moedas:
 		var x: int = k % f.larg; var y: int = k / f.larg
 		if x >= x0 and x <= x1 and y >= y0 and y <= y1: var s := absf(cos(q * .07 + x * .4)) * .75 + .25; var m: Array = Dados.meta.moeda.q[0]; draw_texture_rect_region(Dados.folha.itens, Rect2(x * 48 + 24 - 14 * s, y * 48 + 10, 28 * s, 28), Rect2(m[0], m[1], m[2], m[3]))
+func _enfeite(dec: String, z: int, p: Vector2) -> void:
+	if tema in ["colinas", "floresta"] and z % 7 > 1:
+		var dn: String = ["flor1", "flor2", "cerca", "flor1", "arvore1", "arvore2"][z % 6]; Dados.sp(self, dn, 0, p.x + 24, p.y + 51, 1 if z % 2 else -1, 1.7 if dn.begins_with("arvore") else 1.0)
+	else: Dados.sp(self, dec, z % Dados.meta[dec].q.size(), p.x + 24, p.y + 50, 1 if z % 2 else -1, 1.0 + (z % 5) * .08)
 func _des_inimigo(e: Inimigo) -> void:
 	var qd := e.quadro(); if qd[0] == "": return
 	var c := Color.WHITE if e.inv % 4 < 2 else Color(3, 3, 3); c.a = e.alfa * (1.0 if e.morre == 0 else 1.0 - e.morre / 42.0); var k := e.esc
@@ -427,36 +435,45 @@ func _des_tiro(t: Dictionary) -> void:
 	var n := Dados.meta[t.k].q.size() as int
 	if t.meu: draw_circle(Vector2(t.x, t.y), 17, Color(1, .6, .15, .3))
 	Dados.sp(self, t.k, (t.t / 4) % n, t.x, t.y + (13 if t.k != "onda" else 0), 1 if t.vx >= 0 else -1, 1.15 if t.k != "onda" else 1.1)
+## quadro da forma atual; se a forma não tiver aquela pose, usa a do Ricky normal
+func _pose(a: String) -> String:
+	var p: String = {"": "ricky", "nuvem": "ricky"}.get(r.poder, r.poder); return p + "_" + a if Dados.meta.has(p + "_" + a) else "ricky_" + a
 func _des_ricky() -> void:
-	var b := "cabeludo_" if r.poder == "cabeludo" else "ricky_"; var n := b + "parado"; var i := int(r.anim * 3.2); var rot := 0.0; var a := absf(r.vx); var sy := 1.0; var d := r.dir
-	if r.inv % 8 > 4 and estado == "joga": return
-	if estado == "morto": n = b + "dano"; rot = et * .04
-	elif estado == "venceu" and r.chao: n = b + "festa"; i = (et / 16) % 2
-	elif r.escada: n = b + "escada"; i = int(r.anim * 24)
-	elif r.agachado: n = b + ("rasteja" if a > 20 else "agacha"); i = int(r.anim * 14)
-	elif r.voo >= Ricky.Voo.PLANANDO: n = b + "corre"; i = 1; rot = d * (1.15 + clampf(r.vy * .0011, -.55, .55))
-	elif r.voo == Ricky.Voo.SUBINDO: n = b + "pula"; i = 1; rot = d * .25
-	elif r.inv > 92: n = b + "dano"
+	if r.inv % 8 > 4 and estado == "joga" and transf == 0: return
+	var a := absf(r.vx); var n := _pose("parado"); var i := q / 26; var rot := 0.0; var d := r.dir; var py := r.y + 2; var e := 1.0; var sy := 1.0
+	if transf > 0: n = _pose("transf") if Dados.meta.has(r.poder + "_transf") else _pose("festa"); i = q / 6
+	elif estado == "morto": n = _pose("dano"); rot = et * .05
+	elif estado == "venceu" and r.chao: n = _pose("festa"); i = (et / 18) % 2
+	elif r.soco > 0 and r.poder == "mineiro": n = "mineiro_cava"; i = (18 - r.soco) / 5
+	elif r.soco > 0: n = _pose("soco"); i = 0 if r.soco > 9 else 1
+	elif r.giro > 0 and r.poder == "ninja": n = "ninja_corta"; i = 0
+	elif r.escada: n = "ricky_escada"; i = int(r.anim * 24); e = .94
+	elif r.molhado:
+		if r.poder == "submarino": n = "submarino_" + ("sobe" if absf(r.vy) > 90 and a < 120 else ("rapido" if a > 300 else "nada")); i = q / 7; py = r.y - 2
+		else: n = _pose("pula"); i = q / 10; rot = d * clampf(a * .003, 0, .8)
+	elif r.lanca > 5: n = _pose("lanca"); i = 0
+	elif r.agachado: n = _pose("agacha"); i = 1 + (int(r.passos / 22) % 2 if a > 20 else 0)
+	elif r.inv > 92: n = _pose("dano"); i = 0
+	elif r.voo > 0:
+		match r.voo:
+			Ricky.Voo.SUBINDO: n = "capa_sobe"; i = q / 6; rot = -d * .5
+			Ricky.Voo.MERGULHO: n = "capa_mergulha" if r.vy < 380 else "capa_desce"; i = q / 5; rot = d * .15 if r.vy < 380 else 0.0
+			Ricky.Voo.PUXADA: n = "capa_sobe"; i = q / 6; rot = -d * .3
+			_: n = "capa_plana"; i = q / 7
+		py = r.y - 6
 	elif not r.chao:
-		n = b + ("pula" if r.vy < 60 else "cai"); i = 0 if r.vy < -500 else 1
-		if r.poder == "nuvem" and r.vy > 0 and r.vy <= 130: n = "nuvem_plana"; i = q / 10
-	elif a > 12: n = b + ("corre" if a > 260 else "anda"); i = int(r.anim * 26)
-	if r.poder == "blindado" and not r.escada and not r.agachado: n = n.replace("ricky_anda", "ricky_corre").replace("ricky", "blindado"); if n in ["blindado_festa", "blindado_dano"]: n = "blindado_parado"; i = 0
-	if r.soco > 0 and r.poder == "blindado": n = "blindado_soco"; i = 0 if r.soco < 6 else 1
-	elif r.soco > 0: n = b + "anda"; i = 3; rot = d * .12
-	if r.lanca > 4 and r.chao: n = b + "corre" if b == "ricky_" else "cabeludo_lanca"; i = 0
-	if r.giro > 0: d = 1 if (r.giro / 3) % 2 == 0 else -1
-	if r.estrela > 0:
-		draw_circle(Vector2(r.x, r.y - 34), 46 + sin(q * .3) * 5, Color(1, .85, .2, .3)); if not r.agachado and not r.escada: n = "dourado_" + ("corre" if a > 12 and r.chao else "parado" if r.chao else "pula" if r.vy < 0 else "cai"); i = int(r.anim * 26)
-	if r.poder in ["eletrico", "gelo", "ninja", "submarino", "mineiro"] and n.begins_with("ricky_"): n = n.replace("ricky", r.poder)
-	if r.lanca > 6 and r.chao and Dados.meta.has(r.poder + "_lanca"): n = r.poder + "_lanca"; i = 0
-	if r.molhado and estado == "joga": n = ("submarino" if r.poder == "submarino" else b.trim_suffix("_")) + "_corre"; i = q / 9; rot = d * (1.1 + clampf(r.vy * .0016, -.5, .5)) if absf(r.vx) > 30 else 0.0
+		if r.vy < 0: n = _pose("pula"); i = 0 if r.vy < -620 else (1 if r.vy < -260 else 2); i = mini(i, Dados.meta[n].q.size() - 1)
+		else: n = _pose("cai"); i = q / 9
+		if r.poder == "capa" and r.vy > 0 and r.vy <= 175: n = "capa_plana"; i = q / 8
+	elif r.derrapa > 0: n = _pose("anda"); i = 1; rot = -d * .16; d = -d
+	elif a > 230: n = _pose("corre"); i = int(r.passos / 36)
+	elif a > 14: n = _pose("anda"); i = int(r.passos / 25)
+	if r.giro > 0 and r.poder == "capa": n = "capa_sobe"; d = 1 if (r.giro / 3) % 2 == 0 else -1
 	if r.poder == "gigante" and r.forma_t < 180 and q % 8 < 4: rot += .05
-	var py := r.y + 2; if r.voo >= Ricky.Voo.PLANANDO or r.molhado: py = r.y - 8
-	if r.poder == "capa" and estado != "morto": _des_capa()
-	Dados.sp(self, n, i, r.x, py, d, {"mini": .5, "gigante": 1.42}.get(r.poder, 1.0), Color.WHITE if not r.racha else Color(1, .8, .75), rot, sy)
-	if r.poder == "ninja" and r.giro > 0: Dados.ic(self, "corte", Vector2(r.x + r.dir * 34, r.y - 34), 62, Color(1, 1, 1, r.giro / 16.0))
-	if r.poder == "cabeludo" and q % 5 == 0 and not mudo: fx.append({"k": "po", "x": r.x - r.dir * 12 + rng.randf_range(-12, 12), "y": r.y - r.h - 12, "vx": -r.vx * .1, "vy": -60.0, "t": 0, "d": 24, "r": 4.0, "c": Color(1, .55, .15, .8)})
+	if r.estrela > 0: draw_circle(Vector2(r.x, r.y - 34), 46 + sin(q * .3) * 5, Color(1, .85, .2, .35))
+	if r.chao: sy = 1.0 - clampf(amassa, 0, 6) * .02
+	Dados.sp(self, n, i, r.x, py, d, e, Color.WHITE if not r.racha else Color(1, .8, .75), rot, sy)
+	if r.poder == "nuvem" and not r.chao: Dados.ic(self, "nuvem_item", Vector2(r.x, r.y + 8), 26)
 	if com_chave: Dados.ic(self, "chave", Vector2(r.x - r.dir * 30, r.y - 78 + sin(q * .1) * 4), 24)
 func _hud() -> void:
 	var h := hud; var W := tela.x; var m := 18.0

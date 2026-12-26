@@ -58,7 +58,7 @@ def terrenos():
     F['ceu']=tint(F['colinas'],(.95,.85,1.0),(28,20,40)); S['ceu']=S['gelo']; F['metal']=metal(); S['metal']=faixa_metal(); F['final']=tint(hue(np.dstack([F['pedra'],F['pedra'][...,:1]*0+255]),25,1.9,.9)[...,:3],(.95,.75,1.05)); S['final']=hue(S['cristal'],18,1.2,.95)
     return F,S
 # ---------- fundos
-W,H=1024,512
+W,H=1024,512; USA_ARV=False
 def onda_(x,s,amp): r=random.Random(s); return sum(amp/(k+1)*math.sin(2*math.pi*(k+1)*x/W+r.uniform(0,7)) for k in range(4))
 def camada(f): s=C.ImageSurface(C.FORMAT_ARGB32,W,H); c=C.Context(s); f(c); return arr(s)
 def grad(c,y0,y1,a,b): g=C.LinearGradient(0,y0,0,y1); g.add_color_stop_rgb(0,*cl(a)); g.add_color_stop_rgb(1,*cl(b)); c.set_source(g)
@@ -74,6 +74,10 @@ def rep(f,x,r):
     for k in (-W,0,W):
         if -r<x+k<W+r: f(x+k)
 def arv(c,x,y,h,a,b):
+    if USA_ARV:
+        from props import P; import cabelo; im=P['arvore1' if int(x)%2 else 'arvore2'][0]; k=h*1.25/im.shape[0]; sf=cabelo.surf(im)
+        def e(x): c.save(); c.translate(x-im.shape[1]*k/2,y-im.shape[0]*k+6); c.scale(k,k); c.set_source_surface(sf); c.paint(); c.restore()
+        rep(e,x,h); return
     def d(x):
         c.rectangle(x-h*.05,y-h*.4,h*.1,h*.45); c.set_source_rgb(*cl('5c4030')); c.fill()
         for dx,dy,r in ((0,-.72,.3),(-.2,-.5,.24),(.2,-.52,.25)): c.arc(x+dx*h,y+dy*h,r*h,0,7); grad(c,y-h,y-h*.2,a,b); c.fill()
@@ -92,6 +96,7 @@ def nuv(c,x,y,r,cor='ffffff',a=.9):
     rep(d,x,r*3)
 def poli(c,pts,a,b): c.new_path(); [c.line_to(*p) for p in pts]; c.close_path(); ys=[p[1] for p in pts]; grad(c,min(ys),max(ys)+1,a,b); c.fill()
 def fundo(n):
+    global USA_ARV; USA_ARV=n in('colinas','floresta')
     r=random.Random(n); R=lambda a,b:r.uniform(a,b); long_=lambda c:None; perto=lambda c:None
     if n in('colinas','floresta'):
         f=n=='floresta'; ceu=('2f9ff0','d6f4ff') if not f else ('2c8aa0','d8f0b0')

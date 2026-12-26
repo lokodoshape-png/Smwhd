@@ -8,6 +8,7 @@ func _ready() -> void:
 	cam = CanvasLayer.new(); cam.layer = 5; add_child(cam); ctl = Toque.new(); cam.add_child(ctl); telas = Control.new(); telas.set_anchors_preset(Control.PRESET_FULL_RECT); telas.mouse_filter = Control.MOUSE_FILTER_IGNORE; telas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; cam.add_child(telas)
 	veu = ColorRect.new(); veu.color = Color(.05, .02, .12, 0); veu.set_anchors_preset(Control.PRESET_FULL_RECT); veu.mouse_filter = Control.MOUSE_FILTER_IGNORE; cam.add_child(veu)
 	if arg.has("testar"): _testar(); return
+	if arg.has("fisica"): _fisica(); return
 	if arg.has("fase"):
 		if arg.has("poder"): Dados.jog.poder = arg.poder
 		_inicia(arg.fase)
@@ -100,6 +101,11 @@ func _physics_process(_d: float) -> void:
 		ctl.ult = jogo.ctl; ctl.trocou = false
 		if ctl.pausou: ctl.pausou = false; _pausa(true)
 	ctl.queue_redraw()
+	if arg.has("sequencia"): # n0,passo,qtd: recortes em volta do Ricky para conferir a animação
+		var sq: PackedStringArray = arg.sequencia.split(","); var n0 := int(sq[0]); var ps := int(sq[1]); var k := (q - n0) / ps
+		if q >= n0 and (q - n0) % ps == 0 and k < int(sq[2]):
+			await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); var e := im.get_width() / ctl.tela.x; var c := (Vector2(jogo.r.x, jogo.r.y - 40) - jogo.cam.round()) * e; im.get_region(Rect2i(int(c.x) - 90, int(c.y) - 90, 180, 180)).save_png("%s_%02d.png" % [arg.saida, k])
+		if k >= int(sq[2]): get_tree().quit()
 	if arg.has("foto") and q == int(arg.get("n", "60")): await foto(arg.foto); get_tree().quit()
 func foto(n: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(n)
 ## testes automáticos: --testar id1,id2 [--sem N]
@@ -107,7 +113,7 @@ var _dbg := 0
 func _testar() -> void:
 	set_physics_process(false); var ids: PackedStringArray = arg.testar.split(","); var ok := 0
 	for id in ids:
-		var t0 := Time.get_ticks_msec(); Dados.nova(-1, false); Dados.jog.poder = arg.get("poder", ""); var g := Jogo.new(); g.mudo = true; g.monta(id); var fim := [""]; g.acabou.connect(func(c, s, m): fim[0] = c + ("+segredo" if s else "") + " joias=%d" % m)
+		var t0 := Time.get_ticks_msec(); Dados.nova(-1, false); Dados.jog.poder = arg.get("poder", ""); var g = Jogo.new(); g.mudo = true; g.monta(id); var fim := [""]; g.acabou.connect(func(c, s, m): fim[0] = c + ("+segredo" if s else "") + " joias=%d" % m)
 		var rb := Robo.new(g, int(arg.get("sem", "1"))); var n := 0; var lim := int(arg.get("lim", "14400")); var hist := []
 		while n < lim:
 			n += 1; rb.passo(); g.passo()
@@ -117,3 +123,16 @@ func _testar() -> void:
 		var pas: bool = fim[0].begins_with("venceu"); ok += 1 if pas else 0
 		print("%s %s seg=%d mortes=%d danos=%d x=%d/%d abertos=%d ms=%d %s" % [id, "OK" if pas else "PRESA", n / 60, g.mortes, g.danos, g.r.x / 48, g.f.larg, g.abertos, Time.get_ticks_msec() - t0, " ".join(hist)]); g.free()
 	print("RESULTADO %d/%d" % [ok, ids.size()]); get_tree().quit()
+
+## mede pulo e corrida no motor real
+func _fisica() -> void:
+	set_physics_process(false); var N := {"d": 0, "p": false, "c": false, "b": false, "u": false}
+	for v in [["parado", 0, false], ["andando", 1, false], ["correndo", 1, true]]:
+		for seg in [99, 5]:
+			var g := Jogo.new(); g.mudo = true; g.monta("teste"); g.fila.clear(); var c := N.duplicate(); c.d = v[1]; c.c = v[2]; g.f.larg = g.f.larg
+			for y in g.f.alt: for x in g.f.larg: g.f.poe(x, y, 1 if y >= 19 else 0)
+			g.f.plats.clear(); g.f.moedas.clear(); g.r.y = 19 * 48; g.r.x = 200; var t := 0; while t < 100: g.r.passo(c, g.f); t += 1
+			var x0 := g.r.x; var topo := g.r.y; var n := 0; while true: c.p = n < seg; g.r.passo(c, g.f); n += 1; topo = minf(topo, g.r.y); if g.r.chao and n > 3: break
+			print("%s segurando %d: altura %.2f blocos, tempo no ar %.2f s, distancia %.1f blocos, velocidade %.0f" % [v[0], seg, (912 - topo) / 48, n / 60.0, (g.r.x - x0) / 48, g.r.vx])
+			g.free()
+	get_tree().quit()

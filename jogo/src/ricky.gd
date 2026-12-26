@@ -1,16 +1,16 @@
 class_name Ricky extends RefCounted
 ## Física do Ricky: aceleração progressiva, inércia, salto variável, rampas, escada, voo de capa.
 ## Referência de sensação: plataforma 16-bit, na proporção de 1 bloco = 48 unidades. Tudo ajustável aqui.
-const ANDA := 225.0; const CORRE := 405.0; const DISPARA := 540.0
-const ACEL := 1012.0; const ACEL_AR := 1012.0; const FREIA := 2900.0; const ATRITO := 900.0
-const G_SEGURA := 2025.0; const G_SOLTA := 4050.0; const QUEDA := 780.0
-const PULO := 900.0; const PULO_VEL := .30; const EMBALO := 68   # quadros correndo até disparar
+const ANDA := 195.0; const CORRE := 350.0; const DISPARA := 455.0
+const ACEL := 1500.0; const ACEL_AR := 1250.0; const FREIA := 3300.0; const ATRITO := 1550.0
+const G_SEGURA := 2650.0; const G_SOLTA := 5600.0; const G_CAI := 3500.0; const QUEDA := 800.0
+const PULO := 925.0; const PULO_VEL := .22; const EMBALO := 68   # quadros correndo até disparar
 const DT := 1.0 / 60.0
 enum Voo { NADA, SUBINDO, PLANANDO, MERGULHO, PUXADA }
 var x := 0.0; var y := 0.0; var vx := 0.0; var vy := 0.0; var w := 28.0; var h := 62.0
 var dir := 1; var chao := false; var na_rampa := false; var plat = null; var coiote := 0; var quer_pulo := 0
 var agachado := false; var escada := false; var embalo := 0; var voo := 0; var voo_t := 0; var pulos := 0
-var poder := ""; var estrela := 0; var inv := 0; var giro := 0; var lanca := 0; var soco := 0; var desliza := false
+var poder := ""; var estrela := 0; var inv := 0; var giro := 0; var lanca := 0; var soco := 0; var desliza := false; var derrapa := 0; var passos := 0.0
 var ar := 1500; var molhado := false; var forma_t := 0; var antes := ""; var racha := false; var corta := 0; var ap := false; var aa := false; var anim := 0.0; var morto := 0; var eventos := []; var sim := false; var esp_dano := false
 
 func copia() -> Ricky:
@@ -35,6 +35,7 @@ func passo(c: Dictionary, f: Fase) -> void:
 	if giro > 0: giro -= 1
 	if lanca > 0: lanca -= 1
 	if soco > 0: soco -= 1
+	if derrapa > 0: derrapa -= 1
 	if corta > 0: corta -= 1
 	w = 44.0 if poder == "gigante" else (18.0 if poder == "mini" else 28.0)
 	if forma_t > 0:
@@ -84,7 +85,9 @@ func passo(c: Dictionary, f: Fase) -> void:
 			var s := -1.0 if f.rampa(x, y - 1) < INF and f.em(floori(x / 48), floori((y - 1) / 48)) == Fase.RAMPA_D or f.em(floori(x / 48), floori((y + 2) / 48)) == Fase.RAMPA_D else 1.0
 			vx = clampf(vx + s * 1500 * DT, -560, 560)
 		elif d != 0 and not (agachado and chao):
+			if chao and dir != d and absf(vx) > 120: derrapa = 9
 			dir = d
+			if chao and absf(vx) < 55: vx = d * 55.0
 			var a := (ACEL if chao else ACEL_AR) * (1.5 if poder == "ninja" or poder == "eletrico" else 1.0)
 			if vx * d < 0: a = FREIA if chao else FREIA * .7
 			if vx * d > top: vx = move_toward(vx, d * top, ATRITO * .6 * DT)
@@ -95,12 +98,12 @@ func passo(c: Dictionary, f: Fase) -> void:
 		elif chao or absf(vx) < ANDA: embalo = maxi(0, embalo - 2)
 		# salto
 		if quer_pulo > 0 and (chao or coiote > 0): _pula()
-		elif pp and poder in ["nuvem", "ninja"] and pulos < 1 and not chao: pulos += 1; vy = -PULO * .92; _ev(["som", "asa"]); _ev(["poeira", x, y])
+		elif pp and poder in ["nuvem", "ninja"] and pulos < 1 and not chao: pulos += 1; vy = -PULO * .90; _ev(["som", "asa"]); _ev(["poeira", x, y])
 		if voo == Voo.SUBINDO:
-			voo_t -= 1; vy = -590.0
+			voo_t -= 1; vy = -540.0
 			if voo_t <= 0 or not c.p: voo = Voo.PLANANDO; vy = -260
 		else:
-			vy += (G_SEGURA if c.p else G_SOLTA) * DT if vy < 0 else G_SOLTA * .82 * DT
+			vy += (G_SEGURA if c.p else G_SOLTA) * DT if vy < 0 else G_CAI * DT
 			var q := QUEDA * (.62 if poder == "mini" else 1.0)
 			if corta > 0: vy = 0.0; vx = dir * 620.0
 			if c.p and vy > 0 and not pp:
@@ -108,7 +111,7 @@ func passo(c: Dictionary, f: Fase) -> void:
 				elif poder == "nuvem": q = 120.0
 			vy = minf(vy, q)
 	_move_x(f); _move_y(f)
-	anim += absf(vx) * .00052 + (.03 if absf(vx) < 8 else 0.0)
+	if chao: passos += absf(vx) * DT
 
 ## nado: todo mundo nada; o Submarino tem controle total, fôlego longo e vence a corrente
 func _nada(c: Dictionary, d: int, pp: bool, f: Fase, ag: int) -> void:
@@ -128,7 +131,7 @@ func _nada(c: Dictionary, d: int, pp: bool, f: Fase, ag: int) -> void:
 func _pula() -> void:
 	vy = -(PULO + absf(vx) * PULO_VEL); quer_pulo = 0; coiote = 0; chao = false; pulos = 0; na_rampa = false
 	if plat != null: vx += plat.vx * 60.0; plat = null
-	if poder == "capa" and embalo >= EMBALO: voo = Voo.SUBINDO; voo_t = 76; _ev(["som", "voo"])
+	if poder == "capa" and embalo >= EMBALO: voo = Voo.SUBINDO; voo_t = 50; _ev(["som", "voo"])
 	else: _ev(["som", "pula"])
 
 ## voo com capa: para frente mergulha, para trás puxa e troca velocidade por altura
@@ -136,15 +139,15 @@ func _voa(d: int, c: Dictionary, _f: Fase) -> void:
 	var fr := d * dir; var v := absf(vx); voo_t += 1
 	if fr > 0:
 		if voo != Voo.MERGULHO: voo = Voo.MERGULHO; voo_t = 0
-		vy = move_toward(vy, 600, 1150 * DT); v = move_toward(v, 640, 520 * DT)
+		vy = move_toward(vy, 560, 1150 * DT); v = move_toward(v, 540, 520 * DT)
 	elif fr < 0:
-		if voo == Voo.MERGULHO and vy > 190: vy = -clampf(vy * 1.18, 0, 660); voo = Voo.PUXADA; voo_t = 0; _ev(["som", "asa"])
+		if voo == Voo.MERGULHO and vy > 190: vy = -clampf(vy * 1.05, 0, 560); voo = Voo.PUXADA; voo_t = 0; _ev(["som", "asa"])
 		elif voo == Voo.PUXADA: vy = move_toward(vy, 90, 760 * DT); v = move_toward(v, 250, 200 * DT)
 		else: vy = move_toward(vy, 105, 900 * DT); v = move_toward(v, 200, 260 * DT)
 		if voo == Voo.PUXADA and vy > 60: voo = Voo.PLANANDO
 	else:
 		if voo != Voo.PLANANDO and vy > 0: voo = Voo.PLANANDO
-		vy = move_toward(vy, 135, (900 if vy < 0 else 1500) * DT); v = move_toward(v, 380, 120 * DT)
+		vy = move_toward(vy, 135, (900 if vy < 0 else 1500) * DT); v = move_toward(v, 330, 120 * DT)
 	vx = dir * v
 	if c.b or v < 90: voo = 0
 

@@ -11,21 +11,22 @@ G={'heroi':{}, 'inimigos':{}, 'chefes':{}, 'cenario':{}, 'itens':{}}
 piso=lambda im:im
 for k,v in D.items():
     if k.startswith('ricky'):
-        G['heroi'][k]=v; 
-        if k!='ricky_tonto':
-            for nf,fn in FORMAS.items(): G['heroi'][k.replace('ricky',nf)]=[(fn(f,i/len(v)),[piv(f)[0]+46,piv(f)[1]+46]) for i,f in enumerate(v)]
-    elif k.split('_')[0] in('dourado','blindado') or k=='nuvem_plana': G['heroi'][k]=v
+        if k=='ricky_escada': G['heroi'][k]=v
+    elif k.split('_')[0]=='dourado': G['heroi'][k]=v
+    elif k.split('_')[0]=='blindado' or k=='nuvem_plana': pass
     elif k.split('_')[0] in('guardiao','touro','dragao','imperador'): G['chefes'][k]=v
     elif k.endswith('_anda') or k.endswith('_morto'): G['inimigos'][k]=v
     elif k.endswith('_tile'): pass
     elif '_' in k and k.split('_')[1] in('deco','escada','espinho'): G['cenario'][k]=v
     else: G['itens'][k]=v
-for nf in ('cabeludo','gelo','eletrico'): G['heroi'][nf+'_lanca']=[G['heroi'][nf+'_anda'][3]]
+import heroi,props
+G['heroi'].update(heroi.S); G['cenario'].update(props.P)
 UP=recorta()
 for nm,v in UP.items():
     os.makedirs(SP+'prancha_upgrades',exist_ok=True); [cv2.imwrite(f'{SP}prancha_upgrades/{nm}_{i+1:02d}.png',f) for i,(b,f) in enumerate(v)]
 I=lambda k,i:UP[k][i][1]
-G['itens'].update(raio_item=[I('itens',1)[:86]],armadura=[I('itens',3)],barbatana=[I('itens',4)],picareta=[I('itens',5)],bola_gelo=[I('efeitos',2)],bola_raio=[I('efeitos',6)[:, :118]],corte=[I('efeitos',17)])
+G['itens'].update(raio_item=[I('itens',1)[:86]],armadura=[I('itens',3)],barbatana=[I('itens',4)],picareta=[I('itens',5)])
+G['itens'].update(heroi.EF)
 for n,f in INIM.items(): G['inimigos'][n+'_anda']=[quadro(f,i/4,False) for i in range(4)]; G['inimigos'][n+'_ataca']=[quadro(f,.25,True)]; G['inimigos'][n+'_morto']=[morto(f)]
 for n,(f,w,h) in CHEF.items(): G['chefes'][n+'_anda']=[quadro(f,i/4,False,w,h) for i in range(4)]; G['chefes'][n+'_ataca']=[quadro(f,.25,True,w,h)]; G['chefes'][n+'_morto']=[morto(f,w,h,.5)]
 def asas(im,p):
@@ -35,6 +36,7 @@ def asas(im,p):
 for k in ('anda','ataca','morto'):
     q=[hue(f,-68,1.15,.95) for f in D['dragao_'+k]]; G['chefes']['tempestade_'+k]=[asas(f,i/4) for f in q for i in (range(4) if k=='anda' else range(1))] if k!='morto' else q
 for n,(f,k,w,h) in ITENS.items(): G['itens'][n]=[quadro(f,i/k,False,w,h) for i in range(k)]
+G['itens'].update(heroi.EF)
 meta={}
 for g,S in G.items():
     fr=[]
@@ -57,7 +59,10 @@ json.dump(meta,open(A+'sprites.json','w'),separators=(',',':'))
 F,S=cenario.terrenos(); NT=list(F); cor={}
 for n in NT: cv2.imwrite(f'{A}solo_{n}.png',F[n]); cv2.imwrite(f'{A}topo_{n}.png',S[n])
 for n in ['colinas','floresta','deserto','gelo','sombra','lava','ceu','cristal','pedra','metal','final']:
-    c,l,p=cenario.fundo(n); cor[n]=c; cv2.imwrite(f'{A}longe_{n}.png',l); cv2.imwrite(f'{A}perto_{n}.png',p)
+    c,l,p=cenario.fundo(n); cor[n]=c; cv2.imwrite(f'{A}longe_{n}.png',l); 
+    if n in('colinas','floresta'): # suaviza: o fundo não disputa com o primeiro plano
+        a=np.array([235,205,150] if n=='colinas' else [150,190,150]); p=np.dstack([(p[...,:3]*.56+a*.44).astype(np.uint8),p[...,3]])
+    cv2.imwrite(f'{A}perto_{n}.png',p)
 json.dump(cor,open(A+'ceus.json','w'))
 if 1:
     V=[]
