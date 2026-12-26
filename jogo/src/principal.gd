@@ -1,78 +1,113 @@
 extends Node
-## Cena principal: troca de telas e opções de teste por linha de comando.
-var jogo: Jogo = null; var ui: Node2D; var ctl: Toque; var cam: CanvasLayer; var tela := "titulo"; var fase := "teste"; var q := 0; var sel := 0; var fad := 0.0; var foto := ""; var foto_n := 0; var arg := {}; var robo: Robo = null
+## Cena principal: troca de telas, campanha em andamento e opções de teste por linha de comando.
+var jogo: Jogo = null; var ctl: Toque; var cam: CanvasLayer; var telas: Control; var atual: Control = null; var nome := ""; var janela: Control = null; var pausa: Control = null; var veu: ColorRect; var fase := ""; var q := 0; var arg := {}; var robo: Robo = null; var trocando := false; var modo := "abrir"; var de_pausa := false
 func _ready() -> void:
-	var a := OS.get_cmdline_user_args()
+	get_tree().auto_accept_quit = false; var a := OS.get_cmdline_user_args()
 	for i in a.size(): if a[i].begins_with("--"): arg[a[i].substr(2)] = a[i + 1] if i + 1 < a.size() and not a[i + 1].begins_with("--") else "1"
-	cam = CanvasLayer.new(); cam.layer = 5; add_child(cam); ctl = Toque.new(); cam.add_child(ctl); ui = Node2D.new(); cam.add_child(ui); ui.draw.connect(_des); ui.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	for par in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]: var ev := InputEventJoypadButton.new(); ev.button_index = par[1]; ev.device = -1; if not InputMap.action_has_event(par[0], ev): InputMap.action_add_event(par[0], ev)
+	cam = CanvasLayer.new(); cam.layer = 5; add_child(cam); ctl = Toque.new(); cam.add_child(ctl); telas = Control.new(); telas.set_anchors_preset(Control.PRESET_FULL_RECT); telas.mouse_filter = Control.MOUSE_FILTER_IGNORE; telas.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; cam.add_child(telas)
+	veu = ColorRect.new(); veu.color = Color(.05, .02, .12, 0); veu.set_anchors_preset(Control.PRESET_FULL_RECT); veu.mouse_filter = Control.MOUSE_FILTER_IGNORE; cam.add_child(veu)
 	if arg.has("testar"): _testar(); return
 	if arg.has("fase"):
 		if arg.has("poder"): Dados.jog.poder = arg.poder
-		comeca(arg.fase)
+		_inicia(arg.fase)
 		if arg.has("robo"): robo = Robo.new(jogo, int(arg.get("sem", "1")))
 		if arg.has("x"): jogo.r.x = float(arg.x) * 48; jogo.r.y = jogo.f.chao(jogo.r.x, 48 * 6, 20); jogo.cam = jogo._alvo(); jogo.volta = Vector2(jogo.r.x, jogo.r.y)
-	else: Som.musica("menu")
-func comeca(id: String) -> void:
+	else: mostra(arg.get("tela", "tela_titulo"))
+	if arg.has("uiteste"): add_child(load("res://src/teste_ui.gd").new())
+# ---- telas
+func mostra(n: String) -> void:
+	if atual: atual.queue_free()
+	atual = load("res://cenas/ui/%s.tscn" % n).instantiate(); nome = n
+	match n:
+		"tela_titulo": atual.pronto.connect(vai.bind("menu_principal"))
+		"menu_principal": atual.escolheu.connect(_menu)
+		"selecionar_save": atual.modo = modo; atual.sel = maxi(0, Salvos.recente()) if modo == "abrir" else _vazio(); atual.voltar.connect(vai.bind("menu_principal")); atual.criar.connect(_criar); atual.jogar.connect(_jogar); atual.confirmar.connect(_confirma)
+		"opcoes", "creditos": atual.voltar.connect(_volta_opcoes)
+	telas.add_child(atual); ctl.ativo = false
+	if n != "opcoes": Som.musica("menu")
+func _vazio() -> int:
+	for i in Salvos.N: if Salvos.estado(i) == "vazio": return i
+	return 0
+func vai(n: String) -> void: _troca(mostra.bind(n))
+func _troca(f: Callable) -> void:
+	if trocando: return
+	trocando = true; get_viewport().gui_release_focus(); veu.mouse_filter = Control.MOUSE_FILTER_STOP; var t := create_tween(); t.tween_property(veu, "color:a", 1.0, .18); t.tween_callback(f); t.tween_property(veu, "color:a", 0.0, .24); t.tween_callback(func(): trocando = false; veu.mouse_filter = Control.MOUSE_FILTER_IGNORE)
+func _menu(o: String) -> void:
+	if trocando: return
+	match o:
+		"novo": modo = "novo"; vai("selecionar_save")
+		"continuar": var v = Salvos.recente(); if v >= 0: _jogar(v)
+		"selecionar": modo = "abrir"; vai("selecionar_save")
+		"opcoes": vai("opcoes")
+		"creditos": vai("creditos")
+		"titulo": vai("tela_titulo")
+func _volta_opcoes() -> void:
+	if de_pausa: de_pausa = false; atual.queue_free(); atual = null; _pausa(true)
+	else: vai("menu_principal")
+func _confirma(d: Dictionary) -> void:
+	if janela or trocando: return
+	Som.toca("item"); var antes := get_viewport().gui_get_focus_owner(); janela = load("res://cenas/ui/confirmar.tscn").instantiate(); janela.d = d; telas.add_child(janela); _trava(atual, true)
+	var sim: bool = await janela.resposta; janela.queue_free(); janela = null; _trava(atual, false)
+	if sim and d.acao == "excluir": Salvos.apaga(d.save); Som.toca("quebra"); atual.atualiza(); atual.diz("SAVE 0%d excluído." % (d.save + 1))
+	elif sim: _criar(d.save); return
+	if antes: antes.grab_focus()
+## enquanto a janela está aberta, a tela de trás não recebe foco nem toque
+func _trava(c: Control, sim: bool) -> void: c.process_mode = Node.PROCESS_MODE_DISABLED if sim else Node.PROCESS_MODE_INHERIT; for b in c.find_children("*", "Button", true, false): b.focus_mode = Control.FOCUS_NONE if sim or b.get_parent().name == "Rodape" else Control.FOCUS_ALL
+func _criar(v: int) -> void:
+	if trocando: return
+	Som.toca("poder"); Salvos.apaga(v); Dados.nova(v); _troca(_inicia.bind(Dados.jog.onde))
+func _jogar(v: int) -> void:
+	if trocando: return
+	if Dados.continua(v): _troca(_inicia.bind(Dados.jog.onde))
+	else: Som.toca("bloco"); if atual.has_method("diz"): atual.diz("Não consegui abrir este arquivo.")
+# ---- partida
+func _inicia(id: String) -> void:
+	if atual: atual.queue_free(); atual = null
 	if jogo: jogo.queue_free()
-	fase = id; jogo = Jogo.new(); jogo.monta(id); add_child(jogo); jogo.acabou.connect(_acabou); tela = "jogo"; ctl.ativo = true; fad = 1
-func _acabou(como: String, _s: bool, _m: int) -> void:
-	if como == "morreu": jogo.renasce(); fad = 1
-	else: jogo.queue_free(); jogo = null; tela = "titulo"; ctl.ativo = false; Som.musica("menu"); fad = 1
+	fase = id; nome = "jogo"; jogo = Jogo.new(); jogo.monta(id); add_child(jogo); jogo.acabou.connect(_acabou); ctl.ativo = true; ctl.trocou = false; ctl.pausou = false
+func _acabou(como: String, s: bool, m: int) -> void:
+	if como == "morreu":
+		Dados.jog.vidas -= 1
+		if Dados.jog.vidas <= 0: Dados.jog.vidas = 5; Dados.jog.moedas = 0; Dados.jog.poder = ""; Dados.jog.coracoes = 3; Dados.jog.marco = {}; Dados.salva(); _troca(func(): _inicia(fase); jogo.diz("As vidas acabaram. A fase começou de novo."))
+		else: jogo.renasce(); jogo.guarda()
+	else: Dados.jog.onde = fase; Dados.conclui(fase, s, m); modo = "abrir"; _troca(func(): _fecha_jogo(); mostra("selecionar_save"); atual.diz("Fase concluída! Progresso salvo."))
+func _fecha_jogo() -> void: if jogo: jogo.queue_free(); jogo = null; ctl.ativo = false
+func _pausa(sim: bool) -> void:
+	if jogo == null or trocando: return
+	jogo.pausado = sim; ctl.ativo = not sim; if pausa: pausa.queue_free(); pausa = null
+	if sim: pausa = load("res://cenas/ui/pausa.tscn").instantiate(); pausa.escolheu.connect(_op_pausa); telas.add_child(pausa); Som.toca("clique")
+func _op_pausa(o: String) -> void:
+	match o:
+		"continuar": _pausa(false)
+		"recomecar": _pausa(false); Dados.jog.marco = {}; Dados.jog.poder = ""; _troca(_inicia.bind(fase))
+		"opcoes": _pausa(false); jogo.pausado = true; ctl.ativo = false; de_pausa = true; mostra("opcoes")
+		"sair": jogo.guarda(); _pausa(false); jogo.pausado = true; ctl.ativo = false; _troca(func(): _fecha_jogo(); mostra("menu_principal"))
+func _notification(o: int) -> void:
+	match o:
+		NOTIFICATION_WM_CLOSE_REQUEST: _salva_sai(); get_tree().quit()
+		NOTIFICATION_APPLICATION_PAUSED: _salva_sai(); if jogo and pausa == null and not de_pausa: _pausa(true)
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			if jogo and not de_pausa: _pausa(pausa == null)
+			elif nome == "tela_titulo": get_tree().quit()
+			else: var e := InputEventAction.new(); e.action = "ui_cancel"; e.pressed = true; Input.parse_input_event(e)
+func _salva_sai() -> void: if jogo and jogo.estado == "joga" and Dados.vaga >= 0: jogo.guarda()
 func _physics_process(_d: float) -> void:
-	q += 1; fad = maxf(0, fad - .035); ctl.tela = get_viewport().get_visible_rect().size
+	q += 1; ctl.tela = get_viewport().get_visible_rect().size
 	if jogo:
 		if robo: robo.passo()
-		else: jogo.ctl = ctl.le(); jogo.trocar = jogo.trocar or ctl.trocou
+		else: jogo.ctl = ctl.le() if ctl.ativo and not trocando else Robo.N.duplicate(); jogo.trocar = jogo.trocar or ctl.trocou
 		ctl.ult = jogo.ctl; ctl.trocou = false
-		if ctl.pausou: ctl.pausou = false; jogo.pausado = not jogo.pausado; sel = 0; Som.toca("clique")
-	ctl.queue_redraw(); ui.queue_redraw()
-	if arg.has("foto") and q == int(arg.get("n", "60")): await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(arg.foto); get_tree().quit()
-func _opcoes() -> Array: return ["Jogar a fase de testes", "Sair"] if tela == "titulo" else ["Continuar", "Recomeçar a fase", "Sair para o início"]
-func _caixa(i: int) -> Rect2: var s := ctl.tela; return Rect2(s.x * .5 - 170, s.y * (.47 if tela == "titulo" else .42) + i * 62, 340, 52)
-func _input(e: InputEvent) -> void:
-	if tela == "jogo" and (jogo == null or not jogo.pausado): return
-	var n := _opcoes().size(); var p = null
-	if e is InputEventScreenTouch and e.pressed: p = e.position
-	if e is InputEventMouseButton and e.pressed and e.button_index == 1: p = e.position
-	if p != null:
-		for i in n: if _caixa(i).has_point(p): sel = i; _vai(); return
-	if e.is_action_pressed("ui_down"): sel = (sel + 1) % n; Som.toca("clique")
-	if e.is_action_pressed("ui_up"): sel = (sel + n - 1) % n; Som.toca("clique")
-	if e.is_action_pressed("ui_accept"): _vai()
-func _vai() -> void:
-	Som.toca("moeda")
-	if tela == "titulo": if sel == 0: Dados.nova(0, false); comeca("teste") 
-	if tela == "titulo": if sel == 1: get_tree().quit()
-	elif jogo and jogo.pausado:
-		if sel == 0: jogo.pausado = false
-		elif sel == 1: comeca(fase)
-		else: _acabou("sair", false, 0)
-	sel = 0
-func _des() -> void:
-	var s := ctl.tela
-	if tela == "titulo":
-		var c: Array = Dados.ceus.colinas; ui.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(s.x, 0), s, Vector2(0, s.y)]), PackedColorArray([Color(c[0]), Color(c[0]), Color(c[1]), Color(c[1])]))
-		for l in [["longe_colinas", .3], ["perto_colinas", .9]]: var x := -fposmod(q * l[1], 1024 * 1.1); while x < s.x: ui.draw_texture_rect(Dados.textura(l[0]), Rect2(x, s.y - 563, 1127, 563), false); x += 1126.4
-		var so := Dados.textura("solo_colinas"); var to := Dados.textura("topo_colinas"); var x := -fposmod(q * 2.2, 144)
-		while x < s.x:
-			ui.draw_texture_rect(so, Rect2(x, s.y - 64, 144.5, 144), false)
-			for k in 3: ui.draw_texture_rect(to, Rect2(x + k * 48, s.y - 67, 48.5, 29), false)
-			x += 144
-		Dados.txt(ui, Vector2(s.x * .5, s.y * .19), "RICKY", 84, Color(1, .32, .28), 1, 18); Dados.txt(ui, Vector2(s.x * .5, s.y * .19 + 72), "WORLD", 84, Color(1, .82, .2), 1, 18)
-		var fr := ["ricky", "cabeludo", "eletrico", "gelo", "ninja", "submarino", "mineiro", "blindado"]
-		for i in 8: Dados.sp(ui, fr[i] + "_corre", q / 7 + i, s.x * .5 + (i - 3.5) * 104, s.y - 62, 1, 1.05)
-	elif jogo and jogo.pausado: ui.draw_rect(Rect2(Vector2.ZERO, s), Color(.05, .03, .12, .72)); Dados.txt(ui, Vector2(s.x * .5, s.y * .32), "Pausa", 54, Color.WHITE, 1, 10)
-	if tela == "titulo" or (jogo and jogo.pausado):
-		var o := _opcoes()
-		for i in o.size():
-			var b := _caixa(i); var on := i == sel; ui.draw_rect(b.grow(4), Color(.09, .05, .14)); ui.draw_rect(b, Color(1, .74, .16) if on else Color(.16, .42, .82)); ui.draw_rect(Rect2(b.position, Vector2(b.size.x, 20)), Color(1, 1, 1, .22)); Dados.txt(ui, b.get_center() + Vector2(0, 8), o[i], 23, Color.WHITE, 1)
-	if fad > 0: ui.draw_rect(Rect2(Vector2.ZERO, s), Color(.05, .02, .1, fad))
+		if ctl.pausou: ctl.pausou = false; _pausa(true)
+	ctl.queue_redraw()
+	if arg.has("foto") and q == int(arg.get("n", "60")): await foto(arg.foto); get_tree().quit()
+func foto(n: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(n)
 ## testes automáticos: --testar id1,id2 [--sem N]
 var _dbg := 0
 func _testar() -> void:
 	set_physics_process(false); var ids: PackedStringArray = arg.testar.split(","); var ok := 0
 	for id in ids:
-		var t0 := Time.get_ticks_msec(); Dados.nova(0, false); Dados.jog.poder = arg.get("poder", ""); var g := Jogo.new(); g.mudo = true; g.monta(id); var fim := [""]; g.acabou.connect(func(c, s, m): fim[0] = c + ("+segredo" if s else "") + " joias=%d" % m)
+		var t0 := Time.get_ticks_msec(); Dados.nova(-1, false); Dados.jog.poder = arg.get("poder", ""); var g := Jogo.new(); g.mudo = true; g.monta(id); var fim := [""]; g.acabou.connect(func(c, s, m): fim[0] = c + ("+segredo" if s else "") + " joias=%d" % m)
 		var rb := Robo.new(g, int(arg.get("sem", "1"))); var n := 0; var lim := int(arg.get("lim", "14400")); var hist := []
 		while n < lim:
 			n += 1; rb.passo(); g.passo()

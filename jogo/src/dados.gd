@@ -1,6 +1,6 @@
 extends Node
 ## Dados globais: sprites, mundos, progresso salvo e ajustes.
-var meta := {}; var folha := {}; var ceus := {}; var tex := {}; var fonte: Font; var jog := {}; var vaga := 0; var teste := false
+var meta := {}; var folha := {}; var ceus := {}; var tex := {}; var fonte: Font; var jog := {}; var vaga := -1; var teste := false
 var aj := {"musica": .7, "efeitos": .8, "toque": 1.0, "opaco": .55, "auto": false, "tela": false, "tremor": true}
 const MUNDOS := [["Colinas Verdes", "colinas", "guardiao", "cogumelo"], ["Deserto Dourado", "deserto", "escorpiao_rei", "escaravelho"], ["Reino Congelado", "gelo", "dragao", "pinguim"], ["Floresta Assombrada", "sombra", "fantasma_rei", "lanterna"], ["Reino Vulcânico", "lava", "touro", "caranguejo"], ["Ilhas Celestiais", "ceu", "tempestade", "abelha"], ["Reino dos Cristais", "cristal", "golem", "quartzo"], ["Fortaleza Mecânica", "metal", "imperador", "vigia"], ["Dimensão Final", "final", "soberano", "cavaleiro"]]
 const NFASES := 14
@@ -12,10 +12,10 @@ func _ready() -> void:
 	teste = OS.get_cmdline_user_args().has("--robo")
 	if DisplayServer.get_name() != "headless":
 		for g in ["heroi", "inimigos", "chefes", "cenario", "itens"]: folha[g] = load("res://arte/%s.png" % g)
-	fonte = load("res://arte/fonte.ttf"); _le_aj(); nova(0, false)
+	fonte = load("res://arte/fonte.ttf"); _le_aj(); nova(-1, false)
 func textura(n: String) -> Texture2D:
 	if not tex.has(n):
-		if tex.size() > 14: tex.clear()
+		if tex.size() > 80: tex.clear()
 		tex[n] = load("res://arte/%s.png" % n)
 	return tex[n]
 ## desenha um sprite com o pivô nos pés
@@ -29,18 +29,14 @@ func ic(ci: CanvasItem, nome: String, c: Vector2, alt: float, cor := Color.WHITE
 func txt(ci: CanvasItem, p: Vector2, s: String, tam := 20, cor := Color.WHITE, al := 0, borda := 5) -> void:
 	var l := fonte.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x; p.x -= l * .5 * al; ci.draw_string_outline(fonte, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, borda, Color(.08, .05, .12, cor.a)); ci.draw_string(fonte, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
 # ---- progresso
-func _arq(v: int) -> String: return "user://vaga%d.json" % v
-func le(v: int):
-	if not FileAccess.file_exists(_arq(v)): return null
-	var d = JSON.parse_string(FileAccess.get_file_as_string(_arq(v))); return d if d is Dictionary and d.has("abertas") else null
 func nova(v: int, grava := true) -> void:
-	vaga = v; jog = {"vidas": 5, "moedas": 0, "poder": "", "coracoes": 3, "abertas": {"1-1": true}, "feitas": {}, "segredos": {}, "joias": {}, "onde": "1-1", "tempo": 0.0, "desbloq": {}, "reserva": ""}
+	vaga = v; jog = Salvos.vazio(); jog.abertas[jog.onde] = true
 	if grava: salva()
-func continua(v: int) -> void: vaga = v; jog = le(v)
-func apaga(v: int) -> void: DirAccess.remove_absolute(ProjectSettings.globalize_path(_arq(v)))
-func salva() -> void:
-	if teste: return
-	var a := FileAccess.open(_arq(vaga), FileAccess.WRITE); a.store_string(JSON.stringify(jog)); a.close()
+func continua(v: int) -> bool:
+	var d = Salvos.le(v)
+	if d == null: return false
+	vaga = v; jog = d; return true
+func salva() -> bool: return true if teste or vaga < 0 else Salvos.grava(vaga, jog)
 func _le_aj() -> void:
 	if FileAccess.file_exists("user://ajustes.json"):
 		var d = JSON.parse_string(FileAccess.get_file_as_string("user://ajustes.json"))
@@ -51,6 +47,8 @@ func aplica() -> void:
 	if OS.has_feature("pc") and not teste and DisplayServer.get_name() != "headless": DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if aj.tela else DisplayServer.WINDOW_MODE_WINDOWED)
 ## conclui uma fase; devolve as que abriram
 func conclui(id: String, seg: bool, mascara: int) -> Array:
+	if not "-" in id:
+		jog.feitas[id] = true; jog.joias[id] = int(jog.joias.get(id, 0)) | mascara; jog.marco = {}; salva(); return []
 	var p := id.split("-"); var m := int(p[0]); var n := int(p[1]); var novas := []
 	if seg: jog.segredos[id] = true
 	else: jog.feitas[id] = true

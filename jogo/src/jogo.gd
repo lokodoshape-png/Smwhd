@@ -4,7 +4,7 @@ signal acabou(como: String, seg: bool, mascara: int)
 var f: Fase; var r: Ricky; var q := 0; var ctl := {"d": 0, "p": false, "c": false, "b": false, "u": false}
 var inim := []; var novos := []; var tiros := []; var itens := []; var fx := []; var chefe: Chefe = null; var arena := Vector2.ZERO; var lutando := false; var fila := []
 var cam := Vector2.ZERO; var tela := Vector2(960, 540); var treme := 0; var estado := "joga"; var et := 0; var volta := Vector2.ZERO; var marco := -1; var pego := 0; var com_chave := false; var seg := false
-var cor := 3; var moedas_f := 0; var npoder := 0; var batidas := {}; var pausado := false; var mortes := 0; var danos := 0; var mudo := false; var capa := []; var titulo := 170; var rng := RandomNumberGenerator.new(); var tema := "colinas"; var mata := {}; var combo := 0; var causa := ""; var abertos := 0; var trocar := false; var gelos := []; var hud: Node2D; var frente := false; var aviso := ""; var aviso_t := 0
+var cor := 3; var moedas_f := 0; var npoder := 0; var batidas := {}; var pausado := false; var mortes := 0; var danos := 0; var mudo := false; var capa := []; var titulo := 170; var rng := RandomNumberGenerator.new(); var tema := "colinas"; var mata := {}; var combo := 0; var causa := ""; var abertos := 0; var salvou := 0; var trocar := false; var gelos := []; var hud: Node2D; var frente := false; var aviso := ""; var aviso_t := 0
 
 func monta(id: String) -> void:
 	f = Fase.abre(id); tema = f.info.tema; r = Ricky.new(); r.x = f.inicio.x; r.y = f.inicio.y; volta = f.inicio; cor = int(Dados.jog.coracoes); r.poder = Dados.jog.poder; rng.seed = hash(id)
@@ -12,7 +12,13 @@ func monta(id: String) -> void:
 	fila.sort_custom(func(a, b): return a.x < b.x)
 	if f.info.has("arena"): var a: PackedStringArray = f.info.arena.split(" "); arena = Vector2(float(a[0]) * 48, float(a[1]) * 48)
 	for i in 7: capa.append([Vector2(r.x, r.y - 40), Vector2(r.x, r.y - 40)])
+	pego = int(Dados.jog.joias.get(id, 0)) & 7; var mk: Dictionary = Dados.jog.marco
+	if mk.get("fase", "") == id and int(mk.get("i", -1)) >= 0 and int(mk.i) < f.bandeiras.size():
+		marco = int(mk.i); volta = f.bandeiras[marco]; r.x = volta.x; r.y = volta.y; pego |= int(mk.get("pego", 0)); com_chave = bool(mk.get("chave", false)); fila = fila.filter(func(e): return e.x > volta.x - 300)
 	cam = _alvo()
+func guarda() -> void:
+	Dados.jog.onde = f.id; Dados.jog.poder = r.poder if r.poder != "gigante" else r.antes; Dados.jog.coracoes = clampi(cor, 1, 3); Dados.jog.marco = {"fase": f.id, "i": marco, "pego": pego, "chave": com_chave} if marco >= 0 else {}
+	if Dados.salva(): salvou = 100
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	var cl := CanvasLayer.new(); add_child(cl); hud = Node2D.new(); cl.add_child(hud); hud.draw.connect(_hud)
@@ -69,7 +75,8 @@ func _alvo() -> Vector2:
 	a.x = clampf(a.x, 0, maxf(0, f.larg * 48 - tela.x)); a.y = clampf(a.y, minf(0, f.alt * 48 - tela.y), f.alt * 48 - tela.y - 48); return a
 
 func passo() -> void:
-	q += 1; et += 1
+	q += 1; et += 1; Dados.jog.tempo += Ricky.DT
+	if salvou > 0: salvou -= 1
 	if titulo > 0: titulo -= 1
 	if aviso_t > 0: aviso_t -= 1
 	if treme > 0: treme -= 1
@@ -170,7 +177,7 @@ func _coleta(cx: int, cy: int) -> void:
 		if not (pego >> j.n) & 1 and absf(r.x - j.x) < 32 and absf(r.y - 30 - j.y) < 46: pego |= 1 << j.n; som("joia"); faisca(j.x, j.y, Color(.7, .5, 1), 14)
 	for i in f.bandeiras.size():
 		var b: Vector2 = f.bandeiras[i]
-		if i > marco and absf(r.x - b.x) < 40 and absf(r.y - b.y) < 200: marco = i; volta = b; som("bandeira"); cor = maxi(cor, 2); faisca(b.x, b.y - 80, Color(1, .3, .3), 14); diz("Ponto de retorno!")
+		if i > marco and absf(r.x - b.x) < 40 and absf(r.y - b.y) < 200: marco = i; volta = b; som("bandeira"); cor = maxi(cor, 2); faisca(b.x, b.y - 80, Color(1, .3, .3), 14); diz("Ponto de retorno!"); guarda()
 	for m in f.molas:
 		if m.t > 0: m.t -= 1
 		if r.vy >= 0 and absf(r.x - m.x) < 34 and r.y > m.y - 34 and r.y < m.y + 12 and m.t < 8: r.y = m.y - 36; r.vy = -1290; r.chao = false; r.voo = 0; r.plat = null; m.t = 16; som("mola")
@@ -469,6 +476,7 @@ func _hud() -> void:
 		for i in 7: var on := r.embalo >= (i + 1) * Ricky.EMBALO / 7.0; var cc := (Color(1, .4, .2) if r.embalo >= Ricky.EMBALO and (q / 5) % 2 == 0 else Color(1, .85, .2)) if on else Color(.15, .12, .2, .6); var x := m + 6 + i * 17.0; h.draw_primitive(PackedVector2Array([Vector2(x, 60), Vector2(x + 13, 67), Vector2(x, 74)]), PackedColorArray([cc, cc, cc]), PackedVector2Array())
 	if r.estrela > 0: h.draw_rect(Rect2(W * .5 - 80, 14, 160, 12), Color(.1, .08, .15, .7)); h.draw_rect(Rect2(W * .5 - 78, 16, 156 * r.estrela / 600.0, 8), Color(1, .85, .2))
 	if chefe and chefe.morre == 0: var bx := W * .5 - 170; Dados.txt(h, Vector2(W * .5, tela.y - 44), chefe.nome, 20, Color.WHITE, 1); h.draw_rect(Rect2(bx - 3, tela.y - 35, 346, 18), Color(.07, .04, .1)); h.draw_rect(Rect2(bx, tela.y - 32, 340.0 * chefe.hp / chefe.maxhp, 12), Color(.92, .2, .3)); h.draw_rect(Rect2(bx, tela.y - 32, 340.0 * chefe.hp / chefe.maxhp, 4), Color(1, .6, .6))
-	if titulo > 0: var al := minf(1, titulo / 30.0); Dados.txt(h, Vector2(W * .5, tela.y * .34), "Mundo %s" % f.id, 22, Color(1, .9, .5, al), 1); Dados.txt(h, Vector2(W * .5, tela.y * .34 + 40), f.info.nome, 36, Color(1, 1, 1, al), 1, 8)
+	if salvou > 0: Dados.txt(h, Vector2(W - 96, tela.y - 18), "Salvo", 16, Color(.8, 1, .8, minf(1, salvou / 25.0)), 1)
+	if titulo > 0: var al := minf(1, titulo / 30.0); Dados.txt(h, Vector2(W * .5, tela.y * .34), ("Mundo %s" % f.id if "-" in f.id else Dados.MUNDOS[Salvos.mundo(f.id)][0]), 22, Color(1, .9, .5, al), 1); Dados.txt(h, Vector2(W * .5, tela.y * .34 + 40), f.info.nome, 36, Color(1, 1, 1, al), 1, 8)
 	if aviso_t > 0: Dados.txt(h, Vector2(W * .5, 104), aviso, 20, Color(1, 1, .85, minf(1, aviso_t / 20.0)), 1)
 	if estado == "venceu" and et > 20: Dados.txt(h, Vector2(W * .5, tela.y * .36), "Saída secreta encontrada!" if seg else "Fase concluída!", 44, Color(1, .9, .4), 1, 9)

@@ -1,0 +1,12 @@
+extends Control
+signal voltar
+const T := [["RICKY WORLD", 1], ["Criação e direção", 2], ["Equipe Ricky World", 0], ["Personagens e referências de arte", 2], ["Equipe Ricky World", 0], ["Programação, arte complementar, músicas e efeitos", 2], ["Feitos com ajuda do Claude, da Anthropic", 0], ["Motor do jogo", 2], ["Godot Engine, licença MIT", 0], ["© Juan Linietsky, Ariel Manzur e colaboradores", 0], ["Fonte", 2], ["Poppins, licença SIL Open Font", 0], ["Obrigado por jogar!", 1]]
+var t := 0.0
+func _ready() -> void: Estilo.painel($Painel); Estilo.rebites($Painel); $Painel/Rolo.draw.connect(_rolo); $Painel/Rolo.clip_contents = true; Estilo.botao($voltar, 19, "i_play"); $voltar.pressed.connect(_sai); $voltar.grab_focus.call_deferred()
+func _process(d: float) -> void: t += d; $Painel/Rolo.queue_redraw()
+func _rolo() -> void:
+	var r: Control = $Painel/Rolo; var tot := 0.0; for l in T: tot += [30, 66, 50][l[1]]
+	var y := r.size.y - fposmod(maxf(0, t - 1.5) * 34 + r.size.y * .97, tot + r.size.y)
+	for l in T: y += [30, 66, 50][l[1]]; if y > -20 and y < r.size.y + 40: Dados.txt(r, Vector2(r.size.x * .5, y), l[0], [20, 34, 17][l[1]], [Color.WHITE, Color("ffd83a"), Color("b8c4ff")][l[1]], 1)
+func _sai() -> void: Som.toca("bloco"); voltar.emit()
+func _unhandled_input(e: InputEvent) -> void: if e.is_action_pressed("ui_cancel"): _sai(); get_viewport().set_input_as_handled()
