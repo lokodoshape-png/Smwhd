@@ -1,0 +1,7 @@
+.godot/
+*.import
+*.keystore
+chave.txt
+*.apk
+*.exe
+*.sfc

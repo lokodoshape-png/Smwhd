@@ -1,0 +1,202 @@
+class_name Inimigo extends RefCounted
+## As 31 famílias de inimigos. TAB: [largura, altura, vida, pode pisar, fogo fere, nome]
+const TAB := {
+	"cogumelo": [40, 34, 1, true, true, "Cogumelo Saltador"], "besouro": [44, 32, 1, false, true, "Besouro Espinhudo"], "abelha": [32, 30, 1, true, true, "Abelha Elétrica"],
+	"morcego": [42, 28, 1, true, true, "Morcego de Caverna"], "lanterna": [30, 40, 1, false, true, "Fantasma-Lanterna"], "lesma": [48, 34, 2, true, true, "Lesma de Pedra"],
+	"toupeira": [44, 26, 1, true, true, "Toupeira Mineradora"], "caranguejo": [46, 30, 1, true, false, "Caranguejo Vulcânico"], "planta": [36, 42, 1, true, true, "Planta Cuspidora"],
+	"corvo": [40, 30, 1, true, true, "Corvo Ladrão"], "peixe": [40, 36, 1, true, true, "Peixe-Bomba"], "polvo": [40, 44, 1, true, true, "Polvo de Gelo"],
+	"aranha": [42, 30, 1, true, true, "Aranha de Teia"], "esqueleto": [32, 50, 1, true, true, "Esqueleto Corredor"], "olho": [38, 38, 1, true, true, "Olho Flutuante"],
+	"slime": [42, 26, 1, true, true, "Slime Ácido"], "escorpiao": [48, 30, 1, true, true, "Escorpião do Deserto"], "escaravelho": [50, 28, 2, true, false, "Escaravelho Blindado"],
+	"areia": [40, 46, 1, false, true, "Espírito de Areia"], "lobo": [54, 34, 1, true, true, "Lobo Congelado"], "pinguim": [36, 46, 1, true, true, "Pinguim Arremessador"],
+	"brasa": [46, 36, 2, true, false, "Dragãozinho de Brasa"], "morcristal": [40, 30, 1, true, true, "Morcego Cristalino"], "quartzo": [58, 48, 3, true, true, "Golem de Quartzo"],
+	"drone": [32, 30, 1, true, true, "Drone Sentinela"], "patrulha": [42, 42, 2, true, true, "Robô Patrulheiro"], "torre": [46, 36, 3, false, true, "Torre de Canhão"],
+	"raio": [50, 34, 1, true, true, "Nuvem Relâmpago"], "cavaleiro": [40, 54, 2, true, true, "Cavaleiro Sombrio"], "mimico": [46, 34, 2, true, true, "Mímico"], "vigia": [44, 28, 1, true, true, "Vigia Alado"]}
+const VOA := ["abelha", "morcego", "lanterna", "corvo", "peixe", "aranha", "olho", "morcristal", "drone", "raio", "vigia", "areia"]
+var fam := ""; var x := 0.0; var y := 0.0; var x0 := 0.0; var y0 := 0.0; var vx := 0.0; var vy := 0.0; var w := 40.0; var h := 32.0
+var dir := -1; var hp := 1; var t := 0; var est := 0; var et := 0; var chao := false; var rampa := false; var g := false; var esc := 1.0
+var pisa := true; var fogo := true; var fere := true; var inv := 0; var morre := 0; var ataca := 0; var some := false; var acordou := false; var giro := 0.0; var voa := false; var alfa := 1.0; var gelo := 0
+
+static func novo(fa: String, px: float, py: float, gr := false) -> Inimigo:
+	var e := Inimigo.new(); var d: Array = TAB[fa]; e.fam = fa; e.x = px; e.y = py; e.x0 = px; e.y0 = py; e.g = gr; e.esc = 1.0
+	var k := 1.25 if gr else 1.0
+	e.w = d[0] * k; e.h = d[1] * k; e.hp = d[2] + (1 if gr else 0); e.pisa = d[3]; e.fogo = d[4]; e.voa = fa in VOA; e.t = int(px) % 60; return e
+
+func fogo_ok() -> bool: return not (fam == "toupeira" and est == 0) and not (fam in ["polvo", "lobo", "pinguim"])
+func _est(n: int) -> void: est = n; et = 0
+func _beira(f: Fase) -> bool: return chao and f.chao(x + dir * (w * .5 + 6), y - 4, 2) == INF
+func _patrulha(j, v: float) -> void:
+	if _beira(j.f) and not rampa: dir = -dir
+	vx = dir * v
+	if j.f.anda(self, Ricky.DT): dir = -dir
+
+func passo(j) -> void:
+	var r: Ricky = j.r; var f: Fase = j.f; var dx := r.x - x; var dy := r.y - y; var ad := absf(dx); t += 1; et += 1
+	if inv > 0: inv -= 1
+	if ataca > 0: ataca -= 1
+	if morre > 0:
+		morre += 1; vy += 40; y += vy / 60.0; x += vx / 60.0; giro += .12 if voa else 0.0
+		if morre > (40 if voa else 26): some = true
+		return
+	var vv := 1.2 if g else 1.0; var frente: int = 1 if dx > 0 else -1
+	if not voa and fam != "aranha": vy = minf(vy + 2400 / 60.0, 780)
+	match fam:
+		"cogumelo":
+			if chao and et > 80 and ad < 260: vy = -620; et = 0; dir = frente; j.som("bloco")
+			if chao: _patrulha(j, 62 * vv)
+			else: vx = dir * 120.0; if f.anda(self, Ricky.DT): dir = -dir
+		"besouro":
+			if est == 0:
+				_patrulha(j, 48 * vv)
+				if et > 90 and ad < 280 and absf(dy) < 60: _est(1); dir = frente
+			elif est == 1: vx = 0; f.anda(self, Ricky.DT); ataca = 2; giro += .1; if et > 32: _est(2)
+			else: _patrulha(j, 270 * vv); giro += dir * .22; if et > 75: _est(0); giro = 0
+		"abelha":
+			if est == 0:
+				x = x0 + sin(t * .022) * 96; y = y0 + sin(t * .05) * 26; dir = 1 if cos(t * .022) > 0 else -1
+				if et > 110 and ad < 260 and dy > -40: _est(1)
+			elif est == 1: dir = frente; ataca = 2; if et > 26: var a: float = atan2(dy - 30, dx); vx = cos(a) * 330; vy = sin(a) * 330; _est(2)
+			elif est == 2: x += vx / 60; y += vy / 60; if et > 46: _est(3)
+			else: x = lerpf(x, x0 + sin(t * .022) * 96, .04); y = lerpf(y, y0 + sin(t * .05) * 26, .04); if et > 80: _est(0)
+		"morcego":
+			if est == 0: ataca = 0; if ad < 250 and dy > 0: _est(1); dir = frente; vx = dir * 210.0 * vv; vy = 330
+			elif est == 1: x += vx / 60; y += vy / 60; vy -= 7.5; if et > 86: _est(2)
+			else: vy = sin(t * .1) * 60; x += dir * 140 / 60.0; y += vy / 60; if et > 70 and ad < 300: dir = frente; vx = dir * 210; vy = 330; _est(1)
+		"lanterna":
+			var c := t % 260; fere = c < 170; alfa = 1.0 if c < 150 else (.25 if c < 240 else .6); dir = frente
+			if ad < 420: x += frente * (46.0 * vv) / 60; y += clampf(dy - 16, -40, 40) / 60
+			y += sin(t * .06) * .5
+		"lesma": pisa = true; _patrulha(j, (26 if hp > 1 else 14) * vv)
+		"toupeira":
+			if est == 0: # debaixo da terra
+				fere = false; pisa = false; alfa = 0; vx = clampf(dx * 1.4, -110, 110) if ad < 340 else 0.0
+				if _beira_em(f, signf(vx)): vx = 0
+				f.anda(self, Ricky.DT); if chao and absf(vx) > 20 and t % 8 == 0: j.poeira(x, y)
+				if et > 90 and ad < 120 and chao: _est(1); alfa = 1; dir = frente
+			elif est == 1: if et > 22: vy = -640; fere = true; pisa = true; chao = false; j.som("quebra"); _est(2)
+			else: vx = dir * 60.0; f.anda(self, Ricky.DT); if chao and et > 90: _est(0)
+		"caranguejo":
+			var c := t % 210
+			if c < 140: ataca = 0; pisa = true; _patrulha(j, 125 * vv)
+			else: ataca = 2; pisa = false; vx = 0; f.anda(self, Ricky.DT); if c == 165 and ad < 420: for s in [-1, 1]: j.tiro("tiro_verm", x + s * 20, y - 30, s * 150, -420, 900)
+		"planta":
+			dir = frente; vx = 0; f.anda(self, Ricky.DT)
+			if t % (120 if g else 150) == 0 and ad < 460: ataca = 22; j.tiro("tiro_roxo", x + dir * 18, y - 48, clampf(dx * .9, -260, 260), -430, 900); j.som("cospe")
+		"corvo":
+			if est == 0: y = y0 + sin(t * .05) * 10; x = x0 + sin(t * .02) * 60; dir = frente; if ad < 330 and et > 40: _est(1)
+			elif est == 1: vx = lerpf(vx, signf(dx) * 260, .05); vy = lerpf(vy, clampf((dy - 36) * 3, -220, 220), .08); dir = 1 if vx > 0 else -1; x += vx / 60; y += vy / 60; if et > 170: _est(2)
+			else: vx = dir * 240.0; vy = -120; x += vx / 60; y += vy / 60; if et > 90: x0 = x; y0 = y; _est(0)
+		"peixe":
+			dir = frente
+			if est == 0: y = y0 + sin(t * .04) * 14; if ad < 340: _est(1)
+			else:
+				var a: float = atan2(dy - 30, dx); x += cos(a) * 78 * vv / 60; y += sin(a) * 78 * vv / 60; ataca = 2 if (et / 6) % 2 == 0 else 0
+				if et > 200 or (ad < 46 and absf(dy - 30) < 40 and et > 30): j.explode(x, y - 18, 78); some = true
+		"polvo":
+			dir = frente; vx = 0 if chao else dir * 70.0; f.anda(self, Ricky.DT)
+			if chao and t % 130 == 0: vy = -760; chao = false
+			if not chao and vy > -30 and vy < 12 and ad < 460: ataca = 26; for k in ([-1, 0, 1] if not g else [-2, -1, 0, 1, 2]): j.tiro("tiro_azul", x, y - 20, dir * 190, k * 95.0, 0)
+		"aranha":
+			var alvo := y0 + (sin(t * .03) * .5 + .5) * (130 if not g else 180); y = lerpf(y, alvo, .1); dir = frente; ataca = 2 if absf(dx) < 60 else 0
+		"esqueleto":
+			if est == 0: _patrulha(j, 150 * vv); if ad < 300 and absf(dy) < 80 and et > 50: dir = frente; et = 0
+			else: fere = false; pisa = false; vx = 0; f.anda(self, Ricky.DT); if et > 230: _est(0); fere = true; pisa = true
+		"olho":
+			x = x0 + sin(t * .014) * 70; y = y0 + cos(t * .021) * 40; dir = frente
+			if t % 160 > 130: ataca = 2
+			if t % 160 == 0 and ad < 480: var a: float = atan2(dy - 30, dx); j.tiro("tiro_roxo", x, y - 20, cos(a) * 170 * vv, sin(a) * 170 * vv, 0); j.som("cospe")
+		"slime":
+			if chao: vx = 0; if t % 70 == 0: vy = -520 if esc >= 1 else -640; vx = frente * 110.0; dir = frente; chao = false
+			else: vx = dir * 110.0
+			if f.anda(self, Ricky.DT): dir = -dir
+			if chao: vx = 0
+		"escorpiao":
+			if ataca == 0: _patrulha(j, 88 * vv)
+			else: vx = 0; f.anda(self, Ricky.DT)
+			if t % 130 == 0 and ad < 360: dir = frente; ataca = 30; j.tiro("tiro_verde", x + dir * 6, y - 40, clampf(dx * 1.1, -300, 300), -330, 900); j.som("cospe")
+		"escaravelho":
+			if est == 0: _patrulha(j, 42 * vv); if ad < 330 and absf(dy) < 50 and et > 60: _est(1); dir = frente
+			elif est == 1: vx = 0; f.anda(self, Ricky.DT); ataca = 2; if et > 28: _est(2)
+			else: vx = dir * 330.0; if f.anda(self, Ricky.DT) or _beira(f): _est(3); vx = 0
+			if est == 2 and et > 70 or est == 3 and et > 60: _est(0)
+		"areia":
+			var c := t % 240; fere = c < 160; alfa = 1.0 if c < 160 else maxf(0, 1 - (c - 160) / 20.0) if c < 200 else (c - 200) / 40.0
+			x = x0 + sin(t * .025) * 130 * vv; y = y0 + sin(t * .11) * 8; dir = 1 if cos(t * .025) > 0 else -1; ataca = 2 if fere else 0
+		"lobo":
+			if chao:
+				if ad < 380 and absf(dy) < 120: dir = frente if et > 40 else dir; _patrulha(j, 200 * vv); if ad < 170 and et > 70: vy = -560; vx = dir * 330.0; et = 0; ataca = 30; chao = false
+				else: _patrulha(j, 70)
+			else: vx = dir * 300.0; f.anda(self, Ricky.DT)
+		"pinguim":
+			if est == 0:
+				dir = frente; vx = 0; f.anda(self, Ricky.DT); if et % 95 > 70: ataca = 2
+				if et % 95 == 94 and ad < 440: j.tiro("neve", x, y - 50, clampf(dx * 1.0, -320, 320), -380, 900)
+				if et > 280 and ad < 300: _est(1)
+			else: _patrulha(j, 290); giro = dir * 1.3; if et > 80: _est(0); giro = 0
+		"brasa":
+			if ataca > 0: vx = 0; f.anda(self, Ricky.DT); if ataca % 9 == 0: j.tiro("tiro_verm", x + dir * 30, y - 34, dir * 210, 10 - ataca * 1.5, 0, 26)
+			else: _patrulha(j, 74 * vv); if chao and t % 100 == 0: vy = -430; chao = false
+			if t % 170 == 0 and ad < 260: dir = frente; ataca = 40; j.som("fogo")
+		"morcristal":
+			if est == 0: vx = -150 * vv; vy = 130 * vv; _est(1)
+			if f.duro_em(x + signf(vx) * w * .5, y - h * .5) or absf(x + vx / 60 - x0) > 200: vx = -vx
+			if f.duro_em(x, y - (h if vy < 0 else 0.0)) or absf(y + vy / 60 - y0) > 100: vy = -vy
+			x += vx / 60; y += vy / 60; dir = 1 if vx > 0 else -1
+		"quartzo":
+			if ataca > 0: vx = 0; f.anda(self, Ricky.DT); if ataca == 8: j.treme = 10; j.som("impacto"); for s in [-1, 1]: j.tiro("onda", x + s * 30, y, s * 210, 0, 0, 60)
+			else: _patrulha(j, 34 * vv); if t % 170 == 0 and ad < 340: ataca = 46; dir = frente
+		"drone":
+			dir = frente; vx = lerpf(vx, clampf(dx, -130, 130) if ad < 420 else 0.0, .03); x += vx / 60; y = y0 + sin(t * .06) * 10
+			if t % 140 == 0 and ad < 110 and dy > 0: j.tiro("bomba", x, y + 14, 0, 0, 900)
+		"patrulha":
+			if ataca > 0: vx = 0; f.anda(self, Ricky.DT); if ataca == 12: j.tiro("tiro_verm", x + dir * 26, y - 30, dir * 340, 0, 0); j.som("laser")
+			else: _patrulha(j, 66 * vv); if t % 120 == 0 and dx * dir > 0 and ad < 420: ataca = 34
+		"torre":
+			dir = frente; vx = 0; f.anda(self, Ricky.DT)
+			if t % (110 if g else 140) == 0 and ad < 520: ataca = 14; j.tiro("bomba", x + dir * 26, y - 40, clampf(dx * .95, -330, 330), -430, 900); j.som("impacto")
+		"raio":
+			dir = frente; if ad < 460: vx = lerpf(vx, clampf(dx * 1.5, -150, 150), .04)
+			x += vx / 60; y = y0 + sin(t * .04) * 8; if t % 150 > 116: ataca = 2; vx *= .8
+			if t % 150 == 0 and ad < 420: j.tiro("tiro_azul", x, y + 6, 0, 430, 0); j.som("raio")
+		"cavaleiro":
+			if ataca > 0: vx = dir * (230.0 if ataca > 10 and ataca < 26 else 0.0); if _beira(f): vx = 0
+			if ataca > 0: f.anda(self, Ricky.DT)
+			else: if ad < 340: dir = frente
+			if ataca == 0: _patrulha(j, 52 * vv)
+			if ataca == 0 and et > 80 and ad < 170 and absf(dy) < 80: ataca = 40; et = 0; dir = frente
+		"mimico":
+			if est == 0: vx = 0; f.anda(self, Ricky.DT); fere = false; if ad < 120: _est(1); fere = true; j.som("quebra")
+			else:
+				ataca = 2 if chao and (t / 8) % 2 == 0 else 0; dir = frente if chao else dir
+				if chao and et % 46 == 45: vy = -560; vx = dir * 190.0; chao = false
+				f.anda(self, Ricky.DT); if chao: vx = 0
+		"vigia":
+			if est == 0: x = x0 + sin(t * .017) * 130; y = y0 + sin(t * .05) * 6; dir = 1 if cos(t * .017) > 0 else -1; if dx * dir > 0 and ad < 270 and dy > 0 and dy < 210 and et > 60: _est(1); j.som("laser")
+			elif est == 1: ataca = 2; if et > 24: var a: float = atan2(dy - 30, dx); vx = cos(a) * 380 * vv; vy = sin(a) * 380 * vv; _est(2)
+			elif est == 2: x += vx / 60; y += vy / 60; if et > 40: _est(3)
+			else: x = lerpf(x, x0, .03); y = lerpf(y, y0, .03); if et > 90: t = 0; _est(0)
+	if y > f.alt * 48 + 200: some = true
+
+func _beira_em(f: Fase, s: float) -> bool: return s != 0 and f.chao(x + s * (w * .5 + 6), y - 4, 2) == INF
+
+## de: "pisao", "fogo", "capa", "soco", "queda"
+func leva(j, de: String, n := 1) -> bool:
+	if morre > 0 or inv > 0: return false
+	if de == "fogo" and not fogo: j.som("bloco"); return false
+	if de == "fogo" and fam == "cavaleiro" and (j.r.x - x) * dir > 0 and ataca == 0: j.som("bloco"); return false
+	if fam == "toupeira" and est == 0: return false
+	if fam == "esqueleto" and de == "pisao": _est(1); j.som("quebra"); return true
+	if fam == "peixe" and de == "pisao" and est == 1: vy = 0
+	hp -= n; inv = 14
+	if fam == "mimico" and est == 0: _est(1); fere = true
+	if hp > 0: j.som("acerta"); return true
+	if fam == "slime" and esc >= 1.0 and de != "queda":
+		for s in [-1, 1]: var b := Inimigo.novo("slime", x + s * 14, y - 6); b.esc = .62; b.w *= .62; b.h *= .62; b.vy = -380; b.dir = s; b.inv = 24; j.novos.append(b)
+	morre = 1; vy = -260 if voa else 0.0; vx = 0; j.som("pisa" if de == "pisao" else "acerta"); j.pontua(x, y - h, 200 if g else 100); return true
+
+func quadro() -> Array:
+	var p := fam + ("G" if g and Dados.meta.has(fam + "G_anda") else "")
+	if morre > 0 or (fam == "esqueleto" and est == 1): return [p + "_morto", 0]
+	if fam == "toupeira" and est == 0: return ["", 0]
+	if fam == "mimico" and est == 0: return [p + "_anda", 3]
+	if ataca > 0 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", 0]
+	return [p + "_anda", int(t * (.2 if voa else .11)) % Dados.meta[p + "_anda"].q.size()]

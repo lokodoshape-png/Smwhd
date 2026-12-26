@@ -1,0 +1,24 @@
+# Ricky World
+
+Jogo de plataforma 2D original em Godot 4.4 (GDScript), em português.
+
+## Estado atual (versão 0.1, fase de testes)
+Pronto e testado por robô no Godot: física do Ricky, 10 transformações, obstáculos por habilidade, reserva de poder, pontos de retorno, controles de teclado, gamepad e toque, músicas e efeitos.
+Escrito, mas ainda sem teste em fase: parte dos 31 inimigos.
+Ainda não feito: 9 mundos com 120+ fases, mapa-múndi, chefes e arenas definitivos, salvamento nos menus, TileSet/SpriteFrames nativos.
+
+## Rodar
+Abra `jogo/project.godot` no Godot 4.4.1.
+Teste automático: `godot --headless --path jogo -- --robo --testar teste`
+
+## Pastas
+- `jogo/` projeto Godot (`src/` código, `fases/` mapas em texto, `arte/`, `som/`)
+- `jogo/fases/obstaculos.json` obstáculos e a habilidade que cada um exige
+- `sprites/` PNGs individuais com transparência
+- `ferramentas/` scripts Python que geram arte, fases e áudio
+
+## Compilar
+Instale os modelos de exportação do 4.4.1. Para Android, configure SDK, Java 17+ e uma chave própria nas variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD`. Depois use os perfis "Windows" e "Android".
+
+## Áudio
+Tudo gerado por síntese em `ferramentas/som.py`; sem amostras de terceiros. Fonte: Poppins (OFL).

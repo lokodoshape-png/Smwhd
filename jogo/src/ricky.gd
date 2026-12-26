@@ -1,0 +1,217 @@
+class_name Ricky extends RefCounted
+## Física do Ricky: aceleração progressiva, inércia, salto variável, rampas, escada, voo de capa.
+## Referência de sensação: plataforma 16-bit, na proporção de 1 bloco = 48 unidades. Tudo ajustável aqui.
+const ANDA := 225.0; const CORRE := 405.0; const DISPARA := 540.0
+const ACEL := 1012.0; const ACEL_AR := 1012.0; const FREIA := 2900.0; const ATRITO := 900.0
+const G_SEGURA := 2025.0; const G_SOLTA := 4050.0; const QUEDA := 780.0
+const PULO := 900.0; const PULO_VEL := .30; const EMBALO := 68   # quadros correndo até disparar
+const DT := 1.0 / 60.0
+enum Voo { NADA, SUBINDO, PLANANDO, MERGULHO, PUXADA }
+var x := 0.0; var y := 0.0; var vx := 0.0; var vy := 0.0; var w := 28.0; var h := 62.0
+var dir := 1; var chao := false; var na_rampa := false; var plat = null; var coiote := 0; var quer_pulo := 0
+var agachado := false; var escada := false; var embalo := 0; var voo := 0; var voo_t := 0; var pulos := 0
+var poder := ""; var estrela := 0; var inv := 0; var giro := 0; var lanca := 0; var soco := 0; var desliza := false
+var ar := 1500; var molhado := false; var forma_t := 0; var antes := ""; var racha := false; var corta := 0; var ap := false; var aa := false; var anim := 0.0; var morto := 0; var eventos := []; var sim := false; var esp_dano := false
+
+func copia() -> Ricky:
+	var r := Ricky.new(); r.x = x; r.y = y; r.vx = vx; r.vy = vy; r.h = h; r.dir = dir; r.chao = chao; r.na_rampa = na_rampa; r.plat = plat; r.coiote = coiote; r.quer_pulo = quer_pulo
+	r.agachado = agachado; r.escada = escada; r.embalo = embalo; r.voo = voo; r.voo_t = voo_t; r.pulos = pulos; r.poder = poder; r.estrela = estrela; r.inv = inv; r.ap = ap; r.aa = aa; r.w = w; r.molhado = molhado; r.ar = ar; r.sim = true; return r
+func alt_pe() -> float: return 92.0 if poder == "gigante" else (30.0 if poder == "mini" else 62.0)
+func alt_ag() -> float: return 60.0 if poder == "gigante" else (22.0 if poder == "mini" else 36.0)
+func habil() -> Array: return Fase.regras.get("habilidades", {}).get(poder, []) if not Fase.regras.is_empty() else []
+## parede para este corpo: a fresta deixa passar só o Mini (ou quem já está dentro dela)
+func _du(f: Fase, cx: int, cy: int) -> bool:
+	var c := f.em(cx, cy)
+	if c == Fase.FRESTA: return poder != "mini" and f.em(floori(x / 48), floori((y - 10) / 48)) != Fase.FRESTA
+	return Fase.duro(c)
+func _ev(a: Array) -> void:
+	if not sim: eventos.append(a)
+
+## c: {d:-1..1, p:pular, c:correr/ação, b:baixo, u:cima}
+func passo(c: Dictionary, f: Fase) -> void:
+	var d: int = c.d; var pp: bool = c.p and not ap; var pa: bool = c.c and not aa; ap = c.p; aa = c.c
+	if inv > 0: inv -= 1
+	if estrela > 0: estrela -= 1
+	if giro > 0: giro -= 1
+	if lanca > 0: lanca -= 1
+	if soco > 0: soco -= 1
+	if corta > 0: corta -= 1
+	w = 44.0 if poder == "gigante" else (18.0 if poder == "mini" else 28.0)
+	if forma_t > 0:
+		forma_t -= 1
+		if forma_t == 0: _ev(["volta"])
+	quer_pulo = 7 if pp else maxi(0, quer_pulo - 1); coiote = 6 if chao else maxi(0, coiote - 1)
+	if pa: _acao()
+	# água
+	var ag := f.molhado(x, y - alt_pe() * .5)
+	if ag != 0:
+		_nada(c, d, pp, f, ag); return
+	if molhado:
+		molhado = false
+		if vy < 0: vy = -PULO * .82 if c.p else -420.0
+	ar = mini(ar + 12, 1500)
+	# escada
+	var mt := f.em(floori(x / 48), floori((y - 20) / 48))
+	if escada:
+		if mt != Fase.ESCADA and f.em(floori(x / 48), floori((y + 2) / 48)) != Fase.ESCADA: escada = false
+		elif pp: escada = false; vy = -PULO * .8; _ev(["som", "pula"])
+		else:
+			var s := (1 if c.b else 0) - (1 if c.u else 0); vx = d * 110.0; vy = s * 170.0; anim += absf(vy) * .0016 + absf(vx) * .001; h = alt_pe(); voo = 0
+			_move_x(f); y += vy * DT
+			if s > 0 and f.duro_em(x, y): y = floorf(y / 48) * 48; escada = false; chao = true
+			if s < 0 and f.duro_em(x, y - h): y -= vy * DT
+			return
+	elif (c.u and mt == Fase.ESCADA and giro == 0) or (c.b and f.em(floori(x / 48), floori((y + 4) / 48)) == Fase.ESCADA and not f.duro_em(x, y + 4) and chao):
+		escada = true; x = (floorf(x / 48) + .5) * 48; vx = 0; voo = 0; chao = false; plat = null; embalo = 0
+		if c.b: y += 6
+		return
+	# agachar e deslizar
+	var al := alt_pe() - 4; var teto := f.duro_em(x - 10, y - al) or f.duro_em(x + 10, y - al)
+	if chao: agachado = c.b or (agachado and teto)
+	elif agachado and not c.b and not teto: agachado = false
+	h = alt_ag() if agachado else alt_pe()
+	desliza = agachado and na_rampa and chao
+	# horizontal
+	if voo >= Voo.PLANANDO: _voa(d, c, f)
+	else:
+		var top := (DISPARA if embalo >= EMBALO else CORRE) if c.c else ANDA
+		match poder:
+			"blindado": top *= .9
+			"eletrico": top *= 1.15
+			"gigante": top *= .82
+		if estrela > 0: top *= 1.1
+		if desliza:
+			var s := -1.0 if f.rampa(x, y - 1) < INF and f.em(floori(x / 48), floori((y - 1) / 48)) == Fase.RAMPA_D or f.em(floori(x / 48), floori((y + 2) / 48)) == Fase.RAMPA_D else 1.0
+			vx = clampf(vx + s * 1500 * DT, -560, 560)
+		elif d != 0 and not (agachado and chao):
+			dir = d
+			var a := (ACEL if chao else ACEL_AR) * (1.5 if poder == "ninja" or poder == "eletrico" else 1.0)
+			if vx * d < 0: a = FREIA if chao else FREIA * .7
+			if vx * d > top: vx = move_toward(vx, d * top, ATRITO * .6 * DT)
+			else: vx = move_toward(vx, d * top, a * DT)
+			if vx * d < -120 and chao: _ev(["poeira", x, y])
+		elif chao: vx = move_toward(vx, 0, (ATRITO * (.7 if agachado else 1.0)) * DT)
+		if chao and c.c and absf(vx) > CORRE * .88 and vx * d > 0: embalo = mini(embalo + 1, EMBALO + 12)
+		elif chao or absf(vx) < ANDA: embalo = maxi(0, embalo - 2)
+		# salto
+		if quer_pulo > 0 and (chao or coiote > 0): _pula()
+		elif pp and poder in ["nuvem", "ninja"] and pulos < 1 and not chao: pulos += 1; vy = -PULO * .92; _ev(["som", "asa"]); _ev(["poeira", x, y])
+		if voo == Voo.SUBINDO:
+			voo_t -= 1; vy = -590.0
+			if voo_t <= 0 or not c.p: voo = Voo.PLANANDO; vy = -260
+		else:
+			vy += (G_SEGURA if c.p else G_SOLTA) * DT if vy < 0 else G_SOLTA * .82 * DT
+			var q := QUEDA * (.62 if poder == "mini" else 1.0)
+			if corta > 0: vy = 0.0; vx = dir * 620.0
+			if c.p and vy > 0 and not pp:
+				if poder == "capa": q = 170.0
+				elif poder == "nuvem": q = 120.0
+			vy = minf(vy, q)
+	_move_x(f); _move_y(f)
+	anim += absf(vx) * .00052 + (.03 if absf(vx) < 8 else 0.0)
+
+## nado: todo mundo nada; o Submarino tem controle total, fôlego longo e vence a corrente
+func _nada(c: Dictionary, d: int, pp: bool, f: Fase, ag: int) -> void:
+	var s := poder == "submarino"
+	if not molhado: molhado = true; vy *= .35; _ev(["agua"])
+	voo = 0; escada = false; agachado = false; h = alt_pe() if poder == "mini" else 44.0; w = minf(w, 30.0); ar = mini(1500, ar + 3) if s else ar - 1
+	if d != 0: dir = d
+	if s:
+		var v := 400.0 if c.c else 290.0; var a := (1 if c.b else 0) - (1 if c.u or c.p else 0); vx = move_toward(vx, d * v, 1300 * DT); vy = move_toward(vy, a * v * .8 + (0.0 if a != 0 else 14.0), 1300 * DT)
+	else:
+		vx = move_toward(vx, d * (215.0 if c.c else 170.0), (700 if d != 0 else 350) * DT); vy = minf(vy + (300 if c.p else 620) * DT, 210.0 if c.b else 130.0)
+		if pp: vy = -330.0; _ev(["som", "nada"])
+		if ag == Fase.CORRENTE: vx = move_toward(vx, -260, 2600 * DT)
+	_move_x(f); _move_y(f); anim += .02 + absf(vx) * .0002; embalo = 0
+	if ar <= 0: ar = 240; _ev(["sufoca"])
+
+func _pula() -> void:
+	vy = -(PULO + absf(vx) * PULO_VEL); quer_pulo = 0; coiote = 0; chao = false; pulos = 0; na_rampa = false
+	if plat != null: vx += plat.vx * 60.0; plat = null
+	if poder == "capa" and embalo >= EMBALO: voo = Voo.SUBINDO; voo_t = 76; _ev(["som", "voo"])
+	else: _ev(["som", "pula"])
+
+## voo com capa: para frente mergulha, para trás puxa e troca velocidade por altura
+func _voa(d: int, c: Dictionary, _f: Fase) -> void:
+	var fr := d * dir; var v := absf(vx); voo_t += 1
+	if fr > 0:
+		if voo != Voo.MERGULHO: voo = Voo.MERGULHO; voo_t = 0
+		vy = move_toward(vy, 600, 1150 * DT); v = move_toward(v, 640, 520 * DT)
+	elif fr < 0:
+		if voo == Voo.MERGULHO and vy > 190: vy = -clampf(vy * 1.18, 0, 660); voo = Voo.PUXADA; voo_t = 0; _ev(["som", "asa"])
+		elif voo == Voo.PUXADA: vy = move_toward(vy, 90, 760 * DT); v = move_toward(v, 250, 200 * DT)
+		else: vy = move_toward(vy, 105, 900 * DT); v = move_toward(v, 200, 260 * DT)
+		if voo == Voo.PUXADA and vy > 60: voo = Voo.PLANANDO
+	else:
+		if voo != Voo.PLANANDO and vy > 0: voo = Voo.PLANANDO
+		vy = move_toward(vy, 135, (900 if vy < 0 else 1500) * DT); v = move_toward(v, 380, 120 * DT)
+	vx = dir * v
+	if c.b or v < 90: voo = 0
+
+func _acao() -> void:
+	match poder:
+		"cabeludo", "gelo", "eletrico":
+			if lanca == 0: lanca = 14 if poder != "eletrico" else 24; _ev(["fogo", poder])
+		"submarino":
+			if lanca == 0: lanca = 18; _ev(["fogo", poder])
+		"capa":
+			if giro == 0 and voo == 0: giro = 20; _ev(["som", "asa"])
+		"ninja":
+			if giro == 0: giro = 16; corta = 0 if chao else 8; if chao: vx = dir * maxf(absf(vx), 430.0)
+			_ev(["som", "corte"])
+		"blindado", "gigante", "mineiro":
+			if soco == 0: soco = 18; _ev(["soco"])
+
+func _move_x(f: Fase) -> void:
+	if vx == 0: return
+	x += vx * DT; var s := signf(vx); var l := x + s * w * .5; var cx := floori(l / 48)
+	var a := floori((y - h + 3) / 48); var b := floori((y - (20.0 if na_rampa else 3.0)) / 48)
+	for r in range(a, b + 1):
+		if _du(f, cx, r):
+			x = (cx * 48 - w * .5 - .01) if s > 0 else ((cx + 1) * 48 + w * .5 + .01)
+			if voo > 0: voo = 0
+			if absf(vx) > 300: _ev(["parede", cx, r])
+			vx = 0; embalo = 0; return
+
+func _move_y(f: Fase) -> void:
+	var y0 := y; var foi := chao; y += vy * DT; chao = false; esp_dano = false
+	if plat != null and vy >= 0: # vai junto com a plataforma
+		x += plat.vx; y = plat.y; vy = 0
+		if absf(x - plat.x) < plat.w * .5 + 12: chao = true; return
+		plat = null; y0 = y
+	if vy >= 0:
+		var r := f.rampa(x, y); var folga := 0.0
+		if foi:
+			folga = 18.0
+			if r == INF: r = f.rampa(x, y + 17)
+			if r == INF: r = f.rampa(x, y - 17)
+		elif r == INF and y - y0 > 1: r = f.rampa(x, y0 + 1); if r < y0: r = INF
+		if r < INF and y >= r - folga: y = r; _pousa(foi); na_rampa = true; return
+		na_rampa = false; var cy := floori(y / 48); var topo := cy * 48.0
+		if y0 <= topo + 1.0 or (foi and y0 <= topo + 18):
+			for s in [0.0, -10.0, 10.0]:
+				var c := f.em(floori((x + s) / 48), cy)
+				if _du(f, floori((x + s) / 48), cy) or c == Fase.PLAT or (c == Fase.ESCADA and f.em(floori((x + s) / 48), cy - 1) != Fase.ESCADA): y = topo; _pousa(foi); return
+				if c == Fase.ESPINHO and y >= topo + 20:
+					if poder in ["blindado", "gigante"] or estrela > 0: y = topo + 20; _pousa(foi); return
+					esp_dano = true
+		elif f.em(floori(x / 48), cy) == Fase.ESPINHO and y >= topo + 20:
+			if poder in ["blindado", "gigante"] or estrela > 0: y = topo + 20; _pousa(foi); return
+			esp_dano = true
+		for p in f.plats:
+			if absf(x - p.x) < p.w * .5 + 10 and y >= p.y and y0 <= p.y + maxf(4.0, p.vy + 6):
+				y = p.y; _pousa(foi); plat = p
+				if p.k == "Q" and p.cai == 0: p.cai = 1
+				return
+	else:
+		na_rampa = false; plat = null; var cy := floori((y - h) / 48); var lb := minf(12, w * .5 - 2); var e := _du(f, floori((x - lb) / 48), cy); var m := _du(f, floori(x / 48), cy); var g := _du(f, floori((x + lb) / 48), cy)
+		if m or (e and g): y = (cy + 1) * 48 + h; vy = 0; _ev(["cabeca", floori(x / 48), cy]); if voo == Voo.SUBINDO: voo = Voo.PLANANDO
+		elif e: x += 3
+		elif g: x -= 3
+
+func _pousa(foi: bool) -> void:
+	if not foi:
+		_ev(["pousa", vy])
+		if poder == "gigante" and vy > 560: _ev(["impacto"])
+		if voo == Voo.MERGULHO: _ev(["impacto"])
+	vy = 0; chao = true; pulos = 0; voo = 0; plat = null

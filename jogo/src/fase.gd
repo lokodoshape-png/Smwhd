@@ -1,0 +1,121 @@
+class_name Fase extends RefCounted
+## Mapa de uma fase: lê o arquivo de texto e responde perguntas de colisão.
+const T := 48.0
+enum { VAZIO, SOLIDO, PLAT, RAMPA_D, RAMPA_E, TIJOLO, CAIXA, CAIXA_P, USADA, PEDRA, ESPINHO, LAVA, ESCADA, AGUA, GELO, MATO, PORTA, TERMINAL, RACHADA, TERRA, FRESTA, FRAGIL, PORTAO, PRESSAO, CORRENTE }
+const LETRA := {"#": SOLIDO, "=": PLAT, "/": RAMPA_D, "\\": RAMPA_E, "B": TIJOLO, "C": CAIXA, "P": CAIXA_P, "S": PEDRA, "^": ESPINHO, "~": LAVA, "H": ESCADA, "w": AGUA, "c": CORRENTE, "g": GELO, "x": MATO, "Y": PORTA, "y": TERMINAL, "R": RACHADA, "J": TERRA, "m": FRESTA, "Z": FRAGIL, "X": PORTAO, "b": PRESSAO}
+const DURO := [0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0]
+static var regras := {}
+var requer := {}; var peds := []
+var id := ""; var larg := 0; var alt := 0; var t := PackedByteArray()
+var info := {}; var inimigos := []; var inicio := Vector2.ZERO; var saida := Vector2(1e9, 0); var segredo := Vector2(1e9, 0); var chave := Vector2(1e9, 0)
+var moedas := {}; var joias := []; var bandeiras := []; var molas := []; var plats := []
+
+static func abre(nome: String) -> Fase:
+	var f := Fase.new(); f.id = nome
+	var a := FileAccess.open("res://fases/%s.txt" % nome, FileAccess.READ)
+	if a == null: return null
+	var lin := a.get_as_text().split("\n"); var i := 0
+	if regras.is_empty(): regras = JSON.parse_string(FileAccess.get_file_as_string("res://fases/obstaculos.json"))
+	for k in regras.obstaculos: f.requer[LETRA[regras.obstaculos[k].letra]] = regras.obstaculos[k].requer
+	while lin[i] != "---":
+		var p := lin[i].find("=")
+		if lin[i].begins_with("inimigo="):
+			var q := lin[i].substr(p + 1).split(" ")
+			f.inimigos.append({"fam": q[0], "x": (float(q[1]) + .5) * T, "y": (float(q[2]) + 1) * T, "g": q.size() > 3 and q[3] == "G"})
+		else: f.info[lin[i].substr(0, p)] = lin[i].substr(p + 1)
+		i += 1
+	if f.info.has("regra"): for g in f.info.regra.split(";"): f.requer[LETRA[g.split(":")[0]]] = Array(g.split(":")[1].split(","))
+	i += 1; f.larg = lin[i].length()
+	while i < lin.size() and lin[i].length() == f.larg: f._linha(lin[i]); i += 1
+	f.peds.sort_custom(func(a, b): return a.x < b.x)
+	var pd: PackedStringArray = f.info.get("ped", "").split(","); for k in f.peds.size(): f.peds[k].k = pd[mini(k, pd.size() - 1)]
+	return f
+
+func _linha(s: String) -> void:
+	var y := alt; alt += 1
+	for x in larg:
+		var c := s[x]; t.append(LETRA.get(c, VAZIO)); var p := Vector2((x + .5) * T, (y + 1) * T)
+		match c:
+			"o": moedas[y * larg + x] = true
+			"1", "2", "3": joias.append({"x": p.x, "y": p.y - 24, "n": int(c) - 1})
+			"@": inicio = p
+			"G": saida = p
+			"D": segredo = p
+			"K": chave = p - Vector2(0, 24)
+			"F": bandeiras.append(p)
+			"T": peds.append({"x": p.x, "y": p.y, "t": 0})
+			"E": molas.append({"x": p.x, "y": p.y, "t": 0})
+			"M", "V", "Q": plats.append({"x0": p.x, "y0": p.y - 40, "x": p.x, "y": p.y - 40, "vx": 0.0, "vy": 0.0, "w": 96.0, "k": c, "cai": 0, "fase": float((x * 7) % 10) / 10.0})
+
+func copia_leve() -> Fase:
+	var f := Fase.new(); f.t = t; f.larg = larg; f.alt = alt; f.plats = plats.duplicate(true); return f
+
+func em(x: int, y: int) -> int:
+	if x < 0 or x >= larg: return SOLIDO
+	if y < 0 or y >= alt: return VAZIO
+	return t[y * larg + x]
+func poe(x: int, y: int, c: int) -> void: t[y * larg + x] = c
+static func duro(c: int) -> bool: return DURO[c] == 1
+func molhado(px: float, py: float) -> int: var c := em(floori(px / T), floori(py / T)); return c if c == AGUA or c == CORRENTE else 0
+func duro_em(px: float, py: float) -> bool: return duro(em(floori(px / T), floori(py / T)))
+## altura do chão da rampa na coluna central, ou INF
+func rampa(px: float, py: float) -> float:
+	var cx := floori(px / T); var cy := floori(py / T); var c := em(cx, cy); var fx := px - cx * T
+	if c == RAMPA_D: return cy * T + T - fx
+	if c == RAMPA_E: return cy * T + fx
+	return INF
+## chão sólido abaixo de um ponto (até n blocos)
+func chao(px: float, py: float, n := 14) -> float:
+	var cx := floori(px / T); var cy := floori(py / T)
+	for k in n:
+		var c := em(cx, cy + k)
+		if duro(c) or c == PLAT: return (cy + k) * T
+		if c == RAMPA_D or c == RAMPA_E: return rampa(px, (cy + k) * T + 1)
+		if c == LAVA: return INF
+	return INF
+static func plat_em(p: Dictionary, q: int) -> Vector2:
+	var a = (q / 60.0 / (3.6 if p.k == "M" else 3.2) + p.fase) * TAU
+	if p.k == "M": return Vector2(p.x0 + sin(a) * 108.0, p.y0)
+	if p.k == "V": return Vector2(p.x0, p.y0 + sin(a) * 96.0)
+	return Vector2(p.x, p.y)
+func move_plats(q: int) -> void:
+	for p in plats:
+		if p.k == "Q":
+			if p.cai > 0:
+				p.cai += 1
+				if p.cai > 34: p.vy = minf(p.vy + 26, 700); p.y += p.vy / 60.0
+				if p.cai > 260: p.cai = 0; p.vy = 0; p.y = p.y0
+		else:
+			var n := plat_em(p, q); p.vx = n.x - p.x; p.vy = n.y - p.y; p.x = n.x; p.y = n.y
+## corpo simples (inimigos, itens): anda com gravidade e devolve se bateu em parede
+func anda(e, dt: float) -> bool:
+	var bateu := false; var nx: float = e.x + e.vx * dt; var l: float = nx + signf(e.vx) * e.w * .5
+	if e.vx != 0 and (duro_em(l, e.y - 8 - (12 if e.rampa else 0)) or duro_em(l, e.y - e.h + 4)): bateu = true
+	else: e.x = nx
+	var ny: float = e.y + e.vy * dt; e.rampa = false
+	if e.vy >= 0:
+		var r := minf(rampa(e.x, ny), rampa(e.x, ny + (16.0 if e.chao else 0.0)))
+		if r < INF and ny >= r - (16.0 if e.chao else 0.0): e.y = r; e.vy = 0; e.chao = true; e.rampa = true; return bateu
+		e.chao = false
+		for s in [-.35, .35]:
+			var cy := floori(ny / T); var c := em(floori((e.x + s * e.w) / T), cy)
+			if (duro(c) or c == PLAT) and e.y <= cy * T + 1.0: e.y = cy * T; e.vy = 0; e.chao = true; return bateu
+	elif duro_em(e.x, ny - e.h): e.vy = 0; ny = e.y
+	e.y = ny
+	if e.vy != 0: e.chao = false
+	return bateu
+## um obstáculo reage a uma habilidade ("fogo", "eletrico", "pedra"...). Devolve as células abertas.
+func reage(x: int, y: int, hab: String) -> Array:
+	var c := em(x, y)
+	if not requer.has(c) or not requer[c].has(hab): return []
+	if c == TERMINAL:
+		var ab := []
+		for k in t.size(): if t[k] == PORTA and absi(k % larg - x) < 26: t[k] = 0; ab.append(Vector2i(k % larg, k / larg))
+		return ab
+	var r := []; var fila := [Vector2i(x, y)]; var junto := c in [GELO, MATO, PORTA, FRAGIL]
+	while not fila.is_empty() and r.size() < 60:
+		var p: Vector2i = fila.pop_back()
+		if em(p.x, p.y) != c or p.x < 0 or p.x >= larg: continue
+		poe(p.x, p.y, 0); r.append(p)
+		if junto: for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: fila.append(p + d)
+	return r

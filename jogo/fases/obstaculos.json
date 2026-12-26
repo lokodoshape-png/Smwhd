@@ -1,0 +1,129 @@
+{
+ "_leia": "letra = símbolo no arquivo da fase; requer = habilidades aceitas. Uma fase pode trocar com a linha regra=g:fogo,eletrico",
+ "habilidades": {
+  "cabeludo": [
+   "fogo"
+  ],
+  "capa": [
+   "voo",
+   "giro"
+  ],
+  "eletrico": [
+   "eletrico"
+  ],
+  "gelo": [
+   "gelo"
+  ],
+  "blindado": [
+   "pedra",
+   "peso"
+  ],
+  "ninja": [
+   "salto_duplo",
+   "corte"
+  ],
+  "submarino": [
+   "nado"
+  ],
+  "mineiro": [
+   "cavar"
+  ],
+  "mini": [
+   "mini"
+  ],
+  "gigante": [
+   "gigante",
+   "pedra",
+   "peso"
+  ],
+  "nuvem": [
+   "salto_duplo"
+  ]
+ },
+ "obstaculos": {
+  "GELO_ESPECIAL": {
+   "letra": "g",
+   "requer": [
+    "fogo"
+   ],
+   "dica": "Derrete com bolas de fogo"
+  },
+  "MATO_SECO": {
+   "letra": "x",
+   "requer": [
+    "fogo"
+   ],
+   "dica": "Queima com bolas de fogo"
+  },
+  "PORTA_ELETRICA": {
+   "letra": "Y",
+   "requer": [
+    "eletrico"
+   ],
+   "dica": "Abre com eletricidade"
+  },
+  "TERMINAL": {
+   "letra": "y",
+   "requer": [
+    "eletrico"
+   ],
+   "dica": "Energize para abrir as portas"
+  },
+  "ROCHA_RACHADA": {
+   "letra": "R",
+   "requer": [
+    "pedra"
+   ],
+   "dica": "Só um soco de pedra quebra"
+  },
+  "TERRA_FOFA": {
+   "letra": "J",
+   "requer": [
+    "cavar"
+   ],
+   "dica": "Dá para escavar"
+  },
+  "FRESTA": {
+   "letra": "m",
+   "requer": [
+    "mini"
+   ],
+   "dica": "Só passa quem é pequeno"
+  },
+  "ESTRUTURA_FRAGIL": {
+   "letra": "Z",
+   "requer": [
+    "gigante"
+   ],
+   "dica": "Só um gigante derruba"
+  },
+  "INTERRUPTOR_DE_PESO": {
+   "letra": "b",
+   "requer": [
+    "peso"
+   ],
+   "dica": "Precisa de alguém pesado"
+  },
+  "CORRENTEZA": {
+   "letra": "c",
+   "requer": [
+    "nado"
+   ],
+   "dica": "Só o Submarino vence"
+  },
+  "AGUA": {
+   "letra": "w",
+   "requer": [
+    "gelo"
+   ],
+   "dica": "A superfície congela"
+  },
+  "LAVA": {
+   "letra": "~",
+   "requer": [
+    "gelo"
+   ],
+   "dica": "A superfície congela"
+  }
+ }
+}
