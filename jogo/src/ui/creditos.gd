@@ -1,6 +1,6 @@
 extends Control
 signal voltar
-const T := [["RICKY WORLD", 1], ["Criação e direção", 2], ["Equipe Ricky World", 0], ["Personagens e referências de arte", 2], ["Equipe Ricky World", 0], ["Programação, arte complementar, músicas e efeitos", 2], ["Feitos com ajuda do Claude, da Anthropic", 0], ["Motor do jogo", 2], ["Godot Engine, licença MIT", 0], ["© Juan Linietsky, Ariel Manzur e colaboradores", 0], ["Fonte", 2], ["Poppins, licença SIL Open Font", 0], ["Obrigado por jogar!", 1]]
+const T := [["RICKY WORLD", 1], ["Criação e direção", 2], ["Equipe Ricky World", 0], ["Personagens e referências de arte", 2], ["Equipe Ricky World", 0], ["Programação, arte complementar, músicas e efeitos", 2], ["Feitos com ajuda do Claude, da Anthropic", 0], ["Motor do jogo", 2], ["Godot Engine, licença MIT", 0], ["© Juan Linietsky, Ariel Manzur e colaboradores", 0], ["Instrumentos da trilha", 2], ["FluidR3 GM, de Frank Wen, licença MIT", 0], ["Fonte", 2], ["Poppins, licença SIL Open Font", 0], ["Obrigado por jogar!", 1]]
 var t := 0.0
 func _ready() -> void: Estilo.painel($Painel); Estilo.rebites($Painel); $Painel/Rolo.draw.connect(_rolo); $Painel/Rolo.clip_contents = true; Estilo.botao($voltar, 19, "i_play"); $voltar.pressed.connect(_sai); $voltar.grab_focus.call_deferred()
 func _process(d: float) -> void: t += d; $Painel/Rolo.queue_redraw()

@@ -46,7 +46,7 @@ func _um() -> void:
 ## avança a campanha até um ponto de retorno usando as regras do jogo
 func _avanca(b: int, pod: String, vid: int, moe: int, tmp: float) -> void:
 	var g: Jogo = pr.jogo; g.veste(pod); Dados.jog.vidas = vid; Dados.jog.moedas = moe; Dados.jog.tempo = tmp; g.pego = b & 7
-	var p: Vector2 = g.f.bandeiras[b]; g.r.x = p.x; g.r.y = p.y; g.r.vx = 0; g.inim.clear(); await w(.35); e(g.marco == b and Salvos.le(Dados.vaga).marco.i == b, "ponto de retorno %d salva sozinho" % (b + 1))
+	var p: Vector2 = g.f.bandeiras[b]; g.r.x = p.x; g.r.y = p.y; g.r.vx = 0; g.inim.clear(); e(g.transf > 0 or not Dados.meta.has(pod + "_transf"), "transformação pausa a ação"); await w(1.1); e(g.marco == b and Salvos.le(Dados.vaga).marco.i == b, "ponto de retorno %d salva sozinho" % (b + 1))
 func _dois() -> void:
 	var h: Array = JSON.parse_string(FileAccess.get_file_as_string("user://hash.txt")); await w(1); e([hash_s(0), hash_s(1), hash_s(2)] == h, "arquivos iguais depois de fechar e abrir")
 	await toca(pr.atual); await w(1.2); e(pr.nome == "menu_principal", "toque na tela funciona como START"); await toca(pr.atual.get_node("Painel/Lista/selecionar")); await w()
