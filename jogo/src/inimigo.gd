@@ -48,18 +48,46 @@ func passo(j) -> void:
 			if est == 0:
 				_patrulha(j, 48 * vv)
 				if et > 90 and ad < 280 and absf(dy) < 60: _est(1); dir = frente
-			elif est == 1: vx = 0; f.anda(self, Ricky.DT); ataca = 2; giro += .1; if et > 32: _est(2)
+			elif est == 1:
+				vx = 0
+				f.anda(self, Ricky.DT)
+				ataca = 2
+				giro += .1
+				if et > 32:
+					_est(2)
 			else: _patrulha(j, 270 * vv); giro += dir * .22; if et > 75: _est(0); giro = 0
 		"abelha":
 			if est == 0:
 				x = x0 + sin(t * .022) * 96; y = y0 + sin(t * .05) * 26; dir = 1 if cos(t * .022) > 0 else -1
 				if et > 110 and ad < 260 and dy > -40: _est(1)
-			elif est == 1: dir = frente; ataca = 2; if et > 26: var a: float = atan2(dy - 30, dx); vx = cos(a) * 330; vy = sin(a) * 330; _est(2)
-			elif est == 2: x += vx / 60; y += vy / 60; if et > 46: _est(3)
+			elif est == 1:
+				dir = frente
+				ataca = 2
+				if et > 26:
+					var a: float = atan2(dy - 30, dx)
+					vx = cos(a) * 330
+					vy = sin(a) * 330
+					_est(2)
+			elif est == 2:
+				x += vx / 60
+				y += vy / 60
+				if et > 46:
+					_est(3)
 			else: x = lerpf(x, x0 + sin(t * .022) * 96, .04); y = lerpf(y, y0 + sin(t * .05) * 26, .04); if et > 80: _est(0)
 		"morcego":
-			if est == 0: ataca = 0; if ad < 250 and dy > 0: _est(1); dir = frente; vx = dir * 210.0 * vv; vy = 330
-			elif est == 1: x += vx / 60; y += vy / 60; vy -= 7.5; if et > 86: _est(2)
+			if est == 0:
+				ataca = 0
+				if ad < 250 and dy > 0:
+					_est(1)
+					dir = frente
+					vx = dir * 210.0 * vv
+					vy = 330
+			elif est == 1:
+				x += vx / 60
+				y += vy / 60
+				vy -= 7.5
+				if et > 86:
+					_est(2)
 			else: vy = sin(t * .1) * 60; x += dir * 140 / 60.0; y += vy / 60; if et > 70 and ad < 300: dir = frente; vx = dir * 210; vy = 330; _est(1)
 		"lanterna":
 			var c := t % 260; fere = c < 170; alfa = 1.0 if c < 150 else (.25 if c < 240 else .6); dir = frente
@@ -72,7 +100,14 @@ func passo(j) -> void:
 				if _beira_em(f, signf(vx)): vx = 0
 				f.anda(self, Ricky.DT); if chao and absf(vx) > 20 and t % 8 == 0: j.poeira(x, y)
 				if et > 90 and ad < 120 and chao: _est(1); alfa = 1; dir = frente
-			elif est == 1: if et > 22: vy = -640; fere = true; pisa = true; chao = false; j.som("quebra"); _est(2)
+			elif est == 1:
+				if et > 22:
+					vy = -640
+					fere = true
+					pisa = true
+					chao = false
+					j.som("quebra")
+					_est(2)
 			else: vx = dir * 60.0; f.anda(self, Ricky.DT); if chao and et > 90: _est(0)
 		"caranguejo":
 			var c := t % 210
@@ -82,12 +117,27 @@ func passo(j) -> void:
 			dir = frente; vx = 0; f.anda(self, Ricky.DT)
 			if t % (120 if g else 150) == 0 and ad < 460: ataca = 22; j.tiro("tiro_roxo", x + dir * 18, y - 48, clampf(dx * .9, -260, 260), -430, 900); j.som("cospe")
 		"corvo":
-			if est == 0: y = y0 + sin(t * .05) * 10; x = x0 + sin(t * .02) * 60; dir = frente; if ad < 330 and et > 40: _est(1)
-			elif est == 1: vx = lerpf(vx, signf(dx) * 260, .05); vy = lerpf(vy, clampf((dy - 36) * 3, -220, 220), .08); dir = 1 if vx > 0 else -1; x += vx / 60; y += vy / 60; if et > 170: _est(2)
+			if est == 0:
+				y = y0 + sin(t * .05) * 10
+				x = x0 + sin(t * .02) * 60
+				dir = frente
+				if ad < 330 and et > 40:
+					_est(1)
+			elif est == 1:
+				vx = lerpf(vx, signf(dx) * 260, .05)
+				vy = lerpf(vy, clampf((dy - 36) * 3, -220, 220), .08)
+				dir = 1 if vx > 0 else -1
+				x += vx / 60
+				y += vy / 60
+				if et > 170:
+					_est(2)
 			else: vx = dir * 240.0; vy = -120; x += vx / 60; y += vy / 60; if et > 90: x0 = x; y0 = y; _est(0)
 		"peixe":
 			dir = frente
-			if est == 0: y = y0 + sin(t * .04) * 14; if ad < 340: _est(1)
+			if est == 0:
+				y = y0 + sin(t * .04) * 14
+				if ad < 340:
+					_est(1)
 			else:
 				var a: float = atan2(dy - 30, dx); x += cos(a) * 78 * vv / 60; y += sin(a) * 78 * vv / 60; ataca = 2 if (et / 6) % 2 == 0 else 0
 				if et > 200 or (ad < 46 and absf(dy - 30) < 40 and et > 30): j.explode(x, y - 18, 78); some = true
@@ -98,14 +148,24 @@ func passo(j) -> void:
 		"aranha":
 			var alvo := y0 + (sin(t * .03) * .5 + .5) * (130 if not g else 180); y = lerpf(y, alvo, .1); dir = frente; ataca = 2 if absf(dx) < 60 else 0
 		"esqueleto":
-			if est == 0: _patrulha(j, 150 * vv); if ad < 300 and absf(dy) < 80 and et > 50: dir = frente; et = 0
+			if est == 0:
+				_patrulha(j, 150 * vv)
+				if ad < 300 and absf(dy) < 80 and et > 50:
+					dir = frente
+					et = 0
 			else: fere = false; pisa = false; vx = 0; f.anda(self, Ricky.DT); if et > 230: _est(0); fere = true; pisa = true
 		"olho":
 			x = x0 + sin(t * .014) * 70; y = y0 + cos(t * .021) * 40; dir = frente
 			if t % 160 > 130: ataca = 2
 			if t % 160 == 0 and ad < 480: var a: float = atan2(dy - 30, dx); j.tiro("tiro_roxo", x, y - 20, cos(a) * 170 * vv, sin(a) * 170 * vv, 0); j.som("cospe")
 		"slime":
-			if chao: vx = 0; if t % 70 == 0: vy = -520 if esc >= 1 else -640; vx = frente * 110.0; dir = frente; chao = false
+			if chao:
+				vx = 0
+				if t % 70 == 0:
+					vy = -520 if esc >= 1 else -640
+					vx = frente * 110.0
+					dir = frente
+					chao = false
 			else: vx = dir * 110.0
 			if f.anda(self, Ricky.DT): dir = -dir
 			if chao: vx = 0
@@ -114,8 +174,17 @@ func passo(j) -> void:
 			else: vx = 0; f.anda(self, Ricky.DT)
 			if t % 130 == 0 and ad < 360: dir = frente; ataca = 30; j.tiro("tiro_verde", x + dir * 6, y - 40, clampf(dx * 1.1, -300, 300), -330, 900); j.som("cospe")
 		"escaravelho":
-			if est == 0: _patrulha(j, 42 * vv); if ad < 330 and absf(dy) < 50 and et > 60: _est(1); dir = frente
-			elif est == 1: vx = 0; f.anda(self, Ricky.DT); ataca = 2; if et > 28: _est(2)
+			if est == 0:
+				_patrulha(j, 42 * vv)
+				if ad < 330 and absf(dy) < 50 and et > 60:
+					_est(1)
+					dir = frente
+			elif est == 1:
+				vx = 0
+				f.anda(self, Ricky.DT)
+				ataca = 2
+				if et > 28:
+					_est(2)
 			else: vx = dir * 330.0; if f.anda(self, Ricky.DT) or _beira(f): _est(3); vx = 0
 			if est == 2 and et > 70 or est == 3 and et > 60: _est(0)
 		"areia":
@@ -123,7 +192,15 @@ func passo(j) -> void:
 			x = x0 + sin(t * .025) * 130 * vv; y = y0 + sin(t * .11) * 8; dir = 1 if cos(t * .025) > 0 else -1; ataca = 2 if fere else 0
 		"lobo":
 			if chao:
-				if ad < 380 and absf(dy) < 120: dir = frente if et > 40 else dir; _patrulha(j, 200 * vv); if ad < 170 and et > 70: vy = -560; vx = dir * 330.0; et = 0; ataca = 30; chao = false
+				if ad < 380 and absf(dy) < 120:
+					dir = frente if et > 40 else dir
+					_patrulha(j, 200 * vv)
+					if ad < 170 and et > 70:
+						vy = -560
+						vx = dir * 330.0
+						et = 0
+						ataca = 30
+						chao = false
 				else: _patrulha(j, 70)
 			else: vx = dir * 300.0; f.anda(self, Ricky.DT)
 		"pinguim":
@@ -133,7 +210,11 @@ func passo(j) -> void:
 				if et > 280 and ad < 300: _est(1)
 			else: _patrulha(j, 290); giro = dir * 1.3; if et > 80: _est(0); giro = 0
 		"brasa":
-			if ataca > 0: vx = 0; f.anda(self, Ricky.DT); if ataca % 9 == 0: j.tiro("tiro_verm", x + dir * 30, y - 34, dir * 210, 10 - ataca * 1.5, 0, 26)
+			if ataca > 0:
+				vx = 0
+				f.anda(self, Ricky.DT)
+				if ataca % 9 == 0:
+					j.tiro("tiro_verm", x + dir * 30, y - 34, dir * 210, 10 - ataca * 1.5, 0, 26)
 			else: _patrulha(j, 74 * vv); if chao and t % 100 == 0: vy = -430; chao = false
 			if t % 170 == 0 and ad < 260: dir = frente; ataca = 40; j.som("fogo")
 		"morcristal":
@@ -142,13 +223,25 @@ func passo(j) -> void:
 			if f.duro_em(x, y - (h if vy < 0 else 0.0)) or absf(y + vy / 60 - y0) > 100: vy = -vy
 			x += vx / 60; y += vy / 60; dir = 1 if vx > 0 else -1
 		"quartzo":
-			if ataca > 0: vx = 0; f.anda(self, Ricky.DT); if ataca == 8: j.treme = 10; j.som("impacto"); for s in [-1, 1]: j.tiro("onda", x + s * 30, y, s * 210, 0, 0, 60)
+			if ataca > 0:
+				vx = 0
+				f.anda(self, Ricky.DT)
+				if ataca == 8:
+					j.treme = 10
+					j.som("impacto")
+					for s in [-1, 1]:
+						j.tiro("onda", x + s * 30, y, s * 210, 0, 0, 60)
 			else: _patrulha(j, 34 * vv); if t % 170 == 0 and ad < 340: ataca = 46; dir = frente
 		"drone":
 			dir = frente; vx = lerpf(vx, clampf(dx, -130, 130) if ad < 420 else 0.0, .03); x += vx / 60; y = y0 + sin(t * .06) * 10
 			if t % 140 == 0 and ad < 110 and dy > 0: j.tiro("bomba", x, y + 14, 0, 0, 900)
 		"patrulha":
-			if ataca > 0: vx = 0; f.anda(self, Ricky.DT); if ataca == 12: j.tiro("tiro_verm", x + dir * 26, y - 30, dir * 340, 0, 0); j.som("laser")
+			if ataca > 0:
+				vx = 0
+				f.anda(self, Ricky.DT)
+				if ataca == 12:
+					j.tiro("tiro_verm", x + dir * 26, y - 30, dir * 340, 0, 0)
+					j.som("laser")
 			else: _patrulha(j, 66 * vv); if t % 120 == 0 and dx * dir > 0 and ad < 420: ataca = 34
 		"torre":
 			dir = frente; vx = 0; f.anda(self, Ricky.DT)
@@ -164,15 +257,38 @@ func passo(j) -> void:
 			if ataca == 0: _patrulha(j, 52 * vv)
 			if ataca == 0 and et > 80 and ad < 170 and absf(dy) < 80: ataca = 40; et = 0; dir = frente
 		"mimico":
-			if est == 0: vx = 0; f.anda(self, Ricky.DT); fere = false; if ad < 120: _est(1); fere = true; j.som("quebra")
+			if est == 0:
+				vx = 0
+				f.anda(self, Ricky.DT)
+				fere = false
+				if ad < 120:
+					_est(1)
+					fere = true
+					j.som("quebra")
 			else:
 				ataca = 2 if chao and (t / 8) % 2 == 0 else 0; dir = frente if chao else dir
 				if chao and et % 46 == 45: vy = -560; vx = dir * 190.0; chao = false
 				f.anda(self, Ricky.DT); if chao: vx = 0
 		"vigia":
-			if est == 0: x = x0 + sin(t * .017) * 130; y = y0 + sin(t * .05) * 6; dir = 1 if cos(t * .017) > 0 else -1; if dx * dir > 0 and ad < 270 and dy > 0 and dy < 210 and et > 60: _est(1); j.som("laser")
-			elif est == 1: ataca = 2; if et > 24: var a: float = atan2(dy - 30, dx); vx = cos(a) * 380 * vv; vy = sin(a) * 380 * vv; _est(2)
-			elif est == 2: x += vx / 60; y += vy / 60; if et > 40: _est(3)
+			if est == 0:
+				x = x0 + sin(t * .017) * 130
+				y = y0 + sin(t * .05) * 6
+				dir = 1 if cos(t * .017) > 0 else -1
+				if dx * dir > 0 and ad < 270 and dy > 0 and dy < 210 and et > 60:
+					_est(1)
+					j.som("laser")
+			elif est == 1:
+				ataca = 2
+				if et > 24:
+					var a: float = atan2(dy - 30, dx)
+					vx = cos(a) * 380 * vv
+					vy = sin(a) * 380 * vv
+					_est(2)
+			elif est == 2:
+				x += vx / 60
+				y += vy / 60
+				if et > 40:
+					_est(3)
 			else: x = lerpf(x, x0, .03); y = lerpf(y, y0, .03); if et > 90: t = 0; _est(0)
 	if y > f.alt * 48 + 200: some = true
 

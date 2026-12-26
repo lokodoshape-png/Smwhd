@@ -9,6 +9,7 @@ func _ready() -> void:
 	veu = ColorRect.new(); veu.color = Color(.05, .02, .12, 0); veu.set_anchors_preset(Control.PRESET_FULL_RECT); veu.mouse_filter = Control.MOUSE_FILTER_IGNORE; cam.add_child(veu)
 	if arg.has("testar"): _testar(); return
 	if arg.has("fisica"): _fisica(); return
+	if arg.has("danos"): _danos(); return
 	if arg.has("fase"):
 		if arg.has("poder"): Dados.jog.poder = arg.poder
 		_inicia(arg.fase)
@@ -104,7 +105,7 @@ func _physics_process(_d: float) -> void:
 	if arg.has("sequencia"): # n0,passo,qtd: recortes em volta do Ricky para conferir a animação
 		var sq: PackedStringArray = arg.sequencia.split(","); var n0 := int(sq[0]); var ps := int(sq[1]); var k := (q - n0) / ps
 		if q >= n0 and (q - n0) % ps == 0 and k < int(sq[2]):
-			await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); var e := im.get_width() / ctl.tela.x; var c := (Vector2(jogo.r.x, jogo.r.y - 40) - jogo.cam.round()) * e; im.get_region(Rect2i(int(c.x) - 90, int(c.y) - 90, 180, 180)).save_png("%s_%02d.png" % [arg.saida, k])
+			await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); var e := im.get_width() / ctl.tela.x; var c := (Vector2(jogo.r.x, jogo.r.y - 40) - jogo.cam.round()) * e; im.get_region(Rect2i(int(c.x) - 130, int(c.y) - 130, 260, 260)).save_png("%s_%02d.png" % [arg.saida, k])
 		if k >= int(sq[2]): get_tree().quit()
 	if arg.has("foto") and q == int(arg.get("n", "60")): await foto(arg.foto); get_tree().quit()
 func foto(n: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(n)
@@ -136,3 +137,30 @@ func _fisica() -> void:
 			print("%s segurando %d: altura %.2f blocos, tempo no ar %.2f s, distancia %.1f blocos, velocidade %.0f" % [v[0], seg, (912 - topo) / 48, n / 60.0, (g.r.x - x0) / 48, g.r.vx])
 			g.free()
 	get_tree().quit()
+
+func _campo() -> Jogo:
+	var g := Jogo.new(); g.mudo = true; g.monta("teste"); g.fila.clear(); g.f.plats.clear(); g.f.moedas.clear(); g.f.bandeiras.clear(); g.f.peds.clear(); g.f.joias.clear()
+	for y in g.f.alt: for x in g.f.larg: g.f.poe(x, y, 1 if y >= 19 else 0)
+	g.r.x = 1400; g.r.y = 19 * 48; return g
+## cada inimigo precisa ferir ao encostar e reagir certo ao pisão, ao fogo e à capa
+func _danos() -> void:
+	set_physics_process(false); var N := {"d": 0, "p": false, "c": false, "b": false, "u": false}; var ruins := 0
+	for fam in Inimigo.TAB:
+		var res := []
+		for caso in ["parado", "andando", "pisao", "fogo"]:
+			var g := _campo(); var voa: bool = fam in Inimigo.VOA; var e := Inimigo.novo(fam, 1400 + (150 if caso != "pisao" else 0), 19 * 48 - (24 if voa else 0) - (150 if fam == "aranha" else 0)); g.inim.append(e); var c := N.duplicate(); var ok := false; var n := 0
+			if caso == "fogo": g.r.poder = "cabeludo"
+			if caso == "pisao": g.r.y = 19 * 48 - (330 if fam == "aranha" else 190); g.r.chao = false
+			while n < (900 if caso != "pisao" else 40):
+				n += 1
+				if caso == "andando": c.d = 1 if e.x > g.r.x else -1
+				if caso == "fogo": g.r.inv = 9; g.r.dir = 1 if e.x > g.r.x else -1; c.c = n % 20 < 3
+				g.ctl = c; g.passo()
+				if caso == "pisao": g.r.x = e.x; ok = ok or e.morre > 0 or e.hp < Inimigo.TAB[fam][2] or (fam == "esqueleto" and e.est == 1)
+				elif caso == "fogo": ok = ok or e.morre > 0 or e.hp < Inimigo.TAB[fam][2]
+				else: ok = g.danos > 0 or (fam == "corvo" and e.est == 2)
+				if ok: break
+			res.append("%s=%s" % [caso, "sim(%.1fs)" % (n / 60.0) if ok else "NAO"]); g.free()
+			var devia: bool = true if caso in ["andando"] else (Inimigo.TAB[fam][3] if caso == "pisao" else Inimigo.TAB[fam][4]); if caso != "parado" and ok != devia and not (caso == "pisao" and fam in ["toupeira"]): ruins += 1; res.append("<<<")
+		print("DANO %s: %s" % [fam, " ".join(res)])
+	print("DANO ruins=%d" % ruins); get_tree().quit()

@@ -208,7 +208,12 @@ func _move_y(f: Fase) -> void:
 				return
 	else:
 		na_rampa = false; plat = null; var cy := floori((y - h) / 48); var lb := minf(12, w * .5 - 2); var e := _du(f, floori((x - lb) / 48), cy); var m := _du(f, floori(x / 48), cy); var g := _du(f, floori((x + lb) / 48), cy)
-		if m or (e and g): y = (cy + 1) * 48 + h; vy = 0; _ev(["cabeca", floori(x / 48), cy]); if voo == Voo.SUBINDO: voo = Voo.PLANANDO
+		if m or (e and g):
+			y = (cy + 1) * 48 + h
+			vy = 0
+			_ev(["cabeca", floori(x / 48), cy])
+			if voo == Voo.SUBINDO:
+				voo = Voo.PLANANDO
 		elif e: x += 3
 		elif g: x -= 3
 

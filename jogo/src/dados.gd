@@ -22,7 +22,7 @@ func textura(n: String) -> Texture2D:
 func sp(ci: CanvasItem, nome: String, i: int, x: float, y: float, dir := 1, esc := 1.0, cor := Color.WHITE, rot := 0.0, sy := 1.0) -> void:
 	if not meta.has(nome) or folha.is_empty(): return
 	var m: Dictionary = meta[nome]; var q: Array = m.q[i % m.q.size()]
-	ci.draw_set_transform(Vector2(x, y), rot, Vector2(.5 * esc * dir, .5 * esc * sy)); ci.draw_texture_rect_region(folha[m.folha], Rect2(-q[4], -q[5], q[2], q[3]), Rect2(q[0], q[1], q[2], q[3]), cor); ci.draw_set_transform(Vector2.ZERO)
+	ci.draw_set_transform(Vector2(x, y), rot, Vector2(float(m.k) * esc * dir, float(m.k) * esc * sy)); ci.draw_texture_rect_region(folha[m.folha], Rect2(-q[4], -q[5], q[2], q[3]), Rect2(q[0], q[1], q[2], q[3]), cor); ci.draw_set_transform(Vector2.ZERO)
 ## desenha centrado numa caixa
 func ic(ci: CanvasItem, nome: String, c: Vector2, alt: float, cor := Color.WHITE, i := 0) -> void:
 	var m: Dictionary = meta[nome]; var q: Array = m.q[i]; var k := alt / float(q[3]); var s := Vector2(q[2], q[3]) * k; ci.draw_texture_rect_region(folha[m.folha], Rect2(c - s * .5, s), Rect2(q[0], q[1], q[2], q[3]), cor)

@@ -37,14 +37,27 @@ for k in ('anda','ataca','morto'):
     q=[hue(f,-68,1.15,.95) for f in D['dragao_'+k]]; G['chefes']['tempestade_'+k]=[asas(f,i/4) for f in q for i in (range(4) if k=='anda' else range(1))] if k!='morto' else q
 for n,(f,k,w,h) in ITENS.items(): G['itens'][n]=[quadro(f,i/k,False,w,h) for i in range(k)]
 G['itens'].update(heroi.EF)
-meta={}
+F,TS=cenario.terrenos()
+from extrair import REC
+AT3=cv2.imread('atlas3x.png')
+def alta(f):
+    """versão 3x do mesmo recorte do atlas original"""
+    if id(f) not in REC: return f,.5
+    X0,Y0,X1,Y1,a=REC[id(f)]; g=AT3[int(Y0*1.5):int(Y1*1.5),int(X0*1.5):int(X1*1.5)]; b=cv2.resize(a,(g.shape[1],g.shape[0]),interpolation=cv2.INTER_CUBIC).astype(np.float32)/255; b=np.clip((b-.56)*2.2+.5,0,1); return np.dstack([g,(b*255).astype(np.uint8)]),1/3
+import blocos
+for n_ in F: G['itens']['bloco_'+n_]=blocos.faz(F[n_],TS[n_])
+meta={}; KT={}
 for g,S in G.items():
     fr=[]
     for n,v in S.items():
         os.makedirs(f'{SP}{g}',exist_ok=True)
         for i,f in enumerate(v):
-            f,pv=f if isinstance(f,tuple) else (f,piv(f)); a=np.where(f[...,3]>8); y0,y1,x0,x1=a[0].min(),a[0].max()+1,a[1].min(),a[1].max()+1; f=f[y0:y1,x0:x1]; cv2.imwrite(f'{SP}{g}/{n}_{i+1}.png',f); fr.append((n,i,f,[round(float(pv[0]-x0),1),int(pv[1]-y0)]))
-    fr.sort(key=lambda t:-t[2].shape[0]); L=2048; x=y=h=0; pos=[]
+            kt=.5
+            if isinstance(f,tuple): f,pv=f; kt=1/3
+            elif n in heroi.EF or n in props.P: pv=piv(f); kt=1/3
+            else: f,kt=alta(f); pv=piv(f)
+            KT[n]=kt; a=np.where(f[...,3]>8); y0,y1,x0,x1=a[0].min(),a[0].max()+1,a[1].min(),a[1].max()+1; f=f[y0:y1,x0:x1]; cv2.imwrite(f'{SP}{g}/{n}_{i+1}.png',f); fr.append((n,i,f,[round(float(pv[0]-x0),1),int(pv[1]-y0)]))
+    fr.sort(key=lambda t:-t[2].shape[0]); L=4096; x=y=h=0; pos=[]
     for n,i,f,p in fr:
         hh,ww=f.shape[:2]
         if x+ww+4>L: x=0;y+=h+4;h=0
@@ -54,10 +67,11 @@ for g,S in G.items():
     # estende a cor sob o transparente (evita franja ao filtrar)
     m=(at[...,3]<8).astype(np.uint8); b=cv2.blur(at[...,:3],(5,5)); at[...,:3]=np.where(m[...,None]==1,np.minimum(b,60),at[...,:3])
     cv2.imwrite(f'{A}{g}.png',at); print(g,len(fr),at.shape)
+for n in meta: meta[n]['k']=round(KT[n],4)
 for n in meta: meta[n]['q']=[meta[n]['q'][i] for i in sorted(meta[n]['q'])]
 json.dump(meta,open(A+'sprites.json','w'),separators=(',',':'))
-F,S=cenario.terrenos(); NT=list(F); cor={}
-for n in NT: cv2.imwrite(f'{A}solo_{n}.png',F[n]); cv2.imwrite(f'{A}topo_{n}.png',S[n])
+NT=list(F); cor={}
+for n in NT: cv2.imwrite(f'{A}solo_{n}.png',F[n]); cv2.imwrite(f'{A}topo_{n}.png',TS[n])
 for n in ['colinas','floresta','deserto','gelo','sombra','lava','ceu','cristal','pedra','metal','final']:
     c,l,p=cenario.fundo(n); cor[n]=c; cv2.imwrite(f'{A}longe_{n}.png',l); 
     if n in('colinas','floresta'): # suaviza: o fundo não disputa com o primeiro plano
@@ -69,6 +83,6 @@ if 1:
     for n in cor:
         a,b=cor[n]; a=np.array([int(a[i:i+2],16) for i in (4,2,0)]);b=np.array([int(b[i:i+2],16) for i in (4,2,0)]); v=(a+(b-a)*np.linspace(0,1,512)[:,None,None]*np.ones((512,1024,1))).astype(np.float32)
         for q in ('longe','perto'): t=cv2.imread(f'{A}{q}_{n}.png',-1); al=t[...,3:]/255.; v=v*(1-al)+t[...,:3]*al
-        s=F[n]; g=np.tile(s,(1,4,1))[:120,:1024]; v[392:]=g; t=np.tile(S[n],(1,11,1))[:, :1024]; al=t[...,3:]/255.; v[380:438]=v[380:438]*(1-al)+t[...,:3]*al
+        s=F[n]; g=np.tile(s,(1,4,1))[:120,:1024]; v[392:]=g; t=np.tile(TS[n],(1,11,1))[:, :1024]; al=t[...,3:]/255.; v[380:438]=v[380:438]*(1-al)+t[...,:3]*al
         V.append(cv2.resize(v.astype(np.uint8),(512,256),interpolation=cv2.INTER_AREA))
     V.append(V[0]*0); cv2.imwrite('v4.png',np.vstack([np.hstack(V[i:i+3]) for i in range(0,12,3)]))

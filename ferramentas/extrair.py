@@ -3,13 +3,14 @@ import cv2,numpy as np
 T=cv2.imread('limpo.png',-1)
 j=cv2.morphologyEx((T[...,3]>40).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((5,5))); N,L,S,_=cv2.connectedComponentsWithStats(j)
 R=[(0,94),(94,194),(194,256),(256,318),(318,381),(381,442),(442,560),(560,630),(630,695),(695,765),(765,840),(840,940),(940,1024)]
+REC={}; VIVO=[]
 def pega(lin,x0,x1,so_maior=False):
     """junta todos os pedaços cujo centro cai na faixa (coordenadas do atlas 1x)"""
     a,b=R[lin]; ids=[i for i in range(1,N) if a<=S[i,1]/2+S[i,3]/4<b and x0<=S[i,0]/2+S[i,2]/4<=x1]
     if so_maior: ids=[max(ids,key=lambda i:S[i,4])]
     X0=min(S[i,0] for i in ids); Y0=min(S[i,1] for i in ids); X1=max(S[i,0]+S[i,2] for i in ids); Y1=max(S[i,1]+S[i,3] for i in ids)
     c=T[Y0:Y1,X0:X1].copy(); m=cv2.dilate(np.isin(L[Y0:Y1,X0:X1],ids).astype(np.uint8),np.ones((3,3))); c[...,3]*=m
-    return c
+    REC[id(c)]=(X0,Y0,X1,Y1,c[...,3]); VIVO.append(c); return c
 def faixa(lin,xs,**k): return [pega(lin,(a+b)/2-3,(a+b)/2+3,**k) for a,b in xs]
 def P(s): return [tuple(map(int,x.split('-'))) for x in s.split()]
 def hue(c,d,sat=1,val=1,so=None):

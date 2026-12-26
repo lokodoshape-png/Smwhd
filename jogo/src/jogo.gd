@@ -20,7 +20,7 @@ func guarda() -> void:
 	Dados.jog.onde = f.id; Dados.jog.poder = r.poder if r.poder != "gigante" else r.antes; Dados.jog.coracoes = clampi(cor, 1, 3); Dados.jog.marco = {"fase": f.id, "i": marco, "pego": pego, "chave": com_chave} if marco >= 0 else {}
 	if Dados.salva(): salvou = 100
 func _ready() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	var cl := CanvasLayer.new(); add_child(cl); hud = Node2D.new(); cl.add_child(hud); hud.draw.connect(_hud)
 	if not Dados.teste: Som.musica("chefe" if false else {"caverna": "caverna", "casa": "casa", "forte": "castelo", "castelo": "castelo", "bonus": "bonus", "ar": "ceu"}.get(f.info.tipo, tema if tema != "floresta" else "colinas"))
 func _physics_process(_d: float) -> void:
@@ -224,7 +224,8 @@ func _inimigos() -> void:
 				if e.pisa and e.leva(self, "pisao"): combo += 1; faisca(e.x, e.y - e.h, Color(1, 1, .7), 6); if combo == 8: Dados.jog.vidas += 1; som("vida")
 				if e.pisa: r.vy = -900 if ctl.p else -520; r.voo = 0; r.y = minf(r.y, e.y - e.h); r.coiote = 0; r.pulos = 0
 			elif e.fere and e.inv == 0:
-				if e.fam == "corvo": if e.est == 1: e._est(2); Dados.jog.moedas = maxi(0, Dados.jog.moedas - 10); som("perde"); diz("O corvo roubou 10 moedas!")
+				if e.fam == "corvo":
+					if e.est == 1: e._est(2); Dados.jog.moedas = maxi(0, Dados.jog.moedas - 10); som("perde"); diz("O corvo roubou 10 moedas!")
 				else: machuca(e.fam)
 func _tiros() -> void:
 	for i in range(tiros.size() - 1, -1, -1):
@@ -250,8 +251,13 @@ func _tiros() -> void:
 			if fim: faisca(t.x, t.y, Color(1, .6, .2), 6)
 		else:
 			var hh := 34 if t.k == "onda" else 22
-			if t.k == "onda": if f.chao(t.x, t.y - 10, 2) == INF or f.duro_em(t.x, t.y - 20): fim = true
-			elif t.k in ["bomba"]: if f.duro_em(t.x, t.y): explode(t.x, t.y, 52); fim = true
+			if t.k == "onda":
+				if f.chao(t.x, t.y - 10, 2) == INF or f.duro_em(t.x, t.y - 20):
+					fim = true
+			elif t.k in ["bomba"]:
+				if f.duro_em(t.x, t.y):
+					explode(t.x, t.y, 52)
+					fim = true
 			elif t.g > 0 and t.t > 12 and f.duro_em(t.x, t.y): fim = true
 			elif t.t > 6 and f.duro_em(t.x, t.y) and t.k != "lamina": fim = true
 			if estado == "joga" and absf(t.x - r.x) < 24 and t.y > r.y - r.h - 2 and t.y - hh < r.y - 4:
@@ -314,8 +320,7 @@ func _draw() -> void:
 	for L in [["longe_", .16], ["perto_", .42]]:
 		var tx := Dados.textura(L[0] + tema); var e := tela.y / 512.0 * 1.06; var lw := 1024 * e; var py: float = o.y + tela.y - 512 * e + (f.alt * 48 - tela.y - o.y) * L[1] * .32
 		if py < o.y + tela.y and L[0] == "perto_": draw_rect(Rect2(o.x, py + 512 * e - 2, tela.x, 400), Color(ce[1]).darkened(.55))
-		var x := o.x - fposmod(o.x * L[1], lw)
-		while x < o.x + tela.x: draw_texture_rect(tx, Rect2(x, py, lw + 1, 512 * e), false); x += lw
+		draw_texture_rect_region(tx, Rect2(o.x, py, tela.x, 512 * e), Rect2(fposmod(o.x * L[1], lw) / e, 0, tela.x / e, 512))
 	_terreno(o)
 	for i in f.bandeiras.size(): var b: Vector2 = f.bandeiras[i]; Dados.sp(self, "bandeira", 0, b.x, b.y, 1, 1, Color.WHITE if i <= marco else Color(.55, .6, .75), sin(q * .05) * .03 if i <= marco else 0.0)
 	if f.segredo.x < 1e8: Dados.sp(self, "portal", 0, f.segredo.x, f.segredo.y, 1, .95, Color.WHITE if com_chave else Color(.55, .5, .65))
@@ -384,10 +389,11 @@ func _terreno(o: Vector2) -> void:
 		var p: Vector2 = b[3]; var kk: int = b[2] * f.larg + b[1]; var sob := 0.0
 		if batidas.has(kk): sob = -sin(batidas[kk] / 10.0 * PI) * 12; batidas[kk] -= 1; if batidas[kk] <= 0: batidas.erase(kk)
 		match b[0]:
-			Fase.TIJOLO: Dados.ic(self, "tijolo", p + Vector2(24, 24 + sob), 50)
-			Fase.CAIXA, Fase.CAIXA_P: Dados.ic(self, "caixa", p + Vector2(24, 23 + sob), 51, Color.WHITE if b[0] == Fase.CAIXA else Color(1, 1, 1).lerp(Color(1, .75, 1), sin(q * .1) * .5 + .5))
-			Fase.USADA: Dados.ic(self, "usada", p + Vector2(24, 24 + sob), 50)
-			Fase.PEDRA: Dados.ic(self, "pedra_bloco", p + Vector2(24, 23), 51)
+			Fase.TIJOLO: _bloco(3, p, sob)
+			Fase.CAIXA: _bloco(0, p, sob)
+			Fase.CAIXA_P: _bloco(1, p, sob); draw_rect(Rect2(p + Vector2(8, 8 + sob), Vector2(32, 32)), Color(1, .95, .6, .16 + .14 * sin(q * .12)))
+			Fase.USADA: _bloco(2, p, sob)
+			Fase.PEDRA: _bloco(4, p, sob)
 			Fase.PLAT: draw_texture_rect_region(to, Rect2(p - Vector2(0, 2), Vector2(48.3, 22)), Rect2(0, 0, 96, 44)); draw_rect(Rect2(p + Vector2(0, 19), Vector2(48, 3)), esc); if f.em(b[1] - 1, b[2]) != Fase.PLAT: draw_rect(Rect2(p, Vector2(3, 20)), esc)
 			Fase.ESPINHO: var n := "gelo" if tema == "ceu" else "colinas"; var m: Dictionary = Dados.meta[n + "_espinho"]; var qq: Array = m.q[0]; draw_texture_rect_region(Dados.folha.cenario, Rect2(p + Vector2(0, 14), Vector2(48, 36)), Rect2(qq[0], qq[1], qq[2], qq[3]))
 			Fase.ESCADA: var tt := tema + "_escada"; if not Dados.meta.has(tt): tt = "pedra_escada" if tema in ["metal", "final"] else "gelo_escada"
@@ -411,6 +417,8 @@ func _terreno(o: Vector2) -> void:
 	for k in f.moedas:
 		var x: int = k % f.larg; var y: int = k / f.larg
 		if x >= x0 and x <= x1 and y >= y0 and y <= y1: var s := absf(cos(q * .07 + x * .4)) * .75 + .25; var m: Array = Dados.meta.moeda.q[0]; draw_texture_rect_region(Dados.folha.itens, Rect2(x * 48 + 24 - 14 * s, y * 48 + 10, 28 * s, 28), Rect2(m[0], m[1], m[2], m[3]))
+func _bloco(i: int, p: Vector2, sob: float) -> void:
+	var m: Array = Dados.meta["bloco_" + tema].q[i]; draw_texture_rect_region(Dados.folha.itens, Rect2(p.x - .5, p.y + sob - .5, 49, 49), Rect2(m[0], m[1], m[2], m[3]))
 func _enfeite(dec: String, z: int, p: Vector2) -> void:
 	if tema in ["colinas", "floresta"] and z % 7 > 1:
 		var dn: String = ["flor1", "flor2", "cerca", "flor1", "arvore1", "arvore2"][z % 6]; Dados.sp(self, dn, 0, p.x + 24, p.y + 51, 1 if z % 2 else -1, 1.7 if dn.begins_with("arvore") else 1.0)

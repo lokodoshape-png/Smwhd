@@ -56,7 +56,13 @@ func passo(j) -> void:
 			if et > 90: alfa = 1; fere = true; _prox()
 		"voo":
 			if et < 40: vy = move_toward(vy, -300, 40); y = maxf(y + vy / 60, y0 - 230); dir = fr
-			elif et < 80: x += dir * 40 / 60.0; ataca = 2; if et == 79: var a: float = atan2(r.y - y, dx); vx = cos(a) * 460 * p; vy = maxf(150, sin(a) * 460 * p)
+			elif et < 80:
+				x += dir * 40 / 60.0
+				ataca = 2
+				if et == 79:
+					var a: float = atan2(r.y - y, dx)
+					vx = cos(a) * 460 * p
+					vy = maxf(150, sin(a) * 460 * p)
 			else:
 				ataca = 2; x += vx / 60; y += vy / 60; if y >= y0: y = y0; golpe = "tonto"; et = 0; vx = 0; vy = 0; j.som("impacto"); j.treme = 8
 	x = clampf(x, j.arena.x + w * .5, j.arena.y - w * .5)
