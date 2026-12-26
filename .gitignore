@@ -1,0 +1,11 @@
+build/
+.gradle/
+.cxx/
+local.properties
+*.keystore
+*.sfc
+*.smc
+*.srm
+*.state
+*.apk
+*.exe
