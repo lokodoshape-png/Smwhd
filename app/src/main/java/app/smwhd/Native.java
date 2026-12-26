@@ -18,6 +18,8 @@ final class Native {
     static native boolean importSram(String path);
     /** Vazio se deu certo; senao, a explicacao para mostrar. */
     static native String bps(String source, String patch, String out);
+    static native String kitExtract(String rom, String dir);
+    static native String kitBuild(String rom, String dir, String bps, String out);
     static native void reset();
     static native String stats();
     static native void glInit();

@@ -1,5 +1,6 @@
 // SMWHD para Windows: menu, biblioteca de jogos e tela de jogo (SDL2 + Dear ImGui).
 #include "bps.h"
+#include "kit.h"
 #include "emu.h"
 #include "imgui.h"
 #include "imgui_internal.h"
@@ -20,17 +21,18 @@
 #ifdef _WIN32
 #include <windows.h>
 #include <commdlg.h>
+#include <shellapi.h>
 #endif
 namespace fs = std::filesystem;
-extern const unsigned char font_medium[], font_bold[], logo_rgba[];
-extern const unsigned font_medium_size, font_bold_size;
+extern const unsigned char font_medium[], font_bold[], logo_rgba[], tuim_rom[];
+extern const unsigned font_medium_size, font_bold_size, tuim_rom_size;
 
 static const ImVec4 INK(.086f, .188f, .310f, 1), SOFT(.35f, .45f, .57f, 1), BLUE(.043f, .42f, .796f, 1), AQUA(.05f, .60f, .55f, 1), CORAL(.85f, .30f, .15f, 1), MIST(.90f, .95f, .99f, 1), WHITE(1, 1, 1, 1);
-enum Tela { HOME, GAMES, SETTINGS, HELP, ABOUT, PLAY, PAUSE };
+enum Tela { HOME, GAMES, SETTINGS, HELP, ABOUT, KIT, PLAY, PAUSE };
 static const char* BTN[12] = {"B", "Y", "Select", "Start", "Cima", "Baixo", "Esquerda", "Direita", "A", "X", "L", "R"};
 
 struct Config {
-    int scale = 4, clean = 1, compare = 0, aspect = 0, full = 0, volume = 80;
+    int demo = 0, scale = 4, clean = 1, compare = 0, aspect = 0, full = 0, volume = 80;
     int keys[12] = {SDL_SCANCODE_Z, SDL_SCANCODE_A, SDL_SCANCODE_RSHIFT, SDL_SCANCODE_RETURN, SDL_SCANCODE_UP, SDL_SCANCODE_DOWN,
                     SDL_SCANCODE_LEFT, SDL_SCANCODE_RIGHT, SDL_SCANCODE_X, SDL_SCANCODE_S, SDL_SCANCODE_Q, SDL_SCANCODE_W};
     std::string last;
@@ -55,14 +57,14 @@ static void ask(const std::string& s, std::function<void()> f) { confirmText = s
 
 static void saveCfg() {
     std::ofstream o(base / "config.ini");
-    o << "scale " << cfg.scale << "\nclean " << cfg.clean << "\ncompare " << cfg.compare << "\naspect " << cfg.aspect << "\nfull " << cfg.full << "\nvolume " << cfg.volume << "\nkeys";
+    o << "demo " << cfg.demo << "\nscale " << cfg.scale << "\nclean " << cfg.clean << "\ncompare " << cfg.compare << "\naspect " << cfg.aspect << "\nfull " << cfg.full << "\nvolume " << cfg.volume << "\nkeys";
     for (int k : cfg.keys) o << ' ' << k;
     o << "\nlast " << cfg.last << "\n";
 }
 static void loadCfg() {
     std::ifstream i(base / "config.ini"); std::string k;
     while (i >> k) {
-        if (k == "scale") i >> cfg.scale; else if (k == "clean") i >> cfg.clean; else if (k == "compare") i >> cfg.compare;
+        if (k == "demo") i >> cfg.demo; else if (k == "scale") i >> cfg.scale; else if (k == "clean") i >> cfg.clean; else if (k == "compare") i >> cfg.compare;
         else if (k == "aspect") i >> cfg.aspect; else if (k == "full") i >> cfg.full; else if (k == "volume") i >> cfg.volume;
         else if (k == "keys") { for (int& x : cfg.keys) { i >> x; if (x <= 0 || x >= SDL_NUM_SCANCODES) x = SDL_SCANCODE_UNKNOWN; } }
         else if (k == "last") { i.ignore(1); std::getline(i, cfg.last); }
@@ -125,6 +127,24 @@ static void patchGame(const std::string& id, const std::string& p) {
     std::string name = id + " - " + u8(up(p).stem()), err = bpsApplyFile(romPath(id), p, romPath(name));
     if (err.empty()) { refresh(); say("Patch aplicado. O jogo modificado está na lista como:\n\n" + name + "\n\nO original continua lá."); } else say(err);
 }
+static void openFolder(const std::string& p) {
+#ifdef _WIN32
+    ShellExecuteW(nullptr, L"open", up(p).wstring().c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+#else
+    (void)p;
+#endif
+}
+static std::string kitGame, kitFolder;                      // jogo escolhido e a pasta dos PNGs dele
+static std::string safeOut(const std::string& id) { std::error_code e; fs::create_directories(base / "patches", e); return u8(base / "patches" / up(id + " - minha edição.bps")); }
+static void doExtract() {
+    std::string er = kitExtract(romPath(kitGame), kitFolder);
+    if (er.empty()) { openFolder(kitFolder); say("Gráficos extraídos para a pasta que acabou de abrir.\n\nEdite os PNGs mantendo o tamanho e o modo indexado, e depois clique em \"Gerar patch e jogo\"."); } else say(er);
+}
+static void doBuild() {
+    std::string rep, name = kitGame + " - minha edição", out = safeOut(kitGame), er = kitBuild(romPath(kitGame), kitFolder, out, romPath(name), rep);
+    if (!er.empty()) { say(er); return; }
+    refresh(); say("Pronto!" + (rep.empty() ? std::string() : "\n\nAlterados: " + rep) + "\n\nO jogo editado está em \"Meus jogos\" como \"" + name + "\", e o patch .bps foi salvo na pasta de patches.");
+}
 static void onAudio(const int16_t* d, size_t n) {
     if (!dev || fast || SDL_GetQueuedAudioSize(dev) > 32040 * 4 / 7) return;   // no maximo ~140 ms na fila
     static std::vector<int16_t> b; b.assign(d, d + n * 2);
@@ -186,7 +206,7 @@ static bool card(const char* id, float w, float h, const char* title) {
     return back || (title && !ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopup) && remap < 0 && (ImGui::IsKeyPressed(ImGuiKey_Escape, false) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)));
 }
 static void home() {
-    card("inicio", 420, 604, nullptr);
+    card("inicio", 420, 664, nullptr);
     float w = ImGui::GetContentRegionAvail().x; ImVec2 b{w, 50 * S};
     ImGui::SetCursorPosX((ImGui::GetWindowWidth() - 120 * S) / 2); ImGui::Image((ImTextureID)(intptr_t)texLogo, {120 * S, 120 * S});
     ImGui::PushFont(fBig); float tw = ImGui::CalcTextSize("SMWHD").x; ImGui::SetCursorPosX((ImGui::GetWindowWidth() - tw) / 2); text("SMWHD", INK, false); ImGui::PopFont();
@@ -195,6 +215,7 @@ static void home() {
     if (!cfg.last.empty() && exists(romPath(cfg.last))) { if (button("Continuar", CORAL, b)) play(cfg.last, true); ImGui::SetItemDefaultFocus(); }
     else { if (button("Adicionar jogo", CORAL, b)) pickGame(); ImGui::SetItemDefaultFocus(); }
     if (button("Meus jogos", BLUE, b)) { refresh(); screen = GAMES; }
+    if (button("Criar patch", BLUE, b)) { refresh(); screen = KIT; }
     if (button("Configurações", BLUE, b)) { backTo = HOME; screen = SETTINGS; }
     if (button("Como jogar", MIST, b, true)) { backTo = HOME; screen = HELP; }
     if (button("Sobre", MIST, b, true)) screen = ABOUT;
@@ -219,6 +240,28 @@ static void gamesScreen() {
         std::error_code e; fs::remove(up(romPath(delId)), e);
         for (auto x : {".srm", ".auto.state", ".1.state", ".2.state", ".3.state"}) fs::remove(up(savePath(delId, x)), e);
         refresh(); });
+    ImGui::EndChild(); ImGui::End();
+}
+static void kitScreen() {
+    if (card("kit", 760, 640, "Criar patch")) screen = HOME;
+    if (std::find(games.begin(), games.end(), kitGame) == games.end()) kitGame = games.empty() ? "" : games[0];
+    const float W = ImGui::GetContentRegionAvail().x;
+    if (games.empty()) { text("Adicione um jogo primeiro.", SOFT); if (button("Adicionar jogo", CORAL, {W, 48 * S})) pickGame(); ImGui::EndChild(); ImGui::End(); return; }
+    kitFolder = u8(base / "edicao" / up(kitGame));
+    heading("1. Escolha o jogo"); ImGui::SetNextItemWidth(W);
+    if (ImGui::BeginCombo("##jogo", kitGame.c_str())) { for (auto& g : games) if (ImGui::Selectable(g.c_str(), g == kitGame)) kitGame = g; ImGui::EndCombo(); }
+    const bool has = exists(kitFolder + "/GFX00.png"); const float h = (W - 8 * S) / 2;
+    heading("2. Extraia e edite os gráficos"); text("Cada arquivo vira um PNG. Edite no programa que preferir, sem mudar o tamanho nem o modo indexado.", SOFT);
+    if (button(has ? "Extrair de novo" : "Extrair gráficos", BLUE, {h, 46 * S})) { if (has) ask("Extrair de novo?\n\nIsso apaga as edições que estão na pasta deste jogo.", doExtract); else doExtract(); }
+    ImGui::SameLine(0, 8 * S); ImGui::BeginDisabled(!has); if (button("Abrir pasta", MIST, {h, 46 * S}, true)) openFolder(kitFolder); ImGui::EndDisabled();
+    heading("3. Gere o resultado"); text("O programa remonta tudo, cria o patch .bps e já coloca o jogo editado na sua lista. O original não muda.", SOFT);
+    ImGui::BeginDisabled(!has); if (button("Gerar patch e jogo", CORAL, {W, 50 * S})) doBuild(); ImGui::EndDisabled();
+    if (button("Abrir pasta de patches", MIST, {W, 44 * S}, true)) { safeOut(kitGame); openFolder(u8(base / "patches")); }
+    heading("Já tem um jogo modificado?"); text("Escolha o arquivo modificado e o programa cria o .bps com as diferenças para o jogo selecionado acima.", SOFT);
+    if (button("Criar patch comparando", MIST, {W, 44 * S}, true)) {
+        auto m = dialog(false, L"Jogo modificado\0*.sfc;*.smc\0", L"");
+        if (!m.empty()) { std::string out = u8(up(safeOut(kitGame)).parent_path() / up(u8(up(m).stem()) + ".bps")), er = kitCreateBps(romPath(kitGame), m, out); if (er.empty()) { openFolder(u8(base / "patches")); say("Patch criado na pasta de patches."); } else say(er); }
+    }
     ImGui::EndChild(); ImGui::End();
 }
 static void settings() {
@@ -254,10 +297,10 @@ static void help() {
 }
 static void about() {
     if (card("sobre", 680, 480, "Sobre")) screen = HOME;
-    text("SMWHD 1.0", INK);
+    text("SMWHD 1.1", INK);
     text("Roda jogos de SNES e amplia a imagem em tempo real, com cenário e personagens tratados separadamente. O jogo não é modificado.", SOFT);
     heading("Nenhum jogo incluído"); text("Use o arquivo do jogo que você possui.", SOFT);
-    heading("Créditos"); text("Baseado no Snes9x (uso não comercial). Ampliação xBRZ, de Zenju (GPLv3). Dear ImGui, SDL2, miniz e fonte Poppins. Este app não é ligado à Nintendo.", SOFT);
+    heading("Créditos"); text("Baseado no Snes9x (uso não comercial). Ampliação xBRZ, de Zenju (GPLv3). Dear ImGui, SDL2, miniz, LodePNG e fonte Poppins. Este app não é ligado à Nintendo.", SOFT);
     ImGui::EndChild(); ImGui::End();
 }
 static void pauseMenu() {
@@ -346,7 +389,7 @@ static void style() {
     ImGuiStyle s; s.WindowRounding = 22; s.FrameRounding = 12; s.PopupRounding = 18; s.GrabRounding = 10; s.ScrollbarRounding = 8; s.WindowBorderSize = s.PopupBorderSize = 0;
     s.WindowPadding = {24, 22}; s.FramePadding = {12, 9}; s.ItemSpacing = {8, 9}; s.GrabMinSize = 22; s.ScrollbarSize = 12;
     s.Colors[ImGuiCol_WindowBg] = s.Colors[ImGuiCol_PopupBg] = ImVec4(1, 1, 1, .98f); s.Colors[ImGuiCol_FrameBg] = s.Colors[ImGuiCol_FrameBgHovered] = s.Colors[ImGuiCol_FrameBgActive] = MIST;
-    s.Colors[ImGuiCol_SliderGrab] = s.Colors[ImGuiCol_SliderGrabActive] = BLUE; s.Colors[ImGuiCol_Text] = INK; s.Colors[ImGuiCol_Separator] = MIST; s.Colors[ImGuiCol_NavHighlight] = CORAL;
+    s.Colors[ImGuiCol_Button] = s.Colors[ImGuiCol_ButtonHovered] = s.Colors[ImGuiCol_ButtonActive] = BLUE; s.Colors[ImGuiCol_Header] = s.Colors[ImGuiCol_HeaderHovered] = s.Colors[ImGuiCol_HeaderActive] = ImVec4(.80f, .89f, .98f, 1); s.Colors[ImGuiCol_SliderGrab] = s.Colors[ImGuiCol_SliderGrabActive] = BLUE; s.Colors[ImGuiCol_Text] = INK; s.Colors[ImGuiCol_Separator] = MIST; s.Colors[ImGuiCol_NavHighlight] = CORAL;
     s.Colors[ImGuiCol_ScrollbarBg] = ImVec4(0, 0, 0, 0); s.Colors[ImGuiCol_ScrollbarGrab] = ImVec4(.75f, .84f, .92f, 1); s.Colors[ImGuiCol_ModalWindowDimBg] = ImVec4(.086f, .188f, .31f, .5f);
     s.ScaleAllSizes(S); ImGui::GetStyle() = s; ImGui::GetIO().FontGlobalScale = S / 2;
 }
@@ -359,7 +402,9 @@ int main(int argc, char** argv) {
 #endif
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) { SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "SMWHD", SDL_GetError(), nullptr); return 1; }
     char* p = SDL_GetPrefPath("", "SMWHD"); base = up(p ? p : "."); SDL_free(p); std::error_code e; fs::create_directories(base / "jogos", e); fs::create_directories(base / "saves", e);
-    loadCfg(); refresh();
+    loadCfg();
+    if (!cfg.demo) { std::ofstream o(up(romPath("Tuim - demonstração")), std::ios::binary); o.write((const char*)tuim_rom, tuim_rom_size); cfg.demo = 1; o.close(); saveCfg(); }
+    refresh();
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
     SDL_Rect ub{0, 0, 1280, 720}; SDL_GetDisplayUsableBounds(0, &ub); int wh = std::min(1080, ub.h * 4 / 5), ww = std::min(ub.w * 9 / 10, wh * 16 / 10);
     win = SDL_CreateWindow("SMWHD", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, ww, wh, SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI | (cfg.full ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
@@ -373,7 +418,7 @@ int main(int argc, char** argv) {
     ImGui_ImplSDL2_InitForSDLRenderer(win, ren); ImGui_ImplSDLRenderer2_Init(ren);
     if (!rom.empty()) { addGame(rom); std::string id = u8(up(rom).stem()); if (exists(romPath(id))) play(id, false); }
     if (!bpsTest.empty() && gameOpen) { std::string id = current; closeGame(); patchGame(id, bpsTest); }
-    if (scr == "jogos") screen = GAMES; if (scr == "config") screen = SETTINGS; if (scr == "ajuda") screen = HELP;
+    if (scr == "jogos") screen = GAMES; if (scr == "kit") screen = KIT; if (scr == "config") screen = SETTINGS; if (scr == "ajuda") screen = HELP;
     double freq = (double)SDL_GetPerformanceFrequency(), last = SDL_GetPerformanceCounter() / freq, acc = 0; int count = 0, sram = 0; const double t0 = last;
     while (!quit) {
         SDL_Event ev;
@@ -410,7 +455,7 @@ int main(int argc, char** argv) {
         ImVec2 v = io.DisplaySize; auto* bg = ImGui::GetBackgroundDrawList();
         if (!gameOpen) sky(bg, v.x, v.y); else if (screen != PLAY) bg->AddRectFilled({0, 0}, v, IM_COL32(22, 48, 79, 140));
         SDL_ShowCursor(screen != PLAY);
-        switch (screen) { case HOME: home(); break; case GAMES: gamesScreen(); break; case SETTINGS: settings(); break; case HELP: help(); break; case ABOUT: about(); break; case PAUSE: pauseMenu(); break; default: break; }
+        switch (screen) { case HOME: home(); break; case GAMES: gamesScreen(); break; case SETTINGS: settings(); break; case KIT: kitScreen(); break; case HELP: help(); break; case ABOUT: about(); break; case PAUSE: pauseMenu(); break; default: break; }
         popups(); ImGui::Render(); ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), ren);
         static int n = 0;
         if (frames && ++n == frames / 2 && scr == "pausa") pauseGame();

@@ -2,9 +2,10 @@
 #include "emu.h"
 #include <cstring>
 
-static uint32_t crc(const uint8_t* d, size_t n) {
+uint32_t crc32Of(const uint8_t* d, size_t n) {
+    static const std::vector<uint32_t> t = [] { std::vector<uint32_t> v(256); for (uint32_t i = 0; i < 256; i++) { uint32_t c = i; for (int k = 0; k < 8; k++) c = c >> 1 ^ (c & 1 ? 0xEDB88320u : 0); v[i] = c; } return v; }();
     uint32_t c = ~0u;
-    while (n--) { c ^= *d++; for (int k = 0; k < 8; k++) c = c >> 1 ^ (c & 1 ? 0xEDB88320u : 0); }
+    while (n--) c = c >> 8 ^ t[(c ^ *d++) & 255];
     return ~c;
 }
 static uint32_t le(const uint8_t* p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
@@ -13,7 +14,7 @@ std::string bpsApply(std::vector<uint8_t> src, const std::vector<uint8_t>& p, st
     const char* bad = "O arquivo de patch está danificado ou não é um BPS.";
     if (p.size() < 19 || memcmp(p.data(), "BPS1", 4)) return bad;
     const size_t end = p.size() - 12;
-    if (crc(p.data(), p.size() - 4) != le(&p[end + 8])) return bad;
+    if (crc32Of(p.data(), p.size() - 4) != le(&p[end + 8])) return bad;
     size_t i = 4; bool ok = true;
     auto num = [&]() -> uint64_t {
         uint64_t v = 0, sh = 1;
@@ -29,7 +30,7 @@ std::string bpsApply(std::vector<uint8_t> src, const std::vector<uint8_t>& p, st
     if (!ok || ts > (32u << 20) || ts == 0 || meta > end - i) return bad;
     i += (size_t)meta;
     if (src.size() == ss + 512) src.erase(src.begin(), src.begin() + 512);   // cabecalho de copiador (.smc)
-    if (src.size() != ss || crc(src.data(), src.size()) != le(&p[end]))
+    if (src.size() != ss || crc32Of(src.data(), src.size()) != le(&p[end]))
         return "Este patch foi feito para outra versão do jogo. Ele não combina com o arquivo escolhido.";
     std::vector<uint8_t> t; t.reserve((size_t)ts);
     int64_t so = 0, to = 0;
@@ -47,7 +48,7 @@ std::string bpsApply(std::vector<uint8_t> src, const std::vector<uint8_t>& p, st
             }
         }
     }
-    if (t.size() != ts || crc(t.data(), t.size()) != le(&p[end + 4])) return bad;
+    if (t.size() != ts || crc32Of(t.data(), t.size()) != le(&p[end + 4])) return bad;
     out.swap(t);
     return "";
 }

@@ -22,6 +22,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Library.demo(this);
         FrameLayout root = new FrameLayout(this);
         root.addView(new SkyView(this));
         ScrollView sv = new ScrollView(this);
@@ -105,18 +106,42 @@ public class MainActivity extends Activity {
                 .setNegativeButton("Cancelar", null)
                 .setPositiveButton("Excluir", (d, x) -> { Library.delete(this, id); refresh(); }).show()));
         c.addView(row);
-        c.addView(Ui.button(this, "Aplicar patch .bps", Ui.PAPER, Ui.BLUE, v -> { patchId = id; choose(2); }), Ui.lp(this, -1, 0, 0, 6, 0, 0));
+        LinearLayout tools = new LinearLayout(this);
+        tools.addView(Ui.button(this, "Aplicar patch", Ui.PAPER, Ui.BLUE, v -> { patchId = id; choose(2); }), Ui.lp(this, 0, 1, 0, 0, 8, 0));
+        tools.addView(Ui.button(this, "Criar patch", Ui.PAPER, Ui.BLUE, v -> create(id)), Ui.lp(this, 0, 1, 0, 0, 0, 0));
+        c.addView(tools, Ui.lp(this, -1, 0, 0, 6, 0, 0));
         return c;
     }
     private void play(String id, boolean resume) {
         new File(Library.roms(this), id + ".sfc").setLastModified(System.currentTimeMillis());
         startActivity(new Intent(this, GameActivity.class).putExtra("id", id).putExtra("resume", resume));
     }
-    private static final String HELP = "1. Toque em \"Adicionar jogo\" e escolha o seu arquivo .sfc, .smc ou .zip.\n\n2. Toque em \"Jogar\". Use os botões na tela ou conecte um controle Bluetooth.\n\n3. Dentro do jogo, \"Menu\" abre os três espaços para salvar, a imagem e a velocidade.\n\nO jogo salva sozinho ao sair. \"Continuar\" volta de onde você parou.\n\nPatch: em \"Aplicar patch .bps\", o app cria uma cópia modificada e mantém o jogo original.";
-    private static final String ABOUT = "SMWHD 1.0\n\nRoda jogos de SNES e amplia a imagem em tempo real, com cenário e personagens tratados separadamente.\n\nNenhum jogo vem incluído: use o arquivo do jogo que você possui.\n\nBaseado no Snes9x (uso não comercial). Ampliação xBRZ, de Zenju (GPLv3). Este app não é ligado à Nintendo.";
+    private static final String HELP = "1. Toque em \"Adicionar jogo\" e escolha o seu arquivo .sfc, .smc ou .zip.\n\n2. Toque em \"Jogar\". Use os botões na tela ou conecte um controle Bluetooth.\n\n3. Dentro do jogo, \"Menu\" abre os três espaços para salvar, a imagem e a velocidade.\n\nO jogo salva sozinho ao sair. \"Continuar\" volta de onde você parou.\n\nPatch: \"Aplicar patch\" cria uma cópia modificada com um arquivo .bps. \"Criar patch\" extrai os gráficos para você editar e gera o seu .bps. O jogo original nunca muda.";
+    private static final String ABOUT = "SMWHD 1.1\n\nRoda jogos de SNES e amplia a imagem em tempo real, com cenário e personagens tratados separadamente.\n\nNenhum jogo vem incluído: use o arquivo do jogo que você possui.\n\nBaseado no Snes9x (uso não comercial). Ampliação xBRZ, de Zenju (GPLv3). Este app não é ligado à Nintendo.";
     private String patchId;
 
     private void info(String title, String text) { new AlertDialog.Builder(this).setTitle(title).setMessage(text).setPositiveButton("Entendi", null).show(); }
+    private void create(String id) {
+        patchId = id;
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        int p = Ui.dp(this, 20);
+        c.setPadding(p, Ui.dp(this, 8), p, 0);
+        AlertDialog d = new AlertDialog.Builder(this).setTitle("Criar patch").setNegativeButton("Fechar", null).create();
+        c.addView(Ui.text(this, "Salve os gráficos, edite os PNGs sem mudar o tamanho nem o modo indexado, e traga o ZIP de volta. O jogo original não muda.", 15, Ui.SOFT, false), Ui.lp(this, -1, 0, 0, 0, 0, 14));
+        c.addView(Ui.button(this, "1. Salvar gráficos em ZIP", Ui.BLUE, 0xFFFFFFFF, v -> { d.dismiss(); save(3, "application/zip", id + " - graficos.zip"); }), Ui.lp(this, -1, 0, 0, 0, 0, 8));
+        c.addView(Ui.button(this, "2. Montar com o ZIP editado", Ui.CORAL, 0xFFFFFFFF, v -> { d.dismiss(); choose(4); }), Ui.lp(this, -1, 0, 0, 0, 0, 8));
+        TextView b = Ui.button(this, "3. Salvar o patch .bps", Ui.MIST, Ui.BLUE, v -> { d.dismiss(); save(5, "application/octet-stream", id + ".bps"); });
+        boolean has = Library.bps(this, id).exists();
+        b.setEnabled(has);
+        if (!has) b.setAlpha(.4f);
+        c.addView(b, Ui.lp(this, -1, 0, 0, 0, 0, 0));
+        d.setView(c);
+        d.show();
+    }
+    private void save(int code, String type, String name) {
+        startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type).putExtra(Intent.EXTRA_TITLE, name), code);
+    }
     private void settings() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
@@ -134,11 +159,17 @@ public class MainActivity extends Activity {
     private void choose(int code) {
         startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), code);
     }
-    @Override protected void onActivityResult(int q, int r, Intent d) { if (r != RESULT_OK || d == null || d.getData() == null) return; Uri u = d.getData(); String id = patchId; if (q == 1) add(u); else if (id != null) work(() -> Library.patch(this, id, u), "Não deu para aplicar"); }
+    @Override protected void onActivityResult(int q, int r, Intent d) { if (r != RESULT_OK || d == null || d.getData() == null) return; Uri u = d.getData(); String id = patchId; if (q == 1) add(u);
+        else if (id == null) return;
+        else if (q == 2) work(() -> Library.patch(this, id, u), "Não deu para aplicar", "Patch aplicado. O jogo modificado está na lista, junto do original.");
+        else if (q == 3) work(() -> Library.exportGraphics(this, id, u), "Não deu para extrair", "Gráficos salvos. Agora edite os PNGs do ZIP.");
+        else if (q == 4) work(() -> Library.build(this, id, u), "Não deu para montar", "Pronto! O jogo editado está na lista. Para guardar o patch, abra \"Criar patch\" de novo e use o passo 3.");
+        else if (q == 5) work(() -> Library.exportBps(this, id, u), "Não deu para salvar", "Patch salvo.");
+    }
 
     private interface Job { void run() throws IOException; }
-    private void add(Uri u) { work(() -> Library.add(this, u), "Não deu para adicionar"); }
-    private void work(Job job, String failTitle) {
+    private void add(Uri u) { work(() -> Library.add(this, u), "Não deu para adicionar", null); }
+    private void work(Job job, String failTitle, String done) {
         new Thread(() -> {
             String err = null;
             try { job.run(); }
@@ -148,6 +179,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
                 refresh();
+                if (msg == null && done != null) info("Tudo certo", done);
                 if (msg != null) new AlertDialog.Builder(this).setTitle(failTitle).setMessage(msg).setPositiveButton("Entendi", null).show();
             });
         }).start();

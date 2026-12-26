@@ -1,0 +1,119 @@
+{
+  "formato": "4bpp planar SNES; cores BGR555; indice 0 transparente",
+  "vram_em_words": {
+    "cenario.chr": "0x0000",
+    "cena.map": "0x1000",
+    "sprites.chr": "0x4000"
+  },
+  "cgram_em_cores": {
+    "cenario.pal": 0,
+    "tuim.pal": 128,
+    "cristalho.pal": 144
+  },
+  "registradores": {
+    "BGMODE $2105": "0x01",
+    "BG1SC $2107": "0x10",
+    "BG12NBA $210B": "0x00",
+    "OBSEL $2101": "0x62 (16x16 e 32x32, base 0x4000)"
+  },
+  "sprites_32x32": {
+    "parado_1": {
+      "tile": 0,
+      "paleta_obj": 0
+    },
+    "parado_2": {
+      "tile": 4,
+      "paleta_obj": 0
+    },
+    "andar_1": {
+      "tile": 8,
+      "paleta_obj": 0
+    },
+    "andar_2": {
+      "tile": 12,
+      "paleta_obj": 0
+    },
+    "andar_3": {
+      "tile": 64,
+      "paleta_obj": 0
+    },
+    "pular": {
+      "tile": 68,
+      "paleta_obj": 0
+    },
+    "cair": {
+      "tile": 72,
+      "paleta_obj": 0
+    },
+    "planar": {
+      "tile": 76,
+      "paleta_obj": 0
+    },
+    "inimigo_1": {
+      "tile": 128,
+      "paleta_obj": 1
+    },
+    "inimigo_2": {
+      "tile": 132,
+      "paleta_obj": 1
+    },
+    "inimigo_3": {
+      "tile": 136,
+      "paleta_obj": 1
+    },
+    "inimigo_encolhido": {
+      "tile": 140,
+      "paleta_obj": 1
+    }
+  },
+  "blocos_16x16": {
+    "vazio": {
+      "tile": 0
+    },
+    "chao": {
+      "tile": 2
+    },
+    "chao_esq": {
+      "tile": 4
+    },
+    "chao_dir": {
+      "tile": 6
+    },
+    "terra": {
+      "tile": 8
+    },
+    "pedra": {
+      "tile": 10
+    },
+    "ponte": {
+      "tile": 12
+    },
+    "ponte_ponta": {
+      "tile": 14
+    },
+    "cristal": {
+      "tile": 32
+    },
+    "flor": {
+      "tile": 34
+    },
+    "estrelas": {
+      "tile": 36
+    },
+    "serra": {
+      "tile": 38
+    },
+    "serra_base": {
+      "tile": 40
+    },
+    "nuvem_e": {
+      "tile": 42
+    },
+    "nuvem_d": {
+      "tile": 44
+    },
+    "reserva": {
+      "tile": 46
+    }
+  }
+}

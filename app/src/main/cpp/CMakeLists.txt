@@ -12,7 +12,7 @@ file(GLOB CORE ${S}/apu/apu.cpp ${S}/apu/bapu/dsp/sdsp.cpp ${S}/apu/bapu/smp/smp
   ${S}/screenshot.cpp ${S}/sdd1.cpp ${S}/sdd1emu.cpp ${S}/seta*.cpp ${S}/snapshot.cpp ${S}/snes9x.cpp ${S}/spc7110.cpp ${S}/srtc.cpp
   ${S}/tile.cpp ${S}/tileimpl-*.cpp ${S}/sha256.cpp ${S}/bml.cpp ${S}/movie.cpp ${S}/fscompat.cpp
   ${S}/libretro/libretro.cpp ${S}/filter/snes_ntsc.c ${S}/filter/xbrz.cpp)
-add_library(core STATIC ${CORE} emu.cpp bps.cpp hd_renderer.cpp)
+add_library(core STATIC ${CORE} emu.cpp bps.cpp kit.cpp lodepng/lodepng.cpp hd_renderer.cpp)
 target_include_directories(core PUBLIC ${S}/libretro ${S}/libretro/libretro-common/include ${S} ${S}/apu ${S}/apu/bapu)
 target_compile_definitions(core PUBLIC __LIBRETRO__ HAVE_STRINGS_H HAVE_STDINT_H RIGHTSHIFT_IS_SAR)
 target_compile_options(core PRIVATE -O3 -w -fPIC)
@@ -24,6 +24,8 @@ elseif(NOT SMWHD_NO_HOSTCHECK)
   find_package(Threads REQUIRED)
   add_executable(hostcheck hostcheck.cpp)
   target_link_libraries(hostcheck core Threads::Threads)
+  add_executable(kitcheck kitcheck.cpp)
+  target_link_libraries(kitcheck core Threads::Threads)
   add_executable(bpscheck bpscheck.cpp)
   target_link_libraries(bpscheck core Threads::Threads)
 endif()

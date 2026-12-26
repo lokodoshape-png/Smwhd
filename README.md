@@ -9,7 +9,9 @@ Nenhum jogo vem incluído, e este repositório não tem ROM nem gráficos de jog
 - **HD 4x e 6x por camadas:** cenário e sprites são ampliados separadamente, então o contorno dos personagens não se mistura com o fundo.
 - **Modo Limpo:** desfaz o pontilhado xadrez que o SNES usa para simular cores.
 - **Comparar:** original de um lado, HD do outro.
-- **Patch BPS:** cria uma cópia modificada e mantém o jogo original.
+- **Aplicar patch BPS:** cria uma cópia modificada e mantém o jogo original.
+- **Criar patch BPS:** extrai os gráficos da sua ROM para PNG, remonta com as suas edições e gera o `.bps`.
+- **Tuim:** demonstração homebrew própria, com código em 65c816 e gráficos originais.
 - Três espaços para salvar, continuação automática, importação e exportação de `.srm`, controle na tela, teclado e controle físico.
 
 ## Compilar
@@ -31,11 +33,12 @@ Verificação no Linux: `cmake -S app/src/main/cpp -B build-check`, que gera `ho
 |---|---|
 | `app/src/main/cpp/hd_renderer.*` | ampliação por camadas |
 | `app/src/main/cpp/emu.*` | ponte com o Snes9x, saves e estados |
-| `app/src/main/cpp/bps.*` | aplicador BPS |
+| `app/src/main/cpp/bps.*`, `kit.*` | aplicador e criador de patches |
 | `app/src/main/cpp/snes9x` | Snes9x, com a separação de camadas em `gfx.cpp` e a conta inteira em `filter/xbrz.cpp` |
 | `app/src/main/java` | app Android |
 | `desktop` | programa para Windows e instalador |
-| `tools` | `bps.py` (criar e aplicar patches) e gerador do ícone |
+| `tools/kit` | versão em Python do criador de patches, gerador dos gráficos e fonte da demo Tuim |
+| `tools/gerar_icone.py` | gerador do ícone |
 
 ## Limites conhecidos
 

@@ -1,5 +1,6 @@
 // SMWHD - parte nativa do app: laco de emulacao, audio (AAudio) e video (OpenGL ES 2).
 #include "bps.h"
+#include "kit.h"
 #include "emu.h"
 #include <GLES2/gl2.h>
 #include <aaudio/AAudio.h>
@@ -239,6 +240,8 @@ JF(jboolean, importSram, jstring p) {
                        emu::reset(); std::string t = sramPath; emu::forceSram(t); return true; });
 }
 JF(jstring, bps, jstring src, jstring patch, jstring out) { return e->NewStringUTF(bpsApplyFile(str(e, src), str(e, patch), str(e, out)).c_str()); }
+JF(jstring, kitExtract, jstring rom, jstring dir) { return e->NewStringUTF(kitExtract(str(e, rom), str(e, dir)).c_str()); }
+JF(jstring, kitBuild, jstring rom, jstring dir, jstring bps, jstring out) { std::string r; return e->NewStringUTF(kitBuild(str(e, rom), str(e, dir), str(e, bps), str(e, out), r).c_str()); }
 JF(void, reset) { onEmu([] { emu::reset(); return true; }); }
 JF(jstring, stats) {
     char b[96]; snprintf(b, sizeof b, "%d/%d qps  HD %.1f ms", cntEmu.exchange(0), cntDraw.exchange(0), hdMs.load());

@@ -24,7 +24,7 @@ Section
   CreateShortcut "$SMPROGRAMS\SMWHD.lnk" "$INSTDIR\SMWHD.exe"
   CreateShortcut "$DESKTOP\SMWHD.lnk" "$INSTDIR\SMWHD.exe"
   WriteRegStr HKCU "${UK}" "DisplayName" "SMWHD"
-  WriteRegStr HKCU "${UK}" "DisplayVersion" "1.0"
+  WriteRegStr HKCU "${UK}" "DisplayVersion" "1.1"
   WriteRegStr HKCU "${UK}" "DisplayIcon" "$INSTDIR\SMWHD.exe"
   WriteRegStr HKCU "${UK}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
 SectionEnd

@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
 
 /** Jogos do usuario, guardados so na area privada do app. */
 final class Library {
@@ -41,6 +42,7 @@ final class Library {
     static void delete(Context c, String id) {
         new File(roms(c), id + ".sfc").delete();
         sram(c, id).delete();
+        bps(c, id).delete();
         for (String s : new String[]{"auto", "1", "2", "3"}) state(c, id, s).delete();
     }
 
@@ -81,6 +83,64 @@ final class Library {
         String err = Native.bps(new File(roms(c), id + ".sfc").getPath(), t.getPath(), new File(roms(c), name + ".sfc").getPath());
         t.delete();
         if (!err.isEmpty()) throw new IOException(err);
+    }
+
+    static File bps(Context c, String id) { return new File(saves(c), id + ".bps"); }
+
+    /** Demonstracao propria, colocada na lista so na primeira vez. */
+    static void demo(Context c) {
+        android.content.SharedPreferences p = c.getSharedPreferences("app", Context.MODE_PRIVATE);
+        if (p.getBoolean("demo", false)) return;
+        try (InputStream in = c.getAssets().open("tuim.sfc"); OutputStream o = new FileOutputStream(new File(roms(c), "Tuim - demonstração.sfc"))) {
+            o.write(read(in, MAX));
+            p.edit().putBoolean("demo", true).apply();
+        } catch (IOException ignored) { }
+    }
+    private static File cleanDir(Context c) {
+        File d = new File(c.getCacheDir(), "kit");
+        d.mkdirs();
+        File[] a = d.listFiles();
+        if (a != null) for (File f : a) f.delete();
+        return d;
+    }
+    /** Grava num ZIP os PNGs extraidos do jogo. */
+    static void exportGraphics(Context c, String id, Uri u) throws IOException {
+        File d = cleanDir(c);
+        String err = Native.kitExtract(new File(roms(c), id + ".sfc").getPath(), d.getPath());
+        if (!err.isEmpty()) {
+            try { android.provider.DocumentsContract.deleteDocument(c.getContentResolver(), u); } catch (Exception ignored) { }
+            throw new IOException(err);
+        }
+        try (ZipOutputStream z = new ZipOutputStream(c.getContentResolver().openOutputStream(u))) {
+            File[] a = d.listFiles();
+            if (a != null) for (File f : a) {
+                z.putNextEntry(new ZipEntry(f.getName()));
+                try (InputStream in = new java.io.FileInputStream(f)) { z.write(read(in, MAX)); }
+                z.closeEntry();
+            }
+        }
+    }
+    /** Le o ZIP editado, cria o jogo novo na lista e guarda o patch. */
+    static void build(Context c, String id, Uri u) throws IOException {
+        File d = cleanDir(c);
+        int n = 0;
+        try (InputStream in = c.getContentResolver().openInputStream(u)) {
+            if (in == null) throw new IOException("Não consegui abrir o arquivo.");
+            ZipInputStream z = new ZipInputStream(in);
+            for (ZipEntry e; (e = z.getNextEntry()) != null; ) {
+                String name = new File(e.getName()).getName();
+                if (!name.matches("(?i)GFX[0-9A-F]{2}\\.png") && !name.equals("edicoes.txt") && !name.matches("\\$[0-9A-Fa-f]{6}[\\w\\-]*\\.bin")) continue;
+                if (name.toLowerCase(Locale.ROOT).endsWith(".png")) name = name.substring(0, name.length() - 4).toUpperCase(Locale.ROOT) + ".png";
+                if (++n > 300) break;
+                try (OutputStream o = new FileOutputStream(new File(d, name))) { o.write(read(z, 4 << 20)); }
+            }
+        }
+        if (n == 0) throw new IOException("Esse ZIP não tem os gráficos extraídos pelo app (GFX00.png, GFX01.png...).");
+        String err = Native.kitBuild(new File(roms(c), id + ".sfc").getPath(), d.getPath(), bps(c, id).getPath(), new File(roms(c), id + " - minha edição.sfc").getPath());
+        if (!err.isEmpty()) throw new IOException(err);
+    }
+    static void exportBps(Context c, String id, Uri u) throws IOException {
+        try (InputStream in = new java.io.FileInputStream(bps(c, id)); OutputStream o = c.getContentResolver().openOutputStream(u)) { o.write(read(in, MAX)); }
     }
 
     static File add(Context c, Uri u) throws IOException {

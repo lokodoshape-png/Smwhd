@@ -9,3 +9,6 @@ local.properties
 *.state
 *.apk
 *.exe
+!app/src/main/assets/tuim.sfc
+!desktop/assets/tuim.sfc
+!tools/kit/demo.sfc
