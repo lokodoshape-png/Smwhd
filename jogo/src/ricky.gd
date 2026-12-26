@@ -2,9 +2,9 @@ class_name Ricky extends RefCounted
 ## Física do Ricky: aceleração progressiva, inércia, salto variável, rampas, escada, voo de capa.
 ## Referência de sensação: plataforma 16-bit, na proporção de 1 bloco = 48 unidades. Tudo ajustável aqui.
 const ANDA := 195.0; const CORRE := 350.0; const DISPARA := 455.0
-const ACEL := 1500.0; const ACEL_AR := 1250.0; const FREIA := 3300.0; const ATRITO := 1550.0
-const G_SEGURA := 2650.0; const G_SOLTA := 5600.0; const G_CAI := 3500.0; const QUEDA := 800.0
-const PULO := 925.0; const PULO_VEL := .22; const EMBALO := 68   # quadros correndo até disparar
+const ACEL := 1000.0; const ACEL_AR := 900.0; const FREIA := 2300.0; const ATRITO := 880.0
+const G_SEGURA := 1780.0; const G_SOLTA := 3500.0; const QUEDA := 660.0
+const PULO := 768.0; const PULO_VEL := .19; const EMBALO := 68   # quadros correndo até disparar
 const DT := 1.0 / 60.0
 enum Voo { NADA, SUBINDO, PLANANDO, MERGULHO, PUXADA }
 var x := 0.0; var y := 0.0; var vx := 0.0; var vy := 0.0; var w := 28.0; var h := 62.0
@@ -87,7 +87,7 @@ func passo(c: Dictionary, f: Fase) -> void:
 		elif d != 0 and not (agachado and chao):
 			if chao and dir != d and absf(vx) > 120: derrapa = 9
 			dir = d
-			if chao and absf(vx) < 55: vx = d * 55.0
+			if chao and absf(vx) < 24: vx = d * 24.0
 			var a := (ACEL if chao else ACEL_AR) * (1.5 if poder == "ninja" or poder == "eletrico" else 1.0)
 			if vx * d < 0: a = FREIA if chao else FREIA * .7
 			if vx * d > top: vx = move_toward(vx, d * top, ATRITO * .6 * DT)
@@ -103,7 +103,7 @@ func passo(c: Dictionary, f: Fase) -> void:
 			voo_t -= 1; vy = -540.0
 			if voo_t <= 0 or not c.p: voo = Voo.PLANANDO; vy = -260
 		else:
-			vy += (G_SEGURA if c.p else G_SOLTA) * DT if vy < 0 else G_CAI * DT
+			vy += (G_SEGURA if c.p else G_SOLTA) * DT
 			var q := QUEDA * (.62 if poder == "mini" else 1.0)
 			if corta > 0: vy = 0.0; vx = dir * 620.0
 			if c.p and vy > 0 and not pp:

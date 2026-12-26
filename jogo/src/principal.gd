@@ -10,6 +10,7 @@ func _ready() -> void:
 	if arg.has("testar"): _testar(); return
 	if arg.has("fisica"): _fisica(); return
 	if arg.has("danos"): _danos(); return
+	if arg.has("fluidez"): _fluidez(); return
 	if arg.has("fase"):
 		if arg.has("poder"): Dados.jog.poder = arg.poder
 		_inicia(arg.fase)
@@ -105,7 +106,7 @@ func _physics_process(_d: float) -> void:
 	if arg.has("sequencia"): # n0,passo,qtd: recortes em volta do Ricky para conferir a animação
 		var sq: PackedStringArray = arg.sequencia.split(","); var n0 := int(sq[0]); var ps := int(sq[1]); var k := (q - n0) / ps
 		if q >= n0 and (q - n0) % ps == 0 and k < int(sq[2]):
-			await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); var e := im.get_width() / ctl.tela.x; var c := (Vector2(jogo.r.x, jogo.r.y - 40) - jogo.cam.round()) * e; im.get_region(Rect2i(int(c.x) - 130, int(c.y) - 130, 260, 260)).save_png("%s_%02d.png" % [arg.saida, k])
+			await RenderingServer.frame_post_draw; var im := get_viewport().get_texture().get_image(); var e := im.get_width() / ctl.tela.x; var c := (Vector2(jogo.r.x, jogo.r.y - 40) - jogo.cam) * e; im.get_region(Rect2i(int(c.x) - 130, int(c.y) - 130, 260, 260)).save_png("%s_%02d.png" % [arg.saida, k])
 		if k >= int(sq[2]): get_tree().quit()
 	if arg.has("foto") and q == int(arg.get("n", "60")): await foto(arg.foto); get_tree().quit()
 func foto(n: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(n)
@@ -164,3 +165,23 @@ func _danos() -> void:
 			var devia: bool = true if caso in ["andando"] else (Inimigo.TAB[fam][3] if caso == "pisao" else Inimigo.TAB[fam][4]); if caso != "parado" and ok != devia and not (caso == "pisao" and fam in ["toupeira"]): ruins += 1; res.append("<<<")
 		print("DANO %s: %s" % [fam, " ".join(res)])
 	print("DANO ruins=%d" % ruins); get_tree().quit()
+
+## simula uma tela de N Hz e mede quanto o desenho foge de um movimento contínuo
+func _fluidez() -> void:
+	set_physics_process(false)
+	for hz in [60, 90, 120, 144]:
+		for modo in ["antes", "agora"]:
+			var g := _campo(); g.r.x = 300; g.cam = g._alvo(); var c := {"d": 1, "p": false, "c": true, "b": false, "u": false}
+			for i in 200: g.ctl = c; g._marca(); g.passo()
+			var tq := 0.0; var pos := []; var t := 0.0; var ult := Vector2.ZERO
+			for f in hz:
+				t += 1.0 / hz
+				while tq + 1.0 / 60 <= t + 1e-9: tq += 1.0 / 60; g._marca(); g.passo()
+				var fra := (t - tq) * 60.0; var x: float
+				if modo == "agora": x = lerpf(g.ant[g.r].x, g.r.x, fra) - lerpf(g.cam_a.x, g.cam.x, fra) * 0.0
+				else: x = g.r.x
+				pos.append(x)
+			var dif := []; for i in range(1, pos.size()): dif.append(pos[i] - pos[i - 1])
+			var med: float = dif.reduce(func(a, b): return a + b) / dif.size(); var pior := 0.0; for d in dif: pior = maxf(pior, absf(d - med) / med)
+			print("FLUIDEZ %d Hz %s: passo medio %.2f, pior desvio %d%%" % [hz, modo, med, int(pior * 100)]); g.free()
+	get_tree().quit()

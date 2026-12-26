@@ -33,6 +33,7 @@ func le() -> Dictionary:
 	for i in dedos:
 		var v: Vector2 = dedos[i]; var o: Vector2 = v - bt.dir[0]
 		if v.x < tela.x * .45 and v.y > tela.y * .35:
+			if absf(o.x) > bt.dir[1] * .62: c = true # empurrar até a borda já corre
 			if o.x < -14: e = true
 			if o.x > 14: d = true
 			if o.y < -absf(o.x) * .9 - 26: u = true
@@ -51,6 +52,6 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([q + v * r * .24, q - v * r * .08 + n, q - v * r * .08 - n]), Color(1, .85, .3, 1) if on else br)
 	for k in ["p", "c"]:
 		var cc: Vector2 = b[k][0]; var on: bool = ult[k]; draw_circle(cc, b[k][1], Color(.18, .62, .95, a) if k == "p" else Color(.92, .3, .3, a)); draw_arc(cc, b[k][1], 0, TAU, 40, Color(1, 1, 1, a * .9) if not on else Color(1, .9, .4), 4, true)
-		Dados.txt(self, cc + Vector2(0, 6), "PULAR" if k == "p" else "CORRER", 16 if k == "p" else 13, br, 1, 4)
+		Dados.txt(self, cc + Vector2(0, 6), "PULAR" if k == "p" else "AÇÃO", 16 if k == "p" else 13, br, 1, 4)
 	draw_circle(b.r[0], b.r[1], Color(.55, .3, .85, a)); draw_arc(b.r[0], b.r[1], 0, TAU, 30, Color(1, 1, 1, a), 3, true); Dados.txt(self, b.r[0] + Vector2(0, 5), "TROCA", 11, br, 1, 3)
 	Dados.ic(self, "ui_pausa", b.pausa[0], 40, Color(1, 1, 1, .85))

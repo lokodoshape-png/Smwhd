@@ -25,7 +25,30 @@ func _ready() -> void:
 	if not Dados.teste: Som.musica("chefe" if false else {"caverna": "caverna", "casa": "casa", "forte": "castelo", "castelo": "castelo", "bonus": "bonus", "ar": "ceu"}.get(f.info.tipo, tema if tema != "floresta" else "colinas"))
 func _physics_process(_d: float) -> void:
 	if pausado: return
-	tela = get_viewport_rect().size; passo(); queue_redraw(); hud.queue_redraw()
+	tela = get_viewport_rect().size; _marca(); passo()
+func _process(_d: float) -> void: queue_redraw(); hud.queue_redraw()
+## guarda a posição do quadro anterior para desenhar o movimento suave em telas de 60, 90 ou 120 Hz
+var ant := {}; var cam_a := Vector2.ZERO; var fr := 1.0
+func _marca() -> void:
+	ant.clear(); cam_a = cam; ant[r] = Vector2(r.x, r.y)
+	for e in inim: ant[e] = Vector2(e.x, e.y)
+	if chefe: ant[chefe] = Vector2(chefe.x, chefe.y)
+	for t in tiros: t.xa = t.x; t.ya = t.y
+	for p in f.plats: p.xa = p.x; p.ya = p.y
+	for p in fx: p.xa = p.x; p.ya = p.y
+func _suave(liga: bool) -> void:
+	for o in ant:
+		if liga:
+			var a: Vector2 = ant[o]; var b := Vector2(o.x, o.y); real[o] = b
+			if a.distance_squared_to(b) < 6400: b = a.lerp(b, fr); o.x = b.x; o.y = b.y
+		elif real.has(o): o.x = real[o].x; o.y = real[o].y
+	for l in [tiros, f.plats, fx]:
+		for t in l:
+			if not t.has("xa"): continue
+			if liga: t.xr = t.x; t.yr = t.y; t.x = lerpf(t.xa, t.x, fr); t.y = lerpf(t.ya, t.y, fr)
+			elif t.has("xr"): t.x = t.xr; t.y = t.yr
+	if not liga: real.clear()
+var real := {}
 func som(n: String, t := 1.0) -> void:
 	if not mudo: Som.toca(n, t)
 func pontua(_x: float, _y: float, _n: int) -> void: pass
@@ -103,7 +126,7 @@ func passo() -> void:
 	if f.em(cx, floori((r.y - 14) / 48)) == Fase.LAVA: if r.estrela == 0: cor = 0; morre("lava")
 	if r.y > f.alt * 48 + 90: cor = 0; morre("buraco"); return
 	_coleta(cx, cy); _inimigos(); _tiros(); _itens(); _chefe()
-	cam = cam.lerp(_alvo(), .14); cam.x = clampf(cam.x, 0, maxf(0, f.larg * 48 - tela.x))
+	var al := _alvo(); cam = Vector2(lerpf(cam.x, al.x, .16), lerpf(cam.y, al.y, .12)); cam.x = clampf(cam.x, 0, maxf(0, f.larg * 48 - tela.x))
 
 func _eventos() -> void:
 	var ev := r.eventos; r.eventos = []
@@ -314,13 +337,16 @@ func _des_capa() -> void:
 		draw_primitive(PackedVector2Array([p[0], p[1], p[2]]), PackedColorArray([c, c, c.darkened(.25)]), PackedVector2Array()); draw_primitive(PackedVector2Array([p[0], p[2], p[3]]), PackedColorArray([c, c.darkened(.25), c.darkened(.2)]), PackedVector2Array())
 func _draw() -> void:
 	if f == null: return
-	var o := cam.round() + (Vector2(rng.randf_range(-3, 3), rng.randf_range(-3, 3)) if treme > 0 and Dados.aj.tremor else Vector2.ZERO); position = -o
+	fr = 1.0 if pausado else clampf(Engine.get_physics_interpolation_fraction(), 0, 1); _suave(true); _cena(); _suave(false)
+func _cena() -> void:
+	var esc := maxf(.5, get_viewport().get_final_transform().get_scale().x * get_viewport().get_screen_transform().get_scale().x) if is_inside_tree() else 1.0; var cs: Vector2 = cam_a.lerp(cam, fr) if cam_a.distance_squared_to(cam) < 40000 else cam
+	var o: Vector2 = (cs * esc).round() / esc + (Vector2(rng.randf_range(-3, 3), rng.randf_range(-3, 3)) if treme > 0 and Dados.aj.tremor else Vector2.ZERO); position = -o
 	var ce: Array = Dados.ceus[tema]; var c1 := Color(ce[0]); var c2 := Color(ce[1]); var R := Rect2(o - Vector2(8, 8), tela + Vector2(16, 16))
 	draw_polygon(PackedVector2Array([R.position, R.position + Vector2(R.size.x, 0), R.end, R.position + Vector2(0, R.size.y)]), PackedColorArray([c1, c1, c2, c2]))
 	for L in [["longe_", .16], ["perto_", .42]]:
 		var tx := Dados.textura(L[0] + tema); var e := tela.y / 512.0 * 1.06; var lw := 1024 * e; var py: float = o.y + tela.y - 512 * e + (f.alt * 48 - tela.y - o.y) * L[1] * .32
 		if py < o.y + tela.y and L[0] == "perto_": draw_rect(Rect2(o.x, py + 512 * e - 2, tela.x, 400), Color(ce[1]).darkened(.55))
-		draw_texture_rect_region(tx, Rect2(o.x, py, tela.x, 512 * e), Rect2(fposmod(o.x * L[1], lw) / e, 0, tela.x / e, 512))
+		draw_texture_rect_region(tx, Rect2(o.x, py, tela.x, 512 * e), Rect2(fposmod(o.x * L[1], lw) / e * 2, 0, tela.x / e * 2, 1024))
 	_terreno(o)
 	for i in f.bandeiras.size(): var b: Vector2 = f.bandeiras[i]; Dados.sp(self, "bandeira", 0, b.x, b.y, 1, 1, Color.WHITE if i <= marco else Color(.55, .6, .75), sin(q * .05) * .03 if i <= marco else 0.0)
 	if f.segredo.x < 1e8: Dados.sp(self, "portal", 0, f.segredo.x, f.segredo.y, 1, .95, Color.WHITE if com_chave else Color(.55, .5, .65))
@@ -340,8 +366,8 @@ func _draw() -> void:
 	_agua(o)
 	for p in fx:
 		var a: float = 1.0 - float(p.t) / p.d
-		if p.k == "po": draw_circle(Vector2(p.x, p.y), p.r * (.5 + a * .5), Color(p.c, p.c.a * a))
-		elif p.k == "caco": draw_set_transform(Vector2(p.x, p.y), p.t * .2); draw_rect(Rect2(-p.r - 2, -p.r - 2, p.r * 2 + 4, p.r * 2 + 4), Color(.08, .05, .08)); draw_rect(Rect2(-p.r, -p.r, p.r * 2, p.r * 2), p.c); draw_set_transform(Vector2.ZERO)
+		if p.k == "po": var l := ceilf(p.r * (.4 + a * .6)) * 1.5; draw_rect(Rect2(p.x - l, p.y - l, l * 2, l * 2), Color(p.c, p.c.a * (1.0 if a > .3 else .5)))
+		elif p.k == "caco": var v := Vector2(p.x, p.y) - Vector2(p.r, p.r); draw_rect(Rect2(v - Vector2(2, 2), Vector2(p.r * 2 + 4, p.r * 2 + 4)), Color(.07, .04, .08)); draw_rect(Rect2(v, Vector2(p.r * 2, p.r * 2)), p.c); draw_rect(Rect2(v, Vector2(p.r * 2, 3)), p.c.lightened(.35))
 		elif p.k == "moeda": Dados.ic(self, "moeda", Vector2(p.x, p.y), 26, Color(1, 1, 1, minf(1, a * 2)))
 		elif p.k == "anel": draw_arc(Vector2(p.x, p.y), p.r * (1.1 - a), 0, TAU, 32, Color(p.c, a), 7)
 		elif p.k == "bum": draw_circle(Vector2(p.x, p.y), p.r * (1.1 - a * .5), Color(1, .6, .2, a * .7)); draw_circle(Vector2(p.x, p.y), p.r * (.8 - a * .4), Color(1, .95, .6, a))
@@ -371,7 +397,7 @@ func _terreno(o: Vector2) -> void:
 					var z := (x * 7919 + y * 104729) % 97
 					if z < 21: _enfeite(dec, z, p)
 			elif c == Fase.SOLIDO:
-				draw_texture_rect_region(so, Rect2(p, Vector2(48.5, 48.5)), Rect2((x % 3) * 96, (y % 3) * 96, 96, 96))
+				draw_texture_rect_region(so, Rect2(p, Vector2(48.5, 48.5)), Rect2((x % 3) * 144, (y % 3) * 144, 144, 144))
 				var ac := f.em(x, y - 1); if ac != Fase.SOLIDO and ac != Fase.RAMPA_D and ac != Fase.RAMPA_E: topos.append(p)
 				if f.em(x - 1, y) != Fase.SOLIDO and f.em(x - 1, y) != Fase.RAMPA_D: bord.append(Rect2(p, Vector2(3, 48)))
 				if f.em(x + 1, y) != Fase.SOLIDO and f.em(x + 1, y) != Fase.RAMPA_E: bord.append(Rect2(p + Vector2(45, 0), Vector2(3, 48)))
@@ -383,7 +409,7 @@ func _terreno(o: Vector2) -> void:
 			else: obj.append([c, x, y, p])
 	for b in bord: draw_rect(b, esc)
 	for t in topos:
-		if t is Vector2: draw_texture_rect_region(to, Rect2(t - Vector2(0, 3), Vector2(48.3, 29)), Rect2(0, 0, 96, 58))
+		if t is Vector2: draw_texture_rect_region(to, Rect2(t - Vector2(0, 3), Vector2(48.3, 29)), Rect2(0, 0, 144, 87))
 		else: var p: Vector2 = t[0]; draw_polygon(PackedVector2Array([p + Vector2(0, t[1] - 4), p + Vector2(48, t[2] - 4), p + Vector2(48, t[2] + 25), p + Vector2(0, t[1] + 25)]), PackedColorArray([Color.WHITE]), PackedVector2Array([Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]), to)
 	for b in obj:
 		var p: Vector2 = b[3]; var kk: int = b[2] * f.larg + b[1]; var sob := 0.0
@@ -394,7 +420,7 @@ func _terreno(o: Vector2) -> void:
 			Fase.CAIXA_P: _bloco(1, p, sob); draw_rect(Rect2(p + Vector2(8, 8 + sob), Vector2(32, 32)), Color(1, .95, .6, .16 + .14 * sin(q * .12)))
 			Fase.USADA: _bloco(2, p, sob)
 			Fase.PEDRA: _bloco(4, p, sob)
-			Fase.PLAT: draw_texture_rect_region(to, Rect2(p - Vector2(0, 2), Vector2(48.3, 22)), Rect2(0, 0, 96, 44)); draw_rect(Rect2(p + Vector2(0, 19), Vector2(48, 3)), esc); if f.em(b[1] - 1, b[2]) != Fase.PLAT: draw_rect(Rect2(p, Vector2(3, 20)), esc)
+			Fase.PLAT: draw_texture_rect_region(to, Rect2(p - Vector2(0, 2), Vector2(48.3, 22)), Rect2(0, 0, 144, 66)); draw_rect(Rect2(p + Vector2(0, 19), Vector2(48, 3)), esc); if f.em(b[1] - 1, b[2]) != Fase.PLAT: draw_rect(Rect2(p, Vector2(3, 20)), esc)
 			Fase.ESPINHO: var n := "gelo" if tema == "ceu" else "colinas"; var m: Dictionary = Dados.meta[n + "_espinho"]; var qq: Array = m.q[0]; draw_texture_rect_region(Dados.folha.cenario, Rect2(p + Vector2(0, 14), Vector2(48, 36)), Rect2(qq[0], qq[1], qq[2], qq[3]))
 			Fase.ESCADA: var tt := tema + "_escada"; if not Dados.meta.has(tt): tt = "pedra_escada" if tema in ["metal", "final"] else "gelo_escada"
 			Fase.LAVA: pass

@@ -51,12 +51,20 @@ def faixa_metal():
     for x in (0,48): c.move_to(x+6,30); c.line_to(x+30,0); c.line_to(x+48,0); c.line_to(x+24,30); c.close_path(); c.set_source_rgb(.14,.13,.2); c.fill()
     c.rectangle(0,0,96,5); c.set_source_rgb(.08,.05,.09); c.fill(); c.rectangle(0,28,96,5); c.set_source_rgb(.08,.05,.09); c.fill(); return arr(s)
 def terrenos():
+    import montar_ori as MO
     F={};S={}
     for n in ('colinas','floresta','pedra','deserto','gelo','sombra','lava','cristal'):
-        ts=[recx(t) for t in D[n+'_tile'][:2]]; y0=.42 if n in('colinas','floresta','deserto','gelo') else .16
-        F[n]=quilt([t[int(t.shape[0]*y0):-14,8:-8,:3] for t in ts],P=40,O=16); S[n]=faixa(D[n+'_tile'][0])
-    F['ceu']=tint(F['colinas'],(.95,.85,1.0),(28,20,40)); S['ceu']=S['gelo']; F['metal']=metal(); S['metal']=faixa_metal(); F['final']=tint(hue(np.dstack([F['pedra'],F['pedra'][...,:1]*0+255]),25,1.9,.9)[...,:3],(.95,.75,1.05)); S['final']=hue(S['cristal'],18,1.2,.95)
+        ts=[MO.tile(n,i) for i in (0,1)]; y0=.42 if n in('colinas','floresta','deserto','gelo') else .16
+        am=[t[int(t.shape[0]*y0):-6,4:-4,:3] for t in ts]; F[n]=quilt(am,N=144,P=20 if y0>.3 else 24,O=8); S[n]=faixa1(ts[0])
+    F['ceu']=tint(F['colinas'],(.95,.85,1.0),(28,20,40)); S['ceu']=S['gelo']; F['metal']=cv2.resize(metal(),(144,144),interpolation=cv2.INTER_AREA); S['metal']=cv2.resize(faixa_metal(),(48,29),interpolation=cv2.INTER_AREA); F['final']=tint(hue(np.dstack([F['pedra'],F['pedra'][...,:1]*0+255]),25,1.9,.9)[...,:3],(.95,.75,1.05)); S['final']=hue(S['cristal'],18,1.2,.95)
     return F,S
+def faixa1(t,h=29):
+    t=t[:h,3:-3]; w=t.shape[1]; k=min(48,w); s=t[:,:k].copy(); s[:,:,3]=255; 
+    # base irregular: some onde a grama/neve acaba
+    g=cv2.cvtColor(t[...,:3],cv2.COLOR_BGR2HSV); base=np.median(g[-5:],axis=(0,1)); 
+    for x in range(k):
+        s[max(16,h-3-(x*7%5)):,x,3]=0
+    return s if k==48 else cv2.copyMakeBorder(s,0,0,0,48-k,cv2.BORDER_WRAP)
 # ---------- fundos
 W,H=1024,512; USA_ARV=False
 def onda_(x,s,amp): r=random.Random(s); return sum(amp/(k+1)*math.sin(2*math.pi*(k+1)*x/W+r.uniform(0,7)) for k in range(4))
@@ -89,6 +97,10 @@ def pinho(c,x,y,h,a,b,neve=False):
             if neve: c.move_to(x,t); c.line_to(x+h*.09,t+h*.17); c.line_to(x-h*.09,t+h*.17); c.close_path(); c.set_source_rgb(.95,.98,1); c.fill()
     rep(d,x,h)
 def nuv(c,x,y,r,cor='ffffff',a=.9):
+    if cor=='ffffff':
+        from nuvens import N; import cabelo; im=N[int(x)%len(N)]; k=max(.6,min(1.5,r*3.4/im.shape[1])); sf=cabelo.surf(im)
+        def e(x): c.save(); c.translate(round(x-im.shape[1]*k/2),round(y-im.shape[0]*k/2)); c.scale(k,k); c.set_source_surface(sf); c.get_source().set_filter(C.FILTER_NEAREST); c.paint_with_alpha(1); c.restore()
+        rep(e,x,r*3); return
     def d(x):
         c.push_group()
         for dx,dy,q in ((-1.3,.15,.62),(-.55,-.25,.85),(.35,-.35,1),(1.15,.05,.75),(0,.3,.8)): c.arc(x+dx*r,y+dy*r,q*r,0,7); c.set_source_rgb(*cl(cor)); c.fill()
