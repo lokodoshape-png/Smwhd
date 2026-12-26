@@ -19,8 +19,14 @@ for k,v in D.items():
     elif k.endswith('_tile'): pass
     elif '_' in k and k.split('_')[1] in('deco','escada','espinho'): G['cenario'][k]=v
     else: G['itens'][k]=v
-import heroi,props
-G['heroi'].update(heroi.S); G['cenario'].update(props.P)
+import heroi,boneco,mundo5,itens5
+from ricky5 import limpa
+G['heroi']={k:v for k,v in boneco.S.items()}
+def mini_(t):
+    k=.76; g=t.astype(np.float32); al=g[...,3:]/255; w,h=round(t.shape[1]*k),round(t.shape[0]*k); p=cv2.resize(np.dstack([g[...,:3]*al,g[...,3]]),(w,h),interpolation=cv2.INTER_AREA); c=p[...,:3]/(np.maximum(p[...,3:],1)/255); c=np.clip(c+(c-cv2.GaussianBlur(c,(0,0),1.))*.5,0,255); o=boneco.tela(); boneco.poe(o,np.dstack([c,(p[...,3]>115)*255]).astype(np.uint8),boneco.CX-round(boneco.CX*k),boneco.CH-round(boneco.CH*k)); return o
+for k_ in list(G['heroi']):
+    if k_.startswith('mini_'): G['heroi'][k_]=[mini_(t) for t in G['heroi'][k_]]
+G['_']={}; del G['_']; G['cenario'].update(mundo5.P5)
 UP=recorta()
 for nm,v in UP.items():
     os.makedirs(SP+'prancha_upgrades',exist_ok=True); [cv2.imwrite(f'{SP}prancha_upgrades/{nm}_{i+1:02d}.png',f) for i,(b,f) in enumerate(v)]
@@ -37,20 +43,39 @@ for k in ('anda','ataca','morto'):
     q=[hue(f,-68,1.15,.95) for f in D['dragao_'+k]]; G['chefes']['tempestade_'+k]=[asas(f,i/4) for f in q for i in (range(4) if k=='anda' else range(1))] if k!='morto' else q
 for n,(f,k,w,h) in ITENS.items(): G['itens'][n]=[quadro(f,i/k,False,w,h) for i in range(k)]
 G['itens'].update(heroi.EF)
-F,TS=cenario.terrenos()
+F,TS=mundo5.terra()
+E5=[limpa(f) for _,f in itens5.E]; A5=[limpa(f) for _,f in itens5.A]
+def red(f,k): g=f.astype(np.float32); al=g[...,3:]/255; p=cv2.resize(np.dstack([g[...,:3]*al,g[...,3]]),None,fx=k,fy=k,interpolation=cv2.INTER_AREA); q=np.maximum(p[...,3:],1)/255; return np.dstack([np.minimum(255,p[...,:3]/q),(p[...,3]>110)*255]).astype(np.uint8)
+def tom(f,h,sat=1.): q=cv2.cvtColor(f[...,:3],cv2.COLOR_BGR2HSV).astype(int); q[...,0]=(q[...,0]+h)%180; q[...,1]=np.clip(q[...,1]*sat,0,255); return np.dstack([cv2.cvtColor(q.astype(np.uint8),cv2.COLOR_HSV2BGR),f[...,3]])
+NAT=dict(moeda=red(A5[1],.8),ui_moeda=red(A5[1],.8),gema_v=tom(red(A5[2],.8),60),gema_a=tom(red(A5[2],.8),105),gema_l=tom(red(A5[2],.8),140),gema_r=red(A5[2],.8),estrela=A5[4],coracao=A5[6],ui_coracao=red(A5[6],.8),chave=A5[7],ui_chave=red(A5[7],.8),fogo=red(E5[3],.6),bola_gelo=tom(red(E5[3],.6),92),bola_raio=red(E5[6],.75),fumaca=red(E5[11],.62))
+G['itens'].update({k:[v] for k,v in NAT.items()})
+RSC=boneco.real; r_=boneco.B['ricky']['orig']; yy=np.where(r_[...,3].any(1))[0][0]; G['itens']['ui_ricky']=[boneco.corta(r_[yy:yy+30])]; NAT['ui_ricky']=1
+def moldura(q,cor=(18,14,16),luz=.35):
+    q=q[:32,:32].copy(); f=q.astype(np.float32); f[1:3,1:31]=f[1:3,1:31]*(1-luz)+255*luz; f[1:31,1:3]=f[1:31,1:3]*(1-luz)+255*luz; f[29:31,1:31]*=.6; f[1:31,29:31]*=.6; q=f.astype(np.uint8); q[[0,-1]]=cor; q[:,[0,-1]]=cor; a=np.full((32,32),255,np.uint8); a[[0,0,-1,-1],[0,-1,0,-1]]=0; return np.dstack([q,a])
+def racha(q,pts):
+    q=q.copy()
+    for p in pts: cv2.polylines(q,[np.array(p,np.int32)],False,(16,12,14,255),1); cv2.polylines(q,[np.array(p,np.int32)+1],False,tuple(int(v) for v in np.minimum(255,q[...,:3].reshape(-1,3).mean(0)*1.35))+(255,),1); cv2.polylines(q,[np.array(p,np.int32)],False,(16,12,14,255),1)
+    return q
+R1=[[(9,1),(13,8),(10,14),(17,19),(15,30)],[(13,8),(22,11),(30,9)],[(17,19),(26,23)],[(10,14),(2,18)]]; R2=[[(1,9),(9,12),(16,8),(23,14),(30,12)],[(9,12),(8,21),(13,30)],[(23,14),(20,23)]]
+fo=mundo5.P5['colinas_arvore2'][0]; al=(fo[...,3]>0); cx=np.where(al[8])[0]; f1=mundo5.P5['colinas_arvore1'][0]; mt=f1[7:18,10:42]; mt=np.vstack([mt,mt[::-1],mt])[:32]; g_=mt[mt[...,3]>0][:,:3].mean(0); mt=np.where(mt[...,3:]>0,mt,np.append(g_*.45,255).astype(np.uint8)); yy_,xx_=np.mgrid[:32,:32]; mt[...,3]=np.where((np.abs(yy_-15.5)/16.2)**5+(np.abs(xx_-15.5)/16.2)**5<=1,255,0); bd=(mt[...,3]>0)&(cv2.erode(np.pad(mt[...,3],1),np.ones((3,3)))[1:-1,1:-1]==0); mt[bd]=(14,34,12,255)
+OBS=dict(gelo_esp=moldura(F['gelo'],(120,52,16),.5),mato=mt.astype(np.uint8),terra=racha(moldura((F['colinas']*.72).astype(np.uint8)),R2[:1]),rachada=racha(moldura(F['metal']),R1),fragil=racha(moldura(F['deserto']),R1),fresta=racha(moldura((F['metal']*.7).astype(np.uint8)),R2))
+G['itens'].update({k:[v] for k,v in OBS.items()}); NAT.update(OBS)
 from extrair import REC
 AT3=cv2.imread('atlas3x.png')
 ORI=cv2.imread('/home/claude/pack/Ricky_World_Sprite_Pack/00_REFERENCIA/sprite_atlas_completo_REFERENCIA.png')
 def endurece(a): return (np.clip((a.astype(np.float32)/255-.32)/.34,0,1)*255).astype(np.uint8)
 def pix(f,kt):
-    """1 pixel de arte = 1 unidade do mundo; ampliado 3x sem suavizar"""
+    """tudo na mesma grade: 1 pixel de arte = 1,5 unidade do mundo (bloco = 32 pixels), ampliado 3x sem suavizar"""
     if id(f) in REC: # pixels originais do pacote
-        X0,Y0,X1,Y1,a=REC[id(f)]; x0,y0=X0//2,Y0//2; w,h=(X1+1)//2-x0,(Y1+1)//2-y0; c=np.zeros((h*2,w*2),np.uint8); c[Y0-y0*2:Y0-y0*2+a.shape[0],X0-x0*2:X0-x0*2+a.shape[1]]=a; p=np.dstack([ORI[y0:y0+h,x0:x0+w],endurece(cv2.resize(c,(w,h),interpolation=cv2.INTER_AREA))])
-    else:
-        w,h=max(1,round(f.shape[1]*kt)),max(1,round(f.shape[0]*kt)); g=f.astype(np.float32); al=g[...,3:]/255; p=cv2.resize(np.dstack([g[...,:3]*al,g[...,3]]),(w,h),interpolation=cv2.INTER_AREA); q=np.maximum(p[...,3:],1)/255; p=np.dstack([np.minimum(255,p[...,:3]/q),endurece(p[...,3])]).astype(np.uint8)
+        X0,Y0,X1,Y1,a=REC[id(f)]; x0,y0=X0//2,Y0//2; w,h=(X1+1)//2-x0,(Y1+1)//2-y0; c=np.zeros((h*2,w*2),np.uint8); c[Y0-y0*2:Y0-y0*2+a.shape[0],X0-x0*2:X0-x0*2+a.shape[1]]=a; g=np.dstack([ORI[y0:y0+h,x0:x0+w],cv2.resize(c,(w,h),interpolation=cv2.INTER_AREA)]).astype(np.float32); kt=1
+    else: g=f.astype(np.float32)
+    w,h=max(1,round(g.shape[1]*kt/1.5)),max(1,round(g.shape[0]*kt/1.5)); al=g[...,3:]/255; p=cv2.resize(np.dstack([g[...,:3]*al,g[...,3]]),(w,h),interpolation=cv2.INTER_AREA); q=np.maximum(p[...,3:],1)/255; c=np.minimum(255,p[...,:3]/q); c=np.clip(c+(c-cv2.GaussianBlur(c,(0,0),1.1))*.45,0,255); p=np.dstack([c,endurece(p[...,3])>127]).astype(np.uint8); p[...,3]*=255
     return np.repeat(np.repeat(p,3,0),3,1)
+def x3(f): return np.repeat(np.repeat(f,3,0),3,1)
 import blocos
-for n_ in F: G['itens']['bloco_'+n_]=blocos.faz(np.repeat(np.repeat(F[n_],2,0),2,1),np.repeat(np.repeat(TS[n_],2,0),2,1))
+for n_ in F: G['itens']['bloco_'+n_]=[red(q,32/150) if False else cv2.resize(q,(32,32),interpolation=cv2.INTER_AREA) for q in blocos.faz(np.repeat(np.repeat(F[n_],2,0),2,1),np.repeat(np.repeat(cv2.copyMakeBorder(TS[n_],0,max(0,16-TS[n_].shape[0]),0,0,cv2.BORDER_REPLICATE),2,0),2,1))]
+for n_ in F:
+    for q in G['itens']['bloco_'+n_]: q[...,3]=(q[...,3]>110)*255; q[...,:3]=np.clip(q[...,:3]+(q[...,:3].astype(np.float32)-cv2.GaussianBlur(q[...,:3],(0,0),1.))*.5,0,255)
 meta={}; KT={}
 for g,S in G.items():
     fr=[]
@@ -58,9 +83,10 @@ for g,S in G.items():
         os.makedirs(f'{SP}{g}',exist_ok=True)
         for i,f in enumerate(v):
             kt=.5
-            if isinstance(f,tuple): f,pv=f; kt=.375
-            elif n in heroi.EF or n in props.P: f=pix(f,1/3); pv=piv(f); kt=1/3
-            else: f=pix(f,.5); pv=piv(f); kt=1/3
+            if g=='heroi': f=x3(f); pv=[boneco.CX*3,boneco.CH*3]
+            elif n in mundo5.P5 or n in NAT or n.startswith('bloco_'): f=x3(f); pv=piv(f)
+            elif n in heroi.EF: f=pix(f,1/3); pv=piv(f)
+            else: f=pix(f,.5); pv=piv(f)
             KT[n]=kt; a=np.where(f[...,3]>8); y0,y1,x0,x1=a[0].min(),a[0].max()+1,a[1].min(),a[1].max()+1; f=f[y0:y1,x0:x1]; cv2.imwrite(f'{SP}{g}/{n}_{i+1}.png',f); fr.append((n,i,f,[round(float(pv[0]-x0),1),int(pv[1]-y0)]))
     fr.sort(key=lambda t:-t[2].shape[0]); L=4096; x=y=h=0; pos=[]
     for n,i,f,p in fr:
@@ -75,13 +101,10 @@ for g,S in G.items():
 for n in meta: meta[n]['k']=round(KT[n],4)
 for n in meta: meta[n]['q']=[meta[n]['q'][i] for i in sorted(meta[n]['q'])]
 json.dump(meta,open(A+'sprites.json','w'),separators=(',',':'))
-NT=list(F); cor={}
-for n in NT: cv2.imwrite(f'{A}solo_{n}.png',np.repeat(np.repeat(F[n],3,0),3,1)); cv2.imwrite(f'{A}topo_{n}.png',(lambda t:np.repeat(np.repeat(np.dstack([t[...,:3],endurece(t[...,3])]),3,0),3,1))(TS[n]))
-for n in ['colinas','floresta','deserto','gelo','sombra','lava','ceu','cristal','pedra','metal','final']:
-    c,l,p=cenario.fundo(n); cor[n]=c; l,p=[np.repeat(np.repeat(np.dstack([z[...,:3],endurece(z[...,3]) if n in('colinas','floresta') else z[...,3]]),2,0),2,1) for z in (l,p)]; cv2.imwrite(f'{A}longe_{n}.png',l); 
-    if n in('colinas','floresta'): # suaviza: o fundo não disputa com o primeiro plano
-        a=np.array([235,205,150] if n=='colinas' else [150,190,150]); p=np.dstack([(p[...,:3]*.56+a*.44).astype(np.uint8),p[...,3]])
-    cv2.imwrite(f'{A}perto_{n}.png',p)
+cor=json.load(open(A+'ceus.json'))
+for n in F:
+    cv2.imwrite(f'{A}solo_{n}.png',x3(F[n])); cv2.imwrite(f'{A}topo_{n}.png',x3(TS[n])); l=mundo5.longe(n); cor[n]=['%02x%02x%02x'%tuple(int(v) for v in l[2,2][::-1]),'%02x%02x%02x'%tuple(int(v) for v in l[-3,3][::-1])]
+    for nm,z in (('longe',l),('perto',mundo5.perto(n,F,TS))): cv2.imwrite(f'{A}{nm}_{n}.png',np.repeat(np.repeat(z,2,0),2,1))
 json.dump(cor,open(A+'ceus.json','w'))
 # interface: mesma grade de pixels
 import shutil

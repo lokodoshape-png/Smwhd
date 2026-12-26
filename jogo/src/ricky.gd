@@ -7,7 +7,7 @@ const G_SEGURA := 1780.0; const G_SOLTA := 3500.0; const QUEDA := 660.0
 const PULO := 768.0; const PULO_VEL := .19; const EMBALO := 68   # quadros correndo até disparar
 const DT := 1.0 / 60.0
 enum Voo { NADA, SUBINDO, PLANANDO, MERGULHO, PUXADA }
-var x := 0.0; var y := 0.0; var vx := 0.0; var vy := 0.0; var w := 28.0; var h := 62.0
+var x := 0.0; var y := 0.0; var vx := 0.0; var vy := 0.0; var w := 28.0; var h := 76.0
 var dir := 1; var chao := false; var na_rampa := false; var plat = null; var coiote := 0; var quer_pulo := 0
 var agachado := false; var escada := false; var embalo := 0; var voo := 0; var voo_t := 0; var pulos := 0
 var poder := ""; var estrela := 0; var inv := 0; var giro := 0; var lanca := 0; var soco := 0; var desliza := false; var derrapa := 0; var passos := 0.0
@@ -16,7 +16,7 @@ var ar := 1500; var molhado := false; var forma_t := 0; var antes := ""; var rac
 func copia() -> Ricky:
 	var r := Ricky.new(); r.x = x; r.y = y; r.vx = vx; r.vy = vy; r.h = h; r.dir = dir; r.chao = chao; r.na_rampa = na_rampa; r.plat = plat; r.coiote = coiote; r.quer_pulo = quer_pulo
 	r.agachado = agachado; r.escada = escada; r.embalo = embalo; r.voo = voo; r.voo_t = voo_t; r.pulos = pulos; r.poder = poder; r.estrela = estrela; r.inv = inv; r.ap = ap; r.aa = aa; r.w = w; r.molhado = molhado; r.ar = ar; r.sim = true; return r
-func alt_pe() -> float: return 92.0 if poder == "gigante" else (30.0 if poder == "mini" else 62.0)
+func alt_pe() -> float: return 92.0 if poder == "gigante" else (30.0 if poder == "mini" else 76.0)
 func alt_ag() -> float: return 60.0 if poder == "gigante" else (22.0 if poder == "mini" else 36.0)
 func habil() -> Array: return Fase.regras.get("habilidades", {}).get(poder, []) if not Fase.regras.is_empty() else []
 ## parede para este corpo: a fresta deixa passar só o Mini (ou quem já está dentro dela)
