@@ -78,6 +78,21 @@ text = "SELECIONAR SAVE"
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 text = "OPÇÕES"
+[node name="galeria" type="Button" parent="Painel/Lista"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+text = "GALERIA"
+[node name="Dica" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1
+anchor_bottom = 1
+offset_left = -300
+offset_top = -30
+offset_right = 300
+offset_bottom = -6
+horizontal_alignment = 1
 [node name="creditos" type="Button" parent="Painel/Lista"]
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2

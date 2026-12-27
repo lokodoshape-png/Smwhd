@@ -1,6 +1,6 @@
 tema=final
 tipo=bonus
-nome=Sobremesa Real
+nome=Camarim Proibido
 fundo=9_7
 hora=tarde
 marcos=g_final_torre,g_final_portal,g_final_casa2

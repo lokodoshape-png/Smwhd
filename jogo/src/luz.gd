@@ -2,17 +2,17 @@ class_name Luz extends Node2D
 ## Clima da fase: luzes, raios de sol, partículas no ar, primeiro plano desfocado e acabamento da tela.
 ## Cada mundo: ambiente, cor das claras, cor das sombras, brilho, sol [cor, força], partícula, raios
 const T := {
-	"colinas": [Color(.80, .82, .90), Color(1.06, 1.02, .92), Color(.00, .012, .05), .60, [Color(1, .86, .55), .30], "polen", true],
-	"floresta": [Color(.74, .84, .82), Color(1.05, 1.06, .88), Color(.0, .03, .04), .75, [Color(.95, 1, .6), .50], "folha", true],
-	"deserto": [Color(.84, .77, .74), Color(1.08, 1.0, .88), Color(.05, .01, .04), .70, [Color(1, .75, .4), .32], "areia", true],
-	"gelo": [Color(.72, .78, .90), Color(1.0, 1.02, 1.06), Color(.01, .02, .07), .70, [Color(1, .90, .75), .22], "neve", true],
-	"sombra": [Color(.72, .66, .88), Color(1.06, .98, .92), Color(.03, .0, .06), 1.0, [Color(.55, .55, 1), .30], "vagalume", false],
-	"lava": [Color(.78, .62, .64), Color(1.10, .96, .84), Color(.05, .0, .02), 1.0, [Color(1, .4, .15), .36], "brasa", false],
-	"ceu": [Color(.80, .82, .92), Color(1.05, 1.02, .98), Color(.02, .02, .07), .75, [Color(1, .88, .65), .30], "pena", true],
-	"cristal": [Color(.72, .66, .90), Color(1.04, .98, 1.08), Color(.03, .0, .07), 1.05, [Color(.7, .5, 1), .30], "brilho", false],
-	"pedra": [Color(.56, .60, .74), Color(1.08, 1.0, .90), Color(.01, .01, .05), .95, [Color(.6, .75, 1), .24], "poeira", false],
-	"metal": [Color(.66, .64, .76), Color(1.10, 1.0, .86), Color(.02, .01, .05), .95, [Color(1, .7, .35), .30], "vapor", false],
-	"final": [Color(.76, .62, .78), Color(1.08, .98, 1.0), Color(.05, .0, .05), 1.0, [Color(1, .55, .8), .36], "petala", false]}
+	"colinas": [Color(0.92, 0.92, 0.96), Color(1.06, 1.02, .92), Color(.00, .012, .05), .60, [Color(1, .86, .55), .30], "polen", true],
+	"floresta": [Color(0.89, 0.93, 0.92), Color(1.05, 1.06, .88), Color(.0, .03, .04), .75, [Color(.95, 1, .6), .50], "folha", true],
+	"deserto": [Color(0.93, 0.90, 0.89), Color(1.08, 1.0, .88), Color(.05, .01, .04), .70, [Color(1, .75, .4), .32], "areia", true],
+	"gelo": [Color(0.88, 0.91, 0.96), Color(1.0, 1.02, 1.06), Color(.01, .02, .07), .70, [Color(1, .90, .75), .22], "neve", true],
+	"sombra": [Color(0.88, 0.86, 0.95), Color(1.06, .98, .92), Color(.03, .0, .06), 1.0, [Color(.55, .55, 1), .30], "vagalume", false],
+	"lava": [Color(0.91, 0.84, 0.85), Color(1.10, .96, .84), Color(.05, .0, .02), 1.0, [Color(1, .4, .15), .36], "brasa", false],
+	"ceu": [Color(0.92, 0.92, 0.97), Color(1.05, 1.02, .98), Color(.02, .02, .07), .75, [Color(1, .88, .65), .30], "pena", true],
+	"cristal": [Color(0.88, 0.86, 0.96), Color(1.04, .98, 1.08), Color(.03, .0, .07), 1.05, [Color(.7, .5, 1), .30], "brilho", false],
+	"pedra": [Color(0.82, 0.83, 0.89), Color(1.08, 1.0, .90), Color(.01, .01, .05), .95, [Color(.6, .75, 1), .24], "poeira", false],
+	"metal": [Color(0.86, 0.85, 0.90), Color(1.10, 1.0, .86), Color(.02, .01, .05), .95, [Color(1, .7, .35), .30], "vapor", false],
+	"final": [Color(0.96, 0.88, 0.90), Color(1.10, .97, .97), Color(.05, .0, .015), 1.0, [Color(1, .25, .28), .34], "petala", false]}
 const CP := {"polen": Color(1, .95, .6), "folha": Color(.7, .95, .4), "areia": Color(1, .88, .6), "neve": Color(1, 1, 1), "vagalume": Color(.8, 1, .4), "brasa": Color(1, .55, .15), "pena": Color(1, 1, 1), "brilho": Color(.85, .7, 1), "poeira": Color(.8, .85, 1), "vapor": Color(.9, .85, .8), "petala": Color(1, .7, .85)}
 var j: Jogo; var fr_: Node2D; var pos: ColorRect; var mat: ShaderMaterial; var bola: GradientTexture2D; var lz := []; var tem: Array; var hora := ""
 static func liga(jg: Jogo) -> Luz:
@@ -24,7 +24,8 @@ func _ready() -> void:
 		"noite": tem[0] = tem[0] * Color(.50, .56, .82); tem[1] = Color(1.0, 1.0, 1.06); tem[2] = Color(.0, .01, .07); tem[4] = [Color(.6, .75, 1), .34]; tem[3] = 1.0; tem[6] = false
 		"nevoa": tem[0] = tem[0] * Color(.86, .90, .94); tem[2] = Color(.05, .06, .08); tem[4] = [Color(.9, .95, 1), .25]; tem[6] = false
 		"manha": tem[0] = tem[0] * Color(1.0, .95, .94); tem[1] = Color(1.10, 1.02, .90); tem[4] = [Color(1, .8, .55), .56]
-	if j.f.info.has("escuro"): tem[0] = tem[0] * Color(.30, .32, .42); tem[4][1] *= .15; tem[6] = false
+	if j.tema == "final": var cl9 := T.final[0] as Color; tem[0] = cl9 * (Color(1, 1, 1) if hora != "noite" else Color(.90, .80, .82)); tem[2] = T.final[2]; tem[4] = [Color(1, .25, .28), .34]
+	if j.f.info.has("escuro"): tem[0] = tem[0] * (Color(.56, .58, .68) if j.tema != "final" else Color(.74, .62, .64)); tem[4][1] *= .15; tem[6] = false
 	var ad := CanvasItemMaterial.new(); ad.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD; material = ad
 	var g := Gradient.new(); g.set_color(0, Color.WHITE); g.set_color(1, Color(1, 1, 1, 0)); g.add_point(.35, Color(1, 1, 1, .42)); g.add_point(.7, Color(1, 1, 1, .10)); bola = GradientTexture2D.new(); bola.gradient = g; bola.fill = GradientTexture2D.FILL_RADIAL; bola.fill_from = Vector2(.5, .5); bola.fill_to = Vector2(1, .5); bola.width = 128; bola.height = 128
 	fr_ = Node2D.new(); j.add_child(fr_); fr_.draw.connect(_frente); fr_.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -81,6 +82,4 @@ func _ar(o: Vector2, tl: Vector2, q: int) -> void:
 			"vapor": _halo(p, 26 * pr, Color(c, .07 * a))
 			_: draw_rect(Rect2(p - Vector2(s, s) * .5, Vector2(s, s)), Color(c, (.75 if k == "neve" else .5) * (a * .5 + .5)))
 func _frente() -> void:
-	var o := -j.position; var tl := j.tela; var tx := Dados.textura("frente_" + j.tema); var fundo := j.f.alt * 48.0 - tl.y - 48 - o.y
-	var y := o.y + tl.y - 92 + clampf(-fundo * .4, -40, 0) * 0 + clampf(fundo * .5, 0, 170); if y > o.y + tl.y: return
-	var x := fposmod(o.x * 1.28, tx.get_width() * 1.5); fr_.draw_texture_rect_region(tx, Rect2(o.x, y, tl.x, 165), Rect2(x / 1.5, 0, tl.x / 1.5, 110), Color(1, 1, 1, .92))
+	j.palco.folhas(fr_, -j.position)

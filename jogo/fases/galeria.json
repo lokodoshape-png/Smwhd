@@ -1,0 +1,261 @@
+{
+ "chefes": [
+  {
+   "id": "ricky",
+   "nome": "Ricky",
+   "titulo": "O streamer de sete pessoas",
+   "mundo": "Herói",
+   "bordao": "Vocês queriam conteúdo? ENTÃO TOMA CONTEÚDO!",
+   "texto": "Abriu a live com um óculos torto, uma cadeira emprestada e um sonho. Sete pessoas assistiam. Uma era a mãe. Aí o número pulou para um milhão, e ninguém ali tinha vindo por carinho.",
+   "golpes": "Pulo, corrida, dez formas e uma teimosia fora do normal",
+   "fraqueza": "Notificação às três da manhã",
+   "vida": 3
+  },
+  {
+   "id": "trollzito",
+   "nome": "Trollzito",
+   "titulo": "Rei do Caps Lock",
+   "mundo": "Mundo 1",
+   "bordao": "EU NÃO FALO, EU NOTIFICO!",
+   "texto": "Começou gritando porque ninguém ouvia. Ganhou um selo de verificado para gritar com uma pessoa só. Hoje fala tão alto que esqueceu o que queria dizer.",
+   "golpes": "Grito em onda, microfone que vai e volta, chuva de decibéis",
+   "fraqueza": "Silêncio constrangedor",
+   "vida": 5
+  },
+  {
+   "id": "moneycoach",
+   "nome": "Moneycoach",
+   "titulo": "Barão do Pix",
+   "mundo": "Mundo 2",
+   "bordao": "O Pix é agora! A aula é quando der!",
+   "texto": "Vende um curso que ensina a vender cursos. Jura que já fez sete dígitos, contando a senha do Wi-Fi. Mora dentro da própria pirâmide porque o aluguel não aceita engajamento.",
+   "golpes": "Leque de notas, moeda que quica, última chance (que nunca é a última)",
+   "fraqueza": "Nota fiscal",
+   "vida": 6
+  },
+  {
+   "id": "climatico",
+   "nome": "Climático",
+   "titulo": "Profeta da Previsão",
+   "mundo": "Mundo 3",
+   "bordao": "Eu não errei. O tempo é que não se adaptou a mim.",
+   "texto": "Há três anos comenta \"essa live cai amanhã\" na esperança de acertar um dia. Previu a queda do Ricky, e foi a única vez que torceu para estar errado.",
+   "golpes": "Colunas de gelo, vento contra, tempestade",
+   "fraqueza": "Abrir a janela e olhar",
+   "vida": 6
+  },
+  {
+   "id": "teorico",
+   "nome": "Teórico",
+   "titulo": "Mestre das Conspirações",
+   "mundo": "Mundo 4",
+   "bordao": "A caneca NUNCA NEGOU!",
+   "texto": "Fez cento e doze vídeos sobre a caneca do Ricky. Desconfia de óculos, de escadas e do número cinco. No fim ligou os pontos certos: todos os ataques saíam do mesmo castelo.",
+   "golpes": "Olho que persegue, sumiço, roda de olhares",
+   "fraqueza": "Uma explicação simples",
+   "vida": 7
+  },
+  {
+   "id": "ragegamer",
+   "nome": "Ragegamer",
+   "titulo": "Vulcão do Rage",
+   "mundo": "Mundo 5",
+   "bordao": "CALMO?! EU TÔ CALMÍSSIMO!",
+   "texto": "Nunca perdeu uma partida: todas foram lag. Já quebrou onze controles e um ventilador que não jogava. Ninguém nunca tinha chamado ele para uma dupla.",
+   "golpes": "Investida, salto que treme a tela, onda de fúria",
+   "fraqueza": "Convite para jogar junto",
+   "vida": 8
+  },
+  {
+   "id": "guruzinha",
+   "nome": "Guruzinha",
+   "titulo": "Mestra do Hype",
+   "mundo": "Mundo 6",
+   "bordao": "Se não postou, não aconteceu!",
+   "texto": "Transforma a vergonha dos outros em alcance e chama isso de gratidão. Gravava dancinha no quintal com a Feiticeira, antes da coroa. Ainda guarda os vídeos. Todos.",
+   "golpes": "Roda de energia, voo rasante, hype em coluna",
+   "fraqueza": "Foto sem filtro",
+   "vida": 7
+  },
+  {
+   "id": "haterzinho",
+   "nome": "Haterzinho",
+   "titulo": "Senhor dos Comentários",
+   "mundo": "Mundo 7",
+   "bordao": "Vim só pra dizer que não vim!",
+   "texto": "Deu deslike em todas as lives do Ricky. O que significa que assistiu a todas. Desde a primeira. Até o boa-noite.",
+   "golpes": "Comentário que quica, sumiço, chuva de deslike",
+   "fraqueza": "Alguém responder com educação",
+   "vida": 7
+  },
+  {
+   "id": "botnet",
+   "nome": "BotNÉT",
+   "titulo": "Enxame de Bots",
+   "mundo": "Mundo 8",
+   "bordao": "PROVE QUE VOCÊ NÃO É UM ROBÔ. EU NÃO CONSEGUI.",
+   "texto": "É o fã número 1. E o 2. E do 3 ao 999.993. Foi ligado para odiar e nunca perguntaram se ele queria. Descobriu a palavra \"piedade\" procurando outro erro.",
+   "golpes": "Laser, enxame de drones, atualização forçada",
+   "fraqueza": "Selecione todos os semáforos",
+   "vida": 8
+  },
+  {
+   "id": "rainha",
+   "nome": "Feiticeira Tiktoker",
+   "titulo": "A Dona do Algoritmo",
+   "mundo": "Mundo 9",
+   "bordao": "Eu não caio, meu amor. Eu faço CORTE!",
+   "texto": "Número um do TikTreta há tanto tempo que esqueceu por que começou. Lança feitiço em quinze segundos, vende curso de como vender curso e tem pavor de uma coisa só: a câmera de trás, sem filtro.",
+   "golpes": "Rosas em arco, giro, beijo venenoso, feixe de ring light, rosas-soldado",
+   "fraqueza": "Alguém que assista até o final",
+   "vida": 12
+  },
+  {
+   "id": "rainhaf",
+   "nome": "Feiticeira Viral",
+   "titulo": "Cem por cento patrocinada",
+   "mundo": "Quarta fase",
+   "bordao": "Todo presente que você mandou... é MEU PODER!",
+   "texto": "Quando a coroa caiu, ela resgatou todos os presentes de uma vez. Caixa-bomba, luva que volta, foguete que persegue, leão que quica. A maior vitória dela dura exatamente um Pix de um real.",
+   "golpes": "A lojinha de presentes inteira",
+   "fraqueza": "Alguém tirar o roteador da tomada",
+   "vida": 10,
+   "segredo": 1
+  },
+  {
+   "id": "rickanjo",
+   "nome": "Rickanjo",
+   "titulo": "Patrocinado por todo mundo",
+   "mundo": "Forma secreta",
+   "bordao": "Quem cai ao vivo... LEVANTA AO VIVO!",
+   "texto": "Uma mãe mandou um real. Um hater mandou cinquenta centavos. Um robô mandou piedade. Somando tudo deu um par de asas, uma jaqueta branca e nenhuma camisa.",
+   "golpes": "Voo livre, penas douradas, Roteador dos Anjos",
+   "fraqueza": "Não tem. É torcida.",
+   "vida": 3,
+   "segredo": 1
+  }
+ ],
+ "historia": [
+  {
+   "id": "abertura",
+   "nome": "1. Ao vivo",
+   "fundo": "7_1",
+   "texto": "Sete pessoas, uma live e um milhão de gritos. Como o Ricky caiu dentro do próprio aplicativo.",
+   "livre": 1
+  },
+  {
+   "id": "pos_trollzito",
+   "nome": "2. O grito alugado",
+   "fundo": "1_9",
+   "texto": "O que o Rei do Caps Lock tem a dizer quando a garganta acaba.",
+   "fase": "1-10"
+  },
+  {
+   "id": "pos_moneycoach",
+   "nome": "3. Dentro da pirâmide",
+   "fundo": "2_9",
+   "texto": "Quem paga o homem que vende o segredo do dinheiro?",
+   "fase": "2-10"
+  },
+  {
+   "id": "pos_climatico",
+   "nome": "4. A única previsão",
+   "fundo": "3_9",
+   "texto": "O Profeta vê uma tempestade cor-de-rosa.",
+   "fase": "3-10"
+  },
+  {
+   "id": "pos_teorico",
+   "nome": "5. Os pontos certos",
+   "fundo": "4_9",
+   "texto": "Pela primeira vez, estava mesmo tudo ligado.",
+   "fase": "4-10"
+  },
+  {
+   "id": "pos_ragegamer",
+   "nome": "6. Dupla",
+   "fundo": "5_9",
+   "texto": "Onze controles quebrados e um convite.",
+   "fase": "5-10"
+  },
+  {
+   "id": "pos_guruzinha",
+   "nome": "7. O quintal",
+   "fundo": "6_9",
+   "texto": "Antes da coroa havia duas amigas e uma dancinha.",
+   "fase": "6-10"
+  },
+  {
+   "id": "pos_haterzinho",
+   "nome": "8. Boa noite, chat",
+   "fundo": "7_9",
+   "texto": "Às vezes, o chat era só ele.",
+   "fase": "7-10"
+  },
+  {
+   "id": "pos_botnet",
+   "nome": "9. Público real: 7",
+   "fundo": "8_9",
+   "texto": "O relatório que muda tudo.",
+   "fase": "8-10"
+  },
+  {
+   "id": "virada",
+   "nome": "10. Live encerrada",
+   "fundo": "9_9",
+   "texto": "A Feiticeira mostra a quarta forma. A live cai. E chega um Pix de um real.",
+   "fase": "9-10"
+  },
+  {
+   "id": "liquidificador",
+   "nome": "11. Fora da tomada",
+   "fundo": "9_9",
+   "texto": "O Roteador dos Anjos desce do céu. Alguém precisa puxar o fio.",
+   "fase": "9-10"
+  },
+  {
+   "id": "final",
+   "nome": "12. Dezesseis pessoas",
+   "fundo": "1_1",
+   "texto": "A live voltou. E desta vez todo mundo ficou até o final.",
+   "fase": "9-10"
+  }
+ ],
+ "arte": [
+  {
+   "id": "a_primeiros",
+   "nome": "Cenas da história",
+   "texto": "Seis quadros pintados do começo da aventura, todos animados no jogo."
+  },
+  {
+   "id": "a_chefes",
+   "nome": "Folha de animação dos chefes",
+   "texto": "Os oito chefes e as quatro formas da Feiticeira: parados, falando, atacando e derrotados."
+  },
+  {
+   "id": "a_rostos",
+   "nome": "Retratos das falas",
+   "texto": "Os rostos que aparecem nas conversas."
+  },
+  {
+   "id": "a_formas",
+   "nome": "As formas do Ricky",
+   "texto": "Doze formas: andar, correr, pular, agachar, bater, golpe especial, festa e derrota."
+  },
+  {
+   "id": "a_mundos",
+   "nome": "Os nove mundos",
+   "texto": "A paisagem principal de cada reino."
+  },
+  {
+   "id": "a_mapa",
+   "nome": "O mapa das Colinas",
+   "texto": "O caminho do primeiro mundo."
+  },
+  {
+   "id": "a_atlas",
+   "nome": "Os setenta inimigos",
+   "texto": "Todos os bichos, máquinas e encrencas que aparecem nas fases."
+  }
+ ]
+}

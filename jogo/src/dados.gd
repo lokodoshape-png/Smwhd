@@ -1,8 +1,8 @@
 extends Node
 ## Dados globais: sprites, mundos, progresso salvo e ajustes.
 var meta := {}; var folha := {}; var ceus := {}; var tex := {}; var fonte: Font; var jog := {}; var vaga := -1; var teste := false
-var aj := {"musica": .7, "efeitos": .8, "toque": 1.0, "opaco": .55, "auto": false, "tela": false, "tremor": true, "visual": true}
-const MUNDOS := [["Colinas Verdes", "colinas", "guardiao", "cogumelo"], ["Deserto Dourado", "deserto", "escorpiao_rei", "escaravelho"], ["Reino Congelado", "gelo", "dragao", "pinguim"], ["Floresta Assombrada", "sombra", "fantasma_rei", "lanterna"], ["Reino Vulcânico", "lava", "touro", "caranguejo"], ["Ilhas Celestiais", "ceu", "tempestade", "abelha"], ["Reino dos Cristais", "cristal", "golem", "quartzo"], ["Fortaleza Mecânica", "metal", "imperador", "vigia"], ["Dimensão Final", "final", "soberano", "cavaleiro"]]
+var aj := {"musica": .7, "efeitos": .8, "toque": 1.0, "opaco": .55, "auto": false, "tela": false, "tremor": true, "visual": true, "pad": 0, "filtro": 0, "xbrz": false}
+const MUNDOS := [["Colinas Verdes", "colinas", "guardiao", "cogumelo"], ["Deserto Dourado", "deserto", "escorpiao_rei", "escaravelho"], ["Reino Congelado", "gelo", "dragao", "pinguim"], ["Floresta Assombrada", "sombra", "fantasma_rei", "lanterna"], ["Reino Vulcânico", "lava", "touro", "caranguejo"], ["Ilhas Celestiais", "ceu", "tempestade", "abelha"], ["Reino dos Cristais", "cristal", "golem", "quartzo"], ["Fortaleza Mecânica", "metal", "imperador", "vigia"], ["Estúdio das Trevas", "final", "soberano", "cavaleiro"]]
 const NFASES := 14
 const ABRE := {1: [2], 2: [3, 14], 3: [4], 14: [4], 4: [5], 5: [6], 6: [7], 7: [8], 8: [9], 9: [10], 10: [], 11: [6], 12: [13, 9], 13: []}
 const SECRETO := {4: 11, 7: 12}
@@ -40,6 +40,10 @@ func ic(ci: CanvasItem, nome: String, c: Vector2, alt: float, cor := Color.WHITE
 	var m: Dictionary = meta[nome]; var q: Array = m.q[i]; var k := alt / float(q[3]); var s := Vector2(q[2], q[3]) * k; ci.draw_texture_rect_region(folha[m.folha], Rect2(c - s * .5, s), Rect2(q[0], q[1], q[2], q[3]), cor)
 func txt(ci: CanvasItem, p: Vector2, s: String, tam := 20, cor := Color.WHITE, al := 0, borda := 5) -> void:
 	var l := fonte.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x; p.x -= l * .5 * al; ci.draw_string_outline(fonte, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, borda, Color(.08, .05, .12, cor.a)); ci.draw_string(fonte, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
+## maior tamanho de letra que cabe na largura
+func cabe(s: String, tam: int, larg: float) -> int:
+	while tam > 9 and fonte.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > larg: tam -= 1
+	return tam
 # ---- progresso
 func nova(v: int, grava := true) -> void:
 	vaga = v; jog = Salvos.vazio(); jog.abertas[jog.onde] = true

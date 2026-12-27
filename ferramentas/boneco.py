@@ -32,6 +32,8 @@ def prepara(nm,f):
     if nm=='cabeludo':
         import cabeludo; f,z=cabeludo.faz(limpa(F[0][1])); h_,w_=f.shape[:2]; c=np.zeros((80,90,4),np.uint8); tras=c.copy(); c[79-h_:79,2:2+w_]=f; tras[79-h_:79,2:2+w_]=z
     o=8; q+=o; L=c[q:79,x0:x1].copy(); esc=np.array([26,18,20,255] if tras is None else [198,176,168,255],np.uint8)
+    if nm=='rickanjo':
+        import rickanjo; f=rickanjo.corpo(limpa(f)); h_,w_=f.shape[:2]; c=np.zeros((80,90,4),np.uint8); c[79-h_:79,2:2+w_]=f; esc=np.array([198,176,168,255],np.uint8)
     # perna: só a maior peça
     n,l,s,_=cv2.connectedComponentsWithStats((L[...,3]>0).astype(np.uint8),connectivity=4); L[l!=1+np.argmax(s[1:,4])]=0
     lum=L[...,:3].max(2); h=cv2.cvtColor(L[...,:3],cv2.COLOR_BGR2HSV); 
@@ -88,6 +90,7 @@ def real(i,nm=None):
     t=tela(); h,w=f.shape[:2]; y,x=np.where(f[...,3]>0); poe(t,f,CX-(x.mean()*.6+w/2*.4),CH-h); return t
 def rodado(t,a,dx=0,dy=0,cy=30): g=gira(t,a,CX,CH-cy); N=g.shape[0]//2; o=tela(); poe(o,g,CX-N+dx,CH-cy-N+dy); return o
 for n,(_,f) in zip(NF,F): prepara(n,f)
+NF=list(NF)+['rickanjo']; PAR['rickanjo']=PAR['ricky']; prepara('rickanjo',F[0][1])
 prepara_corre=None
 def ciclo(nm,A,Lv,K,lean,br,n=8,ar=0):
     """A: passada (px); Lv: altura do pé; K: quanto a perna dobra para trás ao sair do chão"""

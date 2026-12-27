@@ -6,18 +6,21 @@
 "hora": "manha",
 "tipo": "fase",
 "trechos": [
-"caixas",
-"ladeira",
-"plano",
-"molas",
-"grutas",
-"ladeira",
-"plano",
-"buracos",
-"molas"
+"ladeira1",
+"respiro",
+"plano1",
+"s_corda",
+"ladeira2",
+"combate",
+"plano2",
+"s_alto",
+"molas1",
+"ladeira3",
+"s_muro",
+"x_queda"
 ],
-"colunas": 179,
-"inimigos": 11,
+"colunas": 244,
+"inimigos": 19,
 "poderes": []
 },
 {
@@ -27,18 +30,21 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"caixas",
-"molas",
-"degraus",
-"buracos",
-"combate",
-"molas",
-"degraus",
-"grutas",
-"buracos"
+"molas1",
+"s_vao",
+"molas2",
+"degraus1",
+"poder cabeludo",
+"degraus2",
+"s_corda",
+"buracos1",
+"respiro",
+"molas3",
+"s_alto",
+"x_caixotes"
 ],
-"colunas": 256,
-"inimigos": 13,
+"colunas": 259,
+"inimigos": 15,
 "poderes": [
 "cabeludo"
 ]
@@ -50,18 +56,21 @@
 "hora": "nevoa",
 "tipo": "caverna",
 "trechos": [
-"combate",
-"tunel",
-"grutas",
-"espinhos",
-"degraus",
-"tunel",
-"grutas",
-"caixas",
-"espinhos"
+"tunel1",
+"grutas1",
+"s_muro",
+"tunel2",
+"espinhos1",
+"grutas2",
+"s_vao",
+"respiro",
+"espinhos2",
+"tunel3",
+"s_corda",
+"x_piramide"
 ],
-"colunas": 208,
-"inimigos": 14,
+"colunas": 270,
+"inimigos": 17,
 "poderes": []
 },
 {
@@ -71,18 +80,20 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"buracos",
-"moveis",
-"molas",
-"sobe",
-"combate",
-"moveis",
-"molas",
-"caixas",
-"sobe"
+"sobe1",
+"moveis1",
+"s_tijolo",
+"molas1",
+"poder cabeludo",
+"moveis2",
+"s_mola",
+"sobe2",
+"molas3",
+"s_vao",
+"x_corredor"
 ],
-"colunas": 253,
-"inimigos": 11,
+"colunas": 286,
+"inimigos": 12,
 "poderes": [
 "cabeludo"
 ]
@@ -94,15 +105,18 @@
 "hora": "noite",
 "tipo": "forte",
 "trechos": [
-"degraus",
-"muralha",
-"espinhos",
-"moveis",
-"grutas",
-"muralha"
+"combate",
+"muralha1",
+"s_porao",
+"espinhos1",
+"muralha2",
+"espinhos2",
+"s_tijolo",
+"moveis2",
+"s_muro"
 ],
-"colunas": 190,
-"inimigos": 6,
+"colunas": 238,
+"inimigos": 12,
 "poderes": []
 },
 {
@@ -112,18 +126,20 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"degraus",
-"pedras",
-"lago",
-"ponte_agua",
-"ladeira",
-"pedras",
-"lago",
-"caixas",
-"ponte_agua"
+"lago1",
+"pedras1",
+"s_ilha",
+"lago2",
+"poder cabeludo",
+"ponte_agua1",
+"s_porao",
+"pedras2",
+"x_ponte_cai",
+"s_tijolo",
+"lago3"
 ],
-"colunas": 273,
-"inimigos": 12,
+"colunas": 309,
+"inimigos": 10,
 "poderes": [
 "cabeludo"
 ]
@@ -135,18 +151,20 @@
 "hora": "noite",
 "tipo": "casa",
 "trechos": [
-"combate",
-"torre",
-"quedas",
+"torre1",
 "grutas",
-"espinhos",
-"torre",
-"quedas",
-"degraus",
-"grutas"
+"s_muro",
+"quedas1",
+"torre2",
+"s_tijolo",
+"grutas1",
+"respiro",
+"quedas3",
+"s_porao",
+"x_emboscada"
 ],
-"colunas": 235,
-"inimigos": 11,
+"colunas": 288,
+"inimigos": 16,
 "poderes": []
 },
 {
@@ -156,18 +174,21 @@
 "hora": "manha",
 "tipo": "fase",
 "trechos": [
-"ladeira",
-"molas",
-"nuvens",
-"plano",
-"grutas",
-"molas",
-"nuvens",
-"degraus",
-"plano"
+"combate",
+"molas2",
+"s_alto",
+"nuvens1",
+"poder cabeludo",
+"plano1",
+"s_muro",
+"respiro",
+"molas3",
+"x_torres",
+"s_ilha",
+"plano3"
 ],
-"colunas": 217,
-"inimigos": 10,
+"colunas": 261,
+"inimigos": 15,
 "poderes": [
 "cabeludo"
 ]
@@ -179,18 +200,20 @@
 "hora": "manha",
 "tipo": "ar",
 "trechos": [
-"molas",
-"ilhas",
-"nuvens",
-"moveis",
-"plano",
-"ilhas",
-"nuvens",
-"buracos",
-"moveis"
+"ilhas1",
+"nuvens1",
+"s_corda",
+"ilhas2",
+"respiro",
+"moveis2",
+"s_alto",
+"nuvens3",
+"x_carrossel",
+"s_muro",
+"ilhas4"
 ],
-"colunas": 240,
-"inimigos": 8,
+"colunas": 353,
+"inimigos": 14,
 "poderes": []
 },
 {
@@ -200,15 +223,18 @@
 "hora": "tarde",
 "tipo": "castelo",
 "trechos": [
-"caixas",
-"muralha",
-"espinhos",
-"moveis",
 "combate",
-"muralha"
+"muralha1",
+"espinhos1",
+"muralha2",
+"s_vao",
+"moveis2",
+"s_corda",
+"espinhos3",
+"s_alto"
 ],
-"colunas": 176,
-"inimigos": 6,
+"colunas": 233,
+"inimigos": 13,
 "poderes": []
 },
 {
@@ -218,18 +244,20 @@
 "hora": "noite",
 "tipo": "secreta",
 "trechos": [
-"degraus",
-"quedas",
-"molas",
-"torre",
-"grutas",
-"quedas",
-"molas",
-"combate",
-"torre"
+"quedas2",
+"s_mola",
+"molas1",
+"molas2",
+"poder capa",
+"torre2",
+"s_vao",
+"x_escalada",
+"quedas4",
+"s_corda",
+"molas3"
 ],
-"colunas": 255,
-"inimigos": 10,
+"colunas": 293,
+"inimigos": 11,
 "poderes": [
 "capa"
 ]
@@ -241,18 +269,19 @@
 "hora": "tarde",
 "tipo": "secreta",
 "trechos": [
-"caixas",
-"ilhas",
-"torre",
-"quedas",
-"ladeira",
-"ilhas",
-"torre",
-"grutas",
-"quedas"
+"torre2",
+"ilhas2",
+"s_tijolo",
+"quedas2",
+"torre3",
+"s_mola",
+"respiro",
+"x_molas_ceu",
+"s_vao",
+"quedas4"
 ],
-"colunas": 247,
-"inimigos": 10,
+"colunas": 262,
+"inimigos": 15,
 "poderes": []
 },
 {
@@ -274,17 +303,19 @@
 "tipo": "fase",
 "trechos": [
 "grutas",
-"ponte",
-"ladeira",
-"quedas",
-"plano",
-"ponte",
-"ladeira",
-"buracos",
-"quedas"
+"ponte1",
+"s_ilha",
+"ladeira1",
+"poder cabeludo",
+"quedas2",
+"s_porao",
+"x_disparada",
+"ponte3",
+"s_tijolo",
+"ladeira3"
 ],
-"colunas": 245,
-"inimigos": 12,
+"colunas": 304,
+"inimigos": 14,
 "poderes": [
 "cabeludo"
 ]
@@ -296,18 +327,21 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"molas",
-"ladeira",
-"degraus",
-"plano",
-"buracos",
-"ladeira",
-"degraus",
-"caixas",
-"plano"
+"ladeira1",
+"respiro",
+"degraus1",
+"s_alto",
+"ladeira2",
+"combate",
+"degraus2",
+"s_muro",
+"plano1",
+"ladeira3",
+"s_ilha",
+"x_andares"
 ],
-"colunas": 206,
-"inimigos": 12,
+"colunas": 264,
+"inimigos": 19,
 "poderes": []
 },
 {
@@ -317,18 +351,21 @@
 "hora": "manha",
 "tipo": "fase",
 "trechos": [
-"plano",
-"lago",
-"pedras",
-"ponte_agua",
-"combate",
-"lago",
-"pedras",
-"molas",
-"ponte_agua"
+"lago1",
+"s_corda",
+"lago2",
+"pedras1",
+"poder mini",
+"pedras2",
+"s_alto",
+"ponte_agua1",
+"respiro",
+"lago3",
+"s_muro",
+"x_escalada"
 ],
-"colunas": 247,
-"inimigos": 13,
+"colunas": 294,
+"inimigos": 12,
 "poderes": [
 "mini"
 ]
@@ -340,18 +377,21 @@
 "hora": "dia",
 "tipo": "caverna",
 "trechos": [
-"combate",
-"tunel",
-"grutas",
-"esteira",
-"caixas",
-"tunel",
-"grutas",
-"espinhos",
-"esteira"
+"tunel1",
+"grutas1",
+"s_vao",
+"tunel2",
+"esteira1",
+"grutas2",
+"s_corda",
+"respiro",
+"esteira2",
+"tunel3",
+"s_alto",
+"x_molas_ceu"
 ],
-"colunas": 214,
-"inimigos": 14,
+"colunas": 258,
+"inimigos": 19,
 "poderes": []
 },
 {
@@ -361,18 +401,20 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"grutas",
-"ponte",
-"moveis",
-"quedas",
-"plano",
-"ponte",
-"moveis",
-"combate",
-"quedas"
+"quedas1",
+"ponte1",
+"s_mola",
+"moveis1",
+"poder mini",
+"ponte2",
+"s_vao",
+"quedas2",
+"moveis3",
+"s_corda",
+"x_abismo"
 ],
-"colunas": 261,
-"inimigos": 11,
+"colunas": 309,
+"inimigos": 10,
 "poderes": [
 "mini"
 ]
@@ -384,15 +426,18 @@
 "hora": "noite",
 "tipo": "forte",
 "trechos": [
-"tunel",
-"muralha",
-"jatos",
-"espinhos",
-"caixas",
-"muralha"
+"combate",
+"muralha1",
+"s_tijolo",
+"jatos1",
+"muralha2",
+"jatos2",
+"s_tijolo",
+"espinhos2",
+"s_vao"
 ],
-"colunas": 180,
-"inimigos": 6,
+"colunas": 237,
+"inimigos": 11,
 "poderes": []
 },
 {
@@ -402,18 +447,20 @@
 "hora": "noite",
 "tipo": "fase",
 "trechos": [
-"combate",
-"degraus",
-"torre",
-"caixas",
-"grutas",
-"degraus",
-"torre",
-"plano",
-"caixas"
+"torre1",
+"degraus1",
+"s_porao",
+"torre2",
+"poder mini",
+"caixas1",
+"s_tijolo",
+"degraus2",
+"x_queda",
+"s_mola",
+"torre3"
 ],
-"colunas": 229,
-"inimigos": 12,
+"colunas": 269,
+"inimigos": 16,
 "poderes": [
 "mini"
 ]
@@ -425,18 +472,20 @@
 "hora": "noite",
 "tipo": "casa",
 "trechos": [
+"torre1",
 "grutas",
-"torre",
-"quedas",
-"espinhos",
-"tunel",
-"torre",
-"quedas",
-"degraus",
-"espinhos"
+"s_muro",
+"quedas1",
+"torre2",
+"s_porao",
+"espinhos1",
+"respiro",
+"quedas3",
+"s_tijolo",
+"x_caixotes"
 ],
-"colunas": 239,
-"inimigos": 10,
+"colunas": 264,
+"inimigos": 13,
 "poderes": []
 },
 {
@@ -446,18 +495,21 @@
 "hora": "noite",
 "tipo": "fase",
 "trechos": [
-"buracos",
-"moveis",
-"plano",
-"ponte",
 "combate",
-"moveis",
-"plano",
-"grutas",
-"ponte"
+"moveis2",
+"s_muro",
+"plano1",
+"poder mini",
+"ponte1",
+"s_ilha",
+"respiro",
+"moveis3",
+"x_piramide",
+"s_porao",
+"ponte3"
 ],
-"colunas": 237,
-"inimigos": 14,
+"colunas": 295,
+"inimigos": 15,
 "poderes": [
 "mini"
 ]
@@ -469,18 +521,20 @@
 "hora": "tarde",
 "tipo": "ar",
 "trechos": [
-"molas",
-"ilhas",
-"moveis",
-"sobe",
-"buracos",
-"ilhas",
-"moveis",
-"nuvens",
-"sobe"
+"ilhas1",
+"moveis1",
+"s_alto",
+"ilhas2",
+"respiro",
+"sobe2",
+"s_muro",
+"moveis3",
+"x_corredor",
+"s_ilha",
+"ilhas4"
 ],
-"colunas": 251,
-"inimigos": 8,
+"colunas": 347,
+"inimigos": 11,
 "poderes": []
 },
 {
@@ -490,15 +544,18 @@
 "hora": "tarde",
 "tipo": "castelo",
 "trechos": [
-"degraus",
-"muralha",
-"jatos",
-"espinhos",
-"tunel",
-"muralha"
+"combate",
+"muralha1",
+"jatos1",
+"muralha2",
+"s_corda",
+"espinhos2",
+"s_alto",
+"jatos3",
+"s_muro"
 ],
-"colunas": 191,
-"inimigos": 7,
+"colunas": 242,
+"inimigos": 12,
 "poderes": []
 },
 {
@@ -508,18 +565,20 @@
 "hora": "noite",
 "tipo": "secreta",
 "trechos": [
-"plano",
-"lago",
-"torre",
-"molas",
-"combate",
-"lago",
-"torre",
-"grutas",
-"molas"
+"lago2",
+"s_vao",
+"torre1",
+"torre2",
+"poder mineiro",
+"molas2",
+"s_corda",
+"x_ponte_cai",
+"lago4",
+"s_alto",
+"torre3"
 ],
-"colunas": 228,
-"inimigos": 14,
+"colunas": 289,
+"inimigos": 15,
 "poderes": [
 "mineiro"
 ]
@@ -531,18 +590,19 @@
 "hora": "dia",
 "tipo": "secreta",
 "trechos": [
-"caixas",
-"grutas",
-"esteira",
-"jatos",
-"molas",
-"grutas",
-"esteira",
-"plano",
-"jatos"
+"esteira2",
+"grutas2",
+"s_mola",
+"jatos2",
+"esteira3",
+"s_vao",
+"respiro",
+"x_emboscada",
+"s_corda",
+"jatos4"
 ],
-"colunas": 208,
-"inimigos": 10,
+"colunas": 242,
+"inimigos": 15,
 "poderes": []
 },
 {
@@ -563,18 +623,20 @@
 "hora": "tarde",
 "tipo": "fase",
 "trechos": [
-"caixas",
-"buracos",
-"quedas",
-"ladeira",
 "grutas",
-"buracos",
-"quedas",
-"combate",
-"ladeira"
+"buracos1",
+"s_porao",
+"quedas1",
+"poder mini",
+"ladeira2",
+"s_tijolo",
+"x_carrossel",
+"buracos3",
+"s_mola",
+"quedas3"
 ],
-"colunas": 267,
-"inimigos": 11,
+"colunas": 298,
+"inimigos": 14,
 "poderes": [
 "mini"
 ]
@@ -586,18 +648,21 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"buracos",
-"degraus",
-"plano",
-"caixas",
-"ladeira",
-"degraus",
-"plano",
-"molas",
-"caixas"
+"degraus1",
+"respiro",
+"plano1",
+"s_muro",
+"degraus2",
+"combate",
+"plano2",
+"s_ilha",
+"caixas1",
+"degraus3",
+"s_porao",
+"x_vales"
 ],
-"colunas": 199,
-"inimigos": 11,
+"colunas": 271,
+"inimigos": 19,
 "poderes": []
 },
 {
@@ -607,17 +672,20 @@
 "hora": "manha",
 "tipo": "fase",
 "trechos": [
-"molas",
-"plano",
-"espinhos",
-"ponte_agua",
-"caixas",
-"plano",
-"espinhos",
-"degraus",
-"ponte_agua"
+"plano1",
+"s_alto",
+"plano2",
+"espinhos1",
+"poder gelo",
+"espinhos2",
+"s_muro",
+"ponte_agua1",
+"respiro",
+"plano3",
+"s_ilha",
+"x_ponte_cai"
 ],
-"colunas": 225,
+"colunas": 266,
 "inimigos": 13,
 "poderes": [
 "gelo"
@@ -630,18 +698,21 @@
 "hora": "dia",
 "tipo": "caverna",
 "trechos": [
-"caixas",
-"tunel",
-"grutas",
-"jatos",
-"combate",
-"tunel",
-"grutas",
-"degraus",
-"jatos"
+"tunel1",
+"grutas1",
+"s_corda",
+"tunel2",
+"jatos1",
+"grutas2",
+"s_alto",
+"respiro",
+"jatos2",
+"tunel3",
+"s_muro",
+"x_emboscada"
 ],
-"colunas": 213,
-"inimigos": 12,
+"colunas": 263,
+"inimigos": 19,
 "poderes": []
 },
 {
@@ -651,18 +722,20 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"caixas",
-"moveis",
-"ilhas",
-"ponte",
-"molas",
-"moveis",
-"ilhas",
-"grutas",
-"ponte"
+"ponte1",
+"moveis1",
+"s_vao",
+"ilhas1",
+"poder gelo",
+"moveis2",
+"s_corda",
+"ponte2",
+"ilhas3",
+"s_alto",
+"x_torres"
 ],
-"colunas": 278,
-"inimigos": 14,
+"colunas": 330,
+"inimigos": 15,
 "poderes": [
 "gelo"
 ]
@@ -674,15 +747,19 @@
 "hora": "noite",
 "tipo": "forte",
 "trechos": [
-"grutas",
-"muralha",
-"espinhos",
-"esteira",
-"caixas",
-"muralha"
+"combate",
+"muralha1",
+"s_muro",
+"espinhos1",
+"muralha2",
+"poder cabeludo",
+"espinhos2",
+"s_vao",
+"esteira2",
+"s_corda"
 ],
-"colunas": 216,
-"inimigos": 9,
+"colunas": 257,
+"inimigos": 12,
 "poderes": [
 "cabeludo"
 ]
@@ -694,18 +771,20 @@
 "hora": "nevoa",
 "tipo": "fase",
 "trechos": [
-"degraus",
-"ladeira",
-"buracos",
-"plano",
-"caixas",
-"ladeira",
-"buracos",
-"molas",
-"plano"
+"buracos1",
+"ladeira1",
+"s_tijolo",
+"buracos2",
+"poder gelo",
+"plano1",
+"s_mola",
+"ladeira2",
+"x_andares",
+"s_vao",
+"buracos3"
 ],
-"colunas": 247,
-"inimigos": 13,
+"colunas": 286,
+"inimigos": 18,
 "poderes": [
 "gelo"
 ]
@@ -717,18 +796,20 @@
 "hora": "noite",
 "tipo": "casa",
 "trechos": [
-"combate",
-"torre",
-"quedas",
+"torre1",
 "grutas",
-"espinhos",
-"torre",
-"quedas",
-"caixas",
-"grutas"
+"s_porao",
+"quedas1",
+"torre2",
+"s_tijolo",
+"grutas1",
+"respiro",
+"quedas3",
+"s_muro",
+"x_escalada"
 ],
-"colunas": 220,
-"inimigos": 11,
+"colunas": 280,
+"inimigos": 13,
 "poderes": []
 },
 {
@@ -738,18 +819,21 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"caixas",
-"quedas",
-"buracos",
-"muralha",
-"plano",
-"quedas",
-"buracos",
-"grutas",
-"muralha"
+"combate",
+"quedas2",
+"s_ilha",
+"buracos1",
+"poder gelo",
+"muralha1",
+"s_porao",
+"respiro",
+"quedas3",
+"x_molas_ceu",
+"s_tijolo",
+"muralha3"
 ],
-"colunas": 231,
-"inimigos": 11,
+"colunas": 278,
+"inimigos": 16,
 "poderes": [
 "gelo"
 ]
@@ -761,18 +845,20 @@
 "hora": "noite",
 "tipo": "ar",
 "trechos": [
-"molas",
-"ilhas",
-"nuvens",
-"moveis",
-"buracos",
-"ilhas",
-"nuvens",
-"plano",
-"moveis"
+"ilhas1",
+"nuvens1",
+"s_muro",
+"ilhas2",
+"respiro",
+"moveis2",
+"s_ilha",
+"nuvens3",
+"x_abismo",
+"s_porao",
+"ilhas4"
 ],
-"colunas": 253,
-"inimigos": 8,
+"colunas": 382,
+"inimigos": 14,
 "poderes": []
 },
 {
@@ -783,14 +869,18 @@
 "tipo": "castelo",
 "trechos": [
 "combate",
-"muralha",
-"quedas",
-"espinhos",
-"caixas",
-"muralha"
+"muralha1",
+"quedas1",
+"poder gelo",
+"muralha2",
+"s_alto",
+"espinhos2",
+"s_muro",
+"quedas3",
+"s_ilha"
 ],
-"colunas": 214,
-"inimigos": 9,
+"colunas": 277,
+"inimigos": 12,
 "poderes": [
 "gelo"
 ]
@@ -802,18 +892,20 @@
 "hora": "noite",
 "tipo": "secreta",
 "trechos": [
-"ladeira",
-"lago",
-"jatos",
-"lago",
-"caixas",
-"lago",
-"jatos",
-"combate",
-"lago"
+"lago2",
+"s_corda",
+"jatos1",
+"jatos2",
+"poder cabeludo",
+"lago2",
+"s_alto",
+"x_queda",
+"lago4",
+"s_muro",
+"jatos3"
 ],
-"colunas": 262,
-"inimigos": 15,
+"colunas": 287,
+"inimigos": 12,
 "poderes": [
 "cabeludo"
 ]
@@ -825,18 +917,19 @@
 "hora": "noite",
 "tipo": "secreta",
 "trechos": [
-"degraus",
-"buracos",
-"quedas",
-"torre",
-"molas",
-"buracos",
-"quedas",
-"plano",
-"torre"
+"quedas2",
+"buracos2",
+"s_vao",
+"torre2",
+"quedas3",
+"s_corda",
+"respiro",
+"x_caixotes",
+"s_alto",
+"torre4"
 ],
-"colunas": 224,
-"inimigos": 9,
+"colunas": 231,
+"inimigos": 13,
 "poderes": []
 },
 {
@@ -857,18 +950,20 @@
 "hora": "noite",
 "tipo": "fase",
 "trechos": [
-"caixas",
-"sobe",
-"ponte",
-"ladeira",
-"degraus",
-"sobe",
-"ponte",
-"buracos",
-"ladeira"
+"grutas",
+"sobe1",
+"s_tijolo",
+"ponte1",
+"poder gelo",
+"ladeira2",
+"s_mola",
+"x_corredor",
+"sobe3",
+"s_vao",
+"ponte3"
 ],
-"colunas": 244,
-"inimigos": 13,
+"colunas": 280,
+"inimigos": 16,
 "poderes": [
 "gelo"
 ]
@@ -880,18 +975,21 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"caixas",
-"ponte_agua",
-"pedras",
-"lago",
-"grutas",
-"ponte_agua",
-"pedras",
-"molas",
-"lago"
+"ponte_agua1",
+"respiro",
+"pedras1",
+"s_ilha",
+"ponte_agua3",
+"combate",
+"pedras2",
+"s_porao",
+"lago1",
+"ponte_agua4",
+"s_tijolo",
+"x_disparada"
 ],
-"colunas": 219,
-"inimigos": 13,
+"colunas": 313,
+"inimigos": 15,
 "poderes": []
 },
 {
@@ -901,17 +999,20 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"ladeira",
-"degraus",
-"molas",
-"plano",
-"combate",
-"degraus",
-"molas",
-"caixas",
-"plano"
+"degraus1",
+"s_muro",
+"degraus3",
+"molas1",
+"poder eletrico",
+"molas3",
+"s_ilha",
+"plano1",
+"respiro",
+"degraus3",
+"s_porao",
+"x_queda"
 ],
-"colunas": 213,
+"colunas": 273,
 "inimigos": 13,
 "poderes": [
 "eletrico"
@@ -924,18 +1025,21 @@
 "hora": "dia",
 "tipo": "caverna",
 "trechos": [
-"combate",
-"tunel",
-"grutas",
-"espinhos",
-"degraus",
-"tunel",
-"grutas",
-"caixas",
-"espinhos"
+"tunel1",
+"grutas1",
+"s_alto",
+"tunel2",
+"espinhos1",
+"grutas3",
+"s_muro",
+"respiro",
+"espinhos2",
+"tunel3",
+"s_muro",
+"x_caixotes"
 ],
-"colunas": 210,
-"inimigos": 14,
+"colunas": 255,
+"inimigos": 16,
 "poderes": []
 },
 {
@@ -945,18 +1049,20 @@
 "hora": "nevoa",
 "tipo": "fase",
 "trechos": [
-"ladeira",
-"muralha",
-"plano",
-"caixas",
-"grutas",
-"muralha",
-"plano",
-"combate",
-"caixas"
+"caixas1",
+"muralha1",
+"s_corda",
+"plano1",
+"poder eletrico",
+"muralha2",
+"s_alto",
+"caixas2",
+"plano3",
+"s_muro",
+"x_piramide"
 ],
-"colunas": 224,
-"inimigos": 18,
+"colunas": 276,
+"inimigos": 19,
 "poderes": [
 "eletrico"
 ]
@@ -968,15 +1074,19 @@
 "hora": "noite",
 "tipo": "forte",
 "trechos": [
-"grutas",
-"torre",
-"moveis",
-"espinhos",
-"degraus",
-"torre"
+"combate",
+"torre1",
+"s_vao",
+"moveis1",
+"torre3",
+"poder ninja",
+"moveis2",
+"s_corda",
+"espinhos2",
+"s_alto"
 ],
-"colunas": 225,
-"inimigos": 7,
+"colunas": 272,
+"inimigos": 12,
 "poderes": [
 "ninja"
 ]
@@ -988,18 +1098,20 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"combate",
-"torre",
-"degraus",
-"grutas",
-"ladeira",
-"torre",
-"degraus",
-"plano",
-"grutas"
+"degraus1",
+"torre1",
+"s_mola",
+"degraus2",
+"poder eletrico",
+"grutas1",
+"s_vao",
+"torre3",
+"x_vales",
+"s_corda",
+"degraus4"
 ],
-"colunas": 241,
-"inimigos": 15,
+"colunas": 293,
+"inimigos": 19,
 "poderes": [
 "eletrico"
 ]
@@ -1011,17 +1123,19 @@
 "hora": "dia",
 "tipo": "casa",
 "trechos": [
-"degraus",
-"quedas",
-"torre",
+"quedas1",
 "grutas",
-"combate",
-"quedas",
-"torre",
-"tunel",
-"grutas"
+"s_tijolo",
+"torre1",
+"quedas2",
+"s_tijolo",
+"grutas1",
+"respiro",
+"torre3",
+"s_vao",
+"x_ponte_cai"
 ],
-"colunas": 235,
+"colunas": 276,
 "inimigos": 13,
 "poderes": []
 },
@@ -1032,18 +1146,21 @@
 "hora": "nevoa",
 "tipo": "fase",
 "trechos": [
-"ladeira",
-"quedas",
-"nuvens",
-"buracos",
-"plano",
-"quedas",
-"nuvens",
-"degraus",
-"buracos"
+"combate",
+"quedas2",
+"s_porao",
+"nuvens1",
+"poder eletrico",
+"buracos1",
+"s_tijolo",
+"respiro",
+"quedas3",
+"x_emboscada",
+"s_mola",
+"buracos3"
 ],
-"colunas": 279,
-"inimigos": 8,
+"colunas": 313,
+"inimigos": 17,
 "poderes": [
 "eletrico"
 ]
@@ -1055,18 +1172,20 @@
 "hora": "noite",
 "tipo": "ar",
 "trechos": [
-"nuvens",
-"ilhas",
-"moveis",
-"ponte",
-"plano",
-"ilhas",
-"moveis",
-"molas",
-"ponte"
+"ilhas1",
+"moveis1",
+"s_ilha",
+"ilhas2",
+"respiro",
+"ponte3",
+"s_porao",
+"moveis3",
+"x_torres",
+"s_tijolo",
+"ilhas4"
 ],
-"colunas": 239,
-"inimigos": 11,
+"colunas": 351,
+"inimigos": 15,
 "poderes": []
 },
 {
@@ -1076,15 +1195,19 @@
 "hora": "dia",
 "tipo": "castelo",
 "trechos": [
-"degraus",
-"muralha",
-"torre",
-"quedas",
-"tunel",
-"muralha"
+"combate",
+"muralha1",
+"torre1",
+"poder eletrico",
+"muralha2",
+"s_muro",
+"quedas2",
+"s_ilha",
+"torre4",
+"s_porao"
 ],
-"colunas": 221,
-"inimigos": 8,
+"colunas": 276,
+"inimigos": 16,
 "poderes": [
 "eletrico"
 ]
@@ -1096,18 +1219,20 @@
 "hora": "noite",
 "tipo": "secreta",
 "trechos": [
-"plano",
-"sobe",
-"quedas",
-"molas",
-"buracos",
-"sobe",
-"quedas",
-"caixas",
-"molas"
+"sobe3",
+"s_alto",
+"quedas1",
+"quedas2",
+"poder ninja",
+"molas3",
+"s_muro",
+"x_andares",
+"sobe4",
+"s_ilha",
+"quedas4"
 ],
-"colunas": 225,
-"inimigos": 10,
+"colunas": 293,
+"inimigos": 16,
 "poderes": [
 "ninja"
 ]
@@ -1119,18 +1244,19 @@
 "hora": "noite",
 "tipo": "secreta",
 "trechos": [
-"buracos",
-"torre",
-"jatos",
-"quedas",
-"molas",
-"torre",
-"jatos",
-"combate",
-"quedas"
+"jatos3",
+"torre2",
+"s_corda",
+"quedas2",
+"jatos3",
+"s_alto",
+"respiro",
+"x_escalada",
+"s_muro",
+"quedas4"
 ],
-"colunas": 209,
-"inimigos": 10,
+"colunas": 250,
+"inimigos": 11,
 "poderes": []
 },
 {
@@ -1151,18 +1277,20 @@
 "hora": "manha",
 "tipo": "fase",
 "trechos": [
-"molas",
-"pedras",
-"lago",
-"moveis",
-"plano",
-"pedras",
-"lago",
-"ladeira",
-"moveis"
+"grutas",
+"pedras1",
+"s_mola",
+"lago1",
+"poder eletrico",
+"moveis3",
+"s_vao",
+"x_abismo",
+"pedras4",
+"s_corda",
+"lago4"
 ],
-"colunas": 257,
-"inimigos": 10,
+"colunas": 320,
+"inimigos": 15,
 "poderes": [
 "eletrico"
 ]
@@ -1174,18 +1302,21 @@
 "hora": "tarde",
 "tipo": "fase",
 "trechos": [
-"buracos",
-"plano",
-"ladeira",
-"jatos",
-"molas",
-"plano",
-"ladeira",
-"caixas",
-"jatos"
+"plano1",
+"respiro",
+"ladeira1",
+"s_porao",
+"plano3",
+"combate",
+"ladeira2",
+"s_tijolo",
+"jatos1",
+"plano4",
+"s_mola",
+"x_carrossel"
 ],
-"colunas": 198,
-"inimigos": 10,
+"colunas": 249,
+"inimigos": 21,
 "poderes": []
 },
 {
@@ -1195,18 +1326,21 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"buracos",
-"ponte_lava",
-"pedras_lava",
-"moveis_lava",
-"plano",
-"ponte_lava",
-"pedras_lava",
-"combate",
-"moveis_lava"
+"ponte_lava1",
+"s_ilha",
+"ponte_lava3",
+"pedras_lava1",
+"poder blindado",
+"pedras_lava3",
+"s_porao",
+"moveis_lava1",
+"respiro",
+"ponte_lava3",
+"s_tijolo",
+"x_andares"
 ],
-"colunas": 277,
-"inimigos": 14,
+"colunas": 325,
+"inimigos": 18,
 "poderes": [
 "blindado"
 ]
@@ -1218,18 +1352,21 @@
 "hora": "dia",
 "tipo": "caverna",
 "trechos": [
-"caixas",
-"tunel",
-"grutas",
-"jatos",
-"combate",
-"tunel",
-"grutas",
-"espinhos",
-"jatos"
+"tunel1",
+"grutas1",
+"s_muro",
+"tunel2",
+"jatos1",
+"grutas3",
+"s_tijolo",
+"respiro",
+"jatos2",
+"tunel3",
+"s_porao",
+"x_escalada"
 ],
-"colunas": 219,
-"inimigos": 14,
+"colunas": 273,
+"inimigos": 17,
 "poderes": []
 },
 {
@@ -1239,18 +1376,20 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"grutas",
-"esteira_lava",
-"moveis_lava",
-"caixas",
-"buracos",
-"esteira_lava",
-"moveis_lava",
-"combate",
-"caixas"
+"caixas1",
+"esteira_lava1",
+"s_alto",
+"moveis_lava1",
+"poder blindado",
+"esteira_lava2",
+"s_muro",
+"caixas2",
+"moveis_lava3",
+"s_ilha",
+"x_molas_ceu"
 ],
-"colunas": 292,
-"inimigos": 13,
+"colunas": 278,
+"inimigos": 14,
 "poderes": [
 "blindado"
 ]
@@ -1263,17 +1402,18 @@
 "tipo": "forte",
 "trechos": [
 "combate",
-"muralha",
-"moveis_lava",
-"espinhos",
-"caixas",
-"muralha",
-"moveis_lava",
-"grutas",
-"espinhos"
+"muralha1",
+"s_corda",
+"moveis_lava1",
+"muralha3",
+"poder gelo",
+"moveis_lava2",
+"s_alto",
+"espinhos2",
+"s_muro"
 ],
-"colunas": 279,
-"inimigos": 12,
+"colunas": 263,
+"inimigos": 14,
 "poderes": [
 "gelo"
 ]
@@ -1285,18 +1425,20 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"combate",
-"jatos",
-"quedas_lava",
-"rio_lava",
-"degraus",
-"jatos",
-"quedas_lava",
-"ladeira",
-"rio_lava"
+"quedas_lava1",
+"jatos1",
+"s_vao",
+"quedas_lava2",
+"poder blindado",
+"rio_lava1",
+"s_corda",
+"jatos3",
+"x_disparada",
+"s_alto",
+"quedas_lava4"
 ],
-"colunas": 253,
-"inimigos": 9,
+"colunas": 291,
+"inimigos": 7,
 "poderes": [
 "blindado"
 ]
@@ -1308,18 +1450,20 @@
 "hora": "noite",
 "tipo": "casa",
 "trechos": [
-"combate",
-"torre",
-"quedas",
+"torre1",
 "grutas",
-"degraus",
-"torre",
-"quedas",
-"espinhos",
-"grutas"
+"s_muro",
+"quedas1",
+"torre2",
+"s_vao",
+"grutas1",
+"respiro",
+"quedas3",
+"s_corda",
+"x_queda"
 ],
-"colunas": 237,
-"inimigos": 12,
+"colunas": 263,
+"inimigos": 14,
 "poderes": []
 },
 {
@@ -1329,18 +1473,21 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"ladeira",
-"esteira",
-"grutas",
-"espinhos",
-"plano",
-"esteira",
-"grutas",
-"molas",
-"espinhos"
+"combate",
+"esteira2",
+"s_tijolo",
+"grutas1",
+"poder blindado",
+"espinhos1",
+"s_mola",
+"respiro",
+"esteira3",
+"x_caixotes",
+"s_vao",
+"espinhos3"
 ],
-"colunas": 254,
-"inimigos": 13,
+"colunas": 268,
+"inimigos": 16,
 "poderes": [
 "blindado"
 ]
@@ -1352,18 +1499,20 @@
 "hora": "tarde",
 "tipo": "ar",
 "trechos": [
-"buracos",
-"ilhas",
-"sobe",
-"quedas_lava",
-"nuvens",
-"ilhas",
-"sobe",
-"plano",
-"quedas_lava"
+"ilhas1",
+"sobe1",
+"s_porao",
+"ilhas2",
+"respiro",
+"quedas_lava3",
+"s_tijolo",
+"sobe3",
+"x_piramide",
+"s_mola",
+"ilhas4"
 ],
-"colunas": 252,
-"inimigos": 9,
+"colunas": 368,
+"inimigos": 16,
 "poderes": []
 },
 {
@@ -1373,18 +1522,19 @@
 "hora": "dia",
 "tipo": "castelo",
 "trechos": [
-"espinhos",
-"muralha",
-"moveis_lava",
-"jatos",
-"caixas",
-"muralha",
-"moveis_lava",
-"grutas",
-"jatos"
+"combate",
+"muralha1",
+"moveis_lava1",
+"poder blindado",
+"muralha2",
+"s_ilha",
+"jatos2",
+"s_porao",
+"moveis_lava4",
+"s_tijolo"
 ],
-"colunas": 296,
-"inimigos": 11,
+"colunas": 297,
+"inimigos": 15,
 "poderes": [
 "blindado"
 ]
@@ -1396,18 +1546,20 @@
 "hora": "dia",
 "tipo": "secreta",
 "trechos": [
-"combate",
-"jatos",
-"rio_lava",
-"pedras_lava",
-"grutas",
-"jatos",
-"rio_lava",
-"ladeira",
-"pedras_lava"
+"jatos3",
+"s_muro",
+"rio_lava1",
+"rio_lava2",
+"poder gelo",
+"pedras_lava3",
+"s_ilha",
+"x_vales",
+"jatos4",
+"s_porao",
+"rio_lava4"
 ],
-"colunas": 274,
-"inimigos": 13,
+"colunas": 332,
+"inimigos": 16,
 "poderes": [
 "gelo"
 ]
@@ -1419,18 +1571,19 @@
 "hora": "noite",
 "tipo": "secreta",
 "trechos": [
-"degraus",
-"quedas_lava",
-"torre",
-"esteira_lava",
-"buracos",
-"quedas_lava",
-"torre",
-"molas",
-"esteira_lava"
+"torre3",
+"quedas_lava2",
+"s_alto",
+"esteira_lava2",
+"torre3",
+"s_muro",
+"respiro",
+"x_ponte_cai",
+"s_ilha",
+"esteira_lava4"
 ],
-"colunas": 259,
-"inimigos": 8,
+"colunas": 245,
+"inimigos": 12,
 "poderes": []
 },
 {
@@ -1451,18 +1604,20 @@
 "hora": "noite",
 "tipo": "fase",
 "trechos": [
-"buracos",
-"pedras_lava",
-"ponte_lava",
-"jatos",
-"caixas",
-"pedras_lava",
-"ponte_lava",
-"plano",
-"jatos"
+"grutas",
+"pedras_lava1",
+"s_vao",
+"ponte_lava1",
+"poder blindado",
+"jatos3",
+"s_corda",
+"x_torres",
+"pedras_lava4",
+"s_alto",
+"ponte_lava4"
 ],
-"colunas": 295,
-"inimigos": 13,
+"colunas": 305,
+"inimigos": 16,
 "poderes": [
 "blindado"
 ]
@@ -1474,19 +1629,21 @@
 "hora": "manha",
 "tipo": "fase",
 "trechos": [
-"caixas",
-"ilhas",
-"molas",
-"plano",
-"degraus",
-"ilhas",
-"molas",
-"ladeira",
-"plano",
-"ilhas"
+"ilhas1",
+"respiro",
+"molas1",
+"s_tijolo",
+"ilhas3",
+"combate",
+"molas2",
+"s_mola",
+"plano1",
+"ilhas4",
+"s_vao",
+"x_corredor"
 ],
-"colunas": 263,
-"inimigos": 16,
+"colunas": 345,
+"inimigos": 19,
 "poderes": []
 },
 {
@@ -1496,19 +1653,21 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"buracos",
-"ponte_agua",
-"lago",
-"sobe",
-"molas",
-"ponte_agua",
-"lago",
-"caixas",
-"sobe",
-"ponte_agua"
+"ponte_agua1",
+"s_porao",
+"ponte_agua3",
+"lago1",
+"poder capa",
+"lago3",
+"s_tijolo",
+"sobe1",
+"respiro",
+"ponte_agua3",
+"s_mola",
+"x_vales"
 ],
-"colunas": 273,
-"inimigos": 16,
+"colunas": 337,
+"inimigos": 18,
 "poderes": [
 "capa"
 ]
@@ -1520,18 +1679,21 @@
 "hora": "noite",
 "tipo": "caverna",
 "trechos": [
-"combate",
-"tunel",
-"grutas",
-"moveis",
-"caixas",
-"tunel",
-"grutas",
-"degraus",
-"moveis"
+"tunel1",
+"grutas1",
+"s_muro",
+"tunel2",
+"moveis1",
+"grutas3",
+"s_porao",
+"respiro",
+"moveis2",
+"tunel3",
+"s_tijolo",
+"x_ponte_cai"
 ],
-"colunas": 214,
-"inimigos": 13,
+"colunas": 282,
+"inimigos": 15,
 "poderes": []
 },
 {
@@ -1541,18 +1703,19 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"combate",
-"sobe",
-"ilhas",
-"degraus",
-"buracos",
-"sobe",
-"ilhas",
-"grutas",
-"degraus",
-"sobe"
+"degraus1",
+"sobe1",
+"s_muro",
+"ilhas1",
+"poder capa",
+"sobe2",
+"s_ilha",
+"degraus2",
+"ilhas3",
+"s_porao",
+"x_emboscada"
 ],
-"colunas": 367,
+"colunas": 385,
 "inimigos": 18,
 "poderes": [
 "capa"
@@ -1565,18 +1728,19 @@
 "hora": "dia",
 "tipo": "forte",
 "trechos": [
-"tunel",
-"muralha",
-"sobe",
-"moveis",
-"espinhos",
-"muralha",
-"sobe",
-"degraus",
-"moveis"
+"combate",
+"muralha1",
+"s_alto",
+"sobe1",
+"muralha3",
+"poder nuvem",
+"sobe2",
+"s_muro",
+"moveis2",
+"s_muro"
 ],
-"colunas": 283,
-"inimigos": 11,
+"colunas": 270,
+"inimigos": 13,
 "poderes": [
 "nuvem"
 ]
@@ -1588,19 +1752,20 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"buracos",
-"moveis",
-"nuvens",
-"ilhas",
-"plano",
-"moveis",
-"nuvens",
-"combate",
-"ilhas",
-"moveis"
+"nuvens1",
+"moveis1",
+"s_corda",
+"nuvens2",
+"poder capa",
+"ilhas1",
+"s_alto",
+"moveis3",
+"x_carrossel",
+"s_muro",
+"nuvens4"
 ],
-"colunas": 364,
-"inimigos": 12,
+"colunas": 341,
+"inimigos": 7,
 "poderes": [
 "capa"
 ]
@@ -1612,18 +1777,20 @@
 "hora": "noite",
 "tipo": "casa",
 "trechos": [
-"caixas",
-"torre",
-"quedas",
-"nuvens",
-"degraus",
-"torre",
-"quedas",
-"espinhos",
-"nuvens"
+"torre1",
+"grutas",
+"s_vao",
+"quedas1",
+"torre2",
+"s_corda",
+"nuvens1",
+"respiro",
+"quedas3",
+"s_alto",
+"x_andares"
 ],
-"colunas": 251,
-"inimigos": 6,
+"colunas": 278,
+"inimigos": 16,
 "poderes": []
 },
 {
@@ -1633,19 +1800,21 @@
 "hora": "tarde",
 "tipo": "fase",
 "trechos": [
-"grutas",
-"moveis",
-"buracos",
-"caixas",
-"molas",
-"moveis",
-"buracos",
-"degraus",
-"caixas",
-"moveis"
+"combate",
+"moveis2",
+"s_mola",
+"buracos1",
+"poder capa",
+"caixas1",
+"s_vao",
+"respiro",
+"moveis3",
+"x_escalada",
+"s_corda",
+"caixas3"
 ],
-"colunas": 327,
-"inimigos": 10,
+"colunas": 296,
+"inimigos": 15,
 "poderes": [
 "capa"
 ]
@@ -1657,18 +1826,20 @@
 "hora": "tarde",
 "tipo": "ar",
 "trechos": [
-"molas",
-"nuvens",
-"ponte",
-"quedas",
-"buracos",
-"nuvens",
-"ponte",
-"plano",
-"quedas"
+"nuvens1",
+"ponte1",
+"s_tijolo",
+"nuvens2",
+"respiro",
+"quedas3",
+"s_mola",
+"ponte3",
+"x_molas_ceu",
+"s_vao",
+"nuvens4"
 ],
-"colunas": 234,
-"inimigos": 9,
+"colunas": 278,
+"inimigos": 13,
 "poderes": []
 },
 {
@@ -1678,18 +1849,19 @@
 "hora": "manha",
 "tipo": "castelo",
 "trechos": [
-"degraus",
-"muralha",
-"sobe",
-"ilhas",
-"grutas",
-"muralha",
-"sobe",
 "combate",
-"ilhas"
+"muralha1",
+"sobe1",
+"poder capa",
+"muralha2",
+"s_porao",
+"ilhas2",
+"s_tijolo",
+"sobe4",
+"s_mola"
 ],
-"colunas": 350,
-"inimigos": 19,
+"colunas": 346,
+"inimigos": 18,
 "poderes": [
 "capa"
 ]
@@ -1701,18 +1873,20 @@
 "hora": "noite",
 "tipo": "secreta",
 "trechos": [
-"caixas",
-"molas",
-"ilhas",
-"sobe",
-"ladeira",
-"molas",
-"ilhas",
-"degraus",
-"sobe"
+"molas3",
+"s_ilha",
+"ilhas1",
+"ilhas2",
+"poder nuvem",
+"sobe3",
+"s_porao",
+"x_disparada",
+"molas4",
+"s_tijolo",
+"ilhas4"
 ],
-"colunas": 281,
-"inimigos": 14,
+"colunas": 405,
+"inimigos": 17,
 "poderes": [
 "nuvem"
 ]
@@ -1724,18 +1898,19 @@
 "hora": "tarde",
 "tipo": "secreta",
 "trechos": [
-"ladeira",
-"ilhas",
-"sobe",
-"nuvens",
-"buracos",
-"ilhas",
-"sobe",
-"grutas",
-"nuvens"
+"sobe3",
+"ilhas2",
+"s_muro",
+"nuvens2",
+"sobe3",
+"s_ilha",
+"respiro",
+"x_queda",
+"s_porao",
+"nuvens4"
 ],
-"colunas": 265,
-"inimigos": 11,
+"colunas": 291,
+"inimigos": 14,
 "poderes": []
 },
 {
@@ -1756,19 +1931,20 @@
 "hora": "noite",
 "tipo": "fase",
 "trechos": [
-"molas",
-"ilhas",
-"torre",
-"nuvens",
-"buracos",
-"ilhas",
-"torre",
-"ladeira",
-"nuvens",
-"ilhas"
+"grutas",
+"ilhas1",
+"s_corda",
+"torre1",
+"poder capa",
+"nuvens3",
+"s_alto",
+"x_piramide",
+"ilhas4",
+"s_muro",
+"torre4"
 ],
-"colunas": 368,
-"inimigos": 14,
+"colunas": 375,
+"inimigos": 19,
 "poderes": [
 "capa"
 ]
@@ -1780,19 +1956,21 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"molas",
-"degraus",
-"plano",
-"espinhos",
-"ladeira",
-"degraus",
-"plano",
-"caixas",
-"espinhos",
-"degraus"
+"degraus1",
+"respiro",
+"plano1",
+"s_mola",
+"degraus3",
+"combate",
+"plano2",
+"s_vao",
+"espinhos1",
+"degraus4",
+"s_corda",
+"x_abismo"
 ],
-"colunas": 231,
-"inimigos": 12,
+"colunas": 282,
+"inimigos": 16,
 "poderes": []
 },
 {
@@ -1802,19 +1980,21 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"grutas",
-"lago",
-"ponte_agua",
-"pedras",
-"ladeira",
-"lago",
-"ponte_agua",
-"combate",
-"pedras",
-"lago"
+"lago1",
+"s_tijolo",
+"lago3",
+"ponte_agua1",
+"poder gigante",
+"ponte_agua3",
+"s_mola",
+"pedras1",
+"respiro",
+"lago3",
+"s_vao",
+"x_disparada"
 ],
-"colunas": 290,
-"inimigos": 20,
+"colunas": 311,
+"inimigos": 13,
 "poderes": [
 "gigante"
 ]
@@ -1826,18 +2006,21 @@
 "hora": "dia",
 "tipo": "caverna",
 "trechos": [
-"espinhos",
-"tunel",
-"esteira",
-"grutas",
-"caixas",
-"tunel",
-"esteira",
-"degraus",
-"grutas"
+"tunel1",
+"esteira1",
+"s_porao",
+"tunel2",
+"grutas1",
+"esteira3",
+"s_tijolo",
+"respiro",
+"grutas2",
+"tunel3",
+"s_muro",
+"x_queda"
 ],
-"colunas": 261,
-"inimigos": 13,
+"colunas": 275,
+"inimigos": 19,
 "poderes": []
 },
 {
@@ -1847,19 +2030,20 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"ladeira",
-"molas",
-"sobe",
-"plano",
-"caixas",
-"molas",
-"sobe",
-"degraus",
-"plano",
-"molas"
+"plano1",
+"molas1",
+"s_ilha",
+"sobe1",
+"poder gigante",
+"molas2",
+"s_porao",
+"plano2",
+"sobe3",
+"s_tijolo",
+"x_caixotes"
 ],
-"colunas": 231,
-"inimigos": 14,
+"colunas": 287,
+"inimigos": 18,
 "poderes": [
 "gigante"
 ]
@@ -1871,18 +2055,19 @@
 "hora": "dia",
 "tipo": "forte",
 "trechos": [
-"tunel",
-"muralha",
-"torre",
-"espinhos",
-"degraus",
-"muralha",
-"torre",
-"caixas",
-"espinhos"
+"combate",
+"muralha1",
+"s_muro",
+"torre1",
+"muralha3",
+"poder eletrico",
+"torre2",
+"s_tijolo",
+"espinhos2",
+"s_porao"
 ],
 "colunas": 277,
-"inimigos": 13,
+"inimigos": 16,
 "poderes": [
 "eletrico"
 ]
@@ -1894,19 +2079,20 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"grutas",
-"ponte",
-"quedas",
-"moveis",
-"ladeira",
-"ponte",
-"quedas",
-"buracos",
-"moveis",
-"ponte"
+"quedas1",
+"ponte1",
+"s_alto",
+"quedas2",
+"poder gigante",
+"moveis1",
+"s_muro",
+"ponte3",
+"x_corredor",
+"s_ilha",
+"quedas4"
 ],
-"colunas": 290,
-"inimigos": 12,
+"colunas": 286,
+"inimigos": 9,
 "poderes": [
 "gigante"
 ]
@@ -1918,18 +2104,20 @@
 "hora": "noite",
 "tipo": "casa",
 "trechos": [
-"caixas",
-"quedas",
-"torre",
+"quedas1",
 "grutas",
-"degraus",
-"quedas",
-"torre",
-"combate",
-"grutas"
+"s_corda",
+"torre1",
+"quedas2",
+"s_alto",
+"grutas1",
+"respiro",
+"torre3",
+"s_muro",
+"x_vales"
 ],
-"colunas": 235,
-"inimigos": 13,
+"colunas": 277,
+"inimigos": 17,
 "poderes": []
 },
 {
@@ -1939,19 +2127,21 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"grutas",
-"jatos",
-"caixas",
-"degraus",
-"ladeira",
-"jatos",
-"caixas",
-"plano",
-"degraus",
-"jatos"
+"combate",
+"jatos2",
+"s_vao",
+"caixas1",
+"poder gigante",
+"degraus1",
+"s_corda",
+"respiro",
+"jatos3",
+"x_ponte_cai",
+"s_alto",
+"degraus3"
 ],
-"colunas": 274,
-"inimigos": 13,
+"colunas": 298,
+"inimigos": 10,
 "poderes": [
 "gigante"
 ]
@@ -1963,18 +2153,20 @@
 "hora": "noite",
 "tipo": "ar",
 "trechos": [
-"plano",
-"ilhas",
-"moveis",
-"nuvens",
-"molas",
-"ilhas",
-"moveis",
-"buracos",
-"nuvens"
+"ilhas1",
+"moveis1",
+"s_mola",
+"ilhas2",
+"respiro",
+"nuvens3",
+"s_vao",
+"moveis3",
+"x_emboscada",
+"s_corda",
+"ilhas4"
 ],
-"colunas": 271,
-"inimigos": 9,
+"colunas": 354,
+"inimigos": 16,
 "poderes": []
 },
 {
@@ -1984,17 +2176,18 @@
 "hora": "dia",
 "tipo": "castelo",
 "trechos": [
-"degraus",
-"muralha",
-"torre",
-"espinhos",
-"grutas",
-"muralha",
-"torre",
 "combate",
-"espinhos"
+"muralha1",
+"torre1",
+"poder gigante",
+"muralha2",
+"s_tijolo",
+"espinhos2",
+"s_mola",
+"torre4",
+"s_vao"
 ],
-"colunas": 290,
+"colunas": 268,
 "inimigos": 16,
 "poderes": [
 "gigante"
@@ -2007,18 +2200,20 @@
 "hora": "dia",
 "tipo": "secreta",
 "trechos": [
-"plano",
-"buracos",
-"quedas",
-"sobe",
-"molas",
-"buracos",
-"quedas",
-"degraus",
-"sobe"
+"buracos3",
+"s_porao",
+"quedas1",
+"quedas2",
+"poder eletrico",
+"sobe3",
+"s_tijolo",
+"x_carrossel",
+"buracos4",
+"s_mola",
+"quedas4"
 ],
-"colunas": 248,
-"inimigos": 9,
+"colunas": 339,
+"inimigos": 12,
 "poderes": [
 "eletrico"
 ]
@@ -2030,18 +2225,19 @@
 "hora": "noite",
 "tipo": "secreta",
 "trechos": [
-"caixas",
-"lago",
-"jatos",
-"torre",
-"grutas",
-"lago",
-"jatos",
-"degraus",
-"torre"
+"jatos3",
+"lago2",
+"s_ilha",
+"torre2",
+"jatos3",
+"s_porao",
+"respiro",
+"x_andares",
+"s_tijolo",
+"torre4"
 ],
-"colunas": 233,
-"inimigos": 12,
+"colunas": 256,
+"inimigos": 18,
 "poderes": []
 },
 {
@@ -2062,19 +2258,20 @@
 "hora": "manha",
 "tipo": "fase",
 "trechos": [
-"degraus",
-"ladeira",
 "grutas",
-"molas",
-"buracos",
-"ladeira",
-"grutas",
-"caixas",
-"molas",
-"ladeira"
+"ladeira1",
+"s_alto",
+"grutas1",
+"poder gigante",
+"molas3",
+"s_muro",
+"x_molas_ceu",
+"ladeira4",
+"s_ilha",
+"grutas4"
 ],
-"colunas": 245,
-"inimigos": 14,
+"colunas": 274,
+"inimigos": 22,
 "poderes": [
 "gigante"
 ]
@@ -2086,19 +2283,21 @@
 "hora": "tarde",
 "tipo": "fase",
 "trechos": [
-"molas",
-"degraus",
-"plano",
-"caixas",
-"buracos",
-"degraus",
-"plano",
-"grutas",
-"caixas",
-"degraus"
+"degraus1",
+"respiro",
+"plano1",
+"s_vao",
+"degraus3",
+"combate",
+"plano2",
+"s_corda",
+"caixas1",
+"degraus4",
+"s_alto",
+"x_torres"
 ],
-"colunas": 219,
-"inimigos": 13,
+"colunas": 262,
+"inimigos": 20,
 "poderes": []
 },
 {
@@ -2108,19 +2307,21 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"combate",
-"lago",
-"ponte_agua",
-"jatos",
-"grutas",
-"lago",
-"ponte_agua",
-"molas",
-"jatos",
-"lago"
+"lago1",
+"s_mola",
+"lago3",
+"ponte_agua1",
+"poder eletrico",
+"ponte_agua3",
+"s_vao",
+"jatos1",
+"respiro",
+"lago3",
+"s_corda",
+"x_carrossel"
 ],
-"colunas": 270,
-"inimigos": 20,
+"colunas": 282,
+"inimigos": 13,
 "poderes": [
 "eletrico"
 ]
@@ -2132,18 +2333,21 @@
 "hora": "dia",
 "tipo": "caverna",
 "trechos": [
-"espinhos",
-"tunel",
-"esteira",
-"grutas",
-"caixas",
-"tunel",
-"esteira",
-"combate",
-"grutas"
+"tunel1",
+"esteira1",
+"s_tijolo",
+"tunel2",
+"grutas1",
+"esteira3",
+"s_tijolo",
+"respiro",
+"grutas2",
+"tunel3",
+"s_vao",
+"x_andares"
 ],
-"colunas": 238,
-"inimigos": 16,
+"colunas": 272,
+"inimigos": 22,
 "poderes": []
 },
 {
@@ -2153,18 +2357,19 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"ladeira",
-"esteira",
-"combate",
-"moveis",
-"grutas",
-"esteira",
-"combate",
-"degraus",
-"moveis",
-"esteira"
+"moveis1",
+"esteira1",
+"s_porao",
+"combate1",
+"poder mini",
+"esteira2",
+"s_tijolo",
+"moveis2",
+"combate3",
+"s_mola",
+"x_escalada"
 ],
-"colunas": 355,
+"colunas": 287,
 "inimigos": 18,
 "poderes": [
 "mini"
@@ -2177,18 +2382,19 @@
 "hora": "noite",
 "tipo": "forte",
 "trechos": [
-"tunel",
-"muralha",
-"moveis",
-"ponte",
-"caixas",
-"muralha",
-"moveis",
-"espinhos",
-"ponte"
+"combate",
+"muralha1",
+"s_muro",
+"moveis1",
+"muralha3",
+"poder eletrico",
+"moveis2",
+"s_porao",
+"ponte2",
+"s_tijolo"
 ],
-"colunas": 286,
-"inimigos": 13,
+"colunas": 274,
+"inimigos": 16,
 "poderes": [
 "eletrico"
 ]
@@ -2200,19 +2406,20 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"buracos",
-"jatos",
-"espinhos",
-"esteira",
-"molas",
-"jatos",
-"espinhos",
-"ladeira",
-"esteira",
-"jatos"
+"espinhos1",
+"jatos1",
+"s_muro",
+"espinhos2",
+"poder blindado",
+"esteira1",
+"s_ilha",
+"jatos3",
+"x_abismo",
+"s_porao",
+"espinhos4"
 ],
-"colunas": 331,
-"inimigos": 11,
+"colunas": 293,
+"inimigos": 8,
 "poderes": [
 "blindado"
 ]
@@ -2224,18 +2431,20 @@
 "hora": "noite",
 "tipo": "casa",
 "trechos": [
-"tunel",
-"torre",
-"moveis",
-"quedas",
-"caixas",
-"torre",
-"moveis",
+"torre1",
 "grutas",
-"quedas"
+"s_alto",
+"moveis1",
+"torre2",
+"s_muro",
+"quedas1",
+"respiro",
+"moveis3",
+"s_muro",
+"x_disparada"
 ],
-"colunas": 229,
-"inimigos": 8,
+"colunas": 296,
+"inimigos": 11,
 "poderes": []
 },
 {
@@ -2245,19 +2454,21 @@
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"degraus",
-"esteira_lava",
-"jatos",
-"caixas",
-"ladeira",
-"esteira_lava",
-"jatos",
-"plano",
-"caixas",
-"esteira_lava"
+"combate",
+"esteira_lava2",
+"s_corda",
+"jatos1",
+"poder eletrico",
+"caixas1",
+"s_alto",
+"respiro",
+"esteira_lava3",
+"x_queda",
+"s_muro",
+"caixas3"
 ],
-"colunas": 323,
-"inimigos": 13,
+"colunas": 261,
+"inimigos": 18,
 "poderes": [
 "eletrico"
 ]
@@ -2269,18 +2480,20 @@
 "hora": "tarde",
 "tipo": "ar",
 "trechos": [
-"buracos",
-"ilhas",
-"moveis",
-"sobe",
-"molas",
-"ilhas",
-"moveis",
-"plano",
-"sobe"
+"ilhas1",
+"moveis1",
+"s_vao",
+"ilhas2",
+"respiro",
+"sobe3",
+"s_corda",
+"moveis3",
+"x_caixotes",
+"s_alto",
+"ilhas4"
 ],
-"colunas": 270,
-"inimigos": 13,
+"colunas": 338,
+"inimigos": 15,
 "poderes": []
 },
 {
@@ -2290,18 +2503,19 @@
 "hora": "dia",
 "tipo": "castelo",
 "trechos": [
-"espinhos",
-"muralha",
-"esteira_lava",
-"jatos",
-"tunel",
-"muralha",
-"esteira_lava",
-"grutas",
-"jatos"
+"combate",
+"muralha1",
+"esteira_lava1",
+"poder mini",
+"muralha2",
+"s_mola",
+"jatos2",
+"s_vao",
+"esteira_lava4",
+"s_corda"
 ],
-"colunas": 339,
-"inimigos": 15,
+"colunas": 285,
+"inimigos": 16,
 "poderes": [
 "mini"
 ]
@@ -2313,18 +2527,20 @@
 "hora": "noite",
 "tipo": "secreta",
 "trechos": [
-"buracos",
-"torre",
-"esteira",
-"molas",
-"combate",
-"torre",
-"esteira",
-"degraus",
-"molas"
+"torre3",
+"s_tijolo",
+"esteira1",
+"esteira2",
+"poder eletrico",
+"molas3",
+"s_mola",
+"x_corredor",
+"torre4",
+"s_vao",
+"esteira4"
 ],
-"colunas": 283,
-"inimigos": 15,
+"colunas": 278,
+"inimigos": 18,
 "poderes": [
 "eletrico"
 ]
@@ -2336,18 +2552,19 @@
 "hora": "noite",
 "tipo": "secreta",
 "trechos": [
-"molas",
-"jatos",
-"esteira_lava",
-"quedas_lava",
-"caixas",
-"jatos",
-"esteira_lava",
-"plano",
-"quedas_lava"
+"esteira_lava3",
+"jatos2",
+"s_porao",
+"quedas_lava2",
+"esteira_lava3",
+"s_tijolo",
+"respiro",
+"x_vales",
+"s_mola",
+"quedas_lava4"
 ],
-"colunas": 256,
-"inimigos": 9,
+"colunas": 274,
+"inimigos": 14,
 "poderes": []
 },
 {
@@ -2368,43 +2585,46 @@
 "hora": "tarde",
 "tipo": "fase",
 "trechos": [
-"molas",
-"pedras",
-"lago",
-"esteira",
-"caixas",
-"pedras",
-"lago",
-"plano",
-"esteira",
-"pedras"
+"grutas",
+"pedras1",
+"s_muro",
+"lago1",
+"poder eletrico",
+"esteira3",
+"s_ilha",
+"x_emboscada",
+"pedras4",
+"s_porao",
+"lago4"
 ],
-"colunas": 334,
-"inimigos": 14,
+"colunas": 322,
+"inimigos": 19,
 "poderes": [
 "eletrico"
 ]
 },
 {
 "id": "9-1",
-"nome": "Portal dos Nove Reinos",
+"nome": "Portal do Algoritmo",
 "lugar": "9_1",
 "hora": "noite",
 "tipo": "fase",
 "trechos": [
-"degraus",
-"ilhas",
-"plano",
-"moveis",
-"buracos",
-"ilhas",
-"plano",
-"grutas",
-"moveis",
-"ilhas"
+"ilhas1",
+"respiro",
+"plano1",
+"s_corda",
+"ilhas3",
+"combate",
+"plano2",
+"s_alto",
+"moveis1",
+"ilhas4",
+"s_muro",
+"x_piramide"
 ],
-"colunas": 324,
-"inimigos": 15,
+"colunas": 346,
+"inimigos": 24,
 "poderes": []
 },
 {
@@ -2414,19 +2634,21 @@
 "hora": "noite",
 "tipo": "fase",
 "trechos": [
-"degraus",
-"sobe",
-"molas",
-"nuvens",
-"caixas",
-"sobe",
-"molas",
-"combate",
-"nuvens",
-"sobe"
+"sobe1",
+"s_vao",
+"sobe3",
+"molas1",
+"poder blindado",
+"molas3",
+"s_corda",
+"nuvens1",
+"respiro",
+"sobe3",
+"s_alto",
+"x_corredor"
 ],
-"colunas": 243,
-"inimigos": 12,
+"colunas": 288,
+"inimigos": 14,
 "poderes": [
 "blindado"
 ]
@@ -2438,18 +2660,21 @@
 "hora": "noite",
 "tipo": "caverna",
 "trechos": [
-"combate",
-"tunel",
-"jatos",
-"grutas",
-"caixas",
-"tunel",
-"jatos",
-"degraus",
-"grutas"
+"tunel1",
+"jatos1",
+"s_muro",
+"tunel2",
+"grutas1",
+"jatos3",
+"s_vao",
+"respiro",
+"grutas2",
+"tunel3",
+"s_corda",
+"x_vales"
 ],
-"colunas": 221,
-"inimigos": 16,
+"colunas": 279,
+"inimigos": 20,
 "poderes": []
 },
 {
@@ -2459,18 +2684,19 @@
 "hora": "noite",
 "tipo": "fase",
 "trechos": [
-"molas",
-"torre",
-"quedas",
-"moveis",
-"ladeira",
-"torre",
-"quedas",
-"plano",
-"moveis",
-"torre"
+"moveis1",
+"torre1",
+"s_tijolo",
+"quedas1",
+"poder mineiro",
+"torre2",
+"s_mola",
+"moveis2",
+"quedas3",
+"s_vao",
+"x_ponte_cai"
 ],
-"colunas": 271,
+"colunas": 306,
 "inimigos": 9,
 "poderes": [
 "mineiro"
@@ -2483,17 +2709,18 @@
 "hora": "dia",
 "tipo": "forte",
 "trechos": [
-"degraus",
-"muralha",
-"espinhos",
 "combate",
-"tunel",
-"muralha",
-"espinhos",
-"caixas",
-"combate"
+"muralha1",
+"s_porao",
+"espinhos1",
+"muralha3",
+"poder gigante",
+"espinhos2",
+"s_tijolo",
+"combate2",
+"s_muro"
 ],
-"colunas": 299,
+"colunas": 277,
 "inimigos": 19,
 "poderes": [
 "gigante"
@@ -2506,19 +2733,20 @@
 "hora": "noite",
 "tipo": "fase",
 "trechos": [
-"ladeira",
-"ponte",
-"buracos",
-"ilhas",
-"grutas",
-"ponte",
-"buracos",
-"degraus",
-"ilhas",
-"ponte"
+"buracos1",
+"ponte1",
+"s_ilha",
+"buracos2",
+"poder cabeludo",
+"ilhas1",
+"s_porao",
+"ponte3",
+"x_torres",
+"s_tijolo",
+"buracos4"
 ],
-"colunas": 348,
-"inimigos": 19,
+"colunas": 337,
+"inimigos": 13,
 "poderes": [
 "cabeludo"
 ]
@@ -2530,84 +2758,91 @@
 "hora": "dia",
 "tipo": "casa",
 "trechos": [
-"caixas",
-"torre",
-"quedas",
+"torre1",
 "grutas",
-"combate",
-"torre",
-"quedas",
-"tunel",
-"grutas"
+"s_muro",
+"quedas1",
+"torre2",
+"s_tijolo",
+"grutas1",
+"respiro",
+"quedas3",
+"s_porao",
+"x_carrossel"
 ],
-"colunas": 224,
+"colunas": 288,
 "inimigos": 14,
 "poderes": []
 },
 {
 "id": "9-8",
-"nome": "Jardins do Morango Rubro",
+"nome": "Jardins das Rosas Negras",
 "lugar": "9_7",
 "hora": "tarde",
 "tipo": "fase",
 "trechos": [
-"degraus",
-"pedras",
-"molas",
-"espinhos",
 "combate",
-"pedras",
-"molas",
-"buracos",
-"espinhos",
-"pedras"
+"pedras2",
+"s_alto",
+"molas1",
+"poder eletrico",
+"espinhos1",
+"s_muro",
+"respiro",
+"pedras3",
+"x_andares",
+"s_ilha",
+"espinhos3"
 ],
-"colunas": 335,
-"inimigos": 15,
+"colunas": 300,
+"inimigos": 19,
 "poderes": [
 "eletrico"
 ]
 },
 {
 "id": "9-9",
-"nome": "Cometas de Geleia",
+"nome": "Chuva de Presentes",
 "lugar": "9_5",
 "hora": "noite",
 "tipo": "ar",
 "trechos": [
-"buracos",
-"ilhas",
-"nuvens",
-"sobe",
-"plano",
-"ilhas",
-"nuvens",
-"molas",
-"sobe"
+"ilhas1",
+"nuvens1",
+"s_corda",
+"ilhas2",
+"respiro",
+"sobe3",
+"s_alto",
+"nuvens3",
+"x_escalada",
+"s_muro",
+"ilhas4"
 ],
-"colunas": 279,
-"inimigos": 12,
+"colunas": 355,
+"inimigos": 16,
 "poderes": []
 },
 {
 "id": "9-10",
-"nome": "Trono da Rainha",
+"nome": "Trono da Feiticeira",
 "lugar": "9_9",
 "hora": "dia",
 "tipo": "castelo",
 "trechos": [
-"tunel",
-"muralha",
-"rio_lava",
-"jatos",
-"grutas",
-"muralha",
-"rio_lava",
 "combate",
-"jatos"
+"muralha1",
+"rio_lava1",
+"poder ninja",
+"muralha2",
+"s_vao",
+"jatos2",
+"s_corda",
+"rio_lava4",
+"s_alto"
 ],
-"colunas": 288,
-"inimigos": 17,
+"colunas": 279,
+"inimigos": 16,
 "poderes": [
 "ninja"
 ]
@@ -2619,18 +2854,20 @@
 "hora": "noite",
 "tipo": "secreta",
 "trechos": [
-"ladeira",
-"quedas",
-"ilhas",
-"torre",
-"plano",
-"quedas",
-"ilhas",
-"degraus",
-"torre"
+"quedas3",
+"s_mola",
+"ilhas1",
+"ilhas2",
+"poder mineiro",
+"torre3",
+"s_vao",
+"x_abismo",
+"quedas4",
+"s_corda",
+"ilhas4"
 ],
-"colunas": 296,
-"inimigos": 13,
+"colunas": 396,
+"inimigos": 17,
 "poderes": [
 "mineiro"
 ]
@@ -2642,23 +2879,24 @@
 "hora": "noite",
 "tipo": "secreta",
 "trechos": [
-"grutas",
-"jatos",
-"quedas",
-"esteira",
-"caixas",
-"jatos",
-"quedas",
-"ladeira",
-"esteira"
+"quedas3",
+"jatos2",
+"s_tijolo",
+"esteira2",
+"quedas3",
+"s_mola",
+"respiro",
+"x_disparada",
+"s_vao",
+"esteira4"
 ],
-"colunas": 284,
-"inimigos": 10,
+"colunas": 266,
+"inimigos": 11,
 "poderes": []
 },
 {
 "id": "9-13",
-"nome": "Sobremesa Real",
+"nome": "Camarim Proibido",
 "lugar": "9_7",
 "hora": "tarde",
 "tipo": "bonus",
@@ -2669,24 +2907,25 @@
 },
 {
 "id": "9-14",
-"nome": "Palácio do Morango Rubro",
+"nome": "Palácio do Ring Light",
 "lugar": "9_8",
 "hora": "dia",
 "tipo": "fase",
 "trechos": [
-"ladeira",
-"muralha",
-"combate",
-"rio_lava",
-"degraus",
-"muralha",
-"combate",
 "grutas",
-"rio_lava",
-"muralha"
+"muralha1",
+"s_ilha",
+"combate1",
+"poder gelo",
+"rio_lava3",
+"s_porao",
+"x_caixotes",
+"muralha4",
+"s_tijolo",
+"combate4"
 ],
-"colunas": 235,
-"inimigos": 21,
+"colunas": 265,
+"inimigos": 26,
 "poderes": [
 "gelo"
 ]

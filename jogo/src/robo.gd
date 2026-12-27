@@ -39,7 +39,8 @@ func tenta(seg: Array, passos: int, rumo: int) -> float:
 			if not r.chao: no_ar = true
 			if k >= passos: break
 	# precisa terminar com chão embaixo
-	if not r.chao and not r.molhado:
+	if not r.chao and not r.molhado and f.em(floori(r.x / 48), floori((r.y - 20) / 48)) == Fase.SOBE: pen -= 30.0 # coluna de vento segura no ar
+	elif not r.chao and not r.molhado:
 		var c := f.chao(r.x, r.y - 6, 24)
 		if c == INF:
 			var salvo := false
@@ -96,4 +97,5 @@ func passo() -> void:
 	j.ctl = plano[0][0].duplicate(); plano[0][1] -= 1
 	if r.poder in ["cabeludo", "eletrico", "gelo", "capa", "ninja", "blindado", "submarino"] and j.q % 40 < 2: # ataca quando há alguém perto
 		for e in j.inim: if absf(e.x - r.x) < 260 and e.morre == 0: j.ctl.c = j.q % 40 == 1
+	if j.anjo: j.ctl.c = j.liq == 0 or j.liq > 50
 	if plano[0][1] <= 0: plano.pop_front()

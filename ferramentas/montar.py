@@ -78,7 +78,8 @@ for n_ in F: G['itens']['bloco_'+n_]=[red(q,32/150) if False else cv2.resize(q,(
 for n_ in F:
     for q in G['itens']['bloco_'+n_]: q[...,3]=(q[...,3]>110)*255; q[...,:3]=np.clip(q[...,:3]+(q[...,:3].astype(np.float32)-cv2.GaussianBlur(q[...,:3],(0,0),1.))*.5,0,255)
 CH5=set(); G['chefes']={}
-for k_,v_ in chefes5.SETS.items():
+import chefes6
+for k_,v_ in chefes6.sets().items():
     for a_,l_ in v_.items(): G['chefes'][f'{k_}_{a_}']=l_; CH5.add(f'{k_}_{a_}')
 for k_,v_ in chefes5.TIROS.items(): G['itens'][k_]=v_; CH5.add(k_)
 MI=chefes5.MI; G['inimigos'].update(moranguinho_anda=[MI[1],MI[4],MI[1],MI[4]],moranguinho_morto=[MI[1]],morangovoa_anda=[MI[5],MI[5]],morangovoa_morto=[MI[5]]); CH5|={'moranguinho_anda','moranguinho_morto','morangovoa_anda','morangovoa_morto'}
@@ -88,27 +89,65 @@ for p_ in sorted(glob.glob('hfpng/*.png')):
     n_=os.path.basename(p_)[:-4]; f_=cv2.imread(p_,-1)
     if n_.startswith('portal_'): k_=n_.rsplit('_',1)[0]; G['itens'].setdefault(k_,[]).append(f_); CH5.add(k_)
     else: G['cenario'][n_]=[f_]; CH5.add(n_)
+import inimigos6
+for n_,d_ in inimigos6.tudo().items():
+    for a_,v_ in d_.items(): G['inimigos'][n_+'_'+a_]=v_; CH5.add(n_+'_'+a_)
+import rickanjo
+R_,C_=rickanjo.tudo()
+for k_,v_ in R_.items(): G['itens'][k_]=v_; CH5.add(k_)
+for k_,v_ in chefes6.rainhaf().items(): G['chefes'][k_]=v_; CH5.add(k_)
 # objetos grandes: marcos de cada fase, na mesma grade
 for k_ in list(mundo5.P5):
     f_=mundo5.P5[k_][0]
     if f_.shape[0]>26: G['cenario']['g_'+k_]=[np.dstack([mundo5.amplia(f_[...,:3],2,40),np.repeat(np.repeat(f_[...,3],2,0),2,1)])]; CH5.add('g_'+k_)
-meta={}; KT={}
+import itens6
+ALT6={}
+for k_,(v_,h_) in itens6.tudo().items():
+    if k_.startswith('__'): continue
+    g_='cenario' if k_.endswith('_espinho') else 'itens'; G[g_][k_]=v_; CH5.add(k_); ALT6[k_]=h_/(v_[0].shape[0]*3)
+import elenco6
+PV6={}
+def poe6(g_,d_):
+    for k_,(v_,p_,q_) in d_.items(): G[g_][k_]=v_; ALT6[k_]=q_; PV6[k_]=p_
+for k_ in [k for k in G['heroi'] if k.rsplit('_',1)[0] in elenco6.FO]: del G['heroi'][k_]
+poe6('heroi',elenco6.heroi())
+if os.path.exists('sc/ch2_ataca.png') and os.path.exists('sc/ch1_ataca.png'):
+    for k_ in list(G['chefes']): del G['chefes'][k_]
+    CH_=elenco6.chefes()
+    def rim(f): # contorno claro: o vestido preto precisa saltar do fundo preto e vermelho
+        a=(f[...,3]>110).astype(np.uint8); d=cv2.dilate(a,np.ones((5,5),np.uint8)); o=f.copy(); o[(d>0)&(a==0)]=(150,120,255,255); return o
+    for k_ in CH_:
+        if k_.startswith('rainha'): v_,p_,q_=CH_[k_]; CH_[k_]=([rim(f) for f in v_],p_,q_)
+    poe6('chefes',CH_)
+if os.path.exists('sc/i3_anim.png'):
+    for n_ in elenco6.L3:
+        for k_ in [k for k in G['inimigos'] if k.startswith(n_+'_') or k.startswith(n_+'G_')]: del G['inimigos'][k_]
+    poe6('inimigos',elenco6.inimigos())
+import golpes6
+for k_,(v_,h_) in {**golpes6.tiros(),**golpes6.rostos()}.items(): G['itens'][k_]=v_; CH5.add(k_); ALT6[k_]=h_/(v_[0].shape[0]*3)
+poe6('heroi',golpes6.efeitos())
+meta={}; KT={}; E2=('heroi','chefes','inimigos') # guardados em 2x para caber na memoria dos celulares
 for g,S in G.items():
     fr=[]
     for n,v in S.items():
         os.makedirs(f'{SP}{g}',exist_ok=True)
         for i,f in enumerate(v):
             kt=.5
-            if g=='heroi': f=x3(f); pv=[boneco.CX*3,boneco.CH*3]
+            if n in PV6: f=x3(f); pv=[PV6[n][i][0]*3,PV6[n][i][1]*3]
+            elif g=='heroi': f=x3(f); pv=[boneco.CX*3,boneco.CH*3]
             elif n in CH5 or n in mundo5.P5 or n in NAT or n.startswith('bloco_'): f=x3(f); pv=piv(f)
             elif n in heroi.EF: f=pix(f,1/3); pv=piv(f)
             else: f=pix(f,.5); pv=piv(f)
-            KT[n]=kt; a=np.where(f[...,3]>8); y0,y1,x0,x1=a[0].min(),a[0].max()+1,a[1].min(),a[1].max()+1; f=f[y0:y1,x0:x1]; cv2.imwrite(f'{SP}{g}/{n}_{i+1}.png',f); fr.append((n,i,f,[round(float(pv[0]-x0),1),int(pv[1]-y0)]))
-    fr.sort(key=lambda t:-t[2].shape[0]); L=4096; x=y=h=0; pos=[]
+            KT[n]=ALT6.get(n,kt)
+            if g in E2: f=np.repeat(np.repeat(f[1::3,1::3],2,0),2,1); pv=[pv[0]*2/3,pv[1]*2/3]; KT[n]*=1.5
+            a=np.where(f[...,3]>8); y0,y1,x0,x1=a[0].min(),a[0].max()+1,a[1].min(),a[1].max()+1; f=f[y0:y1,x0:x1]; cv2.imwrite(f'{SP}{g}/{n}_{i+1}.png',f); fr.append((n,i,f,[round(float(pv[0]-x0),1),int(pv[1]-y0)]))
+    fr.sort(key=lambda t:-t[2].shape[0]); ez=2 if g in E2 else 3; L=4080 if g in E2 else 4096; x=y=h=0; pos=[]
+    VISTO={}
     for n,i,f,p in fr:
-        hh,ww=f.shape[:2]
+        hh,ww=f.shape[:2]; ch=(hh,ww,hash(f.tobytes()))
+        if ch in VISTO: pos.append(VISTO[ch]); continue
         if x+ww+4>L: x=0;y+=h+4;h=0
-        pos.append((x+2,y+2)); x+=ww+4; h=max(h,hh)
+        VISTO[ch]=(x+ez,y+ez); pos.append((x+ez,y+ez)); x+=(ww+ez-1)//ez*ez+2*ez; h=max(h,hh)
     at=np.zeros((y+h+6,L,4),np.uint8)
     for (n,i,f,p),(X,Y) in zip(fr,pos): hh,ww=f.shape[:2]; at[Y:Y+hh,X:X+ww]=f; meta.setdefault(n,{'folha':g,'q':{}})['q'][i]=[X,Y,ww,hh,*p]
     # estende a cor sob o transparente (evita franja ao filtrar)

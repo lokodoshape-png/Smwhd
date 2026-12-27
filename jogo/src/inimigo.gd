@@ -1,5 +1,5 @@
 class_name Inimigo extends RefCounted
-## As 31 famílias de inimigos. TAB: [largura, altura, vida, pode pisar, fogo fere, nome]
+## As 33 primeiras famílias de inimigos (as outras 23 estão em inimigo2.gd). TAB: [largura, altura, vida, pode pisar, fogo fere, nome]
 const TAB := {
 	"cogumelo": [40, 34, 1, true, true, "Cogumelo Saltador"], "besouro": [44, 32, 1, false, true, "Besouro Espinhudo"], "abelha": [32, 30, 1, true, true, "Abelha Elétrica"],
 	"morcego": [42, 28, 1, true, true, "Morcego de Caverna"], "lanterna": [30, 40, 1, false, true, "Fantasma-Lanterna"], "lesma": [48, 34, 2, true, true, "Lesma de Pedra"],
@@ -10,16 +10,16 @@ const TAB := {
 	"areia": [40, 46, 1, false, true, "Espírito de Areia"], "lobo": [54, 34, 1, true, true, "Lobo Congelado"], "pinguim": [36, 46, 1, true, true, "Pinguim Arremessador"],
 	"brasa": [46, 36, 2, true, false, "Dragãozinho de Brasa"], "morcristal": [40, 30, 1, true, true, "Morcego Cristalino"], "quartzo": [58, 48, 3, true, true, "Golem de Quartzo"],
 	"drone": [32, 30, 1, true, true, "Drone Sentinela"], "patrulha": [42, 42, 2, true, true, "Robô Patrulheiro"], "torre": [46, 36, 3, false, true, "Torre de Canhão"],
-	"raio": [50, 34, 1, true, true, "Nuvem Relâmpago"], "cavaleiro": [40, 54, 2, true, true, "Cavaleiro Sombrio"], "mimico": [46, 34, 2, true, true, "Mímico"], "vigia": [44, 28, 1, true, true, "Vigia Alado"], "moranguinho": [40, 38, 1, true, true, "Moranguinho"], "morangovoa": [44, 36, 1, true, true, "Morango Voador"]}
+	"raio": [50, 34, 1, true, true, "Nuvem Relâmpago"], "cavaleiro": [40, 54, 2, true, true, "Cavaleiro Sombrio"], "mimico": [46, 34, 2, true, true, "Mímico"], "vigia": [44, 28, 1, true, true, "Vigia Alado"], "moranguinho": [40, 38, 1, true, true, "Rosa-Soldado"], "morangovoa": [44, 36, 1, true, true, "Coração Alado"]}
 const VOA := ["abelha", "morcego", "lanterna", "corvo", "peixe", "aranha", "olho", "morcristal", "drone", "raio", "vigia", "areia", "morangovoa"]
 var fam := ""; var x := 0.0; var y := 0.0; var x0 := 0.0; var y0 := 0.0; var vx := 0.0; var vy := 0.0; var w := 40.0; var h := 32.0
 var dir := -1; var hp := 1; var t := 0; var est := 0; var et := 0; var chao := false; var rampa := false; var g := false; var esc := 1.0
-var pisa := true; var fogo := true; var fere := true; var inv := 0; var morre := 0; var ataca := 0; var some := false; var acordou := false; var giro := 0.0; var voa := false; var alfa := 1.0; var gelo := 0
+var pisa := true; var fogo := true; var fere := true; var inv := 0; var morre := 0; var ataca := 0; var some := false; var acordou := false; var giro := 0.0; var voa := false; var alfa := 1.0; var gelo := 0; var tom := Color.WHITE; var roubo := 0
 
 static func novo(fa: String, px: float, py: float, gr := false) -> Inimigo:
-	var e := Inimigo.new(); var d: Array = TAB[fa]; e.fam = fa; e.x = px; e.y = py; e.x0 = px; e.y0 = py; e.g = gr; e.esc = 1.0
+	var e := Inimigo.new(); var d: Array = TAB[fa] if TAB.has(fa) else Inimigo2.TAB[fa]; e.fam = fa; e.x = px; e.y = py; e.x0 = px; e.y0 = py; e.g = gr; e.esc = 1.0
 	var k := 1.25 if gr else 1.0
-	e.w = d[0] * k; e.h = d[1] * k; e.hp = d[2] + (1 if gr else 0); e.pisa = d[3]; e.fogo = d[4]; e.voa = fa in VOA; e.t = int(px) % 60; return e
+	e.w = d[0] * k; e.h = d[1] * k; e.hp = d[2] + (1 if gr else 0); e.pisa = d[3]; e.fogo = d[4]; e.voa = fa in VOA or fa in Inimigo2.VOA; e.t = int(px) % 60; return e
 
 func fogo_ok() -> bool: return not (fam == "toupeira" and est == 0) and not (fam in ["polvo", "lobo", "pinguim"])
 func _est(n: int) -> void: est = n; et = 0
@@ -290,6 +290,7 @@ func passo(j) -> void:
 				if et > 40:
 					_est(3)
 			else: x = lerpf(x, x0, .03); y = lerpf(y, y0, .03); if et > 90: t = 0; _est(0)
+	if Inimigo2.TAB.has(fam): Inimigo2.passo(self, j, r, f, dx, dy, ad, vv)
 	if y > f.alt * 48 + 200: some = true
 
 func _beira_em(f: Fase, s: float) -> bool: return s != 0 and f.chao(x + s * (w * .5 + 6), y - 4, 2) == INF
@@ -299,6 +300,11 @@ func leva(j, de: String, n := 1) -> bool:
 	if morre > 0 or inv > 0: return false
 	if de == "fogo" and not fogo: j.som("bloco"); return false
 	if de == "fogo" and fam == "cavaleiro" and (j.r.x - x) * dir > 0 and ataca == 0: j.som("bloco"); return false
+	if Inimigo2.TAB.has(fam):
+		var z := Inimigo2.leva(self, j, de, n); if z >= 0: inv = 10 if z > 0 else 3
+		if z == 2: n = 2
+		elif z >= 0: return z == 1
+	if roubo > 0 and hp <= n: Dados.jog.moedas += roubo * 2; j.diz("Você recuperou %d moedas!" % (roubo * 2)); roubo = 0; j.som("vida")
 	if fam == "toupeira" and est == 0: return false
 	if fam == "esqueleto" and de == "pisao": _est(1); j.som("quebra"); return true
 	if fam == "peixe" and de == "pisao" and est == 1: vy = 0
@@ -313,6 +319,6 @@ func quadro() -> Array:
 	var p := fam + ("G" if g and Dados.meta.has(fam + "G_anda") else "")
 	if morre > 0 or (fam == "esqueleto" and est == 1): return [p + "_morto", 0]
 	if fam == "toupeira" and est == 0: return ["", 0]
-	if fam == "mimico" and est == 0: return [p + "_anda", 3]
-	if ataca > 0 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", 0]
+	if fam == "mimico" and est == 0: return [p + "_anda", 5 % Dados.meta[p + "_anda"].q.size()]
+	if ataca > 0 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (t / 5) % Dados.meta[p + "_ataca"].q.size()]
 	return [p + "_anda", int(t * (.2 if voa else .11)) % Dados.meta[p + "_anda"].q.size()]

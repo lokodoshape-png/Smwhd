@@ -45,13 +45,9 @@ func le() -> Dictionary:
 var ult := {"d": 0, "p": false, "c": false, "b": false, "u": false}
 func _draw() -> void:
 	if not visivel or not ativo: return
-	var a: float = Dados.aj.opaco; var b := _botoes(); var f := Color(.08, .06, .16, a * .75); var br := Color(1, 1, 1, a + .15)
-	var c: Vector2 = b.dir[0]; var r: float = b.dir[1]; draw_circle(c, r, f); draw_arc(c, r, 0, TAU, 48, Color(1, 1, 1, a * .6), 3, true)
-	for i in 4:
-		var v := Vector2.RIGHT.rotated(i * PI / 2); var on: bool = [ult.d > 0, ult.b, ult.d < 0, ult.u][i]; var q := c + v * r * .62; var n := v.orthogonal() * r * .2
-		draw_colored_polygon(PackedVector2Array([q + v * r * .24, q - v * r * .08 + n, q - v * r * .08 - n]), Color(1, .85, .3, 1) if on else br)
-	for k in ["p", "c"]:
-		var cc: Vector2 = b[k][0]; var on: bool = ult[k]; draw_circle(cc, b[k][1], Color(.18, .62, .95, a) if k == "p" else Color(.92, .3, .3, a)); draw_arc(cc, b[k][1], 0, TAU, 40, Color(1, 1, 1, a * .9) if not on else Color(1, .9, .4), 4, true)
-		Dados.txt(self, cc + Vector2(0, 6), "PULAR" if k == "p" else "AÇÃO", 16 if k == "p" else 13, br, 1, 4)
-	draw_circle(b.r[0], b.r[1], Color(.55, .3, .85, a)); draw_arc(b.r[0], b.r[1], 0, TAU, 30, Color(1, 1, 1, a), 3, true); Dados.txt(self, b.r[0] + Vector2(0, 5), "TROCA", 11, br, 1, 3)
-	Dados.ic(self, "ui_pausa", b.pausa[0], 40, Color(1, 1, 1, .85))
+	var a: float = clampf(Dados.aj.opaco + .25, .2, 1); var b := _botoes(); var c: Vector2 = b.dir[0]; var r: float = b.dir[1]
+	draw_circle(c, r * .96, Color(.08, .05, .18, a * .45)); _bt("b_base", c, r, a, false)
+	var v := Vector2(ult.d, (1 if ult.b else 0) - (1 if ult.u else 0)); v = v.normalized() * r * .42 if v != Vector2.ZERO else v; _bt("b_bola", c + v, r * .46, a, v != Vector2.ZERO)
+	_bt("b_pula", b.p[0], b.p[1], a, ult.p); _bt("b_soco", b.c[0], b.c[1], a, ult.c); _bt("b_troca", b.r[0], b.r[1], a, false); _bt("b_pausa", b.pausa[0], 21, a, false)
+func _bt(n: String, c: Vector2, r: float, a: float, on: bool) -> void:
+	var k := r * (.92 if on else 1.0); draw_texture_rect(Dados.textura("ui/" + n), Rect2(c - Vector2(k, k), Vector2(k, k) * 2), false, Color(1.25, 1.2, 1.0, 1) if on else Color(1, 1, 1, a))

@@ -1,0 +1,173 @@
+extends Control
+## Artbook vivo: chefes, história, formas do Ricky, inimigos e pranchas, todos animados. Abre pelo menu principal.
+signal voltar; signal ver(id: String)
+const ABA := ["CHEFES", "HISTÓRIA", "FORMAS", "INIMIGOS", "ARTE"]; const CH := ["chefes", "historia", "formas", "inimigos", "arte"]
+static var aba := 0; static var it := [0, 0, 0, 0, 0]
+var d := {}; var t := 0.0; var troca := 0.0; var lado := 1; var feitas := {}; var zoom := false; var pz := Vector2(.5, .5); var arr := false; var andou := 0.0; var tex := {}
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT); focus_mode = FOCUS_ALL; texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; d = JSON.parse_string(FileAccess.get_file_as_string("res://fases/galeria.json"))
+	_monta_listas()
+	for i in Salvos.N: var s = Salvos.le(i); if s != null: for k in s.feitas: feitas[k] = true
+	var f := Fundo.new(); f.moldura = false; f.primeiro_plano = false; f.tom = "tarde"; add_child(f); move_child(f, 0); f.show_behind_parent = true; grab_focus.call_deferred()
+func _process(x: float) -> void: t += x; troca = maxf(0, troca - x * 5); queue_redraw()
+func _l() -> Array: return d[CH[aba]]
+func _i() -> Dictionary: return _l()[it[aba]]
+func _aberto(x: Dictionary) -> bool: return not (x.has("segredo") and not feitas.has("9-10")) and not (x.has("fase") and not feitas.has(x.fase))
+func _tx(n: String) -> Texture2D:
+	if not tex.has(n): tex[n] = load("res://arte/galeria/%s.webp" % n) if ResourceLoader.exists("res://arte/galeria/%s.webp" % n) else null
+	return tex[n]
+func _muda(s: int) -> void: zoom = false; it[aba] = posmod(it[aba] + s, _l().size()); lado = s; troca = 1; Som.toca("clique")
+func _vai_aba(n: int) -> void: zoom = false; aba = posmod(n, 5); troca = 1; lado = 1; Som.toca("item")
+func _ok() -> void:
+	if not _aberto(_i()): Som.toca("bloco"); return
+	if aba == 1: Som.toca("poder"); ver.emit(_i().id)
+	elif aba == 4: zoom = not zoom; pz = Vector2(.5, .5); Som.toca("clique")
+func _sai() -> void:
+	Som.toca("bloco")
+	if zoom: zoom = false
+	else: voltar.emit()
+func _r(n: String) -> Rect2:
+	var W := size.x; var H := size.y
+	match n:
+		"voltar": return Rect2(14, 10, 112, 38)
+		"esq": return Rect2(8, H * .5 - 34, 48, 72)
+		"dir": return Rect2(W - 56, H * .5 - 34, 48, 72)
+		"card": return Rect2(66, 62, W - 132, H - 128)
+		"ver": return Rect2(W * .5 + 40, H - 146, 230, 54)
+	var k := int(n.substr(1)); var w := minf(152.0, (W - 150) / 5.0 - 8); return Rect2(124 + k * (w + 8) + maxf(0, (W - 134 - 5 * (w + 8)) * .5 - 30), 10, w, 38)
+func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.button_index == 1:
+		if e.pressed: arr = true; andou = 0.0
+		elif arr:
+			arr = false
+			if andou < 14: _clica(e.position)
+	elif e is InputEventMouseMotion and arr:
+		andou += e.relative.length()
+		if zoom: pz -= e.relative / size * .8; pz = pz.clamp(Vector2.ZERO, Vector2.ONE)
+	if e.is_action_pressed("ui_cancel"): accept_event(); _sai()
+	elif e.is_action_pressed("ui_accept"): accept_event(); _ok()
+	elif e.is_action_pressed("ui_right"): accept_event(); _dir(Vector2.RIGHT)
+	elif e.is_action_pressed("ui_left"): accept_event(); _dir(Vector2.LEFT)
+	elif e.is_action_pressed("ui_down"): accept_event(); _dir(Vector2.DOWN)
+	elif e.is_action_pressed("ui_up"): accept_event(); _dir(Vector2.UP)
+	elif (e is InputEventJoypadButton and e.pressed and e.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER]): accept_event(); _vai_aba(aba + (1 if e.button_index == JOY_BUTTON_RIGHT_SHOULDER else -1))
+	elif e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_Q, KEY_E]: accept_event(); _vai_aba(aba + (1 if e.keycode == KEY_E else -1))
+func _dir(v: Vector2) -> void:
+	if zoom: pz = (pz + v * .12).clamp(Vector2.ZERO, Vector2.ONE); return
+	if v.x != 0: _muda(int(v.x))
+	else: _vai_aba(aba + int(v.y))
+func _clica(p: Vector2) -> void:
+	if zoom: zoom = false; return
+	if _r("voltar").has_point(p): _sai(); return
+	for k in 5: if _r("a%d" % k).has_point(p): _vai_aba(k); return
+	if _r("esq").grow(8).has_point(p): _muda(-1)
+	elif _r("dir").grow(8).has_point(p): _muda(1)
+	elif aba == 1 and _r("ver").has_point(p) or aba == 4 and _r("card").has_point(p): _ok()
+	elif p.y > size.y - 60: var n := _l().size(); var k := int((p.x - (size.x - n * _pt()) * .5) / _pt()); if k >= 0 and k < n: _muda(k - it[aba]) if k != it[aba] else null
+func _bt(r: Rect2, s: String, on: bool, tam := 17) -> void: draw_style_box(Estilo.caixa(Estilo.OURO, Color("fff3b8"), 3, 9, 6) if on else Estilo.caixa(Color("23307c"), Color("8fb0ff"), 2, 9, 3), r); Dados.txt(self, r.get_center() + Vector2(0, tam * .36), s, tam, Estilo.ESCURO if on else Color.WHITE, 1, 0 if on else 5)
+func _par(s: String, p: Vector2, w: float, tam: int, cor: Color, salto := 0.0) -> float:
+	var y := p.y; var a := ""
+	for q in (s + " §").split(" "):
+		if q == "§" or Dados.fonte.get_string_size(a + q, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > w: Dados.txt(self, Vector2(p.x, y), a.strip_edges(), tam, cor, 0, 4); y += tam * 1.36 + salto; a = ""
+		a += q + " "
+	return y
+func _draw() -> void:
+	var W := size.x; var H := size.y; draw_rect(Rect2(0, 0, W, H), Color(.05, .03, .14, .62)); var x: Dictionary = _i(); var ab := _aberto(x)
+	if zoom: _arte_zoom(); return
+	_bt(_r("voltar"), "Voltar", false, 16); for k in 5: _bt(_r("a%d" % k), ABA[k], k == aba, 15)
+	var c := _r("card"); c.position.x += lado * troca * troca * 90; var am := 1 - troca * .7; draw_style_box(Estilo.caixa(Color(.09, .07, .24, .95), Color("8f8be6"), 4, 16, 16), c)
+	if aba == 0: _card(c, x, ab)
+	elif aba == 1: _cap(c, x, ab)
+	elif aba == 2: _forma(c, x)
+	elif aba == 3: _inim(c, x)
+	else: _arte(c, x)
+	for s in [-1, 1]: var q := _r("esq" if s < 0 else "dir").get_center() + Vector2(s * sin(t * 5) * 3, 0); draw_colored_polygon(PackedVector2Array([q + Vector2(s * 20, 0), q + Vector2(-s * 14, -28), q + Vector2(-s * 14, 28)]), Color(.06, .04, .12)); draw_colored_polygon(PackedVector2Array([q + Vector2(s * 14, 0), q + Vector2(-s * 10, -20), q + Vector2(-s * 10, 20)]), Estilo.OURO)
+	var n := _l().size(); for k in n: draw_circle(Vector2((W - n * _pt()) * .5 + _pt() * .5 + k * _pt(), H - 46), 8 if k == it[aba] else 5, Estilo.OURO if k == it[aba] else Color(.7, .72, 1, .6))
+	var ds := [["dir", "Virar"], ["mundos", "Seções"], ["voltar", "Voltar"]]; if aba == 1: ds.insert(0, ["ok", "Assistir"]) 
+	if aba == 4: ds.insert(0, ["ok", "Ampliar"])
+	Controle.linha(self, Vector2(W * .5, H - 18), ds, 14, 1, 11)
+func _pt() -> float: return minf(34.0, (size.x - 90) / _l().size())
+## listas montadas na hora com os dados do jogo
+func _monta_listas() -> void:
+	d.formas = []; d.inimigos = []
+	for k in ["ricky", "cabeludo", "capa", "eletrico", "gelo", "blindado", "ninja", "submarino", "mineiro", "mini", "gigante", "rickanjo"]:
+		var nn: Array = Jogo.NOMES.get(k, ["Ricky", "Pula, corre, se pendura e dá bundada"] if k == "ricky" else ["Rickanjo", "Voa livre e atira penas de luz"]); d.formas.append({"id": k, "nome": nn[0], "texto": nn[1] + "."})
+	var on := {}
+	for w in 9:
+		for n in 14:
+			var a := FileAccess.open("res://fases/%d-%d.txt" % [w + 1, n + 1], FileAccess.READ); if a == null: continue
+			while not a.eof_reached():
+				var l := a.get_line(); if l == "---": break
+				if l.begins_with("inimigo="): var f := l.substr(8).get_slice(" ", 0); if not on.has(f): on[f] = {}
+				if l.begins_with("inimigo="): on[l.substr(8).get_slice(" ", 0)][w] = 1
+	for f in Inimigo.TAB.keys() + Inimigo2.TAB.keys(): var t0: Array = Inimigo.TAB[f] if Inimigo.TAB.has(f) else Inimigo2.TAB[f]; var ws: Array = on.get(f, {}).keys(); ws.sort(); d.inimigos.append({"id": f, "nome": t0[5], "tab": t0, "mundos": ws, "voa": f in Inimigo.VOA or f in Inimigo2.VOA})
+	d.inimigos.sort_custom(func(a, b): return (a.mundos[0] if a.mundos.size() else 9) < (b.mundos[0] if b.mundos.size() else 9))
+## vitrine: o mundo do personagem com cachoeiras, chão e capim ao vento
+func _vitrine(r: Rect2, mu: int, cor: Color) -> float:
+	draw_rect(r.grow(4), cor); var b := r.size.x / ceilf(r.size.x / 44.0); var y := r.end.y - b; Palco.paisagem(self, "%d_a" % mu, r, t, Color(1, 1, .999), sin(t * .15) * 60); Palco.piso(self, mu, r.position.x, r.end.x - 2, y, r.end.y - 1, b / 48.0, t)
+	for k in 9: var v := fposmod(t * (.06 + k * .013) + k * .23, 1.0); draw_circle(Vector2(r.position.x + fposmod(k * 71.0 + sin(t + k) * 24, r.size.x), r.position.y + v * (r.size.y - b)), 2.2, Color(Palco.FOLHA[mu][k % Palco.FOLHA[mu].size()], .85 * sin(v * PI)))
+	return y
+func _sombra(p: Vector2, l: float) -> void: draw_set_transform(p, 0, Vector2(1, .22)); draw_circle(Vector2.ZERO, l, Color(0, 0, 0, .38)); draw_set_transform(Vector2.ZERO)
+func _legenda(r: Rect2, s: String) -> void: var w := Dados.fonte.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 24; draw_style_box(Estilo.lisa(Color(.06, .03, .16, .85), Estilo.OURO, 2, 9), Rect2(r.position + Vector2(10, 10), Vector2(w, 28))); Dados.txt(self, r.position + Vector2(10 + w * .5, 29), s, 14, Color.WHITE, 1, 3)
+func _forma(c: Rect2, x: Dictionary) -> void:
+	var r := Rect2(c.position + Vector2(18, 18), Vector2(c.size.x * .52, c.size.y - 36)); var cor: Color = Jogo.COR_F.get(x.id, Color("ffc526")); var mu: int = {"ricky": 1, "cabeludo": 1, "capa": 6, "eletrico": 8, "gelo": 3, "blindado": 5, "ninja": 4, "submarino": 7, "mineiro": 7, "mini": 2, "gigante": 9, "rickanjo": 9}[x.id]; var y := _vitrine(r, mu, cor)
+	var F := [["parado", "PARADO", 1.6], ["corre", "CORRENDO", 2.0], ["pula", "PULANDO", 1.1], ["bunda", "BUNDADA", 1.0], ["especial", "GOLPE ESPECIAL", 1.3], ["morte", "CAIU!", 1.6]]; var tt := fposmod(t, 8.6); var k := 0; while tt > F[k][2]: tt -= F[k][2]; k += 1
+	var a: String = F[k][0]; var u: float = tt / F[k][2]; var es := 2.1 if x.id != "gigante" else 1.75; var px := r.get_center().x; var py := y + 3; var n: String = x.id + "_" + a; var q := int(t * (12 if a == "corre" else 6)); var ro := 0.0
+	if a == "pula": py -= sin(u * PI) * 120; n = x.id + ("_pula" if u < .5 else "_cai"); q = 0
+	elif a == "bunda": q = 1 if u < .62 else 2; py -= maxf(0, 1 - u / .62) * 150
+	elif a == "especial": q = 0 if u < .8 else 1
+	elif a == "morte": q = mini(5, int(tt * 7))
+	if a == "especial": var f: String = Jogo.ESP.get(x.id if x.id != "ricky" else "", "fx_luz"); if u < .7: Dados.sp(self, f, mini(5, int(u / .7 * 6)), px + 92, y + 4 - (0 if f in ["fx_gelo", "fx_terra", "fx_boom", "fx_agua"] else 90), 1, 1.7)
+	_sombra(Vector2(px, y + 4), 44 * es * .6)
+	if x.id == "rickanjo" and a != "morte": Cena.asas(self, Vector2(px, py), 1, es, t, true)
+	Dados.sp(self, n, q % Dados.meta[n].q.size(), px, py, 1, es, Color.WHITE, ro); if x.id == "rickanjo" and a != "morte": Cena.aureola(self, Vector2(px + 3, py - 90 * es), es, t)
+	if a == "bunda" and u > .62: Dados.sp(self, "fx_terra", mini(5, int((u - .62) / .38 * 6)), px, y + 4, 1, 1.5)
+	_legenda(r, F[k][1]); var X := r.end.x + 26; var lw := c.end.x - X - 20; Dados.txt(self, Vector2(X, c.position.y + 60), x.nome, 32, cor.lightened(.3), 0, 8); var yy := _par(x.texto, Vector2(X, c.position.y + 98), lw, 19, Color.WHITE)
+	if Jogo.ITEM.has(x.id): Dados.ic(self, Jogo.ITEM[x.id], Vector2(X + 34, yy + 34), 56); Dados.txt(self, Vector2(X + 76, yy + 42), "Item da transformação", 16, Color("ffe08a"), 0, 4); yy += 78
+	yy += 14; Dados.txt(self, Vector2(X, yy), "Golpe especial", 16, cor.lightened(.3), 0, 4); _par("Segure BAIXO e aperte AÇÃO no chão. Recarrega em 5 segundos.", Vector2(X, yy + 24), lw, 16, Color(.92, .94, 1))
+func _inim(c: Rect2, x: Dictionary) -> void:
+	var r := Rect2(c.position + Vector2(18, 18), Vector2(c.size.x * .52, c.size.y - 36)); var mu: int = (x.mundos[0] if x.mundos.size() else 0) + 1; var cor := Color(Palco.FOLHA[mu][0]).lightened(.15); var y := _vitrine(r, mu, cor); var tt := fposmod(t, 5.2); var at := tt > 3.6; var es := 2.6 if x.tab[1] < 50 else 2.1
+	var px := r.get_center().x + (sin(tt / 3.6 * TAU) * r.size.x * .24 if not at else 0.0); var di := 1 if at or cos(tt / 3.6 * TAU) > 0 else -1; var py := y + 3 - ((80 + sin(t * 3) * 14) if x.voa else 0.0); var n: String = x.id + ("_ataca" if at else "_anda"); _sombra(Vector2(px, y + 4), x.tab[0] * es * .5)
+	Dados.sp(self, n, int(t * (9 if at else 10)) % Dados.meta[n].q.size(), px, py, di, es); _legenda(r, "ATACANDO" if at else ("VOANDO" if x.voa else "ANDANDO"))
+	var X := r.end.x + 26; var lw := c.end.x - X - 20; var yy := _par(x.nome, Vector2(X, c.position.y + 58), lw, 29, cor.lightened(.3)); if x.tab.size() > 6: yy = _par(x.tab[6], Vector2(X, yy + 2), lw, 18, Color.WHITE)
+	yy += 16; for i in int(x.tab[2]): Dados.ic(self, "ui_coracao", Vector2(X + 10 + i * 26, yy), 22)
+	yy += 38; for z in [["Pisão", x.tab[3]], ["Fogo", x.tab[4]]]: Estilo._icone(self, "i_ok" if z[1] else "i_x", Vector2(X + 14, yy), 24); Dados.txt(self, Vector2(X + 38, yy + 6), z[0] + (" funciona" if z[1] else " não funciona"), 17, Color.WHITE, 0, 4); yy += 38
+	if x.mundos.size(): Dados.txt(self, Vector2(X, yy + 8), "Aparece " + ("no mundo " if x.mundos.size() == 1 else "nos mundos ") + ", ".join(x.mundos.map(func(w): return str(w + 1))), 16, Color("ffe08a"), 0, 4)
+	Dados.txt(self, Vector2(c.end.x - 24, c.end.y - 22), "%d / %d" % [it[3] + 1, _l().size()], 15, Color(.8, .82, 1), 2, 4)
+func _card(c: Rect2, x: Dictionary, ab: bool) -> void:
+	var lp := c.size.x * .44; var r := Rect2(c.position + Vector2(18, 18), Vector2(lp, c.size.y - 36)); var cor := Color(Cena.COR.get(x.id, "ffd23a")); var mu: int = {"trollzito": 1, "moneycoach": 2, "climatico": 3, "teorico": 4, "ragegamer": 5, "guruzinha": 6, "haterzinho": 7, "botnet": 8, "rainha": 9, "rainhaf": 9, "rickanjo": 9}.get(x.id, 1); var y := _vitrine(r, mu, cor)
+	var b: String = x.id if x.id != "rainha" else ["rainha", "rainha2", "rainha3"][int(t / 7.0) % 3]; var es := 1.75 if x.id in ["ricky", "rickanjo"] else (1.45 if x.id != "rainhaf" else 1.25); var tt := fposmod(t, 7.0); var pe := Vector2(r.get_center().x, y + 4); var fase_ := 0 if tt < 2.6 else (1 if tt < 5.0 else 2); var n: String = b + ["_anda", "_fala", "_ataca"][fase_]; var dr := 1
+	if x.id in ["ricky", "rickanjo"] and fase_ == 2: n = b + "_especial"
+	if fase_ == 0: pe.x += sin(tt / 2.6 * TAU) * r.size.x * .20; dr = 1 if cos(tt / 2.6 * TAU) > 0 else -1
+	if fase_ == 2: pe.x -= 50
+	_sombra(pe, 46 * es)
+	if not ab: Dados.sp(self, b + "_anda", 0, pe.x, pe.y, 1, es, Color(.04, .02, .10)); Dados.txt(self, r.get_center() - Vector2(0, 20), "?", 90, Color.WHITE, 1, 10)
+	else:
+		if x.id == "rickanjo": Cena.asas(self, pe, dr, es, t, true)
+		var nq: int = Dados.meta[n].q.size(); Dados.sp(self, n, int(t * 9) % nq if fase_ < 2 else mini(nq - 1, int((tt - 5.0) * 8)), pe.x, pe.y, dr, es)
+		if x.id == "rickanjo": Cena.aureola(self, pe + Vector2(2, -90 * es), es, t)
+		if fase_ == 2 and tt > 5.4:
+			var tk: String = Chefe.TAB[x.id][6] if Chefe.TAB.has(x.id) else ("pena" if x.id == "rickanjo" else "grito"); var v := tt - 5.4
+			for z in 3: var tx_ := pe.x + 80 + v * 420 - z * 62; if tx_ > pe.x + 40 and tx_ < r.end.x - 24: Dados.sp(self, tk, int(t * 9) % Dados.meta[tk].q.size(), tx_, pe.y - 60 * es, 1, 1.3)
+		_legenda(r, ["ANDANDO", "FALANDO", "ATACANDO"][fase_])
+	var X := r.end.x + 26; var lw := c.end.x - X - 22; y = c.position.y + 44; Dados.txt(self, Vector2(X, y), x.nome if ab else "???", 34, cor.lightened(.25), 0, 8); var tag: String = x.mundo; var tl := Dados.fonte.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 22; draw_style_box(Estilo.caixa(cor.darkened(.45), cor, 2, 8), Rect2(c.end.x - tl - 18, y - 26, tl, 28)); Dados.txt(self, Vector2(c.end.x - tl * .5 - 18, y - 7), tag, 14, Color.WHITE, 1, 3)
+	if not ab: Dados.txt(self, Vector2(X, y + 32), "Segredo do último castelo", 18, Color(.8, .82, 1)); _par("Vença a Feiticeira Tiktoker para descobrir quem é.", Vector2(X, y + 74), lw, 18, Color.WHITE); return
+	Dados.txt(self, Vector2(X, y + 27), x.titulo, 18, Color(.80, .84, 1), 0, 5); y = _par("“%s”" % x.bordao, Vector2(X, y + 62), lw, 19, Color("ffe08a")); y = _par(x.texto, Vector2(X, y + 8), lw, 17, Color.WHITE)
+	y += 6; for i in int(x.vida): Dados.ic(self, "ui_coracao", Vector2(X + 10 + i * 24, y), 20)
+	y += 30; Dados.txt(self, Vector2(X, y), "Golpes", 14, cor.lightened(.3), 0, 4); y = _par(x.golpes, Vector2(X + 92, y), lw - 92, 15, Color(.92, .94, 1)); Dados.txt(self, Vector2(X, y + 4), "Fraqueza", 14, cor.lightened(.3), 0, 4); _par(x.fraqueza, Vector2(X + 92, y + 4), lw - 92, 15, Color(.92, .94, 1))
+func _cap(c: Rect2, x: Dictionary, ab: bool) -> void:
+	var r := Rect2(c.position + Vector2(18, 18), Vector2(c.size.x * .5 - 10, c.size.y - 36)); var tf := Dados.fundo(Palco.nome(x.fundo)); draw_rect(r.grow(4), Estilo.OURO if ab else Color(.4, .4, .6)); var k := maxf(r.size.x / tf.get_width(), r.size.y / tf.get_height()); var s := r.size / k; draw_texture_rect_region(tf, r, Rect2((tf.get_size() - s) * Vector2(.5, .5), s), Color.WHITE if ab else Color(.12, .10, .22))
+	if ab:
+		var q: String = x.id.trim_prefix("pos_"); var ci: Array = {"abertura": ["quarto", "rainha", "portal", "queda"], "virada": ["viral", "chao", "anjo"], "liquidificador": ["tomada"], "final": ["sacada", "festa", "jantar"]}.get(q, [])
+		if ci.size(): Cena.cine(self, ci[int(t / 3.2) % ci.size()], t, r, false, 0.0, 1.0)
+		else:
+			var mu := int(str(x.fundo)[0]); var y := _vitrine(r, mu, Estilo.OURO); var quem := int(t / 2.4) % 2; var bb: String = q if Dados.meta.has(q + "_fala") else "trollzito"
+			for z in 2: var nn: String = ["ricky", bb][z]; var px: float = r.position.x + r.size.x * [.27, .70][z]; _sombra(Vector2(px, y + 4), 50); Dados.sp(self, nn + "_fala", int(t * 9) % 8 if quem == z else 0, px, y + 4, [1, -1][z], 1.35 if z == 0 else 1.2)
+	else: Dados.txt(self, r.get_center() + Vector2(0, 26), "?", 90, Color(.6, .6, .85), 1, 10)
+	var X := r.end.x + 28; var lw := c.end.x - X - 22; var y2 := _par(x.nome if ab else "???", Vector2(X, c.position.y + 56), lw, 30, Color("ffe08a")); _par(x.texto if ab else "Este capítulo abre quando você vencer o castelo " + str(x.get("fase", "")) + ".", Vector2(X, y2 + 8), lw, 19, Color.WHITE)
+	if ab: var b := _r("ver"); _bt(b, "      ASSISTIR", true, 20); Estilo._icone(self, "i_play", b.position + Vector2(44, 27), 24)
+func _arte(c: Rect2, x: Dictionary) -> void:
+	var tx := _tx(x.id); var r := Rect2(c.position + Vector2(14, 14), c.size - Vector2(28, 84)); var k := minf(r.size.x / tx.get_width(), r.size.y / tx.get_height()); var s := tx.get_size() * k; var p := r.position + (r.size - s) * .5; draw_rect(Rect2(p, s).grow(3), Estilo.OURO); draw_texture_rect(tx, Rect2(p, s), false); Dados.txt(self, Vector2(c.get_center().x, c.end.y - 42), x.nome, 22, Color("ffe08a"), 1, 6); Dados.txt(self, Vector2(c.get_center().x, c.end.y - 17), x.texto, 15, Color.WHITE, 1, 4)
+func _arte_zoom() -> void:
+	var tx := _tx(_i().id); draw_rect(Rect2(Vector2.ZERO, size), Color(.04, .02, .10)); var k := maxf(size.x / tx.get_width(), size.y / tx.get_height()) * 1.5; var s := tx.get_size() * k; draw_texture_rect(tx, Rect2((size - s) * pz, s), false); Controle.linha(self, Vector2(size.x * .5, size.y - 24), [["dir", "Mover"], ["voltar", "Fechar"]], 15)
+	if Controle.atual() == "toque": Dados.txt(self, Vector2(size.x * .5, size.y - 18), "Arraste para mover. Toque para fechar.", 16, Color.WHITE, 1, 6)

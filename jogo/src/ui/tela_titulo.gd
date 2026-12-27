@@ -1,11 +1,16 @@
 extends Control
-signal pronto
+signal pronto; signal ocioso
 var t := 0.0; var foi := false
+var qd: AtlasTexture
 func _ready() -> void:
+	qd = AtlasTexture.new(); qd.atlas = Dados.textura("ui/ricky_vivo"); qd.region = Rect2(0, 0, 480, 312); $Ricky.texture = qd; $Ricky.offset_left -= 14; $Ricky.offset_right += 14; $Ricky.offset_top -= 8
 	Estilo.rotulo($Start, 38, Color("fff4dc"), 14); Estilo.rotulo($Direitos, 14, Color.WHITE, 5); $Direitos.text = "© 2026 Ricky World – Todos os direitos reservados"; $Logo.pivot_offset = $Logo.size * .5; $Ricky.pivot_offset = Vector2($Ricky.size.x * .5, $Ricky.size.y); $Start.draw.connect(_estrelas)
 func _estrelas() -> void: for x in [-28.0, $Start.size.x + 28]: Dados.ic($Start, "ui_moeda" if false else "estrela", Vector2(x, $Start.size.y * .52 + sin(t * 4) * 3), 34)
 func _process(d: float) -> void:
-	t += d; var e := minf(1, t / .7); var q := 1.0 + pow(1 - e, 3) * -.6; $Logo.scale = Vector2.ONE * q * (1 + sin(t * 1.6) * .012); $Logo.rotation = sin(t * 1.1) * .008; $Ricky.scale = Vector2(1 - sin(t * 2.4) * .008, 1 + sin(t * 2.4) * .016) * Vector2(1, clampf((t - .35) * 3.2, 0.02, 1)); $Ricky.rotation = sin(t * 1.3) * .014
+	if $Start.text != Controle.start(): $Start.text = Controle.start()
+	if OS.get_cmdline_user_args().has("--filme"): $Start.visible = false
+	if t < 50 and t + d >= 50 and not foi: ocioso.emit()
+	t += d; var fq := int(t * 9) % 16; qd.region = Rect2(fq % 4 * 480, fq / 4 * 312, 480, 312); var e := minf(1, t / .7); var q := 1.0 + pow(1 - e, 3) * -.6; $Logo.scale = Vector2.ONE * q * (1 + sin(t * 1.6) * .012); $Logo.rotation = sin(t * 1.1) * .008; $Ricky.scale = Vector2(1 - sin(t * 2.4) * .008, 1 + sin(t * 2.4) * .016) * Vector2(1, clampf((t - .35) * 3.2, 0.02, 1)); $Ricky.rotation = sin(t * 1.3) * .014
 	$Start.modulate.a = 1.0 if foi and int(t * 14) % 2 == 0 else (.15 if foi else (1.0 if fposmod(t, 1.1) < .72 else .12)); $Start.queue_redraw()
 func _input(ev: InputEvent) -> void:
 	if foi or t < .5: return
