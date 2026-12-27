@@ -14,6 +14,7 @@ func _ready() -> void:
 	if arg.has("fase"):
 		if arg.has("poder"): Dados.jog.poder = arg.poder
 		_inicia(arg.fase)
+		if arg.has("chave"): jogo.com_chave = true
 		if arg.has("filme"): jogo.filme = true; jogo.titulo = 0; ctl.visible = false; Dados.jog.vidas = 99
 		if arg.has("robo"): robo = Robo.new(jogo, int(arg.get("sem", "1")))
 		if arg.has("x"): jogo.r.x = float(arg.x) * 48; jogo.r.y = jogo.f.chao(jogo.r.x, 48 * 6, 20); jogo.cam = jogo._alvo(); jogo.volta = Vector2(jogo.r.x, jogo.r.y)

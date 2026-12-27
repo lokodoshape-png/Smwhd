@@ -1,9 +1,10 @@
 """Animações do Ricky e das formas: peças (tronco, braços, pernas) cortadas dos pixels da prancha e movidas na grade."""
 import cv2,numpy as np,math
 from ricky5 import R,F,NM,NF,limpa
+from careca import careca
 W,H,CX,CH=120,112,60,96
 # por forma: perna da frente (x0,x1), linha do quadril, braço esquerdo e direito (x0,x1,y0,y1), em coordenadas da folha x2.png (chão=71, margem 2)
-PAR=dict(ricky=((23,41),57,(2,18,45,62),(32,43,46,62)),cabeludo=((29,45),57,(8,28,42,59),(44,56,49,63)),capa=((35,54),57,(18,35,46,61),(48,63,43,58)),gelo=((30,46),58,(2,20,45,62),(38,51,44,62)),
+PAR=dict(ricky=((23,41),57,(2,18,45,62),(32,43,46,62)),cabeludo=((31,49),57,(10,26,45,62),(40,51,46,62)),capa=((35,54),57,(18,35,46,61),(48,63,43,58)),gelo=((30,46),58,(2,20,45,62),(38,51,44,62)),
  eletrico=((29,48),59,(6,24,44,63),(40,49,46,61)),blindado=((27,45),59,(2,20,45,64),(36,49,47,63)),ninja=((34,49),60,(16,32,44,61),(43,57,46,62)),submarino=((26,41),59,(2,18,44,61),(35,49,45,61)),
  mineiro=((22,41),57,(2,17,45,61),(33,44,46,62)),mini=((15,28),65,(3,14,50,63),(20,31,50,63)),gigante=((34,55),53,(2,24,32,57),(41,65,32,57)))
 def tela(): return np.zeros((H,W,4),np.uint8)
@@ -23,11 +24,14 @@ def inclina(f,n):
     h,w=f.shape[:2]; o=np.zeros((h,w+2*abs(n)+2,4),np.uint8); s=abs(n)+1
     for y in range(h): d=round(n*(1-(y+1)/h)); o[y,s+d:s+d+w]=f[y]
     return o,s
-def folha80(f):
-    f=limpa(f); c=np.zeros((80,90,4),np.uint8); h,w=f.shape[:2]; c[79-h:79,2:2+w]=f; return c
+def folha80(f,nm=''):
+    f=careca(limpa(f),nm); c=np.zeros((80,90,4),np.uint8); h,w=f.shape[:2]; c[79-h:79,2:2+w]=f; return c
 B={}
 def prepara(nm,f):
-    (x0,x1),q,be,bd=PAR[nm]; c=folha80(f); o=8; q+=o; L=c[q:79,x0:x1].copy(); esc=np.array([26,18,20,255],np.uint8)
+    (x0,x1),q,be,bd=PAR[nm]; c=folha80(f,nm); tras=None
+    if nm=='cabeludo':
+        import cabeludo; f,z=cabeludo.faz(limpa(F[0][1])); h_,w_=f.shape[:2]; c=np.zeros((80,90,4),np.uint8); tras=c.copy(); c[79-h_:79,2:2+w_]=f; tras[79-h_:79,2:2+w_]=z
+    o=8; q+=o; L=c[q:79,x0:x1].copy(); esc=np.array([26,18,20,255] if tras is None else [198,176,168,255],np.uint8)
     # perna: só a maior peça
     n,l,s,_=cv2.connectedComponentsWithStats((L[...,3]>0).astype(np.uint8),connectivity=4); L[l!=1+np.argmax(s[1:,4])]=0
     lum=L[...,:3].max(2); h=cv2.cvtColor(L[...,:3],cv2.COLOR_BGR2HSV); 
@@ -46,7 +50,13 @@ def prepara(nm,f):
     n,l,s,_=cv2.connectedComponentsWithStats((T[...,3]>0).astype(np.uint8)); T[np.isin(l,[i for i in range(1,n) if s[i,4]<6])]=0
     xs=np.where((T[q-1:q+qd,:,3]>0).any(0))[0]; meio=(max(xs.min(),be[0]+6)+min(xs.max(),x1))/2
     e=L.copy(); e[...,:3]=(L[...,:3]*.66).astype(np.uint8)
-    lx=np.where(L[0:3,:,3].any(0))[0]; B[nm]=dict(T=T,br=br,L=L,E=e,q=q,meio=meio,hp=(lx.min()+lx.max())/2 if len(lx) else L.shape[1]/2,alt=79-q,orig=c)
+    lx=np.where(L[0:3,:,3].any(0))[0]; B[nm]=dict(T=T,br=br,L=L,E=e,q=q,meio=meio,hp=(lx.min()+lx.max())/2 if len(lx) else L.shape[1]/2,alt=79-q,orig=c,tras=tras)
+def cabelo(t,b,X,y,vai=0):
+    """cabelo comprido atras do corpo; as pontas vao para tras conforme a corrida"""
+    if b.get('tras') is None: return
+    c=b['tras']; o=np.zeros((80,90+24,4),np.uint8)
+    for l in range(80): k=12-int(round(vai*max(0,(l-40)/36.)**1.5)); o[l,k:k+90]=c[l]
+    poe(t,o,X-12,y)
 def quadro(nm,perto=(0,0),longe=(0,0),be=(0,0),bd=(0,0),lean=0,sobe=0,chao=True,aberto=3,tronco=None,atras=False):
     """perto/longe: (ângulo, subida) das pernas; be/bd: deslocamento dos braços"""
     b=B[tronco or nm]; t=tela(); X=CX-b['meio']; 
@@ -58,6 +68,7 @@ def quadro(nm,perto=(0,0),longe=(0,0),be=(0,0),bd=(0,0),lean=0,sobe=0,chao=True,
         if g is None: return J,CX+dx-b['hp']-e,CH-b['alt']-p[1]
         N=g.shape[0]//2; return g,CX+dx-N,CH-b['alt']-N+1-p[1]
     pr=[perna(b['E'],longe,aberto),perna(b['L'],perto,-aberto)]; fundo=max(y+np.where(g[...,3].any(1))[0].max()+1 for g,x,y in pr); dy=(CH-fundo if chao else 0)-sobe
+    cabelo(t,b,X+round(lean*.8),CH-79+dy,abs(lean)*1.1+(perto[1] if chao else -2)*.5+math.sin(math.radians(perto[0])*2)*2)
     poe(t,pr[0][0],pr[0][1],pr[0][2]+dy); T=b['T'][:b['q']+5]; I,s=inclina(T,lean); y0=CH-79+dy
     def braco(i,d):
         p,ax,ay=b['br'][i]; k=round(lean*(1-(ay+8)/T.shape[0])); dx=d[0]
@@ -73,6 +84,7 @@ def real(i,nm=None):
     f=limpa(R[NM.index(i)][1]) if nm is None else limpa(F[NF.index(nm)][1])
     if i=='pula':
         v=cv2.cvtColor(f[...,:3],cv2.COLOR_BGR2HSV).astype(int); xx=np.arange(f.shape[1])[None]; yy=np.arange(f.shape[0])[:,None]; topo=yy<12; esc=(v[...,2]<100)&((v[...,0]>95)&(v[...,0]<160)|(v[...,2]<45)|(v[...,1]<70)); f[topo&~(esc&(xx>22)&(xx<51))]=0; n,l,s,_=cv2.connectedComponentsWithStats((f[...,3]>0).astype(np.uint8),connectivity=4); f[l!=1+np.argmax(s[1:,4])]=0; f=corta(f)
+    f=careca(f,nm or i)
     t=tela(); h,w=f.shape[:2]; y,x=np.where(f[...,3]>0); poe(t,f,CX-(x.mean()*.6+w/2*.4),CH-h); return t
 def rodado(t,a,dx=0,dy=0,cy=30): g=gira(t,a,CX,CH-cy); N=g.shape[0]//2; o=tela(); poe(o,g,CX-N+dx,CH-cy-N+dy); return o
 for n,(_,f) in zip(NF,F): prepara(n,f)
@@ -107,11 +119,11 @@ def monta():
     S['mineiro_cava']=[quadro('mineiro',(0,0,-1),(0,0,-13),(4,a),(1,b),l) for a,b,l in ((-10,-12,-2),(-4,-6,1),(2,2,4),(0,0,2))]
 def P0(nm,k):
     """parado: a pose original, com a respiração de 1 pixel acima da cintura"""
-    b=B[nm]; t=tela(); c=b['orig']; X=CX-b['meio']; q=b['q']-2; poe(t,c[q:],X,CH-79+q); top=c[:q]; poe(t,top,X,CH-79+(1 if k==2 else 0)); 
+    b=B[nm]; t=tela(); c=b['orig']; X=CX-b['meio']; q=b['q']-2; cabelo(t,b,X,CH-79+(1 if k==2 else 0),(k%2)*.8); poe(t,c[q:],X,CH-79+q); top=c[:q]; poe(t,top,X,CH-79+(1 if k==2 else 0)); 
     return t
 def abaixa(nm,n):
     """agachado: o tronco desce na frente das pernas abertas"""
-    b=B[nm]; n=min(n,b['alt']-5); o=b['orig']; t=tela(); X=CX-b['meio']; q=b['q']; poe(t,o[q:],X,CH-79+q); T=o[:q].copy(); 
+    b=B[nm]; n=min(n,b['alt']-5); o=b['orig']; t=tela(); X=CX-b['meio']; q=b['q']; cabelo(t,b,X,CH-79+n); poe(t,o[q:],X,CH-79+q); T=o[:q].copy(); 
     for p,ax,ay in b['br']: h,w=p.shape[:2]; z=np.zeros_like(o); z[ay:ay+h,ax:ax+w]=p; z[:q]=0; m=z[...,3]>0; T=np.vstack([T,np.zeros((o.shape[0]-T.shape[0],o.shape[1],4),np.uint8)]) if T.shape[0]<o.shape[0] else T; T[m]=z[m]
     poe(t,T,X,CH-79+n); t[CH:]=0; return t
 monta()

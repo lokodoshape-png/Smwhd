@@ -82,6 +82,12 @@ for k_,v_ in chefes5.SETS.items():
     for a_,l_ in v_.items(): G['chefes'][f'{k_}_{a_}']=l_; CH5.add(f'{k_}_{a_}')
 for k_,v_ in chefes5.TIROS.items(): G['itens'][k_]=v_; CH5.add(k_)
 MI=chefes5.MI; G['inimigos'].update(moranguinho_anda=[MI[1],MI[4],MI[1],MI[4]],moranguinho_morto=[MI[1]],morangovoa_anda=[MI[5],MI[5]],morangovoa_morto=[MI[5]]); CH5|={'moranguinho_anda','moranguinho_morto','morangovoa_anda','morangovoa_morto'}
+# objetos e portais CC0 convertidos (tools/hfitens.py)
+import glob
+for p_ in sorted(glob.glob('hfpng/*.png')):
+    n_=os.path.basename(p_)[:-4]; f_=cv2.imread(p_,-1)
+    if n_.startswith('portal_'): k_=n_.rsplit('_',1)[0]; G['itens'].setdefault(k_,[]).append(f_); CH5.add(k_)
+    else: G['cenario'][n_]=[f_]; CH5.add(n_)
 # objetos grandes: marcos de cada fase, na mesma grade
 for k_ in list(mundo5.P5):
     f_=mundo5.P5[k_][0]
