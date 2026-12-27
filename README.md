@@ -2,10 +2,10 @@
 
 Jogo de plataforma 2D original em Godot 4.4 (GDScript), em português.
 
-## Estado atual (versão 0.5)
-Pronto e testado por robô no Godot: física do Ricky, 10 transformações, obstáculos por habilidade, reserva de poder, pontos de retorno, tela inicial completa, 3 saves independentes, controles de teclado, gamepad e toque, músicas e efeitos.
-Escrito, mas ainda sem teste em fase: parte dos 31 inimigos.
-Ainda não feito: 9 mundos com 120+ fases, mapa-múndi, chefes e arenas definitivos, TileSet/SpriteFrames nativos.
+## Estado atual (versão 0.7)
+Pronto: 9 mundos com 14 fases cada (126), 9 chefes de três etapas com falas, guardiões dos fortes, mapa-múndi com saídas secretas, 10 transformações, 3 saves, teclado, controle e toque, trilha por mundo e por chefe.
+Testes: o robô concluiu cada uma das 126 fases em pelo menos uma das sementes usadas; os testes de telas, mapa e saves passaram sem falhas. Ainda não testado: aparelho Android real, Windows real e controle físico.
+Em andamento: parte das fases usa a paisagem de outra fase do mesmo mundo; o equilíbrio de dificuldade depende de jogadores de verdade.
 
 ## Rodar
 Abra `jogo/project.godot` no Godot 4.4.1.
@@ -21,4 +21,7 @@ Teste automático: `godot --headless --path jogo -- --robo --testar teste`
 Instale os modelos de exportação do 4.4.1. Para Android, configure SDK, Java 17+ e uma chave própria nas variáveis `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` e `_PASSWORD`. Depois use os perfis "Windows" e "Android".
 
 ## Áudio
-Tema de abertura, Colinas Verdes, vitória e fim de vida: composições originais em `ferramentas/trilha.py`, tocadas com FluidSynth e o banco FluidR3 GM (licença MIT, Frank Wen). Efeitos e as demais músicas provisórias: síntese em `ferramentas/som.py`. Fonte: Poppins (OFL).
+Composições originais em `ferramentas/trilha.py` e `ferramentas/trilha2.py`, tocadas com FluidSynth e o banco FluidR3 GM (licença MIT, Frank Wen). Efeitos: síntese em `ferramentas/som.py`. Fonte: Poppins (OFL).
+
+## Arte
+Personagens, objetos e mapa-múndi partem dos pacotes de arte do autor do projeto (`ferramentas/mapas2.py` limpa e recolore o mapa). Paisagens de fundo geradas localmente com All-In-One-Pixel-Model (CreativeML OpenRAIL-M), LCM-LoRA (OpenRAIL++) e TAESD (MIT), sempre a partir dessa mesma arte.

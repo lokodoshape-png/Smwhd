@@ -14,6 +14,9 @@ func perigo(x: float, y: float, h: float, k: int) -> float:
 		if t.meu: continue
 		var tx: float = t.x + t.vx * k / 60.0; var ty: float = t.y + t.vy * k / 60.0 + t.g * k * k / 7200.0
 		if absf(tx - x) < 32 and ty > y - h - 14 and ty - 24 < y: s += 1
+	for jt in j.f.jatos: if absf(jt.x - x) < 34 and y > jt.y - 172 and Fase.jato(jt, j.q + k) == 2: s += 1.5
+	for l in j.raios: if l.t + k > 36 and l.t + k < 62 and (x - l.x) * l.dir > 0 and y > l.y - 18 and y - h < l.y + 18: s += 1
+	for m in j.marcas: if m.t + k > 40 and absf(m.x - x) < 40: s += .7
 	if j.chefe and j.chefe.morre == 0: var c = j.chefe; if absf(c.x + c.vx * k / 60.0 - x) < c.w * .5 + 20 and y > c.y - c.h - 4: s += 1
 	return s
 ## experimenta um plano; devolve nota
@@ -21,7 +24,7 @@ func tenta(seg: Array, passos: int, rumo: int) -> float:
 	var r: Ricky = j.r.copia(); var f: Fase = j.f.copia_leve(); f.requer = j.f.requer; var k := 0; var pen := 0.0; var x0 := r.x; var y0 := r.y; var no_ar := false; var pisou := false; var base: float = f.alt * 48 + 30
 	for s in seg:
 		for i in s[1]:
-			f.move_plats(j.q + k + 1); r.passo(s[0], f); k += 1
+			f.move_plats(j.q + k + 1); r.empurra = j.sopro() * 14.0; r.passo(s[0], f); k += 1
 			if r.esp_dano: return -4000.0 + k
 			if r.y > base: return -5000.0 + k
 			if f.em(floori(r.x / 48), floori((r.y - 14) / 48)) == Fase.LAVA: return -5000.0 + k

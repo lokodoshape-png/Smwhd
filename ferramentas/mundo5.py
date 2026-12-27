@@ -93,6 +93,24 @@ def perto(n,F,S):
         cola_(v,f,x,base-f.shape[0]+2); x+=f.shape[1]+int(rr.integers(14,70)); i+=1
     s=np.tile(S[n],(1,LF//64+1,1))[:,:LF]; g=np.tile(F[n],(1,LF//96+1,1))[:34,:LF]; v[base:,:,:3]=g; v[base:,:,3]=255; m=s[...,3]>127; v[base:base+s.shape[0]][m]=s[m]
     alvo=np.array(CEU[n][1][::-1]); v[...,:3]=(v[...,:3]*.62+alvo*.38*(.9 if n in('colinas','floresta','deserto','gelo') else .5)).clip(0,255); return v
+def desfoca(z,s):
+    """foco de câmera: borra mantendo a emenda das laterais"""
+    p=int(s*4); w=z.shape[1]; f=np.hstack([z[:,-p:],z,z[:,:p]]).astype(np.float32)
+    if z.shape[2]==4: al=f[...,3:]/255; f=np.dstack([f[...,:3]*al,f[...,3]])
+    f=cv2.GaussianBlur(f,(0,0),s)[:,p:p+w]
+    if z.shape[2]==4: f=np.dstack([f[...,:3]/np.maximum(f[...,3:]/255,.004),f[...,3]])
+    return f.clip(0,255).astype(np.uint8)
+FR=dict(colinas=['arvore2','flor1','cerca','flor2'],floresta=['arvore2','arvore1','flor1'],deserto=['cacto','iglu','palmeira','pilar'],gelo=['pinheiro','pedras','pinheiro'],sombra=['pinheiro','cog','arco'],lava=['rocha','dolmen','coluna'],ceu=[],cristal=['c1','c4','c2'],pedra=['rocha','dolmen'],metal=['eng','mesa','cano','eng2'],final=['obelisco','casa1','torre'])
+def frente(n):
+    """primeiro plano: silhuetas grandes, escuras e fora de foco, só no pé da tela"""
+    v=np.zeros((110,LF,4),np.uint8); w={'floresta':'colinas','pedra':'lava'}.get(n,n); L=FR[n]; rr=np.random.default_rng(8); x=60; i=0
+    if n=='ceu':
+        from nuvens import N
+        while x<LF-150: f=N[i%len(N)]; cola_(v,np.repeat(np.repeat(f,2,0),2,1),x,52); x+=int(rr.integers(420,640)); i+=1
+        return desfoca(v,5)
+    while x<LF-160:
+        f=P5[f'{w}_{L[i%len(L)]}'][0]; k=3 if f.shape[0]>30 else 4; g=np.dstack([amplia(f[...,:3],k,24),np.repeat(np.repeat(f[...,3],k,0),k,1)]); cola_(v,g,x,110-min(100,int(g.shape[0]*.62))); x+=g.shape[1]+int(rr.integers(260,430)); i+=1
+    c=np.array(CEU[n][0][::-1],float); v[...,:3]=(v[...,:3]*.26+c*.07).clip(0,255); return desfoca(v,3.2)
 if __name__=='__main__':
     v=np.full((200,1500,3),(200,150,90),np.uint8); x=6;y=80
     for k,(f,) in P5.items():

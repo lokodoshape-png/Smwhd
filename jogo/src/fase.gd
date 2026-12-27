@@ -1,14 +1,14 @@
 class_name Fase extends RefCounted
 ## Mapa de uma fase: lê o arquivo de texto e responde perguntas de colisão.
 const T := 48.0
-enum { VAZIO, SOLIDO, PLAT, RAMPA_D, RAMPA_E, TIJOLO, CAIXA, CAIXA_P, USADA, PEDRA, ESPINHO, LAVA, ESCADA, AGUA, GELO, MATO, PORTA, TERMINAL, RACHADA, TERRA, FRESTA, FRAGIL, PORTAO, PRESSAO, CORRENTE }
-const LETRA := {"#": SOLIDO, "=": PLAT, "/": RAMPA_D, "\\": RAMPA_E, "B": TIJOLO, "C": CAIXA, "P": CAIXA_P, "S": PEDRA, "^": ESPINHO, "~": LAVA, "H": ESCADA, "w": AGUA, "c": CORRENTE, "g": GELO, "x": MATO, "Y": PORTA, "y": TERMINAL, "R": RACHADA, "J": TERRA, "m": FRESTA, "Z": FRAGIL, "X": PORTAO, "b": PRESSAO}
-const DURO := [0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0]
+enum { VAZIO, SOLIDO, PLAT, RAMPA_D, RAMPA_E, TIJOLO, CAIXA, CAIXA_P, USADA, PEDRA, ESPINHO, LAVA, ESCADA, AGUA, GELO, MATO, PORTA, TERMINAL, RACHADA, TERRA, FRESTA, FRAGIL, PORTAO, PRESSAO, CORRENTE, ESTEIRA_D, ESTEIRA_E, SOBE, FINO }
+const LETRA := {"#": SOLIDO, "=": PLAT, "/": RAMPA_D, "\\": RAMPA_E, "B": TIJOLO, "C": CAIXA, "P": CAIXA_P, "S": PEDRA, "^": ESPINHO, "~": LAVA, "H": ESCADA, "w": AGUA, "c": CORRENTE, "g": GELO, "x": MATO, "Y": PORTA, "y": TERMINAL, "R": RACHADA, "J": TERRA, "m": FRESTA, "Z": FRAGIL, "X": PORTAO, "b": PRESSAO, ">": ESTEIRA_D, "<": ESTEIRA_E, "u": SOBE, "n": FINO}
+const DURO := [0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1]
 static var regras := {}
 var requer := {}; var peds := []
 var id := ""; var larg := 0; var alt := 0; var t := PackedByteArray()
 var info := {}; var inimigos := []; var inicio := Vector2.ZERO; var saida := Vector2(1e9, 0); var segredo := Vector2(1e9, 0); var chave := Vector2(1e9, 0)
-var moedas := {}; var joias := []; var bandeiras := []; var molas := []; var plats := []
+var moedas := {}; var joias := []; var bandeiras := []; var molas := []; var plats := []; var jatos := []; var gelo := false; var sopro := 0.0; var piscas := {}
 
 static func abre(nome: String) -> Fase:
 	var f := Fase.new(); f.id = nome
@@ -29,6 +29,7 @@ static func abre(nome: String) -> Fase:
 	while i < lin.size() and lin[i].length() == f.larg: f._linha(lin[i]); i += 1
 	f.peds.sort_custom(func(a, b): return a.x < b.x)
 	var pd: PackedStringArray = f.info.get("ped", "").split(","); for k in f.peds.size(): f.peds[k].k = pd[mini(k, pd.size() - 1)]
+	f.gelo = f.info.has("gelo"); f.sopro = float(f.info.get("vento", "0"))
 	return f
 
 func _linha(s: String) -> void:
@@ -45,10 +46,11 @@ func _linha(s: String) -> void:
 			"F": bandeiras.append(p)
 			"T": peds.append({"x": p.x, "y": p.y, "t": 0})
 			"E": molas.append({"x": p.x, "y": p.y, "t": 0})
+			"!": jatos.append({"x": p.x, "y": p.y, "f": (x * 37) % 180})
 			"M", "V", "Q": plats.append({"x0": p.x, "y0": p.y - 40, "x": p.x, "y": p.y - 40, "vx": 0.0, "vy": 0.0, "w": 96.0, "k": c, "cai": 0, "fase": float((x * 7) % 10) / 10.0})
 
 func copia_leve() -> Fase:
-	var f := Fase.new(); f.t = t; f.larg = larg; f.alt = alt; f.plats = plats.duplicate(true); return f
+	var f := Fase.new(); f.t = t; f.larg = larg; f.alt = alt; f.plats = plats.duplicate(true); f.gelo = gelo; f.jatos = jatos; f.sopro = sopro; return f
 
 func em(x: int, y: int) -> int:
 	if x < 0 or x >= larg: return SOLIDO
@@ -73,6 +75,9 @@ func chao(px: float, py: float, n := 14) -> float:
 		if c == RAMPA_D or c == RAMPA_E: return rampa(px, (cy + k) * T + 1)
 		if c == LAVA: return INF
 	return INF
+## jato de fogo, vapor ou gelo: 0 desligado, 1 avisando, 2 aceso
+static func jato(j: Dictionary, q: int) -> int:
+	var k: int = (q + j.f) % 180; return 0 if k < 90 else (1 if k < 125 else 2)
 static func plat_em(p: Dictionary, q: int) -> Vector2:
 	var a = (q / 60.0 / (3.6 if p.k == "M" else 3.2) + p.fase) * TAU
 	if p.k == "M": return Vector2(p.x0 + sin(a) * 108.0, p.y0)

@@ -1,0 +1,2694 @@
+[
+{
+"id": "1-1",
+"nome": "Pradarias do Primeiro Sol",
+"lugar": "1_1",
+"hora": "manha",
+"tipo": "fase",
+"trechos": [
+"caixas",
+"ladeira",
+"plano",
+"molas",
+"grutas",
+"ladeira",
+"plano",
+"buracos",
+"molas"
+],
+"colunas": 179,
+"inimigos": 11,
+"poderes": []
+},
+{
+"id": "1-2",
+"nome": "Bosque dos Cogumelos Altos",
+"lugar": "1_2",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"caixas",
+"molas",
+"degraus",
+"buracos",
+"combate",
+"molas",
+"degraus",
+"grutas",
+"buracos"
+],
+"colunas": 256,
+"inimigos": 13,
+"poderes": [
+"cabeludo"
+]
+},
+{
+"id": "1-3",
+"nome": "Porões do Carvalho",
+"lugar": "1_5",
+"hora": "nevoa",
+"tipo": "caverna",
+"trechos": [
+"combate",
+"tunel",
+"grutas",
+"espinhos",
+"degraus",
+"tunel",
+"grutas",
+"caixas",
+"espinhos"
+],
+"colunas": 208,
+"inimigos": 14,
+"poderes": []
+},
+{
+"id": "1-4",
+"nome": "Moinho das Nuvens Baixas",
+"lugar": "1_4",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"buracos",
+"moveis",
+"molas",
+"sobe",
+"combate",
+"moveis",
+"molas",
+"caixas",
+"sobe"
+],
+"colunas": 253,
+"inimigos": 11,
+"poderes": [
+"cabeludo"
+]
+},
+{
+"id": "1-5",
+"nome": "Forte da Raiz Velha",
+"lugar": "1_5",
+"hora": "noite",
+"tipo": "forte",
+"trechos": [
+"degraus",
+"muralha",
+"espinhos",
+"moveis",
+"grutas",
+"muralha"
+],
+"colunas": 190,
+"inimigos": 6,
+"poderes": []
+},
+{
+"id": "1-6",
+"nome": "Riacho das Pedras Saltitantes",
+"lugar": "1_3",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"degraus",
+"pedras",
+"lago",
+"ponte_agua",
+"ladeira",
+"pedras",
+"lago",
+"caixas",
+"ponte_agua"
+],
+"colunas": 273,
+"inimigos": 12,
+"poderes": [
+"cabeludo"
+]
+},
+{
+"id": "1-7",
+"nome": "Cabana dos Cipós Sussurrantes",
+"lugar": "1_6",
+"hora": "noite",
+"tipo": "casa",
+"trechos": [
+"combate",
+"torre",
+"quedas",
+"grutas",
+"espinhos",
+"torre",
+"quedas",
+"degraus",
+"grutas"
+],
+"colunas": 235,
+"inimigos": 11,
+"poderes": []
+},
+{
+"id": "1-8",
+"nome": "Jardim das Abelhas",
+"lugar": "1_7",
+"hora": "manha",
+"tipo": "fase",
+"trechos": [
+"ladeira",
+"molas",
+"nuvens",
+"plano",
+"grutas",
+"molas",
+"nuvens",
+"degraus",
+"plano"
+],
+"colunas": 217,
+"inimigos": 10,
+"poderes": [
+"cabeludo"
+]
+},
+{
+"id": "1-9",
+"nome": "Acima do Moinho",
+"lugar": "1_4",
+"hora": "manha",
+"tipo": "ar",
+"trechos": [
+"molas",
+"ilhas",
+"nuvens",
+"moveis",
+"plano",
+"ilhas",
+"nuvens",
+"buracos",
+"moveis"
+],
+"colunas": 240,
+"inimigos": 8,
+"poderes": []
+},
+{
+"id": "1-10",
+"nome": "Estúdio do Grito",
+"lugar": "1_9",
+"hora": "tarde",
+"tipo": "castelo",
+"trechos": [
+"caixas",
+"muralha",
+"espinhos",
+"moveis",
+"combate",
+"muralha"
+],
+"colunas": 176,
+"inimigos": 6,
+"poderes": []
+},
+{
+"id": "1-11",
+"nome": "Clareira dos Vaga-Lumes",
+"lugar": "1_2",
+"hora": "noite",
+"tipo": "secreta",
+"trechos": [
+"degraus",
+"quedas",
+"molas",
+"torre",
+"grutas",
+"quedas",
+"molas",
+"combate",
+"torre"
+],
+"colunas": 255,
+"inimigos": 10,
+"poderes": [
+"capa"
+]
+},
+{
+"id": "1-12",
+"nome": "Copa das Árvores",
+"lugar": "1_6",
+"hora": "tarde",
+"tipo": "secreta",
+"trechos": [
+"caixas",
+"ilhas",
+"torre",
+"quedas",
+"ladeira",
+"ilhas",
+"torre",
+"grutas",
+"quedas"
+],
+"colunas": 247,
+"inimigos": 10,
+"poderes": []
+},
+{
+"id": "1-13",
+"nome": "Piquenique das Moedas",
+"lugar": "1_1",
+"hora": "dia",
+"tipo": "bonus",
+"trechos": [],
+"colunas": 84,
+"inimigos": 0,
+"poderes": []
+},
+{
+"id": "1-14",
+"nome": "Colina do Pôr do Sol",
+"lugar": "1_8",
+"hora": "tarde",
+"tipo": "fase",
+"trechos": [
+"grutas",
+"ponte",
+"ladeira",
+"quedas",
+"plano",
+"ponte",
+"ladeira",
+"buracos",
+"quedas"
+],
+"colunas": 245,
+"inimigos": 12,
+"poderes": [
+"cabeludo"
+]
+},
+{
+"id": "2-1",
+"nome": "Dunas Cantantes",
+"lugar": "2_1",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"molas",
+"ladeira",
+"degraus",
+"plano",
+"buracos",
+"ladeira",
+"degraus",
+"caixas",
+"plano"
+],
+"colunas": 206,
+"inimigos": 12,
+"poderes": []
+},
+{
+"id": "2-2",
+"nome": "Oásis das Palmeiras Azuis",
+"lugar": "2_2",
+"hora": "manha",
+"tipo": "fase",
+"trechos": [
+"plano",
+"lago",
+"pedras",
+"ponte_agua",
+"combate",
+"lago",
+"pedras",
+"molas",
+"ponte_agua"
+],
+"colunas": 247,
+"inimigos": 13,
+"poderes": [
+"mini"
+]
+},
+{
+"id": "2-3",
+"nome": "Minas de Âmbar",
+"lugar": "2_6",
+"hora": "dia",
+"tipo": "caverna",
+"trechos": [
+"combate",
+"tunel",
+"grutas",
+"esteira",
+"caixas",
+"tunel",
+"grutas",
+"espinhos",
+"esteira"
+],
+"colunas": 214,
+"inimigos": 14,
+"poderes": []
+},
+{
+"id": "2-4",
+"nome": "Cânion das Pontes Suspensas",
+"lugar": "2_3",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"grutas",
+"ponte",
+"moveis",
+"quedas",
+"plano",
+"ponte",
+"moveis",
+"combate",
+"quedas"
+],
+"colunas": 261,
+"inimigos": 11,
+"poderes": [
+"mini"
+]
+},
+{
+"id": "2-5",
+"nome": "Forte dos Hieróglifos",
+"lugar": "2_5",
+"hora": "noite",
+"tipo": "forte",
+"trechos": [
+"tunel",
+"muralha",
+"jatos",
+"espinhos",
+"caixas",
+"muralha"
+],
+"colunas": 180,
+"inimigos": 6,
+"poderes": []
+},
+{
+"id": "2-6",
+"nome": "Mercado das Lanternas",
+"lugar": "2_4",
+"hora": "noite",
+"tipo": "fase",
+"trechos": [
+"combate",
+"degraus",
+"torre",
+"caixas",
+"grutas",
+"degraus",
+"torre",
+"plano",
+"caixas"
+],
+"colunas": 229,
+"inimigos": 12,
+"poderes": [
+"mini"
+]
+},
+{
+"id": "2-7",
+"nome": "Tumba das Portas Tortas",
+"lugar": "2_5",
+"hora": "noite",
+"tipo": "casa",
+"trechos": [
+"grutas",
+"torre",
+"quedas",
+"espinhos",
+"tunel",
+"torre",
+"quedas",
+"degraus",
+"espinhos"
+],
+"colunas": 239,
+"inimigos": 10,
+"poderes": []
+},
+{
+"id": "2-8",
+"nome": "Caravana Noturna",
+"lugar": "2_7",
+"hora": "noite",
+"tipo": "fase",
+"trechos": [
+"buracos",
+"moveis",
+"plano",
+"ponte",
+"combate",
+"moveis",
+"plano",
+"grutas",
+"ponte"
+],
+"colunas": 237,
+"inimigos": 14,
+"poderes": [
+"mini"
+]
+},
+{
+"id": "2-9",
+"nome": "Tapetes ao Vento",
+"lugar": "2_3",
+"hora": "tarde",
+"tipo": "ar",
+"trechos": [
+"molas",
+"ilhas",
+"moveis",
+"sobe",
+"buracos",
+"ilhas",
+"moveis",
+"nuvens",
+"sobe"
+],
+"colunas": 251,
+"inimigos": 8,
+"poderes": []
+},
+{
+"id": "2-10",
+"nome": "Pirâmide do Curso",
+"lugar": "2_9",
+"hora": "tarde",
+"tipo": "castelo",
+"trechos": [
+"degraus",
+"muralha",
+"jatos",
+"espinhos",
+"tunel",
+"muralha"
+],
+"colunas": 191,
+"inimigos": 7,
+"poderes": []
+},
+{
+"id": "2-11",
+"nome": "Oásis Escondido",
+"lugar": "2_2",
+"hora": "noite",
+"tipo": "secreta",
+"trechos": [
+"plano",
+"lago",
+"torre",
+"molas",
+"combate",
+"lago",
+"torre",
+"grutas",
+"molas"
+],
+"colunas": 228,
+"inimigos": 14,
+"poderes": [
+"mineiro"
+]
+},
+{
+"id": "2-12",
+"nome": "Veio de Âmbar",
+"lugar": "2_6",
+"hora": "dia",
+"tipo": "secreta",
+"trechos": [
+"caixas",
+"grutas",
+"esteira",
+"jatos",
+"molas",
+"grutas",
+"esteira",
+"plano",
+"jatos"
+],
+"colunas": 208,
+"inimigos": 10,
+"poderes": []
+},
+{
+"id": "2-13",
+"nome": "Feira das Moedas",
+"lugar": "2_4",
+"hora": "tarde",
+"tipo": "bonus",
+"trechos": [],
+"colunas": 85,
+"inimigos": 0,
+"poderes": []
+},
+{
+"id": "2-14",
+"nome": "Mar de Areia Vermelha",
+"lugar": "2_8",
+"hora": "tarde",
+"tipo": "fase",
+"trechos": [
+"caixas",
+"buracos",
+"quedas",
+"ladeira",
+"grutas",
+"buracos",
+"quedas",
+"combate",
+"ladeira"
+],
+"colunas": 267,
+"inimigos": 11,
+"poderes": [
+"mini"
+]
+},
+{
+"id": "3-1",
+"nome": "Vila dos Telhados Nevados",
+"lugar": "3_1",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"buracos",
+"degraus",
+"plano",
+"caixas",
+"ladeira",
+"degraus",
+"plano",
+"molas",
+"caixas"
+],
+"colunas": 199,
+"inimigos": 11,
+"poderes": []
+},
+{
+"id": "3-2",
+"nome": "Lago do Espelho Congelado",
+"lugar": "3_2",
+"hora": "manha",
+"tipo": "fase",
+"trechos": [
+"molas",
+"plano",
+"espinhos",
+"ponte_agua",
+"caixas",
+"plano",
+"espinhos",
+"degraus",
+"ponte_agua"
+],
+"colunas": 225,
+"inimigos": 13,
+"poderes": [
+"gelo"
+]
+},
+{
+"id": "3-3",
+"nome": "Caverna dos Cristais Azuis",
+"lugar": "3_4",
+"hora": "dia",
+"tipo": "caverna",
+"trechos": [
+"caixas",
+"tunel",
+"grutas",
+"jatos",
+"combate",
+"tunel",
+"grutas",
+"degraus",
+"jatos"
+],
+"colunas": 213,
+"inimigos": 12,
+"poderes": []
+},
+{
+"id": "3-4",
+"nome": "Teleférico da Montanha",
+"lugar": "3_5",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"caixas",
+"moveis",
+"ilhas",
+"ponte",
+"molas",
+"moveis",
+"ilhas",
+"grutas",
+"ponte"
+],
+"colunas": 278,
+"inimigos": 14,
+"poderes": [
+"gelo"
+]
+},
+{
+"id": "3-5",
+"nome": "Fortaleza do Inverno",
+"lugar": "3_8",
+"hora": "noite",
+"tipo": "forte",
+"trechos": [
+"grutas",
+"muralha",
+"espinhos",
+"esteira",
+"caixas",
+"muralha"
+],
+"colunas": 216,
+"inimigos": 9,
+"poderes": [
+"cabeludo"
+]
+},
+{
+"id": "3-6",
+"nome": "Pinheiros da Nevasca",
+"lugar": "3_3",
+"hora": "nevoa",
+"tipo": "fase",
+"trechos": [
+"degraus",
+"ladeira",
+"buracos",
+"plano",
+"caixas",
+"ladeira",
+"buracos",
+"molas",
+"plano"
+],
+"colunas": 247,
+"inimigos": 13,
+"poderes": [
+"gelo"
+]
+},
+{
+"id": "3-7",
+"nome": "Chalé da Última Vela",
+"lugar": "3_1",
+"hora": "noite",
+"tipo": "casa",
+"trechos": [
+"combate",
+"torre",
+"quedas",
+"grutas",
+"espinhos",
+"torre",
+"quedas",
+"caixas",
+"grutas"
+],
+"colunas": 220,
+"inimigos": 11,
+"poderes": []
+},
+{
+"id": "3-8",
+"nome": "Geleira das Fendas",
+"lugar": "3_6",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"caixas",
+"quedas",
+"buracos",
+"muralha",
+"plano",
+"quedas",
+"buracos",
+"grutas",
+"muralha"
+],
+"colunas": 231,
+"inimigos": 11,
+"poderes": [
+"gelo"
+]
+},
+{
+"id": "3-9",
+"nome": "Aurora sobre o Abismo",
+"lugar": "3_7",
+"hora": "noite",
+"tipo": "ar",
+"trechos": [
+"molas",
+"ilhas",
+"nuvens",
+"moveis",
+"buracos",
+"ilhas",
+"nuvens",
+"plano",
+"moveis"
+],
+"colunas": 253,
+"inimigos": 8,
+"poderes": []
+},
+{
+"id": "3-10",
+"nome": "Observatório das Quatro Estações",
+"lugar": "3_9",
+"hora": "noite",
+"tipo": "castelo",
+"trechos": [
+"combate",
+"muralha",
+"quedas",
+"espinhos",
+"caixas",
+"muralha"
+],
+"colunas": 214,
+"inimigos": 9,
+"poderes": [
+"gelo"
+]
+},
+{
+"id": "3-11",
+"nome": "Sob o Gelo",
+"lugar": "3_2",
+"hora": "noite",
+"tipo": "secreta",
+"trechos": [
+"ladeira",
+"lago",
+"jatos",
+"lago",
+"caixas",
+"lago",
+"jatos",
+"combate",
+"lago"
+],
+"colunas": 262,
+"inimigos": 15,
+"poderes": [
+"cabeludo"
+]
+},
+{
+"id": "3-12",
+"nome": "Fenda sem Fundo",
+"lugar": "3_6",
+"hora": "noite",
+"tipo": "secreta",
+"trechos": [
+"degraus",
+"buracos",
+"quedas",
+"torre",
+"molas",
+"buracos",
+"quedas",
+"plano",
+"torre"
+],
+"colunas": 224,
+"inimigos": 9,
+"poderes": []
+},
+{
+"id": "3-13",
+"nome": "Guerra de Neve",
+"lugar": "3_3",
+"hora": "manha",
+"tipo": "bonus",
+"trechos": [],
+"colunas": 85,
+"inimigos": 0,
+"poderes": []
+},
+{
+"id": "3-14",
+"nome": "Trilha da Aurora",
+"lugar": "3_7",
+"hora": "noite",
+"tipo": "fase",
+"trechos": [
+"caixas",
+"sobe",
+"ponte",
+"ladeira",
+"degraus",
+"sobe",
+"ponte",
+"buracos",
+"ladeira"
+],
+"colunas": 244,
+"inimigos": 13,
+"poderes": [
+"gelo"
+]
+},
+{
+"id": "4-1",
+"nome": "Pântano das Lanternas",
+"lugar": "4_1",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"caixas",
+"ponte_agua",
+"pedras",
+"lago",
+"grutas",
+"ponte_agua",
+"pedras",
+"molas",
+"lago"
+],
+"colunas": 219,
+"inimigos": 13,
+"poderes": []
+},
+{
+"id": "4-2",
+"nome": "Bosque dos Galhos Tortos",
+"lugar": "4_2",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"ladeira",
+"degraus",
+"molas",
+"plano",
+"combate",
+"degraus",
+"molas",
+"caixas",
+"plano"
+],
+"colunas": 213,
+"inimigos": 13,
+"poderes": [
+"eletrico"
+]
+},
+{
+"id": "4-3",
+"nome": "Catacumbas de Raiz",
+"lugar": "4_7",
+"hora": "dia",
+"tipo": "caverna",
+"trechos": [
+"combate",
+"tunel",
+"grutas",
+"espinhos",
+"degraus",
+"tunel",
+"grutas",
+"caixas",
+"espinhos"
+],
+"colunas": 210,
+"inimigos": 14,
+"poderes": []
+},
+{
+"id": "4-4",
+"nome": "Cemitério das Estátuas",
+"lugar": "4_3",
+"hora": "nevoa",
+"tipo": "fase",
+"trechos": [
+"ladeira",
+"muralha",
+"plano",
+"caixas",
+"grutas",
+"muralha",
+"plano",
+"combate",
+"caixas"
+],
+"colunas": 224,
+"inimigos": 18,
+"poderes": [
+"eletrico"
+]
+},
+{
+"id": "4-5",
+"nome": "Torre do Sino Esquecido",
+"lugar": "4_8",
+"hora": "noite",
+"tipo": "forte",
+"trechos": [
+"grutas",
+"torre",
+"moveis",
+"espinhos",
+"degraus",
+"torre"
+],
+"colunas": 225,
+"inimigos": 7,
+"poderes": [
+"ninja"
+]
+},
+{
+"id": "4-6",
+"nome": "Biblioteca da Árvore Oca",
+"lugar": "4_5",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"combate",
+"torre",
+"degraus",
+"grutas",
+"ladeira",
+"torre",
+"degraus",
+"plano",
+"grutas"
+],
+"colunas": 241,
+"inimigos": 15,
+"poderes": [
+"eletrico"
+]
+},
+{
+"id": "4-7",
+"nome": "Mansão dos Corredores Vivos",
+"lugar": "4_4",
+"hora": "dia",
+"tipo": "casa",
+"trechos": [
+"degraus",
+"quedas",
+"torre",
+"grutas",
+"combate",
+"quedas",
+"torre",
+"tunel",
+"grutas"
+],
+"colunas": 235,
+"inimigos": 13,
+"poderes": []
+},
+{
+"id": "4-8",
+"nome": "Trilha dos Fogos-Fátuos",
+"lugar": "4_6",
+"hora": "nevoa",
+"tipo": "fase",
+"trechos": [
+"ladeira",
+"quedas",
+"nuvens",
+"buracos",
+"plano",
+"quedas",
+"nuvens",
+"degraus",
+"buracos"
+],
+"colunas": 279,
+"inimigos": 8,
+"poderes": [
+"eletrico"
+]
+},
+{
+"id": "4-9",
+"nome": "Telhados da Meia-Noite",
+"lugar": "4_8",
+"hora": "noite",
+"tipo": "ar",
+"trechos": [
+"nuvens",
+"ilhas",
+"moveis",
+"ponte",
+"plano",
+"ilhas",
+"moveis",
+"molas",
+"ponte"
+],
+"colunas": 239,
+"inimigos": 11,
+"poderes": []
+},
+{
+"id": "4-10",
+"nome": "Arquivo das Raízes Ocultas",
+"lugar": "4_9",
+"hora": "dia",
+"tipo": "castelo",
+"trechos": [
+"degraus",
+"muralha",
+"torre",
+"quedas",
+"tunel",
+"muralha"
+],
+"colunas": 221,
+"inimigos": 8,
+"poderes": [
+"eletrico"
+]
+},
+{
+"id": "4-11",
+"nome": "Bosque Virado",
+"lugar": "4_2",
+"hora": "noite",
+"tipo": "secreta",
+"trechos": [
+"plano",
+"sobe",
+"quedas",
+"molas",
+"buracos",
+"sobe",
+"quedas",
+"caixas",
+"molas"
+],
+"colunas": 225,
+"inimigos": 10,
+"poderes": [
+"ninja"
+]
+},
+{
+"id": "4-12",
+"nome": "Seção Proibida",
+"lugar": "4_5",
+"hora": "noite",
+"tipo": "secreta",
+"trechos": [
+"buracos",
+"torre",
+"jatos",
+"quedas",
+"molas",
+"torre",
+"jatos",
+"combate",
+"quedas"
+],
+"colunas": 209,
+"inimigos": 10,
+"poderes": []
+},
+{
+"id": "4-13",
+"nome": "Festa dos Fantasmas",
+"lugar": "4_3",
+"hora": "noite",
+"tipo": "bonus",
+"trechos": [],
+"colunas": 84,
+"inimigos": 0,
+"poderes": []
+},
+{
+"id": "4-14",
+"nome": "Pântano ao Amanhecer",
+"lugar": "4_1",
+"hora": "manha",
+"tipo": "fase",
+"trechos": [
+"molas",
+"pedras",
+"lago",
+"moveis",
+"plano",
+"pedras",
+"lago",
+"ladeira",
+"moveis"
+],
+"colunas": 257,
+"inimigos": 10,
+"poderes": [
+"eletrico"
+]
+},
+{
+"id": "5-1",
+"nome": "Praia de Cinzas",
+"lugar": "5_1",
+"hora": "tarde",
+"tipo": "fase",
+"trechos": [
+"buracos",
+"plano",
+"ladeira",
+"jatos",
+"molas",
+"plano",
+"ladeira",
+"caixas",
+"jatos"
+],
+"colunas": 198,
+"inimigos": 10,
+"poderes": []
+},
+{
+"id": "5-2",
+"nome": "Pontes sobre o Rio Incandescente",
+"lugar": "5_4",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"buracos",
+"ponte_lava",
+"pedras_lava",
+"moveis_lava",
+"plano",
+"ponte_lava",
+"pedras_lava",
+"combate",
+"moveis_lava"
+],
+"colunas": 277,
+"inimigos": 14,
+"poderes": [
+"blindado"
+]
+},
+{
+"id": "5-3",
+"nome": "Cavernas de Obsidiana",
+"lugar": "5_2",
+"hora": "dia",
+"tipo": "caverna",
+"trechos": [
+"caixas",
+"tunel",
+"grutas",
+"jatos",
+"combate",
+"tunel",
+"grutas",
+"espinhos",
+"jatos"
+],
+"colunas": 219,
+"inimigos": 14,
+"poderes": []
+},
+{
+"id": "5-4",
+"nome": "Forja dos Anões de Lava",
+"lugar": "5_3",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"grutas",
+"esteira_lava",
+"moveis_lava",
+"caixas",
+"buracos",
+"esteira_lava",
+"moveis_lava",
+"combate",
+"caixas"
+],
+"colunas": 292,
+"inimigos": 13,
+"poderes": [
+"blindado"
+]
+},
+{
+"id": "5-5",
+"nome": "Fortaleza das Correntes",
+"lugar": "5_7",
+"hora": "dia",
+"tipo": "forte",
+"trechos": [
+"combate",
+"muralha",
+"moveis_lava",
+"espinhos",
+"caixas",
+"muralha",
+"moveis_lava",
+"grutas",
+"espinhos"
+],
+"colunas": 279,
+"inimigos": 12,
+"poderes": [
+"gelo"
+]
+},
+{
+"id": "5-6",
+"nome": "Cratera dos Gêiseres",
+"lugar": "5_5",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"combate",
+"jatos",
+"quedas_lava",
+"rio_lava",
+"degraus",
+"jatos",
+"quedas_lava",
+"ladeira",
+"rio_lava"
+],
+"colunas": 253,
+"inimigos": 9,
+"poderes": [
+"blindado"
+]
+},
+{
+"id": "5-7",
+"nome": "Barraca do Mineiro Perdido",
+"lugar": "5_6",
+"hora": "noite",
+"tipo": "casa",
+"trechos": [
+"combate",
+"torre",
+"quedas",
+"grutas",
+"degraus",
+"torre",
+"quedas",
+"espinhos",
+"grutas"
+],
+"colunas": 237,
+"inimigos": 12,
+"poderes": []
+},
+{
+"id": "5-8",
+"nome": "Mina de Enxofre",
+"lugar": "5_6",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"ladeira",
+"esteira",
+"grutas",
+"espinhos",
+"plano",
+"esteira",
+"grutas",
+"molas",
+"espinhos"
+],
+"colunas": 254,
+"inimigos": 13,
+"poderes": [
+"blindado"
+]
+},
+{
+"id": "5-9",
+"nome": "Sobre a Fumaça",
+"lugar": "5_5",
+"hora": "tarde",
+"tipo": "ar",
+"trechos": [
+"buracos",
+"ilhas",
+"sobe",
+"quedas_lava",
+"nuvens",
+"ilhas",
+"sobe",
+"plano",
+"quedas_lava"
+],
+"colunas": 252,
+"inimigos": 9,
+"poderes": []
+},
+{
+"id": "5-10",
+"nome": "Coliseu da Caldeira",
+"lugar": "5_9",
+"hora": "dia",
+"tipo": "castelo",
+"trechos": [
+"espinhos",
+"muralha",
+"moveis_lava",
+"jatos",
+"caixas",
+"muralha",
+"moveis_lava",
+"grutas",
+"jatos"
+],
+"colunas": 296,
+"inimigos": 11,
+"poderes": [
+"blindado"
+]
+},
+{
+"id": "5-11",
+"nome": "Coração do Vulcão",
+"lugar": "5_8",
+"hora": "dia",
+"tipo": "secreta",
+"trechos": [
+"combate",
+"jatos",
+"rio_lava",
+"pedras_lava",
+"grutas",
+"jatos",
+"rio_lava",
+"ladeira",
+"pedras_lava"
+],
+"colunas": 274,
+"inimigos": 13,
+"poderes": [
+"gelo"
+]
+},
+{
+"id": "5-12",
+"nome": "Espelho Negro",
+"lugar": "5_2",
+"hora": "noite",
+"tipo": "secreta",
+"trechos": [
+"degraus",
+"quedas_lava",
+"torre",
+"esteira_lava",
+"buracos",
+"quedas_lava",
+"torre",
+"molas",
+"esteira_lava"
+],
+"colunas": 259,
+"inimigos": 8,
+"poderes": []
+},
+{
+"id": "5-13",
+"nome": "Moedas de Brasa",
+"lugar": "5_1",
+"hora": "tarde",
+"tipo": "bonus",
+"trechos": [],
+"colunas": 82,
+"inimigos": 0,
+"poderes": []
+},
+{
+"id": "5-14",
+"nome": "Correnteza de Fogo",
+"lugar": "5_4",
+"hora": "noite",
+"tipo": "fase",
+"trechos": [
+"buracos",
+"pedras_lava",
+"ponte_lava",
+"jatos",
+"caixas",
+"pedras_lava",
+"ponte_lava",
+"plano",
+"jatos"
+],
+"colunas": 295,
+"inimigos": 13,
+"poderes": [
+"blindado"
+]
+},
+{
+"id": "6-1",
+"nome": "Jardins nas Nuvens",
+"lugar": "6_1",
+"hora": "manha",
+"tipo": "fase",
+"trechos": [
+"caixas",
+"ilhas",
+"molas",
+"plano",
+"degraus",
+"ilhas",
+"molas",
+"ladeira",
+"plano",
+"ilhas"
+],
+"colunas": 263,
+"inimigos": 16,
+"poderes": []
+},
+{
+"id": "6-2",
+"nome": "Cachoeiras do Céu",
+"lugar": "6_2",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"buracos",
+"ponte_agua",
+"lago",
+"sobe",
+"molas",
+"ponte_agua",
+"lago",
+"caixas",
+"sobe",
+"ponte_agua"
+],
+"colunas": 273,
+"inimigos": 16,
+"poderes": [
+"capa"
+]
+},
+{
+"id": "6-3",
+"nome": "Cripta do Meio-Dia",
+"lugar": "6_5",
+"hora": "noite",
+"tipo": "caverna",
+"trechos": [
+"combate",
+"tunel",
+"grutas",
+"moveis",
+"caixas",
+"tunel",
+"grutas",
+"degraus",
+"moveis"
+],
+"colunas": 214,
+"inimigos": 13,
+"poderes": []
+},
+{
+"id": "6-4",
+"nome": "Ninhos das Aves Gigantes",
+"lugar": "6_4",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"combate",
+"sobe",
+"ilhas",
+"degraus",
+"buracos",
+"sobe",
+"ilhas",
+"grutas",
+"degraus",
+"sobe"
+],
+"colunas": 367,
+"inimigos": 18,
+"poderes": [
+"capa"
+]
+},
+{
+"id": "6-5",
+"nome": "Templo dos Ventos",
+"lugar": "6_3",
+"hora": "dia",
+"tipo": "forte",
+"trechos": [
+"tunel",
+"muralha",
+"sobe",
+"moveis",
+"espinhos",
+"muralha",
+"sobe",
+"degraus",
+"moveis"
+],
+"colunas": 283,
+"inimigos": 11,
+"poderes": [
+"nuvem"
+]
+},
+{
+"id": "6-6",
+"nome": "Arquipélago dos Balões",
+"lugar": "6_6",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"buracos",
+"moveis",
+"nuvens",
+"ilhas",
+"plano",
+"moveis",
+"nuvens",
+"combate",
+"ilhas",
+"moveis"
+],
+"colunas": 364,
+"inimigos": 12,
+"poderes": [
+"capa"
+]
+},
+{
+"id": "6-7",
+"nome": "Salão dos Ventos Mudos",
+"lugar": "6_8",
+"hora": "noite",
+"tipo": "casa",
+"trechos": [
+"caixas",
+"torre",
+"quedas",
+"nuvens",
+"degraus",
+"torre",
+"quedas",
+"espinhos",
+"nuvens"
+],
+"colunas": 251,
+"inimigos": 6,
+"poderes": []
+},
+{
+"id": "6-8",
+"nome": "Ruínas do Sol",
+"lugar": "6_5",
+"hora": "tarde",
+"tipo": "fase",
+"trechos": [
+"grutas",
+"moveis",
+"buracos",
+"caixas",
+"molas",
+"moveis",
+"buracos",
+"degraus",
+"caixas",
+"moveis"
+],
+"colunas": 327,
+"inimigos": 10,
+"poderes": [
+"capa"
+]
+},
+{
+"id": "6-9",
+"nome": "Ponte do Horizonte",
+"lugar": "6_7",
+"hora": "tarde",
+"tipo": "ar",
+"trechos": [
+"molas",
+"nuvens",
+"ponte",
+"quedas",
+"buracos",
+"nuvens",
+"ponte",
+"plano",
+"quedas"
+],
+"colunas": 234,
+"inimigos": 9,
+"poderes": []
+},
+{
+"id": "6-10",
+"nome": "Santuário do Brilho Celeste",
+"lugar": "6_9",
+"hora": "manha",
+"tipo": "castelo",
+"trechos": [
+"degraus",
+"muralha",
+"sobe",
+"ilhas",
+"grutas",
+"muralha",
+"sobe",
+"combate",
+"ilhas"
+],
+"colunas": 350,
+"inimigos": 19,
+"poderes": [
+"capa"
+]
+},
+{
+"id": "6-11",
+"nome": "Jardim sob a Lua",
+"lugar": "6_1",
+"hora": "noite",
+"tipo": "secreta",
+"trechos": [
+"caixas",
+"molas",
+"ilhas",
+"sobe",
+"ladeira",
+"molas",
+"ilhas",
+"degraus",
+"sobe"
+],
+"colunas": 281,
+"inimigos": 14,
+"poderes": [
+"nuvem"
+]
+},
+{
+"id": "6-12",
+"nome": "Olho do Furacão",
+"lugar": "6_3",
+"hora": "tarde",
+"tipo": "secreta",
+"trechos": [
+"ladeira",
+"ilhas",
+"sobe",
+"nuvens",
+"buracos",
+"ilhas",
+"sobe",
+"grutas",
+"nuvens"
+],
+"colunas": 265,
+"inimigos": 11,
+"poderes": []
+},
+{
+"id": "6-13",
+"nome": "Chuva de Moedas",
+"lugar": "6_6",
+"hora": "manha",
+"tipo": "bonus",
+"trechos": [],
+"colunas": 82,
+"inimigos": 0,
+"poderes": []
+},
+{
+"id": "6-14",
+"nome": "Palácio das Auroras",
+"lugar": "6_8",
+"hora": "noite",
+"tipo": "fase",
+"trechos": [
+"molas",
+"ilhas",
+"torre",
+"nuvens",
+"buracos",
+"ilhas",
+"torre",
+"ladeira",
+"nuvens",
+"ilhas"
+],
+"colunas": 368,
+"inimigos": 14,
+"poderes": [
+"capa"
+]
+},
+{
+"id": "7-1",
+"nome": "Gruta dos Prismas",
+"lugar": "7_1",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"molas",
+"degraus",
+"plano",
+"espinhos",
+"ladeira",
+"degraus",
+"plano",
+"caixas",
+"espinhos",
+"degraus"
+],
+"colunas": 231,
+"inimigos": 12,
+"poderes": []
+},
+{
+"id": "7-2",
+"nome": "Rio de Quartzo",
+"lugar": "7_2",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"grutas",
+"lago",
+"ponte_agua",
+"pedras",
+"ladeira",
+"lago",
+"ponte_agua",
+"combate",
+"pedras",
+"lago"
+],
+"colunas": 290,
+"inimigos": 20,
+"poderes": [
+"gigante"
+]
+},
+{
+"id": "7-3",
+"nome": "Mina dos Geodos",
+"lugar": "7_3",
+"hora": "dia",
+"tipo": "caverna",
+"trechos": [
+"espinhos",
+"tunel",
+"esteira",
+"grutas",
+"caixas",
+"tunel",
+"esteira",
+"degraus",
+"grutas"
+],
+"colunas": 261,
+"inimigos": 13,
+"poderes": []
+},
+{
+"id": "7-4",
+"nome": "Jardim das Pedras Cantantes",
+"lugar": "7_5",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"ladeira",
+"molas",
+"sobe",
+"plano",
+"caixas",
+"molas",
+"sobe",
+"degraus",
+"plano",
+"molas"
+],
+"colunas": 231,
+"inimigos": 14,
+"poderes": [
+"gigante"
+]
+},
+{
+"id": "7-5",
+"nome": "Catedral de Ametista",
+"lugar": "7_4",
+"hora": "dia",
+"tipo": "forte",
+"trechos": [
+"tunel",
+"muralha",
+"torre",
+"espinhos",
+"degraus",
+"muralha",
+"torre",
+"caixas",
+"espinhos"
+],
+"colunas": 277,
+"inimigos": 13,
+"poderes": [
+"eletrico"
+]
+},
+{
+"id": "7-6",
+"nome": "Ponte Prismática",
+"lugar": "7_8",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"grutas",
+"ponte",
+"quedas",
+"moveis",
+"ladeira",
+"ponte",
+"quedas",
+"buracos",
+"moveis",
+"ponte"
+],
+"colunas": 290,
+"inimigos": 12,
+"poderes": [
+"gigante"
+]
+},
+{
+"id": "7-7",
+"nome": "Casa dos Reflexos",
+"lugar": "7_6",
+"hora": "noite",
+"tipo": "casa",
+"trechos": [
+"caixas",
+"quedas",
+"torre",
+"grutas",
+"degraus",
+"quedas",
+"torre",
+"combate",
+"grutas"
+],
+"colunas": 235,
+"inimigos": 13,
+"poderes": []
+},
+{
+"id": "7-8",
+"nome": "Coração de Safira",
+"lugar": "7_7",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"grutas",
+"jatos",
+"caixas",
+"degraus",
+"ladeira",
+"jatos",
+"caixas",
+"plano",
+"degraus",
+"jatos"
+],
+"colunas": 274,
+"inimigos": 13,
+"poderes": [
+"gigante"
+]
+},
+{
+"id": "7-9",
+"nome": "Cristais à Deriva",
+"lugar": "7_8",
+"hora": "noite",
+"tipo": "ar",
+"trechos": [
+"plano",
+"ilhas",
+"moveis",
+"nuvens",
+"molas",
+"ilhas",
+"moveis",
+"buracos",
+"nuvens"
+],
+"colunas": 271,
+"inimigos": 9,
+"poderes": []
+},
+{
+"id": "7-10",
+"nome": "Catedral dos Ecos",
+"lugar": "7_9",
+"hora": "dia",
+"tipo": "castelo",
+"trechos": [
+"degraus",
+"muralha",
+"torre",
+"espinhos",
+"grutas",
+"muralha",
+"torre",
+"combate",
+"espinhos"
+],
+"colunas": 290,
+"inimigos": 16,
+"poderes": [
+"gigante"
+]
+},
+{
+"id": "7-11",
+"nome": "Abismo Espelhado",
+"lugar": "7_6",
+"hora": "dia",
+"tipo": "secreta",
+"trechos": [
+"plano",
+"buracos",
+"quedas",
+"sobe",
+"molas",
+"buracos",
+"quedas",
+"degraus",
+"sobe"
+],
+"colunas": 248,
+"inimigos": 9,
+"poderes": [
+"eletrico"
+]
+},
+{
+"id": "7-12",
+"nome": "Nascente de Quartzo",
+"lugar": "7_2",
+"hora": "noite",
+"tipo": "secreta",
+"trechos": [
+"caixas",
+"lago",
+"jatos",
+"torre",
+"grutas",
+"lago",
+"jatos",
+"degraus",
+"torre"
+],
+"colunas": 233,
+"inimigos": 12,
+"poderes": []
+},
+{
+"id": "7-13",
+"nome": "Coral das Moedas",
+"lugar": "7_5",
+"hora": "dia",
+"tipo": "bonus",
+"trechos": [],
+"colunas": 84,
+"inimigos": 0,
+"poderes": []
+},
+{
+"id": "7-14",
+"nome": "Prismas da Alvorada",
+"lugar": "7_1",
+"hora": "manha",
+"tipo": "fase",
+"trechos": [
+"degraus",
+"ladeira",
+"grutas",
+"molas",
+"buracos",
+"ladeira",
+"grutas",
+"caixas",
+"molas",
+"ladeira"
+],
+"colunas": 245,
+"inimigos": 14,
+"poderes": [
+"gigante"
+]
+},
+{
+"id": "8-1",
+"nome": "Aldeia das Engrenagens",
+"lugar": "8_1",
+"hora": "tarde",
+"tipo": "fase",
+"trechos": [
+"molas",
+"degraus",
+"plano",
+"caixas",
+"buracos",
+"degraus",
+"plano",
+"grutas",
+"caixas",
+"degraus"
+],
+"colunas": 219,
+"inimigos": 13,
+"poderes": []
+},
+{
+"id": "8-2",
+"nome": "Aqueduto de Cobre",
+"lugar": "8_2",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"combate",
+"lago",
+"ponte_agua",
+"jatos",
+"grutas",
+"lago",
+"ponte_agua",
+"molas",
+"jatos",
+"lago"
+],
+"colunas": 270,
+"inimigos": 20,
+"poderes": [
+"eletrico"
+]
+},
+{
+"id": "8-3",
+"nome": "Mina de Ferro Vivo",
+"lugar": "8_6",
+"hora": "dia",
+"tipo": "caverna",
+"trechos": [
+"espinhos",
+"tunel",
+"esteira",
+"grutas",
+"caixas",
+"tunel",
+"esteira",
+"combate",
+"grutas"
+],
+"colunas": 238,
+"inimigos": 16,
+"poderes": []
+},
+{
+"id": "8-4",
+"nome": "Fábrica dos Autômatos",
+"lugar": "8_3",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"ladeira",
+"esteira",
+"combate",
+"moveis",
+"grutas",
+"esteira",
+"combate",
+"degraus",
+"moveis",
+"esteira"
+],
+"colunas": 355,
+"inimigos": 18,
+"poderes": [
+"mini"
+]
+},
+{
+"id": "8-5",
+"nome": "Ponte Levadiça da Fortaleza",
+"lugar": "8_7",
+"hora": "noite",
+"tipo": "forte",
+"trechos": [
+"tunel",
+"muralha",
+"moveis",
+"ponte",
+"caixas",
+"muralha",
+"moveis",
+"espinhos",
+"ponte"
+],
+"colunas": 286,
+"inimigos": 13,
+"poderes": [
+"eletrico"
+]
+},
+{
+"id": "8-6",
+"nome": "Pátio das Prensas",
+"lugar": "8_4",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"buracos",
+"jatos",
+"espinhos",
+"esteira",
+"molas",
+"jatos",
+"espinhos",
+"ladeira",
+"esteira",
+"jatos"
+],
+"colunas": 331,
+"inimigos": 11,
+"poderes": [
+"blindado"
+]
+},
+{
+"id": "8-7",
+"nome": "Torre do Relógio",
+"lugar": "8_5",
+"hora": "noite",
+"tipo": "casa",
+"trechos": [
+"tunel",
+"torre",
+"moveis",
+"quedas",
+"caixas",
+"torre",
+"moveis",
+"grutas",
+"quedas"
+],
+"colunas": 229,
+"inimigos": 8,
+"poderes": []
+},
+{
+"id": "8-8",
+"nome": "Núcleo da Máquina Antiga",
+"lugar": "8_8",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"degraus",
+"esteira_lava",
+"jatos",
+"caixas",
+"ladeira",
+"esteira_lava",
+"jatos",
+"plano",
+"caixas",
+"esteira_lava"
+],
+"colunas": 323,
+"inimigos": 13,
+"poderes": [
+"eletrico"
+]
+},
+{
+"id": "8-9",
+"nome": "Zepelins de Ferro",
+"lugar": "8_7",
+"hora": "tarde",
+"tipo": "ar",
+"trechos": [
+"buracos",
+"ilhas",
+"moveis",
+"sobe",
+"molas",
+"ilhas",
+"moveis",
+"plano",
+"sobe"
+],
+"colunas": 270,
+"inimigos": 13,
+"poderes": []
+},
+{
+"id": "8-10",
+"nome": "Fundição dos Autômatos",
+"lugar": "8_9",
+"hora": "dia",
+"tipo": "castelo",
+"trechos": [
+"espinhos",
+"muralha",
+"esteira_lava",
+"jatos",
+"tunel",
+"muralha",
+"esteira_lava",
+"grutas",
+"jatos"
+],
+"colunas": 339,
+"inimigos": 15,
+"poderes": [
+"mini"
+]
+},
+{
+"id": "8-11",
+"nome": "Oficina Secreta",
+"lugar": "8_1",
+"hora": "noite",
+"tipo": "secreta",
+"trechos": [
+"buracos",
+"torre",
+"esteira",
+"molas",
+"combate",
+"torre",
+"esteira",
+"degraus",
+"molas"
+],
+"colunas": 283,
+"inimigos": 15,
+"poderes": [
+"eletrico"
+]
+},
+{
+"id": "8-12",
+"nome": "Reator Aberto",
+"lugar": "8_8",
+"hora": "noite",
+"tipo": "secreta",
+"trechos": [
+"molas",
+"jatos",
+"esteira_lava",
+"quedas_lava",
+"caixas",
+"jatos",
+"esteira_lava",
+"plano",
+"quedas_lava"
+],
+"colunas": 256,
+"inimigos": 9,
+"poderes": []
+},
+{
+"id": "8-13",
+"nome": "Linha de Moedas",
+"lugar": "8_3",
+"hora": "dia",
+"tipo": "bonus",
+"trechos": [],
+"colunas": 83,
+"inimigos": 0,
+"poderes": []
+},
+{
+"id": "8-14",
+"nome": "Comportas de Cobre",
+"lugar": "8_2",
+"hora": "tarde",
+"tipo": "fase",
+"trechos": [
+"molas",
+"pedras",
+"lago",
+"esteira",
+"caixas",
+"pedras",
+"lago",
+"plano",
+"esteira",
+"pedras"
+],
+"colunas": 334,
+"inimigos": 14,
+"poderes": [
+"eletrico"
+]
+},
+{
+"id": "9-1",
+"nome": "Portal dos Nove Reinos",
+"lugar": "9_1",
+"hora": "noite",
+"tipo": "fase",
+"trechos": [
+"degraus",
+"ilhas",
+"plano",
+"moveis",
+"buracos",
+"ilhas",
+"plano",
+"grutas",
+"moveis",
+"ilhas"
+],
+"colunas": 324,
+"inimigos": 15,
+"poderes": []
+},
+{
+"id": "9-2",
+"nome": "Jardim Suspenso do Fim",
+"lugar": "9_2",
+"hora": "noite",
+"tipo": "fase",
+"trechos": [
+"degraus",
+"sobe",
+"molas",
+"nuvens",
+"caixas",
+"sobe",
+"molas",
+"combate",
+"nuvens",
+"sobe"
+],
+"colunas": 243,
+"inimigos": 12,
+"poderes": [
+"blindado"
+]
+},
+{
+"id": "9-3",
+"nome": "Porão das Memórias",
+"lugar": "9_3",
+"hora": "noite",
+"tipo": "caverna",
+"trechos": [
+"combate",
+"tunel",
+"jatos",
+"grutas",
+"caixas",
+"tunel",
+"jatos",
+"degraus",
+"grutas"
+],
+"colunas": 221,
+"inimigos": 16,
+"poderes": []
+},
+{
+"id": "9-4",
+"nome": "Torre do Tempo Partido",
+"lugar": "9_4",
+"hora": "noite",
+"tipo": "fase",
+"trechos": [
+"molas",
+"torre",
+"quedas",
+"moveis",
+"ladeira",
+"torre",
+"quedas",
+"plano",
+"moveis",
+"torre"
+],
+"colunas": 271,
+"inimigos": 9,
+"poderes": [
+"mineiro"
+]
+},
+{
+"id": "9-5",
+"nome": "Galeria dos Campeões",
+"lugar": "9_6",
+"hora": "dia",
+"tipo": "forte",
+"trechos": [
+"degraus",
+"muralha",
+"espinhos",
+"combate",
+"tunel",
+"muralha",
+"espinhos",
+"caixas",
+"combate"
+],
+"colunas": 299,
+"inimigos": 19,
+"poderes": [
+"gigante"
+]
+},
+{
+"id": "9-6",
+"nome": "Ponte entre Dimensões",
+"lugar": "9_5",
+"hora": "noite",
+"tipo": "fase",
+"trechos": [
+"ladeira",
+"ponte",
+"buracos",
+"ilhas",
+"grutas",
+"ponte",
+"buracos",
+"degraus",
+"ilhas",
+"ponte"
+],
+"colunas": 348,
+"inimigos": 19,
+"poderes": [
+"cabeludo"
+]
+},
+{
+"id": "9-7",
+"nome": "Salões das Memórias",
+"lugar": "9_3",
+"hora": "dia",
+"tipo": "casa",
+"trechos": [
+"caixas",
+"torre",
+"quedas",
+"grutas",
+"combate",
+"torre",
+"quedas",
+"tunel",
+"grutas"
+],
+"colunas": 224,
+"inimigos": 14,
+"poderes": []
+},
+{
+"id": "9-8",
+"nome": "Jardins do Morango Rubro",
+"lugar": "9_7",
+"hora": "tarde",
+"tipo": "fase",
+"trechos": [
+"degraus",
+"pedras",
+"molas",
+"espinhos",
+"combate",
+"pedras",
+"molas",
+"buracos",
+"espinhos",
+"pedras"
+],
+"colunas": 335,
+"inimigos": 15,
+"poderes": [
+"eletrico"
+]
+},
+{
+"id": "9-9",
+"nome": "Cometas de Geleia",
+"lugar": "9_5",
+"hora": "noite",
+"tipo": "ar",
+"trechos": [
+"buracos",
+"ilhas",
+"nuvens",
+"sobe",
+"plano",
+"ilhas",
+"nuvens",
+"molas",
+"sobe"
+],
+"colunas": 279,
+"inimigos": 12,
+"poderes": []
+},
+{
+"id": "9-10",
+"nome": "Trono da Rainha",
+"lugar": "9_9",
+"hora": "dia",
+"tipo": "castelo",
+"trechos": [
+"tunel",
+"muralha",
+"rio_lava",
+"jatos",
+"grutas",
+"muralha",
+"rio_lava",
+"combate",
+"jatos"
+],
+"colunas": 288,
+"inimigos": 17,
+"poderes": [
+"ninja"
+]
+},
+{
+"id": "9-11",
+"nome": "Raiz do Infinito",
+"lugar": "9_2",
+"hora": "noite",
+"tipo": "secreta",
+"trechos": [
+"ladeira",
+"quedas",
+"ilhas",
+"torre",
+"plano",
+"quedas",
+"ilhas",
+"degraus",
+"torre"
+],
+"colunas": 296,
+"inimigos": 13,
+"poderes": [
+"mineiro"
+]
+},
+{
+"id": "9-12",
+"nome": "O Último Minuto",
+"lugar": "9_4",
+"hora": "noite",
+"tipo": "secreta",
+"trechos": [
+"grutas",
+"jatos",
+"quedas",
+"esteira",
+"caixas",
+"jatos",
+"quedas",
+"ladeira",
+"esteira"
+],
+"colunas": 284,
+"inimigos": 10,
+"poderes": []
+},
+{
+"id": "9-13",
+"nome": "Sobremesa Real",
+"lugar": "9_7",
+"hora": "tarde",
+"tipo": "bonus",
+"trechos": [],
+"colunas": 83,
+"inimigos": 0,
+"poderes": []
+},
+{
+"id": "9-14",
+"nome": "Palácio do Morango Rubro",
+"lugar": "9_8",
+"hora": "dia",
+"tipo": "fase",
+"trechos": [
+"ladeira",
+"muralha",
+"combate",
+"rio_lava",
+"degraus",
+"muralha",
+"combate",
+"grutas",
+"rio_lava",
+"muralha"
+],
+"colunas": 235,
+"inimigos": 21,
+"poderes": [
+"gelo"
+]
+}
+]

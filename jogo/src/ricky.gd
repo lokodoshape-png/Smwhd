@@ -11,7 +11,7 @@ var x := 0.0; var y := 0.0; var vx := 0.0; var vy := 0.0; var w := 28.0; var h :
 var dir := 1; var chao := false; var na_rampa := false; var plat = null; var coiote := 0; var quer_pulo := 0
 var agachado := false; var escada := false; var embalo := 0; var voo := 0; var voo_t := 0; var pulos := 0
 var poder := ""; var estrela := 0; var inv := 0; var giro := 0; var lanca := 0; var soco := 0; var desliza := false; var derrapa := 0; var passos := 0.0
-var ar := 1500; var molhado := false; var forma_t := 0; var antes := ""; var racha := false; var corta := 0; var ap := false; var aa := false; var anim := 0.0; var morto := 0; var eventos := []; var sim := false; var esp_dano := false
+var ar := 1500; var molhado := false; var forma_t := 0; var antes := ""; var racha := false; var corta := 0; var ap := false; var aa := false; var anim := 0.0; var morto := 0; var eventos := []; var sim := false; var esp_dano := false; var empurra := 0.0
 
 func copia() -> Ricky:
 	var r := Ricky.new(); r.x = x; r.y = y; r.vx = vx; r.vy = vy; r.h = h; r.dir = dir; r.chao = chao; r.na_rampa = na_rampa; r.plat = plat; r.coiote = coiote; r.quer_pulo = quer_pulo
@@ -73,6 +73,7 @@ func passo(c: Dictionary, f: Fase) -> void:
 	h = alt_ag() if agachado else alt_pe()
 	desliza = agachado and na_rampa and chao
 	# horizontal
+	var piso := f.em(floori(x / 48), floori((y + 4) / 48)); var liso: bool = f.gelo and chao and poder != "gelo" and plat == null
 	if voo >= Voo.PLANANDO: _voa(d, c, f)
 	else:
 		var top := (DISPARA if embalo >= EMBALO else CORRE) if c.c else ANDA
@@ -90,10 +91,11 @@ func passo(c: Dictionary, f: Fase) -> void:
 			if chao and absf(vx) < 24: vx = d * 24.0
 			var a := (ACEL if chao else ACEL_AR) * (1.5 if poder == "ninja" or poder == "eletrico" else 1.0)
 			if vx * d < 0: a = FREIA if chao else FREIA * .7
+			if liso: a *= .42
 			if vx * d > top: vx = move_toward(vx, d * top, ATRITO * .6 * DT)
 			else: vx = move_toward(vx, d * top, a * DT)
 			if vx * d < -120 and chao: _ev(["poeira", x, y])
-		elif chao: vx = move_toward(vx, 0, (ATRITO * (.7 if agachado else 1.0)) * DT)
+		elif chao: vx = move_toward(vx, 0, (ATRITO * (.7 if agachado else 1.0) * (.28 if liso else 1.0)) * DT)
 		if chao and c.c and absf(vx) > CORRE * .88 and vx * d > 0: embalo = mini(embalo + 1, EMBALO + 12)
 		elif chao or absf(vx) < ANDA: embalo = maxi(0, embalo - 2)
 		# salto
@@ -110,7 +112,13 @@ func passo(c: Dictionary, f: Fase) -> void:
 				if poder == "capa": q = 170.0
 				elif poder == "nuvem": q = 120.0
 			vy = minf(vy, q)
-	_move_x(f); _move_y(f)
+	if f.em(floori(x / 48), floori((y - 20) / 48)) == Fase.SOBE: vy = move_toward(vy, -430.0 if not c.b else 60.0, 3400 * DT); coiote = 0; voo = 0
+	var emp := empurra; empurra = 0.0
+	if chao and piso == Fase.ESTEIRA_D: emp += 105.0
+	elif chao and piso == Fase.ESTEIRA_E: emp -= 105.0
+	if emp != 0: vx += emp; _move_x(f); vx = 0.0 if vx == 0 else vx - emp
+	else: _move_x(f)
+	_move_y(f)
 	if chao: passos += absf(vx) * DT
 
 ## nado: todo mundo nada; o Submarino tem controle total, fôlego longo e vence a corrente

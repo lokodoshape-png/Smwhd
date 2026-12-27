@@ -10,8 +10,8 @@ const TAB := {
 	"areia": [40, 46, 1, false, true, "Espírito de Areia"], "lobo": [54, 34, 1, true, true, "Lobo Congelado"], "pinguim": [36, 46, 1, true, true, "Pinguim Arremessador"],
 	"brasa": [46, 36, 2, true, false, "Dragãozinho de Brasa"], "morcristal": [40, 30, 1, true, true, "Morcego Cristalino"], "quartzo": [58, 48, 3, true, true, "Golem de Quartzo"],
 	"drone": [32, 30, 1, true, true, "Drone Sentinela"], "patrulha": [42, 42, 2, true, true, "Robô Patrulheiro"], "torre": [46, 36, 3, false, true, "Torre de Canhão"],
-	"raio": [50, 34, 1, true, true, "Nuvem Relâmpago"], "cavaleiro": [40, 54, 2, true, true, "Cavaleiro Sombrio"], "mimico": [46, 34, 2, true, true, "Mímico"], "vigia": [44, 28, 1, true, true, "Vigia Alado"]}
-const VOA := ["abelha", "morcego", "lanterna", "corvo", "peixe", "aranha", "olho", "morcristal", "drone", "raio", "vigia", "areia"]
+	"raio": [50, 34, 1, true, true, "Nuvem Relâmpago"], "cavaleiro": [40, 54, 2, true, true, "Cavaleiro Sombrio"], "mimico": [46, 34, 2, true, true, "Mímico"], "vigia": [44, 28, 1, true, true, "Vigia Alado"], "moranguinho": [40, 38, 1, true, true, "Moranguinho"], "morangovoa": [44, 36, 1, true, true, "Morango Voador"]}
+const VOA := ["abelha", "morcego", "lanterna", "corvo", "peixe", "aranha", "olho", "morcristal", "drone", "raio", "vigia", "areia", "morangovoa"]
 var fam := ""; var x := 0.0; var y := 0.0; var x0 := 0.0; var y0 := 0.0; var vx := 0.0; var vy := 0.0; var w := 40.0; var h := 32.0
 var dir := -1; var hp := 1; var t := 0; var est := 0; var et := 0; var chao := false; var rampa := false; var g := false; var esc := 1.0
 var pisa := true; var fogo := true; var fere := true; var inv := 0; var morre := 0; var ataca := 0; var some := false; var acordou := false; var giro := 0.0; var voa := false; var alfa := 1.0; var gelo := 0
@@ -40,7 +40,7 @@ func passo(j) -> void:
 	var vv := 1.2 if g else 1.0; var frente: int = 1 if dx > 0 else -1
 	if not voa and fam != "aranha": vy = minf(vy + 2400 / 60.0, 780)
 	match fam:
-		"cogumelo":
+		"cogumelo", "moranguinho":
 			if chao and et > 80 and ad < 260: vy = -620; et = 0; dir = frente; j.som("bloco")
 			if chao: _patrulha(j, 62 * vv)
 			else: vx = dir * 120.0; if f.anda(self, Ricky.DT): dir = -dir
@@ -56,7 +56,7 @@ func passo(j) -> void:
 				if et > 32:
 					_est(2)
 			else: _patrulha(j, 270 * vv); giro += dir * .22; if et > 75: _est(0); giro = 0
-		"abelha":
+		"abelha", "morangovoa":
 			if est == 0:
 				x = x0 + sin(t * .022) * 96; y = y0 + sin(t * .05) * 26; dir = 1 if cos(t * .022) > 0 else -1
 				if et > 110 and ad < 260 and dy > -40: _est(1)

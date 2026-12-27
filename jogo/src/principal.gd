@@ -1,6 +1,6 @@
 extends Node
 ## Cena principal: troca de telas, campanha em andamento e opções de teste por linha de comando.
-var jogo: Jogo = null; var ctl: Toque; var cam: CanvasLayer; var telas: Control; var atual: Control = null; var nome := ""; var janela: Control = null; var pausa: Control = null; var veu: ColorRect; var fase := ""; var q := 0; var arg := {}; var robo: Robo = null; var trocando := false; var modo := "abrir"; var de_pausa := false
+var jogo: Jogo = null; var ctl: Toque; var cam: CanvasLayer; var telas: Control; var atual: Control = null; var nome := ""; var janela: Control = null; var pausa: Control = null; var veu: ColorRect; var fase := ""; var q := 0; var arg := {}; var robo: Robo = null; var trocando := false; var modo := "abrir"; var de_pausa := false; var do_mapa := false; var novas := []
 func _ready() -> void:
 	get_tree().auto_accept_quit = false; var a := OS.get_cmdline_user_args()
 	for i in a.size(): if a[i].begins_with("--"): arg[a[i].substr(2)] = a[i + 1] if i + 1 < a.size() and not a[i + 1].begins_with("--") else "1"
@@ -14,9 +14,13 @@ func _ready() -> void:
 	if arg.has("fase"):
 		if arg.has("poder"): Dados.jog.poder = arg.poder
 		_inicia(arg.fase)
+		if arg.has("filme"): jogo.filme = true; jogo.titulo = 0; ctl.visible = false; Dados.jog.vidas = 99
 		if arg.has("robo"): robo = Robo.new(jogo, int(arg.get("sem", "1")))
 		if arg.has("x"): jogo.r.x = float(arg.x) * 48; jogo.r.y = jogo.f.chao(jogo.r.x, 48 * 6, 20); jogo.cam = jogo._alvo(); jogo.volta = Vector2(jogo.r.x, jogo.r.y)
-	else: mostra(arg.get("tela", "tela_titulo"))
+	else:
+		if arg.has("vaga"): Dados.continua(int(arg.vaga))
+		mostra(arg.get("tela", "tela_titulo"))
+		if arg.has("anda"): (func(): atual.rota = atual._caminho(int(arg.anda))).call_deferred()
 	if arg.has("uiteste"): add_child(load("res://src/teste_ui.gd").new())
 # ---- telas
 func mostra(n: String) -> void:
@@ -26,9 +30,10 @@ func mostra(n: String) -> void:
 		"tela_titulo": atual.pronto.connect(vai.bind("menu_principal"))
 		"menu_principal": atual.escolheu.connect(_menu)
 		"selecionar_save": atual.modo = modo; atual.sel = maxi(0, Salvos.recente()) if modo == "abrir" else _vazio(); atual.voltar.connect(vai.bind("menu_principal")); atual.criar.connect(_criar); atual.jogar.connect(_jogar); atual.confirmar.connect(_confirma)
+		"mapa": atual.novas = novas; novas = []; atual.jogar.connect(func(id): _troca(_inicia.bind(id))); atual.voltar.connect(func(): Dados.salva(); vai("menu_principal")); atual.menu.connect(func(): do_mapa = true; vai("opcoes"))
 		"opcoes", "creditos": atual.voltar.connect(_volta_opcoes)
 	telas.add_child(atual); ctl.ativo = false
-	if n != "opcoes": Som.musica("menu")
+	if n != "opcoes" and n != "mapa": Som.musica("menu")
 func _vazio() -> int:
 	for i in Salvos.N: if Salvos.estado(i) == "vazio": return i
 	return 0
@@ -47,6 +52,7 @@ func _menu(o: String) -> void:
 		"titulo": vai("tela_titulo")
 func _volta_opcoes() -> void:
 	if de_pausa: de_pausa = false; atual.queue_free(); atual = null; _pausa(true)
+	elif do_mapa: do_mapa = false; vai("mapa")
 	else: vai("menu_principal")
 func _confirma(d: Dictionary) -> void:
 	if janela or trocando: return
@@ -59,10 +65,12 @@ func _confirma(d: Dictionary) -> void:
 func _trava(c: Control, sim: bool) -> void: c.process_mode = Node.PROCESS_MODE_DISABLED if sim else Node.PROCESS_MODE_INHERIT; for b in c.find_children("*", "Button", true, false): b.focus_mode = Control.FOCUS_NONE if sim or b.get_parent().name == "Rodape" else Control.FOCUS_ALL
 func _criar(v: int) -> void:
 	if trocando: return
-	Som.toca("poder"); Salvos.apaga(v); Dados.nova(v); _troca(_inicia.bind(Dados.jog.onde))
+	Som.toca("poder"); Salvos.apaga(v); Dados.nova(v); vai("mapa")
 func _jogar(v: int) -> void:
 	if trocando: return
-	if Dados.continua(v): _troca(_inicia.bind(Dados.jog.onde))
+	if Dados.continua(v):
+		if Dados.jog.marco.get("fase", "") == Dados.jog.onde: _troca(_inicia.bind(Dados.jog.onde)) # estava no meio de uma fase
+		else: vai("mapa")
 	else: Som.toca("bloco"); if atual.has_method("diz"): atual.diz("Não consegui abrir este arquivo.")
 # ---- partida
 func _inicia(id: String) -> void:
@@ -74,7 +82,10 @@ func _acabou(como: String, s: bool, m: int) -> void:
 		Dados.jog.vidas -= 1
 		if Dados.jog.vidas <= 0: Dados.jog.vidas = 5; Dados.jog.moedas = 0; Dados.jog.poder = ""; Dados.jog.coracoes = 3; Dados.jog.marco = {}; Dados.salva(); _troca(func(): _inicia(fase); jogo.diz("As vidas acabaram. A fase começou de novo."))
 		else: jogo.renasce(); jogo.guarda()
-	else: Dados.jog.onde = fase; Dados.conclui(fase, s, m); modo = "abrir"; _troca(func(): _fecha_jogo(); mostra("selecionar_save"); atual.diz("Fase concluída! Progresso salvo."))
+	else:
+		Dados.jog.onde = fase; novas = Dados.conclui(fase, s, m)
+		if fase == "9-10": _troca(func(): _fecha_jogo(); mostra("creditos"))
+		else: _troca(func(): _fecha_jogo(); mostra("mapa"))
 func _fecha_jogo() -> void: if jogo: jogo.queue_free(); jogo = null; ctl.ativo = false
 func _pausa(sim: bool) -> void:
 	if jogo == null or trocando: return
@@ -85,6 +96,7 @@ func _op_pausa(o: String) -> void:
 		"continuar": _pausa(false)
 		"recomecar": _pausa(false); Dados.jog.marco = {}; Dados.jog.poder = ""; _troca(_inicia.bind(fase))
 		"opcoes": _pausa(false); jogo.pausado = true; ctl.ativo = false; de_pausa = true; mostra("opcoes")
+		"mapa": Dados.jog.marco = {}; Dados.jog.onde = fase; Dados.jog.poder = jogo.r.poder if jogo.r.poder != "gigante" else ""; Dados.salva(); _pausa(false); jogo.pausado = true; ctl.ativo = false; _troca(func(): _fecha_jogo(); mostra("mapa"))
 		"sair": jogo.guarda(); _pausa(false); jogo.pausado = true; ctl.ativo = false; _troca(func(): _fecha_jogo(); mostra("menu_principal"))
 func _notification(o: int) -> void:
 	match o:

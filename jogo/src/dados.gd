@@ -1,7 +1,7 @@
 extends Node
 ## Dados globais: sprites, mundos, progresso salvo e ajustes.
 var meta := {}; var folha := {}; var ceus := {}; var tex := {}; var fonte: Font; var jog := {}; var vaga := -1; var teste := false
-var aj := {"musica": .7, "efeitos": .8, "toque": 1.0, "opaco": .55, "auto": false, "tela": false, "tremor": true}
+var aj := {"musica": .7, "efeitos": .8, "toque": 1.0, "opaco": .55, "auto": false, "tela": false, "tremor": true, "visual": true}
 const MUNDOS := [["Colinas Verdes", "colinas", "guardiao", "cogumelo"], ["Deserto Dourado", "deserto", "escorpiao_rei", "escaravelho"], ["Reino Congelado", "gelo", "dragao", "pinguim"], ["Floresta Assombrada", "sombra", "fantasma_rei", "lanterna"], ["Reino Vulcânico", "lava", "touro", "caranguejo"], ["Ilhas Celestiais", "ceu", "tempestade", "abelha"], ["Reino dos Cristais", "cristal", "golem", "quartzo"], ["Fortaleza Mecânica", "metal", "imperador", "vigia"], ["Dimensão Final", "final", "soberano", "cavaleiro"]]
 const NFASES := 14
 const ABRE := {1: [2], 2: [3, 14], 3: [4], 14: [4], 4: [5], 5: [6], 6: [7], 7: [8], 8: [9], 9: [10], 10: [], 11: [6], 12: [13, 9], 13: []}
@@ -13,6 +13,18 @@ func _ready() -> void:
 	if DisplayServer.get_name() != "headless":
 		for g in ["heroi", "inimigos", "chefes", "cenario", "itens"]: folha[g] = load("res://arte/%s.png" % g)
 	fonte = load("res://arte/fonte.ttf"); _le_aj(); nova(-1, false)
+var fundos := {}
+## paisagem de um lugar (arquivo webp próprio, fora do importador, para o jogo ficar leve)
+func fundo(n: String) -> Texture2D:
+	if not fundos.has(n):
+		if fundos.size() > 3: fundos.clear()
+		var c := "res://fundos/%s.fundo" % n; var t: Texture2D = null
+		if not FileAccess.file_exists(c) and "_" in n and n[0].is_valid_int(): c = "res://fundos/%s_%d.fundo" % [n[0], (int(n.split("_")[1]) - 1) % (3 if FileAccess.file_exists("res://fundos/%s_3.fundo" % n[0]) else 2) + 1] # outra paisagem do mesmo mundo
+		if FileAccess.file_exists(c):
+			var im := Image.new()
+			if im.load_webp_from_buffer(FileAccess.get_file_as_bytes(c)) == OK: t = ImageTexture.create_from_image(im)
+		fundos[n] = t
+	return fundos[n]
 func textura(n: String) -> Texture2D:
 	if not tex.has(n):
 		if tex.size() > 80: tex.clear()

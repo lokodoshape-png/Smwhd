@@ -1,7 +1,7 @@
 extends Control
 ## Ajustes: esquerda/direita muda o valor; no toque, encoste no lado desejado da barra.
 signal voltar
-const L := [["musica", "Música", "ui_som"], ["efeitos", "Efeitos sonoros", "ui_som"], ["toque", "Tamanho dos botões de toque", "ui_controle"], ["opaco", "Visibilidade dos botões de toque", "ui_controle"], ["tremor", "Tremor da tela", "ui_ajustes"], ["tela", "Tela cheia", "ui_mundo"]]
+const L := [["musica", "Música", "ui_som"], ["efeitos", "Efeitos sonoros", "ui_som"], ["toque", "Tamanho dos botões de toque", "ui_controle"], ["opaco", "Visibilidade dos botões de toque", "ui_controle"], ["visual", "Luzes e efeitos visuais", "ui_ajustes"], ["tremor", "Tremor da tela", "ui_ajustes"], ["tela", "Tela cheia", "ui_mundo"]]
 const LIM := {"musica": [0.0, 1.0, .1], "efeitos": [0.0, 1.0, .1], "toque": [.7, 1.4, .1], "opaco": [.2, 1.0, .1]}
 func _ready() -> void:
 	Estilo.rotulo($Titulo, 36, Color.WHITE, 10); Estilo.painel($Painel); Estilo.rebites($Painel); var pri: Button = null

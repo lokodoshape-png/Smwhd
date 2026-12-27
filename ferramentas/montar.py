@@ -19,7 +19,7 @@ for k,v in D.items():
     elif k.endswith('_tile'): pass
     elif '_' in k and k.split('_')[1] in('deco','escada','espinho'): G['cenario'][k]=v
     else: G['itens'][k]=v
-import heroi,boneco,mundo5,itens5
+import heroi,boneco,mundo5,itens5,chefes5
 from ricky5 import limpa
 G['heroi']={k:v for k,v in boneco.S.items()}
 def mini_(t):
@@ -33,7 +33,8 @@ for nm,v in UP.items():
 I=lambda k,i:UP[k][i][1]
 G['itens'].update(raio_item=[I('itens',1)[:86]],armadura=[I('itens',3)],barbatana=[I('itens',4)],picareta=[I('itens',5)])
 G['itens'].update(heroi.EF)
-for n,f in INIM.items(): G['inimigos'][n+'_anda']=[quadro(f,i/4,False) for i in range(4)]; G['inimigos'][n+'_ataca']=[quadro(f,.25,True)]; G['inimigos'][n+'_morto']=[morto(f)]
+from volume import vol
+for n,f in INIM.items(): G['inimigos'][n+'_anda']=[vol(quadro(f,i/4,False)) for i in range(4)]; G['inimigos'][n+'_ataca']=[vol(quadro(f,.25,True))]; G['inimigos'][n+'_morto']=[vol(morto(f))]
 for n,(f,w,h) in CHEF.items(): G['chefes'][n+'_anda']=[quadro(f,i/4,False,w,h) for i in range(4)]; G['chefes'][n+'_ataca']=[quadro(f,.25,True,w,h)]; G['chefes'][n+'_morto']=[morto(f,w,h,.5)]
 def asas(im,p):
     h,w=im.shape[:2]; q=Q(w+190,h+40); d=math.sin(p*6.28)*16; x=-10; y=-h*.55
@@ -76,6 +77,15 @@ import blocos
 for n_ in F: G['itens']['bloco_'+n_]=[red(q,32/150) if False else cv2.resize(q,(32,32),interpolation=cv2.INTER_AREA) for q in blocos.faz(np.repeat(np.repeat(F[n_],2,0),2,1),np.repeat(np.repeat(cv2.copyMakeBorder(TS[n_],0,max(0,16-TS[n_].shape[0]),0,0,cv2.BORDER_REPLICATE),2,0),2,1))]
 for n_ in F:
     for q in G['itens']['bloco_'+n_]: q[...,3]=(q[...,3]>110)*255; q[...,:3]=np.clip(q[...,:3]+(q[...,:3].astype(np.float32)-cv2.GaussianBlur(q[...,:3],(0,0),1.))*.5,0,255)
+CH5=set(); G['chefes']={}
+for k_,v_ in chefes5.SETS.items():
+    for a_,l_ in v_.items(): G['chefes'][f'{k_}_{a_}']=l_; CH5.add(f'{k_}_{a_}')
+for k_,v_ in chefes5.TIROS.items(): G['itens'][k_]=v_; CH5.add(k_)
+MI=chefes5.MI; G['inimigos'].update(moranguinho_anda=[MI[1],MI[4],MI[1],MI[4]],moranguinho_morto=[MI[1]],morangovoa_anda=[MI[5],MI[5]],morangovoa_morto=[MI[5]]); CH5|={'moranguinho_anda','moranguinho_morto','morangovoa_anda','morangovoa_morto'}
+# objetos grandes: marcos de cada fase, na mesma grade
+for k_ in list(mundo5.P5):
+    f_=mundo5.P5[k_][0]
+    if f_.shape[0]>26: G['cenario']['g_'+k_]=[np.dstack([mundo5.amplia(f_[...,:3],2,40),np.repeat(np.repeat(f_[...,3],2,0),2,1)])]; CH5.add('g_'+k_)
 meta={}; KT={}
 for g,S in G.items():
     fr=[]
@@ -84,7 +94,7 @@ for g,S in G.items():
         for i,f in enumerate(v):
             kt=.5
             if g=='heroi': f=x3(f); pv=[boneco.CX*3,boneco.CH*3]
-            elif n in mundo5.P5 or n in NAT or n.startswith('bloco_'): f=x3(f); pv=piv(f)
+            elif n in CH5 or n in mundo5.P5 or n in NAT or n.startswith('bloco_'): f=x3(f); pv=piv(f)
             elif n in heroi.EF: f=pix(f,1/3); pv=piv(f)
             else: f=pix(f,.5); pv=piv(f)
             KT[n]=kt; a=np.where(f[...,3]>8); y0,y1,x0,x1=a[0].min(),a[0].max()+1,a[1].min(),a[1].max()+1; f=f[y0:y1,x0:x1]; cv2.imwrite(f'{SP}{g}/{n}_{i+1}.png',f); fr.append((n,i,f,[round(float(pv[0]-x0),1),int(pv[1]-y0)]))
@@ -104,7 +114,8 @@ json.dump(meta,open(A+'sprites.json','w'),separators=(',',':'))
 cor=json.load(open(A+'ceus.json'))
 for n in F:
     cv2.imwrite(f'{A}solo_{n}.png',x3(F[n])); cv2.imwrite(f'{A}topo_{n}.png',x3(TS[n])); l=mundo5.longe(n); cor[n]=['%02x%02x%02x'%tuple(int(v) for v in l[2,2][::-1]),'%02x%02x%02x'%tuple(int(v) for v in l[-3,3][::-1])]
-    for nm,z in (('longe',l),('perto',mundo5.perto(n,F,TS))): cv2.imwrite(f'{A}{nm}_{n}.png',np.repeat(np.repeat(z,2,0),2,1))
+    db=lambda z:np.repeat(np.repeat(z,2,0),2,1)
+    cv2.imwrite(f'{A}longe_{n}.png',mundo5.desfoca(db(l),3.0)); cv2.imwrite(f'{A}perto_{n}.png',mundo5.desfoca(db(mundo5.perto(n,F,TS)),1.5)); cv2.imwrite(f'{A}frente_{n}.png',mundo5.frente(n))
 json.dump(cor,open(A+'ceus.json','w'))
 # interface: mesma grade de pixels
 import shutil
