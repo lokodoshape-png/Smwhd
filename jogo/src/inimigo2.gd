@@ -141,7 +141,7 @@ static func passo(e, j, r: Ricky, f: Fase, dx: float, dy: float, ad: float, vv: 
 			if e.t % 150 == 149 and ad < 420: j.som("cospe"); for k in [-1, 0, 1]: j.tiro("tiro_verde", e.x + fr * 16, e.y - e.h * .7, fr * 210, k * 70.0, 0, 110)
 		"ventilador":
 			_para(e, f); if e.t % 220 < 10: e.dir = fr
-			if e.t % 220 < 140 and dx * e.dir > 0 and ad < 330 and absf(dy) < 90: j.puxao += e.dir * 9.0; e.ataca = 2; if e.t % 4 == 0: j.fx.append({"k": "po", "x": e.x + e.dir * 26, "y": e.y - 20 - randf() * 34, "vx": e.dir * 380.0, "vy": 0.0, "t": 0, "d": 34, "r": 3.0, "c": Color(1, 1, 1, .7)}) if not j.mudo else null
+			if e.t % 220 < 140 and dx * e.dir > 0 and ad < 330 and absf(dy) < 90: j.puxao += e.dir * 9.0; e.ataca = 2; if e.t % 4 == 0 and not j.mudo: j.fx.append({"k": "po", "x": e.x + e.dir * 26, "y": e.y - 20 - randf() * 34, "vx": e.dir * 380.0, "vy": 0.0, "t": 0, "d": 34, "r": 3.0, "c": Color(1, 1, 1, .7)})
 		"boneco":
 			if e.est == 0:
 				e.dir = fr; _para(e, f); if e.t % 115 > 90: e.ataca = 2
