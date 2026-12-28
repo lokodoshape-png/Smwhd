@@ -156,11 +156,23 @@ func _nuvens() -> void:
 		if n.cai > 260: f.plats.erase(n); nuvs.remove_at(i); fumaca(n.x - 26, n.y + 6); fumaca(n.x + 26, n.y + 6)
 ## jato d'água do Submarino: um esguicho contínuo que fura a água, empurra e derruba quem estiver na frente
 var jato := 0
+var sub_rot := 0.0; var turbo_f := 0.0; var turbo_q := -999
+## água empurrada pelo propulsor do Submarino: sai do bocal e cresce com a velocidade
+func _turbo(n: String, i: int, p: Vector2, d: int, rot: float) -> void:
+	var m: Dictionary = Dados.meta[n]; var b: Array = m.bico[i % m.bico.size()]; var k := float(m.k); var t := deg_to_rad(-float(b[2])); var bo := p + Vector2(float(b[0]) * k * d, float(b[1]) * k).rotated(rot); var an := Vector2(sin(t) * d, cos(t)).rotated(rot).angle()
+	turbo_f = lerpf(turbo_f, {"submarino_rapido": 1.0, "submarino_nada": .52, "submarino_jato": .45}.get(n, .16), .14); var l := 128.0 * turbo_f * (1.0 + .16 * sin(q * 1.7) + .08 * sin(q * 2.9)); var g := 9.0 + 13.0 * turbo_f
+	draw_set_transform(bo, an)
+	for z in 3:
+		var ll: float = l * [1.0, .74, .42][z]; var gg: float = g * [1.0, .66, .34][z]; var np := maxi(2, int(ll / 6.0)); var cc: Color = [Color("1c78d8"), Color("58c8ff"), Color.WHITE][z]
+		for w in np: var u := float(w) / np; draw_rect(Rect2(roundf(u * ll / 1.5) * 1.5, roundf((sin(q * .9 - w * .9) * 2.4 * u - gg * .5 * (1.0 - u * .72)) / 1.5) * 1.5, ll / np + 1.5, gg * (1.0 - u * .72)), Color(cc, .92 - u * .5))
+	for w in 4: var u := fmod(q * .045 + w * .25, 1.0); draw_rect(Rect2(u * (l + 26), sin(w * 2.4 + q * .3) * g * (.4 + u * .7) - 1.5, 3.6, 3.6), Color(.9, 1, 1, (1 - u) * minf(1.0, turbo_f * 2.2)))
+	draw_set_transform(Vector2.ZERO); brilha.append([bo + Vector2.from_angle(an) * l * .4, Color(.4, .85, 1), 60.0 + 70.0 * turbo_f, .18 + .16 * turbo_f])
+	if not mudo and not pausado and q != turbo_q and q % (3 if turbo_f > .7 else (7 if turbo_f > .3 else 18)) == 0: turbo_q = q; var v := Vector2.from_angle(an + sin(q * 1.3) * .35); fx.append({"k": "bolha", "x": bo.x + v.x * l * .8, "y": bo.y + v.y * l * .8, "vx": v.x * 60, "vy": v.y * 30 - 34.0, "t": 0, "d": 34, "r": q % 3, "c": Color.WHITE})
 func _jato() -> void:
 	if jato <= 0: return
 	jato -= 1
 	if not r.molhado or r.poder != "submarino": jato = 0; return
-	if jato % 2 == 0: tiros.append({"k": "jato", "x": r.x + r.dir * 40, "y": r.y - 24 + sin(jato * 1.7) * 3, "vx": r.dir * 760.0 + r.vx * .5, "vy": sin(jato * 2.3) * 22.0, "g": 0.0, "t": 0, "v": 26, "meu": true, "p": jato})
+	if jato % 2 == 0: tiros.append({"k": "jato", "x": r.x + r.dir * 40, "y": r.y - 28 + sin(jato * 1.7) * 3, "vx": r.dir * 760.0 + r.vx * .5, "vy": sin(jato * 2.3) * 22.0, "g": 0.0, "t": 0, "v": 26, "meu": true, "p": jato})
 	if not mudo and jato % 3 == 0: fx.append({"k": "bolha", "x": r.x + r.dir * 46, "y": r.y - 26, "vx": r.dir * 90.0, "vy": -40.0, "t": 0, "d": 40, "r": jato % 3, "c": Color.WHITE})
 ## xingamentos do Trollzito: os leves saem inteiros, os pesados saem com o bipe da censura
 const XINGA := [["LIXO!", "tz_lixo"], ["#$@%!", "tz_bip"], ["FLOPOU!", "tz_flopou"], ["C*@#%!", "tz_bip"], ["NOOB!", "tz_noob"], ["RUIM!", "tz_ruim"], ["P#$@!", "tz_bip"], ["CHATO!", "tz_chato"], ["F%#*!", "tz_bip"], ["PERDEU!", "tz_perdeu"]]
@@ -983,8 +995,10 @@ func _des_ricky2() -> void:
 		var pk := 16 - r.giro; n = "ninja_p_golpe"; i = [0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 6][clampi(pk, 0, 16)]; _uma("golpe", 3, pk, func(): Morte.solta(self, "px_corte", r.x + d * 84, r.y - 34, 20, .8, d * .01))
 	elif r.escada: n = "ricky_escada"; n = _pose("escada"); i = int(r.anim * (.40 if not n.begins_with("x_") else 3.4))
 	elif r.molhado:
-		if r.poder == "submarino" and r.lanca > 0: n = "submarino_rapido"; i = q / 3; px_ = -d * 6.0 * (r.lanca / 18.0); py = r.y - 2 # recuo do jato
-		elif r.poder == "submarino": n = "submarino_" + ("sobe" if absf(r.vy) > 90 and a < 120 else ("rapido" if a > 300 else "nada")); i = q / 7; py = r.y - 2
+		if r.poder == "submarino": # só ele tem nado próprio: o cilindro das costas é um propulsor
+			var vel := Vector2(a, r.vy).length(); n = "submarino_jato" if r.lanca > 0 else ("submarino_rapido" if vel > 430 else ("submarino_nada" if vel > 70 else "submarino_boia"))
+			i = clampi((18 - r.lanca) / 4, 0, 3) if r.lanca > 0 else q / (3 if vel > 430 else (5 if vel > 70 else 9))
+			sub_rot = lerpf(sub_rot, clampf(atan2(r.vy, maxf(a, 60.0)), -1.25, 1.05) if vel > 70 else 0.0, .16); rot = sub_rot * d; var cz := Vector2(0, -38); var dz := cz - cz.rotated(rot); px_ = dz.x - d * 6.0 * (r.lanca / 18.0); py = r.y - 2 + dz.y + (sin(q * .06) * 3 if vel <= 70 else 0.0)
 		elif r.chao and f.duro_em(r.x, r.y + 6): n = _pose("anda") if a > 14 else _pose("parado"); i = int(r.passos / 24) if a > 14 else q / 22; rot = d * clampf(a * .0006, 0, .10); py += sin(q * .06) * 1.5 # andando no fundo, devagar
 		elif r.poder in ["", "nuvem"]: n = "ricky_nada"; i = q / (6 if a > 60 or r.vy < -60 else 11); rot = clampf(r.vy * .0011, -.55, .45) * d; py = r.y - 4
 		elif r.poder == "mini" or Dados.meta.has(r.poder + "_nada"): n = "ricky_nada" if r.poder == "mini" else r.poder + "_nada"; e = .5 if r.poder == "mini" else 1.0; i = q / (6 if a > 60 or r.vy < -60 else 11); rot = clampf(r.vy * .0011, -.50, .42) * d; py = r.y - (2 if r.poder == "mini" else 4)
@@ -1041,7 +1055,9 @@ func _des_ricky2() -> void:
 		if not r.chao: py += sin(q * .09) * 3; if r.lanca <= 5 and r.inv <= 92: n = "rickanjo_cai"; i = 0; rot = clampf(r.vx * .0004, -.2, .2)
 		Cena.asas(self, Vector2(r.x, py), d, 1.0, q / 60.0, not r.chao); brilha.append([Vector2(r.x, r.y - 40), Color(1, .85, .4), 190.0, .5])
 	if r.poder == "capa" and estado == "joga" and not r.escada and r.borda == 0: _capa(n, i, py, d, e, rot, sy)
-	else: Dados.sp(self, n, i, r.x + px_, py, d, e, Color.WHITE if not r.racha else Color(1, .8, .75), rot, sy)
+	else:
+		if r.molhado and r.poder == "submarino" and Dados.meta.get(n, {}).has("bico"): _turbo(n, i, Vector2(r.x + px_, py), d, rot)
+		Dados.sp(self, n, i, r.x + px_, py, d, e, (Color(1.45, 1.4, 1.3) if r.molhado else Color.WHITE) if not r.racha else Color(1, .8, .75), rot, sy)
 	if ocio > OC and ocio_fim == 0 and estado == "joga" and r.poder != "gigante":
 		var ab := minf(1, (ocio - OC) / 14.0); var es: float = (.5 if r.poder == "mini" else 1.0) * (1.0 + .25 * sin(ab * PI)) * ab; if not joga: Dados.sp(self, "portatil", (q / 13) % 8, r.x + d * 9 * es, py - 19 * (.5 if r.poder == "mini" else 1.0), d, maxf(.05, es))
 		brilha.append([Vector2(r.x + d * 9, r.y - 34), Color.from_hsv(float((q / 13) % 8) / 8, .35, 1), 70.0, .35]); if (q / 30) % 3 == 0: Dados.txt(self, Vector2(r.x + d * 26, r.y - 92 - (q % 30) * .5), ["+1", "!", "+5"][(q / 90) % 3], 18, Color(1, 1, .8, 1 - (q % 30) / 30.0), 1, 4)
