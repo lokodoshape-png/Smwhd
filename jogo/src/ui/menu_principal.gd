@@ -4,7 +4,7 @@ var t := 0.0; var qd: AtlasTexture
 ## o Ricky fala: a boca de cada instante vem de fases/boca.json, tirada do próprio áudio (30 bocas por segundo)
 const FALA := {"oi": "Seja bem-vindo ao Ricky World! Já vamos começar a live!", "continuar": "Vamos continuar de onde paramos?", "novo": "Tem certeza? Aqui você começa do zero!"}
 static var saudou := false; static var bocas := {}
-var diz := ""; var diz_t := 0.0; var disse := ""; var indo := false; var folha: Texture2D; var vivo: Texture2D; var balao: Control
+var diz := ""; var diz_t := 0.0; var disse := ""; var indo := false; var folha: Texture2D; var balao: Control
 func fala(k: String) -> float:
 	var v := Som.voz("ricky", FALA[k]); diz = FALA[k]; diz_t = v if v > 0 else 1.6; disse = k; return v
 func _boca() -> int:
@@ -29,8 +29,8 @@ func _aperta(n: String) -> void:
 	escolheu.emit(n)
 func _exit_tree() -> void: Som.cala()
 func _ready() -> void:
-	qd = AtlasTexture.new(); vivo = Dados.textura("ui/ricky_bracos_vivo"); folha = Dados.textura("ui/ricky_diz"); if bocas.is_empty(): bocas = JSON.parse_string(FileAccess.get_file_as_string("res://fases/boca.json"))
-	qd.atlas = vivo; qd.region = Rect2(0, 0, 480, 640); $Ricky.texture = qd
+	qd = AtlasTexture.new(); folha = Dados.textura("ui/ricky_diz"); if bocas.is_empty(): bocas = JSON.parse_string(FileAccess.get_file_as_string("res://fases/boca.json"))
+	qd.atlas = folha; qd.region = Rect2(0, 0, 480, 640); $Ricky.texture = qd
 	Estilo.nitido($Ricky, 4); Estilo.nitido($Logo, 6)
 	$Painel.add_theme_stylebox_override("panel", StyleBoxEmpty.new()); var bs := $Painel/Lista.get_children(); var ic := ["st_live", "st_foguete", "i_disquete", "st_engrenagem", "st_camera", "st_trofeu", "st_estrela"]; $Painel/Lista.add_theme_constant_override("separation", 3)
 	for i in bs.size(): Estilo.botao(bs[i], 21, ic[i]); bs[i].custom_minimum_size.y = 40; bs[i].pressed.connect(_aperta.bind(String(bs[i].name)))
@@ -45,8 +45,8 @@ func _process(d: float) -> void:
 	if diz_t > 0:
 		var pi := 6 if fposmod(t, 2.7) < .13 else 0; var q := _boca() + pi; if qd.atlas != folha: qd.atlas = folha
 		qd.region = Rect2(q % 6 * 480, q / 6 * 640, 480, 640); $Ricky.rotation = sin(t * 4.2) * .012; $Ricky.scale = Vector2(1, 1.0 + Som.boca() * .014)
-	else:
-		var fq := int(t * 8) % 24; if qd.atlas != vivo: qd.atlas = vivo
-		qd.region = Rect2(fq % 6 * 480, fq / 6 * 640, 480, 640); $Ricky.rotation = 0; $Ricky.scale = Vector2(1, 1 + sin(t * 2) * .01)
+	else: # calado: boca fechada no sorriso, só pisca e respira
+		var z := fposmod(t, 4.3); var fq := 6 if (z > 2.0 and z < 2.13) or (z > 2.28 and z < 2.38) else 0; if qd.atlas != folha: qd.atlas = folha
+		qd.region = Rect2(0, fq / 6 * 640, 480, 640); $Ricky.rotation = sin(t * 1.3) * .004; $Ricky.scale = Vector2(1 - sin(t * 2) * .004, 1 + sin(t * 2) * .012)
 	balao.queue_redraw(); $Dica.queue_redraw(); $Logo.position.y = 12 + sin(t * 1.5) * 3
 func _unhandled_input(e: InputEvent) -> void: if e.is_action_pressed("ui_cancel"): Som.toca("bloco"); escolheu.emit("titulo")

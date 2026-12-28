@@ -19,7 +19,7 @@ def abertura():
     f=lambda n: ImageFont.truetype(J+'arte/fonte.ttf',n)
     def t(s,y,n,c):
         w=d.textlength(s,font=f(n)); d.text((W/2-w/2,y),s,font=f(n),fill=c,stroke_width=max(4,n//10),stroke_fill=(12,34,84))
-    t('Feito com muito carinho',452,68,(255,232,150)); t('para os melhores streamers retrô do TikTok',532,42,(255,255,255)); I.save(J+'arte/abertura.png'); I.resize((640,360)).save('/tmp/abre.png')
+    t('Feito com muito carinho',452,68,(255,232,150)); t('para o melhor streamer retrô do TikTok',532,42,(255,255,255)); I.save(J+'arte/abertura.png'); I.resize((640,360)).save('/tmp/abre.png')
 def icones():
     """icones do Android com o Ricky novo: normal, em camadas (fundo e frente) e a versao de uma cor so"""
     W=432; y,x=np.mgrid[0:W,0:W].astype(np.float32); an=np.arctan2(y-250,x-216); r=np.hypot(x-216,y-250)/300; k=(np.sin(an*14)>0).astype(np.float32); k=cv2.GaussianBlur(k,(0,0),1.2); a=np.array([200,110,20]); b=np.array([150,62,14]); F=(a*k[...,None]+b*(1-k[...,None]))*(1.25-.55*np.clip(r,0,1))[...,None]; cv2.imwrite(J+'arte/icone_fundo.png',F.clip(0,255).astype(np.uint8))
