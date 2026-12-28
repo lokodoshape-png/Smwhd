@@ -11,8 +11,8 @@ static func do_save() -> int:
 	var v := Dados.vaga if Dados.vaga >= 0 and Salvos.le(Dados.vaga) != null else Salvos.recente(); var d = Salvos.le(v) if v >= 0 else null; return Salvos.mundo(d.onde) if d != null else 0
 func muda(m: int) -> void:
 	if m == mundo: return
-	mundo = m; modulate = Color(.35, .35, .45); create_tween().tween_property(self, "modulate", Color.WHITE, .35)
-func _ready() -> void: mundo = do_save(); set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; texture_repeat = TEXTURE_REPEAT_ENABLED
+	mundo = m; Estilo.w = m + 1; modulate = Color(.35, .35, .45); create_tween().tween_property(self, "modulate", Color.WHITE, .35)
+func _ready() -> void: mundo = do_save(); Estilo.w = mundo + 1; set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_IGNORE; texture_repeat = TEXTURE_REPEAT_ENABLED
 func _notification(o: int) -> void:
 	if o in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]: set_process(false)
 	elif o in [NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED]: set_process(true)
@@ -33,5 +33,5 @@ func _draw() -> void:
 	var cs: Array = Palco.FOLHA[n]
 	for i in 26:
 		var y := fposmod((t * (30 + i % 5 * 9)) * (-1.0 if n == 5 else 1.0) + i * 71, H + 40) - 20; var xx := fposmod(i * 173.0 + sin(t + i) * 34 - t * 26, W + 40) - 20; var an := t * (1.3 + i % 3 * .5) + i; var c := Color(cs[i % cs.size()])
-		draw_set_transform(Vector2(xx, y), sin(an) * 1.1, Vector2(1, .35 + .65 * absf(cos(an)))); draw_rect(Rect2(-5, -3, 10, 6), c.darkened(.3)); draw_rect(Rect2(-5, -3, 8, 4), c)
+		Dados.sp(self, "folha", int(an * 1.6) % 6, xx, y, 1 if i % 2 else -1, 1.0, c)
 	draw_set_transform(Vector2.ZERO)

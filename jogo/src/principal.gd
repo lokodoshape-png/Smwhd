@@ -2,6 +2,11 @@ extends Node
 ## Cena principal: troca de telas, campanha em andamento e opções de teste por linha de comando.
 var jogo: Jogo = null; var ctl: Toque; var cam: CanvasLayer; var telas: Control; var atual: Control = null; var nome := ""; var janela: Control = null; var pausa: Control = null; var veu: ColorRect; var fase := ""; var q := 0; var arg := {}; var robo: Robo = null; var trocando := false; var modo := "abrir"; var de_pausa := false; var do_mapa := false; var novas := []
 func _ready() -> void:
+	if OS.has_feature("windows"):
+		var im: Image = load("res://arte/icone.png").get_image(); if im.is_compressed(): im.decompress()
+		im.resize(256, 256, Image.INTERPOLATE_LANCZOS); DisplayServer.set_icon(im) # ícone da janela e da barra de tarefas
+	for jp in Input.get_connected_joypads(): Toque.pads.append(jp); Controle.nome = Input.get_joy_name(jp)
+	Input.joy_connection_changed.connect(_pad)
 	get_tree().auto_accept_quit = false; var a := OS.get_cmdline_user_args()
 	for i in a.size(): if a[i].begins_with("--"): arg[a[i].substr(2)] = a[i + 1] if i + 1 < a.size() and not a[i + 1].begins_with("--") else "1"
 	for par in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]: var ev := InputEventJoypadButton.new(); ev.button_index = par[1]; ev.device = -1; if not InputMap.action_has_event(par[0], ev): InputMap.action_add_event(par[0], ev)
@@ -31,6 +36,7 @@ func _ready() -> void:
 		fase = "1-3"
 		_continua()
 		if arg.continua == "fim": atual._nao()
+	elif arg.has("viagem"): nome = "cena"; _viagem(int(arg.viagem))
 	elif arg.has("cena"): nome = "cena"; _cena(arg.cena, func(): get_tree().quit())
 	else:
 		if arg.has("vaga"): Dados.continua(int(arg.vaga))
@@ -43,19 +49,26 @@ func _ready() -> void:
 	if arg.has("aba"): (func(): atual.aba = int(arg.aba); atual.it[int(arg.aba)] = int(arg.get("item", "0")); atual.t = float(arg.get("tempo", "0"))).call_deferred()
 	if arg.has("clipe"): add_child(load("res://src/teste_clipe.gd").new())
 	if arg.has("movteste"): add_child(load("res://src/teste_mov.gd").new())
+	if arg.has("cqteste"): add_child(load("res://src/teste_cq.gd").new())
+	if arg.has("abreteste"): add_child(load("res://src/teste_abre.gd").new())
 	if arg.has("golpeteste"): add_child(load("res://src/teste_golpe.gd").new())
 	if arg.has("uiteste"): add_child(load("res://src/teste_ui.gd").new())
 var filtro: ColorRect
 func _process(_d: float) -> void:
 	var k := int(Dados.aj.filtro); if filtro: filtro.visible = k > 0; if k > 0: filtro.material.set_shader_parameter("modo", k)
 # ---- história
-var filmezinho: Cena = null; var vistas := {}
+var filmezinho: Control = null; var vistas := {}
 func _cena(id: String, depois: Callable) -> void:
 	var c := Cena.nova(id)
 	if c == null: depois.call(); return
 	get_viewport().gui_release_focus(); filmezinho = c; ctl.ativo = false; telas.add_child(c); await c.fim
 	while trocando: await get_tree().process_frame # quem pula rápido não pode atropelar a transição
 	depois.call()
+## depois do chefe: o Ricky embarca no veículo daquele mundo e viaja até o próximo
+func _viagem(m: int) -> void:
+	var v := Viagem.new(); v.mundo = m; filmezinho = v; nome = "cena"; ctl.ativo = false; telas.add_child(v); await v.fim
+	while trocando: await get_tree().process_frame
+	_troca(func(): _tira_cena(); mostra("mapa"))
 func _tira_cena() -> void: if filmezinho: filmezinho.queue_free(); filmezinho = null
 func _cena_jogo(id: String) -> void:
 	var g := jogo
@@ -73,24 +86,28 @@ func _segue(g: Jogo, id: String) -> void:
 		while trocando: await get_tree().process_frame
 		_acabou("venceu", g.seg, g.pego)
 # ---- telas
-## logo da RAFIUX e abertura; também volta sozinha se a tela de título ficar parada
+## a abertura termina já com a tela de título montada: troca sem piscar
+func _titulo_direto(t: float) -> void: mostra("tela_titulo"); atual.t = t
+## logo da RAFIUX e abertura: uma vez por sessão, ao abrir o jogo
 func _abertura() -> void:
 	if atual: atual.queue_free()
 	var a := Abertura.new(); atual = a; nome = "abertura"; telas.add_child(a); ctl.ativo = false
 	if arg.has("em"): a.T = float(arg.em)
-	a.pronto.connect(func(): _troca_espera(mostra.bind("tela_titulo")))
+	a.pronto.connect(func(): if a.get_meta("inteira"): Conquistas.maior("abertura", 1); _titulo_direto(a.titulo.t) else: _troca_espera(mostra.bind("tela_titulo")))
 func mostra(n: String) -> void:
 	if atual: atual.queue_free()
 	atual = load("res://cenas/ui/%s.tscn" % n).instantiate(); nome = n
 	match n:
-		"tela_titulo": atual.pronto.connect(vai.bind("menu_principal")); atual.ocioso.connect(func(): _troca(_abertura))
+		"tela_titulo": atual.pronto.connect(vai.bind("menu_principal"))
 		"menu_principal": atual.escolheu.connect(_menu)
 		"selecionar_save": atual.modo = modo; atual.sel = maxi(0, Salvos.recente()) if modo == "abrir" else _vazio(); atual.voltar.connect(vai.bind("menu_principal")); atual.criar.connect(_criar); atual.jogar.connect(_jogar); atual.confirmar.connect(_confirma)
 		"mapa": atual.novas = novas; novas = []; atual.jogar.connect(func(id): _troca_espera(_inicia.bind(id))); atual.voltar.connect(func(): Dados.salva(); vai("menu_principal")); atual.menu.connect(func(): do_mapa = true; vai("opcoes"))
 		"galeria": atual.voltar.connect(vai.bind("menu_principal")); atual.ver.connect(func(id): _troca(func(): atual.queue_free(); atual = null; nome = "cena"; _cena(id, func(): _troca(func(): _tira_cena(); mostra("galeria")))))
+		"conquistas": atual.voltar.connect(vai.bind("menu_principal"))
 		"opcoes", "creditos": atual.voltar.connect(_volta_opcoes)
+	if n == "creditos": atual.uma = pos_final
 	telas.add_child(atual); ctl.ativo = false
-	Som.sala(false); Som.abaixa(1.0); if n != "opcoes" and n != "mapa": if not (n == "creditos" and Som.atual == "pixel"): Som.musica("creditos" if n == "creditos" else "menu")
+	Som.sala(false); Som.abaixa(1.0); if n != "opcoes" and n != "mapa": if not (n == "creditos" and Som.atual == "pixel"): Som.musica("creditos" if n == "creditos" else "pixel") # a música da abertura segue em laço pelos menus
 func _vazio() -> int:
 	for i in Salvos.N: if Salvos.estado(i) == "vazio": return i
 	return 0
@@ -113,8 +130,11 @@ func _menu(o: String) -> void:
 		"opcoes": vai("opcoes")
 		"creditos": vai("creditos")
 		"galeria": vai("galeria")
+		"conquistas": vai("conquistas")
 		"titulo": vai("tela_titulo")
+var pos_final := false
 func _volta_opcoes() -> void:
+	if pos_final: pos_final = false; _so_cena("gancho", "menu_principal"); return
 	if de_pausa: de_pausa = false; atual.queue_free(); atual = null; _pausa(true)
 	elif do_mapa: do_mapa = false; vai("mapa")
 	else: vai("menu_principal")
@@ -129,10 +149,11 @@ func _confirma(d: Dictionary) -> void:
 func _trava(c: Control, sim: bool) -> void: c.process_mode = Node.PROCESS_MODE_DISABLED if sim else Node.PROCESS_MODE_INHERIT; for b in c.find_children("*", "Button", true, false): b.focus_mode = Control.FOCUS_NONE if sim or b.get_parent().name == "Rodape" else Control.FOCUS_ALL
 func _criar(v: int) -> void:
 	if trocando: return
-	Som.toca("poder"); Salvos.apaga(v); Dados.nova(v); vistas.clear(); _troca(func(): atual.queue_free(); atual = null; nome = "cena"; _cena("abertura", func(): _troca(func(): _tira_cena(); mostra("mapa"))))
+	Som.toca("poder"); Salvos.apaga(v); Dados.nova(v); vistas.clear(); _troca(func(): atual.queue_free(); atual = null; nome = "cena"; _cena("abertura", func(): _troca(func(): _tira_cena(); _inicia("tutorial")))) # todo jogo novo começa pelo tutorial, que dá para pular
 func _jogar(v: int) -> void:
 	if trocando: return
 	if Dados.continua(v):
+		Conquistas.confere(Dados.jog)
 		if Dados.jog.marco.get("fase", "") == Dados.jog.onde: _troca(_inicia.bind(Dados.jog.onde)) # estava no meio de uma fase
 		else: vai("mapa")
 	else: Som.toca("bloco"); if atual.has_method("diz"): atual.diz("Não consegui abrir este arquivo.")
@@ -141,7 +162,25 @@ func _inicia(id: String) -> void:
 	if atual: atual.queue_free(); atual = null
 	if jogo: jogo.queue_free()
 	fase = id; nome = "jogo"; jogo = Jogo.new(); jogo.monta(id); add_child(jogo); jogo.acabou.connect(_acabou); jogo.cena.connect(_cena_jogo); ctl.ativo = true; ctl.trocou = false; ctl.pausou = false
+## controle ligado ou desligado no meio do jogo: salva, pausa e avisa, sem fechar nada
+func _pad(id: int, ligou: bool) -> void: _pad2.call_deferred(id, ligou)
+func _pad2(id: int, ligou: bool) -> void:
+	if ligou:
+		if not id in Toque.pads: Toque.pads.append(id)
+		Controle.nome = Input.get_joy_name(id); return
+	Toque.pads.erase(id)
+	if Toque.pads.is_empty() and Controle.uso == "pad": Controle.uso = ""
+	if ctl: ctl.ult = {"d": 0, "p": false, "c": false, "b": false, "u": false}
+	if jogo and is_instance_valid(jogo) and jogo.estado == "joga" and not trocando and filmezinho == null and pausa == null: jogo.guarda(); _pausa(true); jogo.diz("Controle desconectado. O jogo foi salvo e pausado.")
+## fim do tutorial (vencido ou pulado): o arquivo volta limpo e a campanha começa no mapa
+func _fim_tuto() -> void:
+	if trocando or jogo == null or fase != "tutorial": return
+	Som.cala(); jogo.pausado = true; ctl.ativo = false; _troca(func(): _fecha_jogo(); Dados.nova(Dados.vaga); mostra("mapa"))
 func _acabou(como: String, s: bool, m: int) -> void:
+	if fase == "tutorial":
+		if como == "morreu": jogo.renasce()
+		else: _fim_tuto()
+		return
 	if como == "morreu":
 		Dados.jog.vidas -= 1
 		if Dados.jog.vidas <= 0:
@@ -150,9 +189,10 @@ func _acabou(como: String, s: bool, m: int) -> void:
 		else: jogo.renasce(); jogo.guarda()
 	else:
 		var nova: bool = not Dados.jog.feitas.has(fase); var ch: String = "pos_" + str(jogo.f.info.get("chefe", ""))
-		Dados.jog.onde = fase; novas = Dados.conclui(fase, s, m)
-		if fase == "9-10": _so_cena("final", "creditos")
-		elif nova and fase.ends_with("-10") and Cena.tem(ch): _so_cena(ch, "mapa")
+		Dados.jog.onde = fase; novas = Dados.conclui(fase, s, m); Conquistas.confere(Dados.jog)
+		if fase.ends_with("-10") and jogo.danos == 0 and jogo.mortes == 0: Conquistas.maior("limpo", 1)
+		if fase == "9-10": pos_final = true; _so_cena("final", "creditos")
+		elif nova and fase.ends_with("-10") and Cena.tem(ch): _so_cena(ch, "viagem:" + fase[0])
 		else: _troca(func(): _fecha_jogo(); mostra("mapa"))
 ## vidas zeradas: tela de continue e, se desistir, game over
 func _continua() -> void:
@@ -160,17 +200,23 @@ func _continua() -> void:
 	if atual: atual.queue_free()
 	var c := Continua.new(); c.fase = "fase " + fase; atual = c; nome = "continua"; telas.add_child(c); ctl.ativo = false; Som.sala(false); Som.abaixa(1.0); Som.musica("emocao")
 	c.volta.connect(func(): _troca(_inicia.bind(fase))); c.mapa.connect(vai.bind("mapa")); c.menu.connect(vai.bind("menu_principal"))
-func _so_cena(id: String, dep: String) -> void: _troca(func(): _tira_cena(); _fecha_jogo(); nome = "cena"; _cena(id, func(): _troca(func(): _tira_cena(); mostra(dep))))
+func _depois(dep: String) -> void:
+	_tira_cena()
+	if dep.begins_with("viagem:"): _viagem(int(dep.substr(7)))
+	else: mostra(dep)
+func _so_cena(id: String, dep: String) -> void: _troca(func(): _tira_cena(); _fecha_jogo(); nome = "cena"; _cena(id, func(): _troca(_depois.bind(dep))))
 func _fecha_jogo() -> void: if jogo: jogo.queue_free(); jogo = null; ctl.ativo = false
 func _pausa(sim: bool) -> void:
 	if jogo == null or trocando or filmezinho: return
 	Som.abaixa(.35 if sim else 1.0); jogo.pausado = sim; ctl.ativo = not sim; if pausa: pausa.queue_free(); pausa = null
-	if sim: pausa = load("res://cenas/ui/pausa.tscn").instantiate(); pausa.escolheu.connect(_op_pausa); telas.add_child(pausa); Som.toca("clique")
+	if sim: pausa = load("res://cenas/ui/pausa.tscn").instantiate(); pausa.fase = fase; pausa.escolheu.connect(_op_pausa); telas.add_child(pausa); Som.toca("clique")
 func _op_pausa(o: String) -> void:
 	match o:
 		"continuar": _pausa(false)
+		"recomecar" when fase == "tutorial": _pausa(false); Dados.nova(Dados.vaga); _troca(_inicia.bind(fase))
 		"recomecar": _pausa(false); Dados.jog.marco = {}; Dados.jog.poder = ""; _troca(_inicia.bind(fase))
 		"opcoes": _pausa(false); jogo.pausado = true; ctl.ativo = false; de_pausa = true; mostra("opcoes")
+		"mapa" when fase == "tutorial": _pausa(false); _fim_tuto()
 		"mapa": Dados.jog.marco = {}; Dados.jog.onde = fase; Dados.jog.poder = jogo.poder_salvo(); Dados.salva(); _pausa(false); jogo.pausado = true; ctl.ativo = false; _troca(func(): _fecha_jogo(); mostra("mapa"))
 		"sair": jogo.guarda(); _pausa(false); jogo.pausado = true; ctl.ativo = false; _troca(func(): _fecha_jogo(); mostra("menu_principal"))
 func _notification(o: int) -> void:
@@ -181,7 +227,11 @@ func _notification(o: int) -> void:
 			if jogo and not de_pausa and filmezinho == null: _pausa(pausa == null)
 			elif nome == "tela_titulo": get_tree().quit()
 			else: var e := InputEventAction.new(); e.action = "ui_cancel"; e.pressed = true; Input.parse_input_event(e)
-func _input(e: InputEvent) -> void: Controle.ouve(e)
+func _input(e: InputEvent) -> void:
+	Controle.ouve(e)
+	if jogo and fase == "tutorial" and pausa == null and not de_pausa and not trocando and jogo.estado == "joga":
+		var sim: bool = e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_T or e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_BACK or (e is InputEventScreenTouch or e is InputEventMouseButton and e.button_index == 1) and e.pressed and jogo._bt_tuto().grow(6).has_point(e.position)
+		if sim: get_viewport().set_input_as_handled(); Som.toca("confirma"); _fim_tuto()
 func _salva_sai() -> void: if jogo and jogo.estado == "joga" and Dados.vaga >= 0: jogo.guarda()
 func _physics_process(_d: float) -> void:
 	q += 1; ctl.tela = get_viewport().get_visible_rect().size
@@ -238,6 +288,7 @@ func _alcance() -> void:
 			if not mapas.has(pd):
 				var c := f.copia_leve(); var hb: Array = Fase.regras.habilidades.get(pd, [])
 				for i in c.t.size(): if f.requer.has(c.t[i]) and f.requer[c.t[i]].any(func(h): return hb.has(h)): c.t[i] = 0 if not c.t[i] in [Fase.AGUA, Fase.LAVA] else (Fase.PLAT if i >= c.larg and not c.t[i - c.larg] in [Fase.PLAT, Fase.AGUA, Fase.LAVA] else c.t[i])
+				for i in c.t.size(): if c.t[i] == Fase.CHAO_F or c.t[i] == Fase.FALSA: c.t[i] = 0 # toda forma sabe dar a bundada
 				if hb.has("eletrico"): for i in c.t.size(): if c.t[i] == Fase.PORTA: c.t[i] = 0
 				mapas[pd] = c
 			var mp: Fase = mapas[pd]; var cx := floori(no[1].x / 48); var cy := floori((no[1].y - 4) / 48)

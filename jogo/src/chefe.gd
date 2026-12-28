@@ -2,44 +2,48 @@ class_name Chefe extends RefCounted
 ## Chefes de castelo (9) e guardiões de forte. Cada um tem um roteiro de golpes por fase de combate e fala com o jogador.
 ## [nome, título, largura, altura, vida, roteiros por fase, projétil, cor da luz, falas (entrada, 2ª fase, 3ª fase, derrota)]
 const TAB := {
-	"trollzito": ["Trollzito", "Rei do Caps Lock", 66, 100, 5, [["grito", "anda", "bumer"], ["grito", "coluna", "bumer", "anda"], ["bumer", "grito", "salto", "coluna"]], "grito", Color(.4, .8, 1), ["CHEGOU O REI! ISSO AQUI É TUDO MEU!", "CAPS LOCK NÃO É TECLA, É ESTILO DE VIDA!", "AGORA EM NEGRITO!!!", "ok... falei baixinho agora."]],
-	"moneycoach": ["Moneycoach", "Barão do Pix", 74, 96, 6, [["leque", "quica", "anda"], ["quica", "chuva", "investida"], ["chuva", "quica", "leque", "investida"]], "nota", Color(1, .85, .3), ["Três moedas e eu te ensino a ganhar de mim!", "O Pix é agora! A aula é quando der!", "ÚLTIMAS VAGAS PARA APANHAR DE MIM!", "Devolvo... em doze vezes."]],
-	"climatico": ["Climático", "Profeta da Previsão", 68, 92, 6, [["coluna", "anda", "vento"], ["vento", "leque", "coluna"], ["coluna", "vento", "salto", "leque"]], "cristal_gelo", Color(.5, .85, 1), ["A previsão é clara: você vai escorregar.", "Frente fria chegando! A minha!", "ERREI A CHUVA, MAS NÃO ERRO VOCÊ!", "Tempo... instável."]],
-	"teorico": ["Teórico", "Mestre das Conspirações", 66, 94, 7, [["teleg", "some", "anda"], ["some", "teleg", "some", "roda"], ["some", "roda", "some", "teleg", "coluna"]], "olho_t", Color(.7, .4, 1), ["Coincidência você chegar justo agora? Eu acho que não!", "Conte os dedos do pé! VIU? CINCO! De novo cinco!", "QUEM LUCRA COM O SEU PULO?!", "Eu sabia... era tudo verdade."]],
-	"ragegamer": ["Ragegamer", "Vulcão do Rage", 70, 96, 8, [["investida", "onda", "anda"], ["salto", "quica", "investida"], ["investida", "salto", "onda", "quica"]], "furia_p", Color(1, .4, .2), ["Foi LAG! Aquela última não valeu!", "Esse controle tava com DEFEITO DE FÁBRICA!", "CALMO?! EU TÔ CALMÍSSIMO!", "Boa partida... vai."]],
-	"guruzinha": ["Guruzinha", "Mestra do Hype", 64, 88, 7, [["roda", "voo", "leque"], ["voo", "roda", "teleg"], ["roda", "voo", "coluna", "roda"]], "orbe_h", Color(1, .5, .9), ["Vibra comigo! Mais alto!", "Se não postou, não aconteceu!", "EU SOU LUZ! E luz também QUEIMA!", "Acabou o brilho..."]],
-	"haterzinho": ["Haterzinho", "Senhor dos Comentários", 66, 100, 7, [["quica", "leque", "anda"], ["some", "quica", "chuva"], ["quica", "chuva", "some", "leque"]], "hate", Color(.4, .6, 1), ["Já vi melhores. Bem melhores.", "Vim só pra dizer que não vim!", "UNFOLLOW! UNFOLLOW! UNFOLLOW!", "Tá... até que foi legal."]],
-	"botnet": ["BotNÉT", "Enxame de Bots", 72, 96, 8, [["laser", "invoca", "anda"], ["laser", "roda", "invoca"], ["laser", "coluna", "laser", "roda", "invoca"]], "nucleo", Color(1, .35, .3), ["CARREGANDO VITÓRIA... 1%", "ERRO 404: PIEDADE NÃO ENCONTRADA", "PROVE QUE VOCÊ NÃO É UM ROBÔ. EU NÃO CONSEGUI.", "DESLI... GANDO..."]],
-	"rainha": ["Feiticeira Tiktoker", "A Dona do Algoritmo", 72, 92, 12, [["arco", "salto", "anda", "leque"], ["giro", "onda", "chuva", "salto"], ["laser", "invoca", "salto", "chuva", "giro"]], "morango", Color(1, .16, .22), ["Um sujeito de óculos no MEU estúdio? Sem permuta?!", "Eu não caio, meu amor. Eu faço CORTE!", "Cansei de ser fofa. MODO SEM FILTRO!", "Alguém... edita... essa parte..."]],
-	"rainhaf": ["Feiticeira Viral", "Quarta forma: cem por cento patrocinada", 112, 136, 10, [["banana", "uvas", "anda", "abacaxi"], ["laranja", "cereja", "salto", "melancia", "abacaxi"], ["salada", "kiwi", "banana", "uvas", "laranja", "salto", "cereja"]], "fruta_laranja", Color(1, .2, .25), ["Todo presente que mandaram agora é MEU PODER!", "Vou te transformar em ANÚNCIO!", "CHUVA DE PRESENTES! E o frete é POR SUA CONTA!", "Espera... quem tá mexendo na TOMADA?!"]]}
+	"trollzito": ["Trollzito", "Rei do Caps Lock", 96, 106, 5, [["murro", "anda", "berro"], ["berro", "murro", "teclado"], ["murro", "berro", "teclado", "salto"]], "grito", Color(.4, .8, 1), []],
+	"moneycoach": ["Moneycoach", "Barão do Pix", 96, 108, 6, [["canhao", "anda", "mordida"], ["canhao", "chuva", "mordida"], ["mordida", "canhao", "chuva", "mordida"]], "moedao", Color(1, .85, .3), []],
+	"climatico": ["Climático", "Profeta da Previsão", 86, 106, 6, [["guarda", "anda", "tempestade"], ["vento", "guarda", "tempestade"], ["tempestade", "guarda", "vento", "coluna"]], "cristal_gelo", Color(.5, .85, 1), []],
+	"teorico": ["Teórico", "Mestre das Conspirações", 66, 108, 7, [["bote", "some", "anda"], ["some", "bote", "vazio"], ["vazio", "some", "bote", "some", "coluna"]], "olho_t", Color(.7, .4, 1), []],
+	"ragegamer": ["Ragegamer", "Vulcão do Rage", 92, 108, 8, [["socao", "anda", "investida"], ["socao", "vulcao", "investida"], ["vulcao", "socao", "investida", "salto"]], "furia_p", Color(1, .4, .2), []],
+	"guruzinha": ["Mimizinha", "A que Chora por Tudo", 64, 100, 7, [["leque", "lencos", "birra"], ["choro", "chuva", "lencos", "birra"], ["birra", "choro", "chuva", "teleg", "leque"]], "lagrima", Color(.35, .75, 1), []],
+	"haterzinho": ["Haterzinho", "Senhor dos Comentários", 80, 104, 7, [["dislike", "anda", "some"], ["dislike", "enxame", "some"], ["enxame", "dislike", "some", "chuva"]], "hate", Color(.4, .6, 1), []],
+	"botnet": ["BotNÉT", "Enxame de Bots", 110, 96, 8, [["pernada", "laser", "anda"], ["laser", "pernada", "invoca"], ["laser", "roda", "pernada", "laser", "invoca"]], "nucleo", Color(1, .35, .3), []],
+	"rainha": ["Feiticeira Tiktoker", "A Dona do Algoritmo", 72, 92, 12, [["arco", "salto", "anda", "leque"], ["giro", "onda", "chuva", "salto"], ["laser", "invoca", "salto", "chuva", "giro"]], "morango", Color(1, .16, .22), []],
+	"rainhaf": ["Feiticeira Viral", "Quarta forma: cem por cento patrocinada", 112, 136, 10, [["banana", "uvas", "anda", "abacaxi"], ["laranja", "cereja", "salto", "melancia", "abacaxi"], ["salada", "kiwi", "banana", "uvas", "laranja", "salto", "cereja"]], "fruta_laranja", Color(1, .2, .25), []]}
 const MINI := {"cogumelo": ["Cogumelo Ancião", ["salto", "anda", "leque"], "tiro_verde"], "escaravelho": ["Escaravelho-Mor", ["investida", "anda", "arco"], "tiro_verde"], "pinguim": ["Marechal Pinguim", ["arco", "salto", "arco"], "neve"], "lanterna": ["Lanterna Maldita", ["voo", "leque", "some"], "tiro_roxo"], "caranguejo": ["Carapaça de Lava", ["investida", "arco", "onda"], "tiro_verm"], "abelha": ["Abelha-Rainha", ["voo", "invoca", "leque"], "tiro_verde"], "quartzo": ["Titã de Quartzo", ["onda", "salto", "anda"], "tiro_roxo"], "vigia": ["Vigia-Mestre", ["voo", "roda", "chuva"], "lamina"], "cavaleiro": ["Cavaleiro do Vazio", ["investida", "salto", "leque"], "tiro_roxo"]}
+## chefes com animação própria por golpe: quadro em que a pancada acerta
+const NOVO := {"trollzito": 4, "moneycoach": 13, "climatico": 4, "teorico": 8, "ragegamer": 7, "haterzinho": 6, "botnet": 12, "guruzinha": 3}
+const ESPECIAIS := ["berro", "teclado", "mordida", "chuva", "tempestade", "vento", "coluna", "vazio", "roda", "vulcao", "enxame", "laser", "invoca", "choro", "birra", "muda"]
 const INVOCA := {"botnet": "drone", "rainha": "moranguinho", "abelha": "abelha"}
 var id := ""; var nome := ""; var titulo := ""; var falas := []; var mini := false; var x := 0.0; var y := 0.0; var vx := 0.0; var vy := 0.0; var w := 80.0; var h := 80.0; var dir := -1; var hp := 6; var maxhp := 6
-var chao := false; var rampa := false; var t := 0; var et := 0; var golpe := "entra"; var ig := 0; var rot := []; var tk := ""; var inv := 0; var morre := 0; var ataca := 0; var alfa := 1.0; var fere := true; var esc := 1.0; var y0 := 0.0; var fogo := 0; var som_fim := false; var cor_luz := Color(1, .6, .5); var fa := 0; var alvos := []
+var chao := false; var rampa := false; var t := 0; var et := 0; var golpe := "entra"; var ig := 0; var rot := []; var tk := ""; var inv := 0; var morre := 0; var ataca := 0; var alfa := 1.0; var fere := true; var esc := 1.0; var y0 := 0.0; var fogo := 0; var qm := ["", 0]; var giro_m := 0.0; var xf := 0.0; var yf := 0.0; var som_fim := false; var cor_luz := Color(1, .6, .5); var fa := 0; var alvos := []; var ng := 0; var luta := []; var batia := true
 static func novo(k: String, px: float, py: float, m: bool) -> Chefe:
 	var c := Chefe.new(); c.id = k; c.mini = m; c.x = px; c.y = py; c.y0 = py
 	if m:
 		var d: Array = MINI[k]; var b: Array = Inimigo.TAB[k]; c.nome = d[0]; c.titulo = "Guardião do forte"; c.rot = [d[1], d[1], d[1]]; c.tk = d[2]; c.hp = 4; c.esc = 2.0; c.w = b[0] * 1.6; c.h = b[1] * 1.6
-	else: var d: Array = TAB[k]; c.nome = d[0]; c.titulo = d[1]; c.w = d[2]; c.h = d[3]; c.hp = d[4]; c.rot = d[5]; c.tk = d[6]; c.cor_luz = d[7]; c.falas = d[8]
+	else: var d: Array = TAB[k]; c.nome = d[0]; c.titulo = d[1]; c.w = d[2]; c.h = d[3]; c.hp = d[4]; c.rot = d[5]; c.tk = d[6]; c.cor_luz = d[7]; c.falas = Dados.falas.get(k, {}).get("marcos", []); c.luta = Dados.falas.get(k, {}).get("luta", [])
 	c.maxhp = c.hp; return c
 func fase() -> int: return 0 if hp > maxhp * .66 else (1 if hp > maxhp * .33 else 2)
 func _prox() -> void:
-	var l: Array = rot[fa]; ig = (ig + 1) % l.size(); golpe = l[ig]; et = 0; ataca = 0; vx = 0
+	var l: Array = rot[fa]; ig = (ig + 1) % l.size(); golpe = l[ig]; et = 0; ataca = 0; vx = 0; ng += 1
 func _muda_fase(j) -> void:
 	fa = fase(); golpe = "muda"; et = 0; ig = -1; vx = 0; inv = 100; alfa = 1; fere = true; j.tiros.clear(); j.marcas.clear(); j.raios.clear()
-	if falas.size() > fa: j.fala(falas[fa], nome)
+	if falas.size() > fa: j.fala(falas[fa], nome, id)
 	if id == "rainha": w = [72.0, 80.0, 104.0][fa]; h = [92.0, 100.0, 128.0][fa]
 func passo(j) -> void:
 	var r: Ricky = j.r; var f: Fase = j.f; var dx := r.x - x; var fr: int = 1 if dx > 0 else -1; t += 1; et += 1; var p := 1.0 + fa * .16
 	if inv > 0: inv -= 1
 	if ataca > 0: ataca -= 1
-	if morre > 0: morre += 1; vy += 40; vx = 0; f.anda(self, Ricky.DT); if morre % 9 == 0 and morre < 100: j.explode(x + randf_range(-w, w) * .5, y - randf() * h, 0)
+	if morre > 0: vx = 0; Morte.passo_chefe(j, self)
 	if morre > 0: return
+	if not luta.is_empty() and et == 3 and ng % 2 == 1 and not golpe in ["entra", "muda", "tonto", "anda", "vencida"]: j.fala(luta[(ng / 2 + fa * 2) % luta.size()], nome, id)
 	if golpe != "voo": vy = minf(vy + 40, 780)
 	match golpe:
 		"entra":
 			dir = fr; f.anda(self, Ricky.DT)
-			if et == 6 and not falas.is_empty() and not j.conversou: j.fala(falas[0], nome)
+			if et == 6 and not falas.is_empty() and not j.conversou: j.fala(falas[0], nome, id)
 			if et > (12 if j.filme else (150 if not mini and not j.conversou else 70)): golpe = rot[0][0]; et = 0; ig = 0
 		"muda": # transição: treme, brilha e volta mais forte
 			f.anda(self, Ricky.DT); dir = fr; ataca = 2; if et % 12 == 0: j.faisca(x, y - h * .5, cor_luz, 14, 340); j.treme = 6
@@ -76,6 +80,91 @@ func passo(j) -> void:
 		"quica": # projétil pesado que bate no chão e nas paredes
 			vx = 0; f.anda(self, Ricky.DT); dir = fr; if et > 16: ataca = 2
 			if et == 38 or (et == 78 and fa > 0): j.som("cospe"); j.tiro(tk, x + dir * w * .5, y - h * .7, dir * 230 * p, -240, 1250, 150).quica = 1
+		"lencos": # caixa de lenço: vão e voltam, um baixo e um alto
+			vx = 0; f.anda(self, Ricky.DT); if et < 34: dir = fr
+			if et > 16: ataca = 2
+			if et == 36: j.som("cospe"); j.tiro("lenco", x + dir * w * .5, y - 32, dir * 430, 0, 0, 150).volta = 7.2
+			if et == 60 and fa > 0: j.som("cospe"); j.tiro("lenco", x + dir * w * .5, y - 104, dir * 420, 0, 0, 150).volta = 6.8
+		"birra": # bate o pé no chão: cada pisada solta uma onda de lágrimas para cada lado
+			dir = fr; ataca = 2; if et in [24, 62] or (et == 100 and fa > 1): vy = -430; chao = false; j.som("pula")
+			f.anda(self, Ricky.DT); if et > 28 and chao and not batia:
+				j.treme = 9; j.som("impacto"); j.som("agua"); j.efeito("fx_agua", x, y + 4, 1.4); for s in [-1, 1]: j.tiro("onda", x + s * w * .5, y, s * 240 * p, 0, 0, 80)
+			batia = chao; if et > 150 / p: _prox()
+		"choro": # abre o berreiro: a linha avisa e o jato de lágrima atravessa a arena
+			vx = 0; f.anda(self, Ricky.DT); dir = fr if et < 20 else dir; ataca = 2
+			if et == 20 or (et == 92 and fa > 0): j.raios.append({"y": y - 26, "x": x, "dir": dir, "t": 0, "agua": 1}); j.som("some")
+			if et > (150 if fa > 0 else 96): _prox()
+		"murro": # Trollzito: os dois punhos no chão, xingamento para os dois lados e teclas voando
+			vx = 0; f.anda(self, Ricky.DT); if et < 30: dir = fr
+			if et > 24: ataca = 2
+			if et == 38 or (et == 78 and fa > 0):
+				j.treme = 13; j.som("impacto"); j.som("quebra"); Morte.solta(j, "px_baque", x + dir * w * .7, y + 4, 34, .7); for s in [-1, 1]: j.xinga(x + s * w * .6, y - 14, s * 250 * p, 100, s == dir)
+				for k in 2 + fa: j.tiro("mt_tecla", x + dir * w * .5, y - 24, dir * (110 + k * 125) * p, -560, 1150, 120)
+		"berro": # megafone: xingamentos voando, um rasteiro (pule) e um alto (abaixe)
+			vx = 0; f.anda(self, Ricky.DT); dir = fr if et < 34 else dir; ataca = 2
+			var hs: Array = [[46, 0], [84, 1]] if fa == 0 else [[42, 0], [74, 1], [106, 0], [132, 1]]
+			for z in hs: if et == z[0]: j.treme = 6; j.efeito("fx_luz", x + dir * w, y - 100, .7); j.xinga(x + dir * w * .7, y - (14 if z[1] == 0 else 60), dir * 290 * p, 130, true)
+			if et > (124 if fa == 0 else 164): _prox()
+		"teclado", "tempestade": # chove tecla gigante / cai raio: a sombra avisa, sempre sobra um vão
+			vx = 0; f.anda(self, Ricky.DT); dir = fr; ataca = 2
+			if et == 20 or (et == 92 and fa > 0):
+				j.som("some"); alvos = [r.x]; var l0: float = j.arena.x + 40 + randf() * 90
+				while l0 < j.arena.y - 30:
+					if absf(l0 - r.x) > 70 and randf() < .45 + fa * .12: alvos.append(l0)
+					l0 += 104
+				for a in alvos: j.marcas.append({"x": a, "y": j.arena_y(), "t": 0, "fx": "px_raio"} if golpe == "tempestade" else {"x": a, "y": j.arena_y(), "t": 0})
+			if golpe == "teclado" and (et == 64 or (et == 136 and fa > 0)): j.som("cospe"); for a in alvos: j.tiro("mt_tecla", a, j.arena_y() - 440, 0, 420, 700)
+			if et > (118 if fa == 0 else 186): _prox()
+		"canhao": # Moneycoach: o focinho do porco dispara moedas em arco
+			vx = 0; f.anda(self, Ricky.DT); if et < 34: dir = fr
+			if et > 10: ataca = 2
+			if et == 38 or (et == 80 and fa > 0): j.som("ch_bomba"); j.treme = 7; j.efeito("fx_boom", x + dir * w * .8, y - 130, 1.0); for k in 3 + mini(fa, 1): j.tiro(tk, x + dir * w * .7, y - 118, dir * (90 + k * 120) * p, -430, 1000, 170)
+		"mordida": # o porco abre a boca e atropela
+			if et < 46: dir = fr; vx = -dir * 22.0; f.anda(self, Ricky.DT); ataca = 2
+			else:
+				vx = dir * 330.0 * p; ataca = 2; if et % 6 == 0: j.poeira(x - dir * 40, y); j.faisca(x - dir * 50, y - 40, cor_luz, 2, 160)
+				if et % 16 == 0: j.som("quebra")
+				if f.anda(self, Ricky.DT) or et > 140 or x <= j.arena.x + w * .5 + 1 or x >= j.arena.y - w * .5 - 1: j.treme = 13; j.som("impacto"); golpe = "tonto"; et = 0; vx = 0
+		"guarda": # Climático: guarda-chuvada que lança cristais
+			vx = 0; f.anda(self, Ricky.DT); if et < 32: dir = fr
+			if et > 8: ataca = 2
+			if et == 38 or (et == 80 and fa > 0): j.som("voo"); j.som("cospe"); var gz := 1 + mini(fa, 1); for k in range(-gz, gz + 1): var a: float = atan2(r.y - 36 - (y - h * .6), dx) + k * .30; j.tiro(tk, x + dir * w * .8, y - h * .6, cos(a) * 235 * p, sin(a) * 235 * p, 0)
+		"bote": # Teórico: avança apontando e o tentáculo cospe um olho que persegue
+			if et < 30: dir = fr; vx = -dir * 40.0
+			elif et < 44: vx = dir * 380.0 * p
+			else: vx = 0
+			f.anda(self, Ricky.DT); if et > 14: ataca = 2
+			if et == 40 or (et == 82 and fa > 0): j.som("cospe"); j.tiro(tk, x + dir * w, y - 96, dir * 250 * p, -30, 0, 170).guia = 4.0
+		"vazio": # abre o casaco: o vazio puxa o Ricky e os olhos saem em roda
+			vx = 0; f.anda(self, Ricky.DT); dir = fr if et < 20 else dir; ataca = 2; if et == 30: j.som("ch_feixe")
+			if et > 40 and et < 150: j.vento = (1.0 if x > r.x else -1.0) * 7.5 * p * clampf(absf(dx) / 120.0, 0, 1)
+			if et in [66, 108]: j.som("laser"); for k in 7: var a := k * TAU / 7 + et * .02; j.tiro(tk, x, y - h * .55, cos(a) * 165 * p, sin(a) * 165 * p, 0)
+			if et >= 150: j.vento = 0; _prox()
+		"socao": # Ragegamer: soco que solta fogo reto e avança
+			if et < 28: dir = fr; vx = 0
+			elif et < 42: vx = dir * 300.0 * p
+			else: vx = 0
+			f.anda(self, Ricky.DT); if et > 4: ataca = 2
+			if et == 38 or (et == 80 and fa > 0): j.som("ch_bomba"); j.treme = 9; j.efeito("fx_boom", x + dir * (w * .5 + 60), y - 60, 1.5); j.tiro(tk, x + dir * (w * .5 + 40), y - 24, dir * 380 * p, 0, 0, 120); if fa > 1: j.tiro(tk, x + dir * (w * .5 + 40), y - 62, dir * 300 * p, 0, 0, 120)
+		"vulcao": # bate no peito e o chão entra em erupção, coluna por coluna, para longe dele
+			vx = 0; f.anda(self, Ricky.DT); dir = fr if et < 20 else dir; ataca = 2
+			if et == 26:
+				j.som("ch_ferve"); j.treme = 6; for s in ([dir] if fa < 2 else [-1, 1]): for k in 9: var a: float = x + s * (80 + k * 88); if a > j.arena.x + 20 and a < j.arena.y - 20: j.marcas.append({"x": a, "y": j.arena_y(), "t": -k * 9, "fx": "px_coluna"})
+			if et > 176: _prox()
+		"dislike": # Haterzinho: a mãozona bate no chão
+			vx = 0; f.anda(self, Ricky.DT); if et < 30: dir = fr
+			if et > 10: ataca = 2
+			if et == 38 or (et == 80 and fa > 0): j.treme = 12; j.som("impacto"); Morte.solta(j, "px_baque", x + dir * w, y + 4, 34, .7); j.tiro("onda", x + dir * w, y, dir * 270 * p, 0, 0, 100); j.tiro(tk, x + dir * w, y - 40, dir * 200 * p, -330, 1250, 150).quica = 1
+		"enxame": # comentários vêm dos dois lados, ora embaixo, ora em cima
+			vx = 0; f.anda(self, Ricky.DT); dir = fr; ataca = 2
+			if et >= 40 and et < 150 and (et - 40) % int(34 / p) == 0:
+				var n_ := (et - 40) / int(34 / p); var s := 1 if n_ % 2 == 0 else -1; j.som("cospe"); j.tiro(tk, j.arena.x + 10 if s > 0 else j.arena.y - 10, j.arena_y() - (12 if n_ % 3 != 2 else 62), s * 250 * p, 0, 0, 190)
+			if et > 172: _prox()
+		"pernada": # BotNÉT: três estocadas, cada uma com choque onde o Ricky está
+			vx = 0; f.anda(self, Ricky.DT); if et < 30: dir = fr
+			if et > 6: ataca = 2
+			if et in ([38, 78] if fa == 0 else [38, 78, 118]): j.som("mt_raio"); j.treme = 8; j.tiro("onda", x + dir * w * .7, y, dir * 260 * p, 0, 0, 100); j.marcas.append({"x": r.x, "y": j.arena_y(), "t": 0, "fx": "px_raio"})
+			if et > (124 if fa == 0 else 172): _prox()
 		"coluna": # sombra no chão avisa onde vai cair
 			vx = 0; f.anda(self, Ricky.DT); dir = fr; ataca = 2
 			if et == 18:
@@ -143,7 +232,7 @@ func passo(j) -> void:
 			else:
 				ataca = 2; x += vx / 60; y += vy / 60; if y >= y0: y = y0; golpe = "tonto"; et = 0; vx = 0; vy = 0; j.som("impacto"); j.treme = 8
 	x = clampf(x, j.arena.x + w * .5, j.arena.y - w * .5)
-	if golpe in ["leque", "arco", "onda", "roda", "invoca", "chuva", "grito", "bumer", "quica", "coluna", "teleg", "banana", "uvas", "abacaxi", "laranja", "cereja", "melancia", "kiwi", "salada"] and et > 130 / p: _prox()
+	if golpe in ["murro", "canhao", "guarda", "bote", "socao", "dislike", "leque", "arco", "onda", "roda", "invoca", "chuva", "grito", "bumer", "lencos", "quica", "coluna", "teleg", "banana", "uvas", "abacaxi", "laranja", "cereja", "melancia", "kiwi", "salada"] and et > 130 / p: _prox()
 func leva(j, de: String, n := 1) -> bool:
 	if inv > 0 or morre > 0 or alfa < .7 or golpe in ["entra", "vencida"]: return false
 	if de == "fogo":
@@ -151,15 +240,26 @@ func leva(j, de: String, n := 1) -> bool:
 		fogo = 0
 	hp -= n; inv = 80; j.efeito("fx_luz", x, y - h * .6, 1.1); j.som("chefe_dano"); j.treme = 8; j.vento = 0; j.congela_t = 5
 	if hp <= 0 and id == "rainhaf": # a última cartada é do liquidificador
-		hp = 0; golpe = "vencida"; et = 0; vx = 0; ataca = 0; j.tiros.clear(); j.marcas.clear(); j.congela_t = 16; j.fala(falas[3], nome); j.fim_rainha(); return true
+		hp = 0; golpe = "vencida"; et = 0; vx = 0; ataca = 0; j.tiros.clear(); j.marcas.clear(); j.congela_t = 16; j.fala(falas[3], nome, id); j.fim_rainha(); return true
 	if hp <= 0:
-		morre = 1; ataca = 0; alfa = 1; j.tiros.clear(); j.marcas.clear(); j.raios.clear(); j.congela_t = 16
-		if falas.size() > 3: j.fala(falas[3], nome)
+		qm = quadro(); morre = 1; ataca = 0; alfa = 1; inv = 0; giro_m = 0.0; j.tiros.clear(); j.marcas.clear(); j.raios.clear(); j.congela_t = 16
+		if falas.size() > 3: j.fala(falas[3], nome, id)
 	elif not mini and fase() > fa: _muda_fase(j)
 	elif golpe != "voo": golpe = "tonto"; et = 36
 	return true
 func quadro() -> Array:
 	var p := id + ("G" if mini and Dados.meta.has(id + "G_anda") else ""); if id == "rainha": p = ["rainha", "rainha2", "rainha3"][fa]
+	if NOVO.has(id) and not mini: return _quadro_novo()
 	if morre > 0 or golpe == "vencida": return [p + "_morto", 0]
 	if ataca > 0 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (t / (6 if golpe != "giro" else 3)) % Dados.meta[p + "_ataca"].q.size()]
 	return [p + "_anda", (t / (6 if absf(vx) > 20 else 11)) % Dados.meta[p + "_anda"].q.size()]
+## prepara, acerta no quadro certo e volta; no especial entra na pose e fica em laço até acabar
+func _quadro_novo() -> Array:
+	if golpe in ESPECIAIS or (golpe == "salto" and ataca > 0):
+		var e0 := et if golpe != "muda" else et * 2; return [id + "_especial", mini(16, e0 * 17 / 38)] if e0 < 38 else [id + "_esp_l", (e0 - 38) / 4 % 16]
+	if ataca > 0 or (golpe in ["murro", "canhao", "guarda", "bote", "socao", "dislike", "pernada", "leque", "lencos", "teleg"] and et < 60):
+		var n: int = Dados.meta[id + "_ataca"].q.size(); var im: int = NOVO[id]; var u := et
+		if golpe == "investida": return [id + "_anda", (t / 2) % Dados.meta[id + "_anda"].q.size()]
+		if u > 60: u = 60 - (u - 60) * 3 if u < 72 else 24 + (u - 72) * 2 # segunda pancada: recolhe e repete
+		return [id + "_ataca", clampi(u * im / 38 if u < 38 else im + (u - 38) * (n - 1 - im) / 22, 0, n - 1)]
+	return [id + "_anda", (t / (4 if absf(vx) > 20 else 6)) % Dados.meta[id + "_anda"].q.size()]

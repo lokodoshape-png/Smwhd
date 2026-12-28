@@ -6,7 +6,7 @@ func _ready() -> void:
 	Estilo.rotulo($Titulo, 36, Color.WHITE, 10); $Titulo.text = "NOVO JOGO: ESCOLHA O ARQUIVO" if modo == "novo" else "SELECIONAR ARQUIVO"; if modo == "novo": $Titulo.add_theme_font_size_override("font_size", 30)
 	$Titulo.draw.connect(func(): var w: float = Dados.fonte.get_string_size($Titulo.text, HORIZONTAL_ALIGNMENT_LEFT, -1, $Titulo.get_theme_font_size("font_size")).x * .5 + 34; for s in [-1, 1]: Dados.ic($Titulo, "estrela", Vector2($Titulo.size.x * .5 + s * w, $Titulo.size.y * .5), 34))
 	for i in 3:
-		var b: Button = $Lista.get_child(i); Estilo.botao(b, 20); b.text = ""; b.add_theme_stylebox_override("normal", Estilo.caixa(Color("142063"), Color("7fa8f0"), 4, 10, 6)); b.add_theme_stylebox_override("hover", Estilo.caixa(Color("1c2c80"), Color("b8d4ff"), 4, 10, 6)); b.add_theme_stylebox_override("focus", Estilo.caixa(Color("1b2f96"), Estilo.OURO, 5, 10, 10)); b.add_theme_stylebox_override("pressed", Estilo.caixa(Color("2a42b8"), Color.WHITE, 5, 10))
+		var b: Button = $Lista.get_child(i); Estilo.botao(b, 20); b.text = ""; b.add_theme_stylebox_override("normal", Estilo.caixa(Color("142063"), Color("7fa8f0"), 4, 10, 6)); b.add_theme_stylebox_override("hover", Estilo.caixa(Color("1c2c80"), Color("e8d2ad"), 4, 10, 6)); b.add_theme_stylebox_override("focus", Estilo.caixa(Color("1b2f96"), Estilo.OURO, 5, 10, 10)); b.add_theme_stylebox_override("pressed", Estilo.caixa(Color("2a42b8"), Color.WHITE, 5, 10))
 		b.focus_entered.connect(func(): sel = i; novo_foco = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT); _botoes()); b.pressed.connect(_aperta.bind(i)); b.draw.connect(_desenha.bind(b, i))
 		var m := Miniatura.new(); m.name = "Mini"; m.position = Vector2(12, 10); m.size = Vector2(196, 90); b.add_child(m)
 	var acs := ["ok", "voltar", "excluir", "copiar"]; var txt := [["A", "Selecionar"], ["B", "Voltar"], ["Y", "Excluir"], ["X", "Copiar"]]
@@ -34,9 +34,9 @@ func diz(s: String) -> void: $Aviso.text = s; $Aviso.modulate.a = 1; var tw := c
 func _desenha(b: Button, i: int) -> void:
 	var e: String = info[i][0]; var d = info[i][1]; var W := b.size.x; var x := 226.0; var on := b.has_focus(); b.draw_rect(Rect2(11, 9, 198, 92), Color(1, 1, 1, .5) if not on else Estilo.OURO, false, 2)
 	Dados.txt(b, Vector2(x, 32), "SAVE 0%d" % (i + 1), 25, Color("ffd83a"), 0, 7)
-	if e == "vazio": Dados.txt(b, Vector2(x, 66), "NOVO JOGO", 20); Dados.txt(b, Vector2(x, 90), "Arquivo vazio", 15, Color(.75, .82, 1)); return
-	if e == "ruim": Dados.txt(b, Vector2(x, 66), "Arquivo danificado", 20, Color(1, .6, .55)); Dados.txt(b, Vector2(x, 90), "Exclua para usar este espaço de novo.", 15, Color(.85, .85, 1)); return
-	Dados.txt(b, Vector2(x, 53), "Mundo %d – %s" % [Salvos.mundo(d.onde) + 1, Dados.MUNDOS[Salvos.mundo(d.onde)][0]], 16); Dados.txt(b, Vector2(x, 73), info[i][2], Dados.cabe(info[i][2], 16, W - 326 - x), Color(.82, .9, 1)); Dados.txt(b, Vector2(x, 91), "Salvo em " + Salvos.quando(d.salvo_em), 12, Color(.7, .78, 1), 0, 4)
+	if e == "vazio": Dados.txt(b, Vector2(x, 66), "NOVO JOGO", 20); Dados.txt(b, Vector2(x, 90), "Arquivo vazio", 15, Color("e8d2ad")); return
+	if e == "ruim": Dados.txt(b, Vector2(x, 66), "Arquivo danificado", 20, Color(1, .6, .55)); Dados.txt(b, Vector2(x, 90), "Exclua para usar este espaço de novo.", 15, Color("e8d2ad")); return
+	Dados.txt(b, Vector2(x, 53), "Mundo %d – %s" % [Salvos.mundo(d.onde) + 1, Dados.MUNDOS[Salvos.mundo(d.onde)][0]], 16); Dados.txt(b, Vector2(x, 73), info[i][2], Dados.cabe(info[i][2], 16, W - 326 - x), Color(.82, .9, 1)); Dados.txt(b, Vector2(x, 91), "Salvo em " + Salvos.quando(d.salvo_em), 12, Color("e8d2ad"), 0, 4)
 	Dados.ic(b, "estrela", Vector2(W - 236, 26), 24); Dados.txt(b, Vector2(W - 220, 34), "%d%%" % Salvos.porcento(d), 20)
 	var ks: Array = d.desbloq.keys(); var k := 0
 	for p in Jogo.ITEM: var c := Vector2(W - 304 + (k % 6) * 28, 54 + (k / 6) * 27); var tem := ks.has(p); var qq: Array = Dados.meta[Jogo.ITEM[p]].q[0]; Dados.ic(b, Jogo.ITEM[p], c, minf(23, 23.0 * qq[3] / qq[2]), Color.WHITE if tem else Color(.10, .10, .3, .75)); k += 1

@@ -54,9 +54,9 @@ static func passo(e, j, r: Ricky, f: Fase, dx: float, dy: float, ad: float, vv: 
 				0:
 					e._patrulha(j, 46 * vv); e.pisa = false
 					if e.et > 70 and ad < 300 and perto: e._est(1); e.dir = fr
-				1: _para(e, f); e.giro += .2 * e.dir; if e.et > 26: e._est(2)
+				1: _para(e, f); e.giro += .02 + e.et * .011; if e.et > 26: e._est(2)
 				2:
-					e.vx = e.dir * 285.0 * vv; e.giro += e.dir * .3
+					e.vx = e.dir * 285.0 * vv; e.giro += absf(e.vx) / 60.0 / 29.0
 					if e._beira(f): e.dir = -e.dir; e.vx = -e.vx
 					if f.anda(e, Ricky.DT): e.dir = -e.dir; j.som("bloco")
 					if e.et > 150: e._est(3); e.giro = 0; e.pisa = true
@@ -173,10 +173,13 @@ static func passo(e, j, r: Ricky, f: Fase, dx: float, dy: float, ad: float, vv: 
 			if e.est == 0:
 				e.pisa = true
 				e._patrulha(j, 50 * vv)
-				if e.et > 130 and ad < 150: e._est(1)
-			else: e.pisa = false; e.giro += e.dir * .28; e.vx = e.dir * 150.0; if e._beira(f): e.vx = 0
-			if e.est == 1: if f.anda(e, Ricky.DT): e.dir = -e.dir
-			if e.est == 1 and e.et > 62: e._est(0); e.giro = 0
+				if e.et > 110 and ad < 420: e._est(1); e.dir = fr
+			else: # bolinha: percorre o chão, vira na beirada e bate na parede
+				e.pisa = false; e.vx = move_toward(e.vx, e.dir * 205.0, 14); if e._beira(f) and not e.rampa: e.dir = -e.dir; e.vx = e.dir * 90.0
+				e.giro += absf(e.vx) / 60.0 / 23.0
+				if f.anda(e, Ricky.DT): e.dir = -e.dir; e.vx = e.dir * 90.0; j.som("bloco")
+				if e.chao and e.t % 9 == 0: j.poeira(e.x - e.dir * 14, e.y, 1)
+				if e.et > 210 and e.chao: e._est(0); e.giro = 0
 		"impressora":
 			if e.est == 9: e._patrulha(j, 92 * vv); return
 			e.dir = fr; _para(e, f); if e.t % 180 > 146: e.ataca = 2
@@ -208,19 +211,21 @@ static func passo(e, j, r: Ricky, f: Fase, dx: float, dy: float, ad: float, vv: 
 			e.fere = false; var al: float = e.x0 + sin(e.t * .016) * 110; e.vx = (al - e.x) * 6; if e._beira_em(f, signf(e.vx)): e.vx = 0
 			f.anda(e, Ricky.DT); e.dir = 1 if (e.t / 5) % 2 == 0 else -1; if e.t % 4 == 0: j.faisca(e.x, e.y - randf() * 50, Color(.9, .75, .45), 1, 120)
 			if ad < 30 and dy <= 4 and dy > -66 and r.vy > -500 and r.voo == 0 and r.poder != "gigante" and r.borda == 0: r.vy = -860; r.chao = false; r.coiote = 0; r.bunda = 0; r.pulos = 0; j.som("voo")
-		"pipa":
+		"pipa": # plana, avisa tremendo e faz o rasante: desce em arco até o Ricky e sobe do outro lado
 			if e.est == 0:
-				e.x = e.x0 + sin(e.t * .018) * 90
-				e.y = e.y0 + sin(e.t * .043) * 18
-				e.dir = 1 if cos(e.t * .018) > 0 else -1
-				if e.et > 80 and ad < 250 and dy > 20: e._est(1); e.dir = fr; e.vx = clampf(dx * 1.1, -260, 260); e.vy = clampf((dy - 30) * 1.7, 60, 420)
-			elif e.est == 1:
-				e.x += e.vx / 60
-				e.y += e.vy / 60
-				e.vy -= 9.0
-				e.ataca = 2
-				if e.et > 80 or e.y < e.y0: e._est(2)
-			else: e.x = lerpf(e.x, e.x0 + sin(e.t * .018) * 90, .04); e.y = lerpf(e.y, e.y0, .04); if e.et > 60: e._est(0)
+				e.x = lerpf(e.x, e.x0 + sin(e.t * .018) * 90, .12); e.y = lerpf(e.y, e.y0 + sin(e.t * .043) * 18, .12)
+				e.dir = 1 if cos(e.t * .018) > 0 else -1; e.giro = lerpf(e.giro, sin(e.t * .05) * .10, .1)
+				if e.et > 70 and ad < 430 and dy > 10 and dy < 380: e._est(1); e.dir = fr; j.som("pena")
+			elif e.est == 1: # aviso
+				e.x += sin(e.et * 2.4) * 2.2; e.y -= .7; e.dir = fr; e.giro = lerpf(e.giro, -.35 * fr, .15)
+				if e.et > 26: e._est(2); e.vx = e.x; e.vy = e.y; e.alvo_x = clampf(r.x + r.vx * .30, e.x - 380, e.x + 380); e.alvo_y = r.y - 14; e.dir = 1 if e.alvo_x > e.x else -1; j.som("voo")
+			elif e.est == 2:
+				var k: float = e.et / 34.0; e.ataca = 2; var ax: float = e.x; var ay: float = e.y
+				e.x = lerpf(e.vx, e.alvo_x, k); e.y = e.alvo_y - (1.0 - k) * (1.0 - k) * (e.alvo_y - (e.vy if k < 1.0 else e.y0))
+				e.giro = clampf(atan2(e.y - ay, absf(e.x - ax) + .1), -1.2, 1.2) * e.dir
+				if e.et % 4 == 0: j.faisca(e.x - e.dir * 14, e.y - 12, Color(1, .8, .5), 1, 80)
+				if k >= 2.0 or f.duro_em(e.x + e.dir * 20, e.y - 16): e._est(3)
+			else: e.x = lerpf(e.x, e.x0 + sin(e.t * .018) * 90, .035); e.y = lerpf(e.y, e.y0 + sin(e.t * .043) * 18, .05); e.giro = lerpf(e.giro, 0.0, .08); if e.et > 80: e._est(0)
 		"geodo": e._patrulha(j, 32 * vv)
 		"bateria":
 			if e.est == 0:

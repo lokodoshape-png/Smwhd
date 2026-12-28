@@ -1,17 +1,19 @@
 config_version=5
 [application]
 config/name="Ricky World"
-config/version="0.8.0"
+config/version="0.9.4"
 run/main_scene="res://principal.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/icon="res://arte/icone.png"
-boot_splash/bg_color=Color(0.10, 0.36, 0.72, 1)
+boot_splash/bg_color=Color(0.101961, 0.360784, 0.721569, 1)
 boot_splash/image="res://arte/abertura.png"
-boot_splash/fullsize=false
+boot_splash/fullsize=true
+boot_splash/minimum_display_time=2800
 config/quit_on_go_back=false
 [autoload]
 Dados="*res://src/dados.gd"
 Som="*res://src/som.gd"
+Conquistas="*res://src/conquistas.gd"
 [display]
 window/size/viewport_width=960
 window/size/viewport_height=540
@@ -30,6 +32,7 @@ common/physics_jitter_fix=0.0
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+textures/canvas_textures/default_texture_filter=0
 environment/defaults/default_clear_color=Color(0.07, 0.05, 0.12, 1)
 [internationalization]
 locale/fallback="pt_BR"

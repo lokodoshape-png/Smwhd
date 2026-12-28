@@ -26,7 +26,8 @@
    "nado"
   ],
   "mineiro": [
-   "cavar"
+   "cavar",
+   "pedra"
   ],
   "mini": [
    "mini"
@@ -51,7 +52,9 @@
   "MATO_SECO": {
    "letra": "x",
    "requer": [
-    "fogo"
+    "fogo",
+    "corte",
+    "giro"
    ],
    "dica": "Queima com bolas de fogo"
   },

@@ -14,7 +14,8 @@ func _valor(b: Button, k: String) -> void:
 	var r := Rect2(b.size.x - 232, b.size.y * .5 - 9, 200, 18); var v = Dados.aj[k]
 	if k in ["pad", "filtro"]: Dados.txt(b, Vector2(r.get_center().x, b.size.y * .5 + 7), "‹  %s  ›" % (["AUTOMÁTICO", "XBOX", "PLAYSTATION", "NINTENDO"] if k == "pad" else NF)[int(v)], 16, Color("ffe89a"), 1); return
 	if v is bool: Dados.txt(b, Vector2(r.get_center().x, b.size.y * .5 + 7), "LIGADO" if v else "DESLIGADO", 18, Color("9affa0") if v else Color("ffb0a0"), 1); return
-	var a: Array = LIM[k]; var f: float = (v - a[0]) / (a[1] - a[0]); b.draw_rect(r.grow(3), Color(.07, .04, .16)); b.draw_rect(r, Color(.25, .2, .5)); b.draw_rect(Rect2(r.position, Vector2(r.size.x * f, r.size.y)), Color("36c46a")); b.draw_rect(Rect2(r.position, Vector2(r.size.x * f, 6)), Color(1, 1, 1, .35)); b.draw_circle(r.position + Vector2(r.size.x * f, 9), 12, Color(.07, .04, .16)); b.draw_circle(r.position + Vector2(r.size.x * f, 9), 9, Color.WHITE)
+	var a: Array = LIM[k]; var f: float = (v - a[0]) / (a[1] - a[0]); b.draw_rect(r.grow(2), Color("1a100c")); b.draw_rect(r, Color("2c201a"))
+	for i in roundi(f * 16): var x := r.position.x + 2 + i * 12.4; b.draw_rect(Rect2(x, r.position.y + 2, 10, 14), Color("5ac45a")); b.draw_rect(Rect2(x, r.position.y + 2, 10, 4), Color("b4f08a")); b.draw_rect(Rect2(x, r.position.y + 14, 10, 2), Color("2f8a45"))
 func _muda(b: Button, k: String, s: int) -> void:
 	if k in ["pad", "filtro"]: Dados.aj[k] = posmod(int(Dados.aj[k]) + s, 4 if k == "pad" else NF.size())
 	elif Dados.aj[k] is bool: Dados.aj[k] = not Dados.aj[k]

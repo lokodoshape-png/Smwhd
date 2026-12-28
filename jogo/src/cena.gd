@@ -2,7 +2,7 @@ class_name Cena extends Control
 ## Cutscenes e conversas, tocadas a partir de fases/historia.json com os sprites do jogo.
 ## Toque, Enter ou A: avança. Botão Pular, Esc ou B: fecha a cena.
 signal fim
-const NOME := {"ricky": "Ricky", "rickanjo": "Rickanjo", "rainha": "Feiticeira Tiktoker", "rainhaf": "Feiticeira Viral", "vitamina": "Feiticeira Offline", "trollzito": "Trollzito", "moneycoach": "Moneycoach", "climatico": "Climático", "teorico": "Teórico", "ragegamer": "Ragegamer", "guruzinha": "Guruzinha", "haterzinho": "Haterzinho", "botnet": "BotNÉT", "narra": ""}
+const NOME := {"ricky": "Ricky", "rickanjo": "Rickanjo", "rainha": "Feiticeira Tiktoker", "rainhaf": "Feiticeira Viral", "vitamina": "Feiticeira Offline", "trollzito": "Trollzito", "moneycoach": "Moneycoach", "climatico": "Climático", "teorico": "Teórico", "ragegamer": "Ragegamer", "guruzinha": "Mimizinha", "haterzinho": "Haterzinho", "botnet": "BotNÉT", "narra": ""}
 const COR := {"ricky": "ffd23a", "rickanjo": "ffe890", "rainha": "ff4050", "rainhaf": "ff3040", "vitamina": "d8b8c0", "trollzito": "ff7060", "moneycoach": "ffc83c", "climatico": "7cc8ff", "teorico": "c08aff", "ragegamer": "ff6a3c", "guruzinha": "ff9ae0", "haterzinho": "9aa8ff", "botnet": "ff5a50"}
 static var roteiro := {}; static var atual_n := 0
 var id := ""; var passos := []; var i := -1; var t := 0.0; var esp := 0.0; var at := {}; var ordem := []; var an := []; var fal := {}; var ft := 0.0; var bg := ""; var solo := "colinas"; var preto := 0.0; var esc := 0.0; var clarao := 0.0; var ccor := Color.WHITE; var treme := 0.0; var tit := {}; var chat := []; var viz := -1.0; var viz_a := -1.0; var pix := {}; var feixe := ""; var voa := []; var auto := false; var acabou := false; var so_fala := true; var cin := {}
@@ -13,7 +13,7 @@ static func nova(k: String) -> Cena:
 	if not tem(k): return null
 	var c := Cena.new(); c.id = k; c.passos = roteiro[k]; c.so_fala = k.begins_with("pre_"); return c
 func _ready() -> void:
-	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; process_mode = PROCESS_MODE_ALWAYS; texture_filter = TEXTURE_FILTER_LINEAR; auto = OS.get_cmdline_user_args().has("--auto"); atual_n += 1; Som.abaixa(.62 if so_fala else .8); Som.na_agua = false; _prox()
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; process_mode = PROCESS_MODE_ALWAYS; texture_filter = TEXTURE_FILTER_NEAREST; auto = OS.get_cmdline_user_args().has("--auto"); atual_n += 1; Som.abaixa(.62 if so_fala else .8); Som.na_agua = false; _prox()
 func _exit_tree() -> void: atual_n = maxi(0, atual_n - 1); Som.abaixa(1.0)
 func _prox() -> void:
 	while not acabou:
@@ -33,6 +33,7 @@ func _roda(p: Array) -> bool:
 		"fundo": bg = p[1]; solo = p[2]
 		"cine": cin = {"n": p[1], "t": 0.0, "uma": p.size() > 2}
 		"fimcine": cin = {}
+		"gancho": gan = Gancho.new(); gan.set_anchors_and_offsets_preset(PRESET_FULL_RECT); gan.show_behind_parent = true; add_child(gan); esp = float(p[1]); return true
 		"musica":
 			if p[1] == "": Som.para(1.2)
 			else: Som.musica(p[1])
@@ -62,8 +63,9 @@ func _roda(p: Array) -> bool:
 		"espera": esp = float(p[1]); return true
 		"titulo": tit = {"a": p[1], "b": p[2], "t": 0.0, "d": float(p[3])}; esp = float(p[3]); return true
 		"pix": pix = {"v": p[1], "n": p[2], "m": p[3], "t": 0.0, "d": float(p[4])}; chat.append(["PIX de " + str(p[2]), t]); Som.toca("pix"); esp = float(p[4]); return true
-		"fala": fal = {"q": p[1], "s": p[2]}; ft = 0.0; esp = INF; return true
+		"fala": fal = {"q": p[1], "s": p[2], "v": Som.voz(p[1], p[2])}; ft = 0.0; esp = INF; return true
 	return false
+var gan: Gancho = null
 var self_d := {"preto": 0.0, "esc": 0.0}
 func _process(d: float) -> void:
 	t += d; ft += d; if cin.has("t"): cin.t += d
@@ -89,13 +91,13 @@ func _process(d: float) -> void:
 	if esp != INF:
 		esp -= d
 		if esp <= 0: _prox()
-	elif auto and fal.has("s") and ft > fal.s.length() * .04 + 1.3: _prox()
-	elif fal.has("s") and int(ft * 40) % 3 == 0 and ft * 42 < fal.s.length() and not Som.mudo: Som.toca("clique", {"trollzito": 1.3, "botnet": .6, "rainha": 1.5, "rainhaf": 1.1, "climatico": .7, "ricky": 1.0, "vitamina": 1.2}.get(fal.q, .9))
+	elif auto and fal.has("s") and ft > maxf(fal.s.length() * .04 + 1.3, float(fal.get("v", 0.0)) + .4): _prox()
+	elif fal.has("s") and float(fal.get("v", 0.0)) <= 0 and int(ft * 40) % 3 == 0 and ft * 42 < fal.s.length() and not Som.mudo: Som.toca("clique", {"trollzito": 1.3, "botnet": .6, "rainha": 1.5, "rainhaf": 1.1, "climatico": .7, "ricky": 1.0, "vitamina": 1.2}.get(fal.q, .9))
 	queue_redraw()
 func _avanca() -> void:
 	if t < .25 or acabou: return
 	if fal.has("s") and ft * 42 < fal.s.length(): ft = 99.0; return
-	if fal.has("s"): Som.toca("clique"); _prox()
+	if fal.has("s"): Som.cala(); Som.toca("clique"); _prox()
 func _bt() -> Rect2: return Rect2(size.x - 134, 12, 122, 38)
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed and e.button_index == 1:
@@ -112,7 +114,7 @@ func _input(e: InputEvent) -> void:
 func _draw() -> void:
 	var W := size.x; var H := size.y; var tr := Vector2(sin(t * 91) * 7, cos(t * 77) * 6) * minf(1, treme * 2) if treme > 0 and Dados.aj.tremor else Vector2.ZERO
 	if so_fala: draw_rect(Rect2(0, 0, W, H), Color(.03, .02, .10, .28))
-	else: _palco(W, H, tr)
+	elif gan == null: _palco(W, H, tr)
 	if self_d.esc > 0: draw_rect(Rect2(0, 0, W, H), Color(.02, .01, .07, self_d.esc))
 	if not so_fala and cin.is_empty() and self_d.esc > .3: _atores(W, H, tr, true)
 	if viz >= 0: _live(W, H)
@@ -123,13 +125,18 @@ func _draw() -> void:
 	if tit.has("a"): _titulo(W, H)
 	if fal.has("s"): _fala(W, H)
 	if not fal.is_empty() or not so_fala:
-		var b := _bt(); draw_style_box(Estilo.caixa(Color("23307c", .85), Color("8fb0ff"), 2, 9, 3), b); Dados.txt(self, b.get_center() + Vector2(17 if Controle.atual() != "toque" else 0, 6), "Pular", 15, Color.WHITE, 1, 4); if Controle.atual() != "toque": Controle.icone(self, "voltar", b.position + Vector2(24, 19), 10)
+		botao_pular(self, _bt())
+## moldura com o ícone e a palavra centrados juntos
+static func botao_pular(ci: CanvasItem, b: Rect2) -> void:
+	ci.draw_style_box(Estilo.arte("botao", 14), b); var tq := Controle.atual() == "toque"; var lt := Dados.fonte.get_string_size("Pular", HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x; var li := 0.0 if tq else Controle._larg("voltar", 9.0) + 7; var x := b.get_center().x - (li + lt) * .5; var y := b.get_center().y
+	if not tq: Controle.icone(ci, "voltar", Vector2(x + (li - 7) * .5, y), 9.0)
+	Dados.txt(ci, Vector2(x + li, y + 6.5), "Pular", 18, Color.WHITE, 0, 4)
 func _chao(H: float) -> float: return H * .655
 ## cena pintada em 12 quadros (fundos/cine_X), cobrindo o retângulo r. foco: -1 esquerda, 0 centro, 1 direita
 static func cine(ci: CanvasItem, n: String, tp: float, r: Rect2, uma := false, foco := 0.0, zoom := 1.0) -> void:
 	var tx := Dados.fundo("cine_" + n); if tx == null: return
-	var q := mini(int(tp * 7), 11) if uma else int(tp * 8) % 12; var k := minf(640 / r.size.x, 360 / r.size.y) / zoom; var s := r.size * k; var o := (Vector2(640, 360) - s) * Vector2(.5 + foco * .5, .5)
-	ci.draw_texture_rect_region(tx, r, Rect2(Vector2(q % 4 * 640, q / 4 * 360) + o, s).grow(-.6))
+	var qd := Vector2(tx.get_width() / 4, tx.get_height() / 3); var q := mini(int(tp * 7), 11) if uma else int(tp * 8) % 12; var k := minf(qd.x / r.size.x, qd.y / r.size.y) / zoom; var s := r.size * k; var o := ((qd - s) * Vector2(.5 + foco * .5, .5)).round() if zoom == 1.0 else (qd - s) * Vector2(.5 + foco * .5, .5)
+	ci.draw_texture_rect_region(tx, r, Rect2(Vector2(q % 4 * qd.x, q / 4 * qd.y) + o, s).grow(-.02))
 func _palco(W: float, H: float, tr: Vector2) -> void:
 	if cin.has("n"): cine(self, cin.n, cin.t, Rect2(Vector2(-14, -12) + tr, Vector2(W + 28, H + 24)), cin.uma, 0.0, 1.0 + minf(.08, cin.t * .006)); return
 	var gy := _chao(H); draw_rect(Rect2(0, 0, W, H), Color(.05, .03, .12))
@@ -143,10 +150,13 @@ func _palco(W: float, H: float, tr: Vector2) -> void:
 func _gesto(k: String, a: Dictionary) -> Array:
 	if a.s == "vitamina": return ["vitamina", (int(ft * 6) % 2 if fal.get("q", "") == k and ft * 42 < fal.s.length() + 14 else (2 if id == "liquidificador" else 0))]
 	var b: String = a.s.get_slice("_", 0); var f := b + "_fala"
+	if id.begins_with("pos_") and Dados.meta.has(b + "_caido"): return [b + "_caido", int(ft * 11) % 8 if fal.get("q", "") == k and _soa() else int(t * 5.5) % (Dados.meta[b + "_caido"].q.size() as int)] # derrotado: de joelhos, ofegante
 	if not Dados.meta.has(f) or not (a.s.ends_with("_parado") or a.s.ends_with("_anda") or a.s == "rickanjo_cai"): return _quadro(a.s)
 	if an.any(func(z): return is_same(z.o, a) and z.k == "x"): return _quadro(b + "_anda")
-	if fal.get("q", "") == k and ft * 42 < fal.s.length() + 14: return [f, int(ft * 9) % 8]
+	if fal.get("q", "") == k and _soa(): return [f, int(ft * 9) % 8]
 	return [f, 0] if b != "ricky" else _quadro("ricky_parado")
+## a boca só mexe enquanto a voz soa; fala sem voz acompanha as letras
+func _soa() -> bool: return Som.boca() > .07 if float(fal.get("v", 0.0)) > 0 else ft * 42 < fal.s.length() + 14
 func _quadro(s: String) -> Array:
 	if s == "liquid": return ["liquid", 0]
 	if s == "liquid_gira": return ["liquid", 1 + int(t * 16) % 4]
@@ -207,10 +217,10 @@ func _retrato(q: String, r: Rect2) -> void:
 	if Dados.meta.has(n): # preenche o quadro
 		if k > rk: var nw := src.size.y * rk; src.position.x += (src.size.x - nw) * .5; src.size.x = nw
 		else: var nh := src.size.x / rk; src.position.y += (src.size.y - nh) * .3; src.size.y = nh
-		draw_texture_rect_region(Dados.folha[m.folha], r, src)
+		draw_texture_rect_region(Dados.fo(m.folha), r, src)
 	else:
 		var s := Vector2(r.size.y * k, r.size.y); if s.x > r.size.x: s = Vector2(r.size.x, r.size.x / k)
-		draw_texture_rect_region(Dados.folha[m.folha], Rect2(r.position + Vector2((r.size.x - s.x) * .5, r.size.y - s.y), s), src); if q == "rickanjo": aureola(self, r.position + Vector2(r.size.x * .5, 9), 1.2, t)
+		draw_texture_rect_region(Dados.fo(m.folha), Rect2(r.position + Vector2((r.size.x - s.x) * .5, r.size.y - s.y), s), src); if q == "rickanjo": aureola(self, r.position + Vector2(r.size.x * .5, 9), 1.2, t)
 func _live(W: float, H: float) -> void:
 	draw_style_box(Estilo.lisa(Color("e8203c") if viz > 0 or viz_a > 0 else Color(.3, .3, .36), Color.WHITE, 2, 8, 4), Rect2(18, 38, 104, 30)); Dados.txt(self, Vector2(70, 59), "AO VIVO" if viz > 0 or viz_a > 0 else "OFFLINE", 16, Color.WHITE, 1, 3); draw_style_box(Estilo.caixa(Color(.05, .03, .12, .75), Color(1, 1, 1, .4), 1, 8), Rect2(128, 38, 206, 30)); draw_circle(Vector2(146, 53), 5, Color(1, .3, .4)); Dados.txt(self, Vector2(158, 59), "%s assistindo" % _mil(int(round(viz))), 15, Color.WHITE, 0, 3)
 	var y := 90.0

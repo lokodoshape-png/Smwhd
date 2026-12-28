@@ -1,9 +1,9 @@
 class_name Fase extends RefCounted
 ## Mapa de uma fase: lê o arquivo de texto e responde perguntas de colisão.
 const T := 48.0
-enum { VAZIO, SOLIDO, PLAT, RAMPA_D, RAMPA_E, TIJOLO, CAIXA, CAIXA_P, USADA, PEDRA, ESPINHO, LAVA, ESCADA, AGUA, GELO, MATO, PORTA, TERMINAL, RACHADA, TERRA, FRESTA, FRAGIL, PORTAO, PRESSAO, CORRENTE, ESTEIRA_D, ESTEIRA_E, SOBE, FINO }
-const LETRA := {"#": SOLIDO, "=": PLAT, "/": RAMPA_D, "\\": RAMPA_E, "B": TIJOLO, "C": CAIXA, "P": CAIXA_P, "S": PEDRA, "^": ESPINHO, "~": LAVA, "H": ESCADA, "w": AGUA, "c": CORRENTE, "g": GELO, "x": MATO, "Y": PORTA, "y": TERMINAL, "R": RACHADA, "J": TERRA, "m": FRESTA, "Z": FRAGIL, "X": PORTAO, "b": PRESSAO, ">": ESTEIRA_D, "<": ESTEIRA_E, "u": SOBE, "n": FINO}
-const DURO := [0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1]
+enum { VAZIO, SOLIDO, PLAT, RAMPA_D, RAMPA_E, TIJOLO, CAIXA, CAIXA_P, USADA, PEDRA, ESPINHO, LAVA, ESCADA, AGUA, GELO, MATO, PORTA, TERMINAL, RACHADA, TERRA, FRESTA, FRAGIL, PORTAO, PRESSAO, CORRENTE, ESTEIRA_D, ESTEIRA_E, SOBE, FINO, FALSA, CHAO_F }
+const LETRA := {"#": SOLIDO, "=": PLAT, "/": RAMPA_D, "\\": RAMPA_E, "B": TIJOLO, "C": CAIXA, "P": CAIXA_P, "S": PEDRA, "^": ESPINHO, "~": LAVA, "H": ESCADA, "w": AGUA, "c": CORRENTE, "g": GELO, "x": MATO, "Y": PORTA, "y": TERMINAL, "R": RACHADA, "J": TERRA, "m": FRESTA, "Z": FRAGIL, "X": PORTAO, "b": PRESSAO, ">": ESTEIRA_D, "<": ESTEIRA_E, "u": SOBE, "n": FINO, "f": FALSA, "h": CHAO_F}
+const DURO := [0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1]
 static var regras := {}
 var requer := {}; var peds := []
 var id := ""; var larg := 0; var alt := 0; var t := PackedByteArray()
@@ -27,9 +27,12 @@ static func abre(nome: String) -> Fase:
 	if f.info.has("regra"): for g in f.info.regra.split(";"): f.requer[LETRA[g.split(":")[0]]] = Array(g.split(":")[1].split(","))
 	i += 1; f.larg = lin[i].length()
 	while i < lin.size() and lin[i].length() == f.larg: f._linha(lin[i]); i += 1
+	for y in range(f.alt): # moeda, joia, inimigo e enfeite dentro da água não abrem mais um buraco de ar nela
+		for x in range(1, f.larg - 1):
+			if f.t[y * f.larg + x] == VAZIO and lin[i - f.alt + y][x] != "." and (f.em(x - 1, y) in [AGUA, CORRENTE] or f.em(x + 1, y) in [AGUA, CORRENTE] or f.em(x, y - 1) == AGUA and f.em(x, y + 1) != VAZIO): f.t[y * f.larg + x] = AGUA
 	f.peds.sort_custom(func(a, b): return a.x < b.x)
 	var pd: PackedStringArray = f.info.get("ped", "").split(","); for k in f.peds.size(): f.peds[k].k = pd[mini(k, pd.size() - 1)]
-	f.gelo = f.info.has("gelo"); f.sopro = float(f.info.get("vento", "0"))
+	f._salas(); f.gelo = f.info.has("gelo"); f.sopro = float(f.info.get("vento", "0"))
 	return f
 
 func _linha(s: String) -> void:
@@ -56,6 +59,40 @@ func em(x: int, y: int) -> int:
 	if x < 0 or x >= larg: return SOLIDO
 	if y < 0 or y >= alt: return VAZIO
 	return t[y * larg + x]
+## como o bloco aparece no desenho: parede falsa parece parede de verdade
+func ve(x: int, y: int) -> int: var c := em(x, y); return SOLIDO if c == FALSA or c == CHAO_F or sala(x, y) == 1 else c
+## sala secreta: 0 não é, 1 ainda escondida atrás de uma parede falsa ou chão rachado, 2 já revelada (fundo de caverna)
+var oc := PackedByteArray()
+func sala(x: int, y: int) -> int: return 0 if oc.is_empty() or x < 0 or y < 0 or x >= larg or y >= alt else oc[y * larg + x]
+func _salas() -> void:
+	if t.find(FALSA) < 0 and t.find(CHAO_F) < 0: return
+	oc.resize(t.size()); oc.fill(0); var visto := {}
+	for i in t.size():
+		if t[i] != FALSA and t[i] != CHAO_F: continue
+		for d in [1, -1, larg, -larg]:
+			var fila := [i + d]; var grupo := []; var fora := false
+			while not fila.is_empty():
+				var c: int = fila.pop_back()
+				if c < 0 or c >= t.size(): fora = true; continue
+				if visto.has(c) or duro(t[c]): continue
+				visto[c] = true; grupo.append(c)
+				if c < larg: fora = true
+				for e in [1, -1, larg, -larg]: fila.append(c + e)
+			if not fora and grupo.size() < 140: for c in grupo: oc[c] = 1
+## abre a parede falsa inteira; devolve as células
+func desvenda(x: int, y: int) -> Array:
+	var r := []; var fila := [Vector2i(x, y)]; var tp := em(x, y)
+	while not fila.is_empty():
+		var p: Vector2i = fila.pop_back()
+		if p.x < 0 or em(p.x, p.y) != tp: continue
+		poe(p.x, p.y, VAZIO); r.append(p); if not oc.is_empty(): _mostra(p)
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: fila.append(p + d)
+	return r
+func _mostra(p: Vector2i) -> void:
+	oc[p.y * larg + p.x] = 2; var fila := [p]
+	while not fila.is_empty():
+		var a: Vector2i = fila.pop_back()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]: if sala(a.x + d.x, a.y + d.y) == 1: oc[(a.y + d.y) * larg + a.x + d.x] = 2; fila.append(a + d)
 func poe(x: int, y: int, c: int) -> void: t[y * larg + x] = c
 static func duro(c: int) -> bool: return DURO[c] == 1
 func molhado(px: float, py: float) -> int: var c := em(floori(px / T), floori(py / T)); return c if c == AGUA or c == CORRENTE else 0

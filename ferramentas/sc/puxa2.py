@@ -1,0 +1,5 @@
+import json,sys,subprocess,os
+K={'JUMPING UP':'r_pula','FALLING':'r_cai','BUTT SLAM':'r_bunda','HANGING FROM':'r_borda','WALL SLIDE':'r_parede','CROUCHING':'r_agacha','STRAIGHT PUNCH':'r_soco','HURT, knocked':'r_dano','VICTORY':'r_festa','CLIMBING':'r_escada','SOMERSAULT':'r_salto2','smooth looping run cycle in place facing right, legs alternating with wide':'r_corre','smooth looping walk cycle in place facing right, legs alternating with clear':'r_anda','subtle looping breathing':'r_parado','The guru thrusts':'ch2_ataca','The king screams':'ch1_ataca','the guru strides':'ch2_anda','capes, robes and hair swaying, the eye orb':'ch1_anda','the mushroom waddles':'i3_anim','confident cartoon hero with crossed':'bracos_anim'}
+for a in sorted(json.load(open(sys.argv[1]))['assets'],key=lambda a:a['created_at']):
+    n=next((v for k,v in K.items() if k in (a.get('prompt') or '')),None)
+    if n and (len(sys.argv)>2 or not os.path.exists(n+'.png')): subprocess.run(['curl','-s','-o',n+'.png',a.get('spritesheet_url') or a['sprite_url']]); print(n,a['asset_id'])

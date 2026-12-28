@@ -1,27 +1,30 @@
 extends Control
 ## Artbook vivo: chefes, história, formas do Ricky, inimigos e pranchas, todos animados. Abre pelo menu principal.
 signal voltar; signal ver(id: String)
-const ABA := ["CHEFES", "HISTÓRIA", "FORMAS", "INIMIGOS", "ARTE"]; const CH := ["chefes", "historia", "formas", "inimigos", "arte"]
+const ABA := ["HERÓI", "CHEFES", "HISTÓRIA", "INIMIGOS", "ARTE"]; const CH := ["heroi", "chefes", "historia", "inimigos", "arte"]
 static var aba := 0; static var it := [0, 0, 0, 0, 0]
 var d := {}; var t := 0.0; var troca := 0.0; var lado := 1; var feitas := {}; var zoom := false; var pz := Vector2(.5, .5); var arr := false; var andou := 0.0; var tex := {}
 func _ready() -> void:
-	set_anchors_and_offsets_preset(PRESET_FULL_RECT); focus_mode = FOCUS_ALL; texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS; d = JSON.parse_string(FileAccess.get_file_as_string("res://fases/galeria.json"))
-	_monta_listas()
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT); focus_mode = FOCUS_ALL; texture_filter = TEXTURE_FILTER_NEAREST; d = JSON.parse_string(FileAccess.get_file_as_string("res://fases/galeria.json"))
 	for i in Salvos.N: var s = Salvos.le(i); if s != null: for k in s.feitas: feitas[k] = true
+	for i in Salvos.N: var s = Salvos.le(i); if s != null: for k in s.desbloq: pegou[k] = true
+	for k in Dados.jog.get("desbloq", {}): pegou[k] = true
+	_monta_listas(); _so_o_que_tem()
 	var f := Fundo.new(); f.moldura = false; f.primeiro_plano = false; f.tom = "tarde"; add_child(f); move_child(f, 0); f.show_behind_parent = true; grab_focus.call_deferred()
 func _process(x: float) -> void: t += x; troca = maxf(0, troca - x * 5); queue_redraw()
+func _s() -> String: return CH[aba]
 func _l() -> Array: return d[CH[aba]]
 func _i() -> Dictionary: return _l()[it[aba]]
-func _aberto(x: Dictionary) -> bool: return not (x.has("segredo") and not feitas.has("9-10")) and not (x.has("fase") and not feitas.has(x.fase))
+func _aberto(x: Dictionary) -> bool: return not x.has("vazio") and not (x.has("segredo") and not feitas.has("9-10")) and not (x.has("fase") and not feitas.has(x.fase))
 func _tx(n: String) -> Texture2D:
 	if not tex.has(n): tex[n] = load("res://arte/galeria/%s.webp" % n) if ResourceLoader.exists("res://arte/galeria/%s.webp" % n) else null
 	return tex[n]
 func _muda(s: int) -> void: zoom = false; it[aba] = posmod(it[aba] + s, _l().size()); lado = s; troca = 1; Som.toca("clique")
-func _vai_aba(n: int) -> void: zoom = false; aba = posmod(n, 5); troca = 1; lado = 1; Som.toca("item")
+func _vai_aba(n: int) -> void: zoom = false; aba = posmod(n, ABA.size()); troca = 1; lado = 1; Som.toca("item")
 func _ok() -> void:
 	if not _aberto(_i()): Som.toca("bloco"); return
-	if aba == 1: Som.toca("poder"); ver.emit(_i().id)
-	elif aba == 4: zoom = not zoom; pz = Vector2(.5, .5); Som.toca("clique")
+	if _s() == "historia": Som.toca("poder"); ver.emit(_i().id)
+	elif _s() == "arte": zoom = not zoom; pz = Vector2(.5, .5); Som.toca("clique")
 func _sai() -> void:
 	Som.toca("bloco")
 	if zoom: zoom = false
@@ -34,7 +37,7 @@ func _r(n: String) -> Rect2:
 		"dir": return Rect2(W - 56, H * .5 - 34, 48, 72)
 		"card": return Rect2(66, 62, W - 132, H - 128)
 		"ver": return Rect2(W * .5 + 40, H - 146, 230, 54)
-	var k := int(n.substr(1)); var w := minf(152.0, (W - 150) / 5.0 - 8); return Rect2(124 + k * (w + 8) + maxf(0, (W - 134 - 5 * (w + 8)) * .5 - 30), 10, w, 38)
+	var k := int(n.substr(1)); var w := minf(152.0, (W - 150) / float(ABA.size()) - 8); return Rect2(124 + k * (w + 8) + maxf(0, (W - 134 - ABA.size() * (w + 8)) * .5 - 30), 10, w, 38)
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.button_index == 1:
 		if e.pressed: arr = true; andou = 0.0
@@ -59,10 +62,10 @@ func _dir(v: Vector2) -> void:
 func _clica(p: Vector2) -> void:
 	if zoom: zoom = false; return
 	if _r("voltar").has_point(p): _sai(); return
-	for k in 5: if _r("a%d" % k).has_point(p): _vai_aba(k); return
+	for k in ABA.size(): if _r("a%d" % k).has_point(p): _vai_aba(k); return
 	if _r("esq").grow(8).has_point(p): _muda(-1)
 	elif _r("dir").grow(8).has_point(p): _muda(1)
-	elif aba == 1 and _r("ver").has_point(p) or aba == 4 and _r("card").has_point(p): _ok()
+	elif _s() == "historia" and _r("ver").has_point(p) or _s() == "arte" and _r("card").has_point(p): _ok()
 	elif p.y > size.y - 60: var n := _l().size(); var k := int((p.x - (size.x - n * _pt()) * .5) / _pt()); if k >= 0 and k < n: _muda(k - it[aba]) if k != it[aba] else null
 func _bt(r: Rect2, s: String, on: bool, tam := 17) -> void: draw_style_box(Estilo.caixa(Estilo.OURO, Color("fff3b8"), 3, 9, 6) if on else Estilo.caixa(Color("23307c"), Color("8fb0ff"), 2, 9, 3), r); Dados.txt(self, r.get_center() + Vector2(0, tam * .36), s, tam, Estilo.ESCURO if on else Color.WHITE, 1, 0 if on else 5)
 func _par(s: String, p: Vector2, w: float, tam: int, cor: Color, salto := 0.0) -> float:
@@ -74,33 +77,50 @@ func _par(s: String, p: Vector2, w: float, tam: int, cor: Color, salto := 0.0) -
 func _draw() -> void:
 	var W := size.x; var H := size.y; draw_rect(Rect2(0, 0, W, H), Color(.05, .03, .14, .62)); var x: Dictionary = _i(); var ab := _aberto(x)
 	if zoom: _arte_zoom(); return
-	_bt(_r("voltar"), "Voltar", false, 16); for k in 5: _bt(_r("a%d" % k), ABA[k], k == aba, 15)
+	_bt(_r("voltar"), "Voltar", false, 16); for k in ABA.size(): _bt(_r("a%d" % k), ABA[k], k == aba, 15)
 	var c := _r("card"); c.position.x += lado * troca * troca * 90; var am := 1 - troca * .7; draw_style_box(Estilo.caixa(Color(.09, .07, .24, .95), Color("8f8be6"), 4, 16, 16), c)
-	if aba == 0: _card(c, x, ab)
-	elif aba == 1: _cap(c, x, ab)
-	elif aba == 2: _forma(c, x)
-	elif aba == 3: _inim(c, x)
+	if x.has("vazio"): _vazio(c)
+	elif _s() == "heroi" and x.id != "ricky" and not x.has("golpes"): _forma(c, x)
+	elif _s() in ["heroi", "chefes"]: _card(c, x, ab)
+	elif _s() == "historia": _cap(c, x, ab)
+	elif _s() == "inimigos": _inim(c, x)
 	else: _arte(c, x)
 	for s in [-1, 1]: var q := _r("esq" if s < 0 else "dir").get_center() + Vector2(s * sin(t * 5) * 3, 0); draw_colored_polygon(PackedVector2Array([q + Vector2(s * 20, 0), q + Vector2(-s * 14, -28), q + Vector2(-s * 14, 28)]), Color(.06, .04, .12)); draw_colored_polygon(PackedVector2Array([q + Vector2(s * 14, 0), q + Vector2(-s * 10, -20), q + Vector2(-s * 10, 20)]), Estilo.OURO)
-	var n := _l().size(); for k in n: draw_circle(Vector2((W - n * _pt()) * .5 + _pt() * .5 + k * _pt(), H - 46), 8 if k == it[aba] else 5, Estilo.OURO if k == it[aba] else Color(.7, .72, 1, .6))
-	var ds := [["dir", "Virar"], ["mundos", "Seções"], ["voltar", "Voltar"]]; if aba == 1: ds.insert(0, ["ok", "Assistir"]) 
-	if aba == 4: ds.insert(0, ["ok", "Ampliar"])
+	var n := _l().size(); for k in n: draw_circle(Vector2((W - n * _pt()) * .5 + _pt() * .5 + k * _pt(), H - 46), 8 if k == it[aba] else 5, Estilo.OURO if k == it[aba] else Color(.9, .82, .68, .6))
+	if tot.has(_s()) or _s() == "heroi": var kk := "formas" if _s() == "heroi" else _s(); if tot.has(kk): Dados.txt(self, Vector2(W - 20, H - 40), "%s: %d de %d" % [{"formas": "Formas", "chefes": "Chefes", "inimigos": "Inimigos"}[kk], 0 if x.has("vazio") else n, tot[kk]], 15, Color("ffe08a"), 2, 5)
+	var ds := [["dir", "Virar"], ["mundos", "Seções"], ["voltar", "Voltar"]]; if _s() == "historia": ds.insert(0, ["ok", "Assistir"]) 
+	if _s() == "arte": ds.insert(0, ["ok", "Ampliar"])
 	Controle.linha(self, Vector2(W * .5, H - 18), ds, 14, 1, 11)
 func _pt() -> float: return minf(34.0, (size.x - 90) / _l().size())
+## a galeria só mostra o que o jogador já conquistou: formas pegas, chefes vencidos, inimigos das fases vencidas
+var pegou := {}; var tot := {}
+func _so_o_que_tem() -> void:
+	if OS.get_cmdline_user_args().has("--tudo"): return
+	var pr: Node = get_tree().root.get_child(get_tree().root.get_child_count() - 1); if pr.get("arg") is Dictionary and pr.arg.has("tudo"): return
+	tot = {"formas": d.formas.size(), "chefes": d.chefes.size(), "inimigos": d.inimigos.size()}
+	d.formas = d.formas.filter(func(z): return z.id == "ricky" or pegou.has(z.id) or z.id == "rickanjo" and feitas.has("9-10"))
+	d.heroi = d.heroi.filter(func(z): return z.id == "ricky") + d.formas.filter(func(z): return z.id != "ricky")
+	d.chefes = d.chefes.filter(func(z): return feitas.has("%d-10" % {"trollzito": 1, "moneycoach": 2, "climatico": 3, "teorico": 4, "ragegamer": 5, "guruzinha": 6, "haterzinho": 7, "botnet": 8, "rainha": 9, "rainhaf": 9}.get(z.id, 9)))
+	d.inimigos = d.inimigos.filter(func(z): return z.fases.any(func(q): return feitas.has(q)))
+	for k in CH.size(): if d[CH[k]].is_empty(): d[CH[k]] = [{"id": "", "vazio": true}]
+	for k in CH.size(): it[k] = clampi(it[k], 0, d[CH[k]].size() - 1)
+func _vazio(c: Rect2) -> void:
+	Dados.txt(self, c.get_center() + Vector2(0, 6), "?", 110, Color(.62, .6, .85), 1, 12); Dados.txt(self, c.get_center() + Vector2(0, 62), "Vença o primeiro castelo para o chefe aparecer aqui." if _s() == "chefes" else "Vença fases para encher esta parte.", 19, Color.WHITE, 1, 5)
 ## listas montadas na hora com os dados do jogo
 func _monta_listas() -> void:
-	d.formas = []; d.inimigos = []
+	d.formas = []; d.inimigos = []; d.heroi = d.chefes.filter(func(z): return z.id in ["ricky", "rickanjo"]); d.chefes = d.chefes.filter(func(z): return not z.id in ["ricky", "rickanjo"])
 	for k in ["ricky", "cabeludo", "capa", "eletrico", "gelo", "blindado", "ninja", "submarino", "mineiro", "mini", "gigante", "rickanjo"]:
 		var nn: Array = Jogo.NOMES.get(k, ["Ricky", "Pula, corre, se pendura e dá bundada"] if k == "ricky" else ["Rickanjo", "Voa livre e atira penas de luz"]); d.formas.append({"id": k, "nome": nn[0], "texto": nn[1] + "."})
-	var on := {}
+	var on := {}; var fs_ := {}
 	for w in 9:
 		for n in 14:
 			var a := FileAccess.open("res://fases/%d-%d.txt" % [w + 1, n + 1], FileAccess.READ); if a == null: continue
 			while not a.eof_reached():
 				var l := a.get_line(); if l == "---": break
 				if l.begins_with("inimigo="): var f := l.substr(8).get_slice(" ", 0); if not on.has(f): on[f] = {}
-				if l.begins_with("inimigo="): on[l.substr(8).get_slice(" ", 0)][w] = 1
-	for f in Inimigo.TAB.keys() + Inimigo2.TAB.keys(): var t0: Array = Inimigo.TAB[f] if Inimigo.TAB.has(f) else Inimigo2.TAB[f]; var ws: Array = on.get(f, {}).keys(); ws.sort(); d.inimigos.append({"id": f, "nome": t0[5], "tab": t0, "mundos": ws, "voa": f in Inimigo.VOA or f in Inimigo2.VOA})
+				if l.begins_with("inimigo="): on[l.substr(8).get_slice(" ", 0)][w] = 1; var g0 := l.substr(8).get_slice(" ", 0); if not fs_.has(g0): fs_[g0] = []
+				if l.begins_with("inimigo="): fs_[l.substr(8).get_slice(" ", 0)].append("%d-%d" % [w + 1, n + 1])
+	for f in Inimigo.TAB.keys() + Inimigo2.TAB.keys(): var t0: Array = Inimigo.TAB[f] if Inimigo.TAB.has(f) else Inimigo2.TAB[f]; var ws: Array = on.get(f, {}).keys(); ws.sort(); d.inimigos.append({"id": f, "nome": t0[5], "tab": t0, "fases": fs_.get(f, []), "mundos": ws, "voa": f in Inimigo.VOA or f in Inimigo2.VOA})
 	d.inimigos.sort_custom(func(a, b): return (a.mundos[0] if a.mundos.size() else 9) < (b.mundos[0] if b.mundos.size() else 9))
 ## vitrine: o mundo do personagem com cachoeiras, chão e capim ao vento
 func _vitrine(r: Rect2, mu: int, cor: Color) -> float:
@@ -133,26 +153,34 @@ func _inim(c: Rect2, x: Dictionary) -> void:
 	yy += 16; for i in int(x.tab[2]): Dados.ic(self, "ui_coracao", Vector2(X + 10 + i * 26, yy), 22)
 	yy += 38; for z in [["Pisão", x.tab[3]], ["Fogo", x.tab[4]]]: Estilo._icone(self, "i_ok" if z[1] else "i_x", Vector2(X + 14, yy), 24); Dados.txt(self, Vector2(X + 38, yy + 6), z[0] + (" funciona" if z[1] else " não funciona"), 17, Color.WHITE, 0, 4); yy += 38
 	if x.mundos.size(): Dados.txt(self, Vector2(X, yy + 8), "Aparece " + ("no mundo " if x.mundos.size() == 1 else "nos mundos ") + ", ".join(x.mundos.map(func(w): return str(w + 1))), 16, Color("ffe08a"), 0, 4)
-	Dados.txt(self, Vector2(c.end.x - 24, c.end.y - 22), "%d / %d" % [it[3] + 1, _l().size()], 15, Color(.8, .82, 1), 2, 4)
+	Dados.txt(self, Vector2(c.end.x - 24, c.end.y - 22), "%d / %d" % [it[aba] + 1, _l().size()], 15, Color("e8d2ad"), 2, 4)
 func _card(c: Rect2, x: Dictionary, ab: bool) -> void:
 	var lp := c.size.x * .44; var r := Rect2(c.position + Vector2(18, 18), Vector2(lp, c.size.y - 36)); var cor := Color(Cena.COR.get(x.id, "ffd23a")); var mu: int = {"trollzito": 1, "moneycoach": 2, "climatico": 3, "teorico": 4, "ragegamer": 5, "guruzinha": 6, "haterzinho": 7, "botnet": 8, "rainha": 9, "rainhaf": 9, "rickanjo": 9}.get(x.id, 1); var y := _vitrine(r, mu, cor)
-	var b: String = x.id if x.id != "rainha" else ["rainha", "rainha2", "rainha3"][int(t / 7.0) % 3]; var es := 1.75 if x.id in ["ricky", "rickanjo"] else (1.45 if x.id != "rainhaf" else 1.25); var tt := fposmod(t, 7.0); var pe := Vector2(r.get_center().x, y + 4); var fase_ := 0 if tt < 2.6 else (1 if tt < 5.0 else 2); var n: String = b + ["_anda", "_fala", "_ataca"][fase_]; var dr := 1
-	if x.id in ["ricky", "rickanjo"] and fase_ == 2: n = b + "_especial"
+	var b: String = x.id if x.id != "rainha" else ["rainha", "rainha2", "rainha3"][int(t / 7.0) % 3]; var es := 1.75 if x.id in ["ricky", "rickanjo"] else (1.45 if x.id != "rainhaf" else 1.25); var tt := fposmod(t, 7.0); var pe := Vector2(r.get_center().x, y + 4); var fase_ := 0 if tt < 2.6 else (1 if tt < 5.0 else 2); var n: String = b + ["_anda", "_fala", "_ataca"][fase_]; var dr := 1; var nov: bool = Chefe.NOVO.has(x.id); var t9 := fposmod(t, 11.0 if feitas.has("%d-10" % mu) else 7.0) # a derrota só aparece para quem já venceu este chefe
+	if nov: fase_ = 0 if t9 < 2.6 else (2 if t9 < 4.6 else (3 if t9 < 7.0 else 4)); n = b + ["_anda", "", "_ataca", "_especial" if t9 < 5.3 else "_esp_l", "_cai" if t9 < 9.2 else "_caido"][fase_]; tt = t9 if t9 < 2.6 else (5.0 + (t9 - 2.6) if t9 < 4.6 else 5.0); es = 1.25
+	var gk := int((tt - 5.0) * 12) % 20; var soca: bool = x.id == "ricky" and fase_ == 2 # direita, esquerda e gancho, como na fase
+	if x.id == "rickanjo" and fase_ == 2: n = b + "_especial"
+	if soca: n = "x_soco_dir" if gk < 5 else ("x_soco_esq" if gk < 9 else "x_gancho"); gk = gk if gk < 5 else (gk - 5 if gk < 9 else mini(6, gk - 9))
+	elif x.id == "ricky" and fase_ == 0: n = "x_ricky_anda"
 	if fase_ == 0: pe.x += sin(tt / 2.6 * TAU) * r.size.x * .20; dr = 1 if cos(tt / 2.6 * TAU) > 0 else -1
 	if fase_ == 2: pe.x -= 50
 	_sombra(pe, 46 * es)
 	if not ab: Dados.sp(self, b + "_anda", 0, pe.x, pe.y, 1, es, Color(.04, .02, .10)); Dados.txt(self, r.get_center() - Vector2(0, 20), "?", 90, Color.WHITE, 1, 10)
 	else:
 		if x.id == "rickanjo": Cena.asas(self, pe, dr, es, t, true)
-		var nq: int = Dados.meta[n].q.size(); Dados.sp(self, n, int(t * 9) % nq if fase_ < 2 else mini(nq - 1, int((tt - 5.0) * 8)), pe.x, pe.y, dr, es)
+		var nq: int = Dados.meta[n].q.size(); var fi := int(t * 9) % nq if fase_ < 2 else mini(nq - 1, int((tt - 5.0) * 8))
+		if nov: fi = int(t * 13) % nq if fase_ == 0 or n.ends_with("_esp_l") else (mini(nq - 1, int((t9 - 2.6) * 11)) if fase_ == 2 else (mini(nq - 1, int((t9 - 4.6) * 24)) if fase_ == 3 else (mini(nq - 1, int((t9 - 7.0) * 12)) if t9 < 9.2 else int(t * 9) % nq)))
+		if soca: fi = gk
+		Dados.sp(self, n, fi, pe.x, pe.y, dr, es)
+		if soca and gk in [2, 3]: Dados.sp(self, "px_bate" if n != "x_gancho" else "px_crit", (gk - 2) * 4 + 2, pe.x + 62 * es * .8, pe.y - (52 if n != "x_gancho" else 74) * es, 1, 1.1)
 		if x.id == "rickanjo": Cena.aureola(self, pe + Vector2(2, -90 * es), es, t)
-		if fase_ == 2 and tt > 5.4:
+		if fase_ == 2 and tt > 5.4 and not soca:
 			var tk: String = Chefe.TAB[x.id][6] if Chefe.TAB.has(x.id) else ("pena" if x.id == "rickanjo" else "grito"); var v := tt - 5.4
 			for z in 3: var tx_ := pe.x + 80 + v * 420 - z * 62; if tx_ > pe.x + 40 and tx_ < r.end.x - 24: Dados.sp(self, tk, int(t * 9) % Dados.meta[tk].q.size(), tx_, pe.y - 60 * es, 1, 1.3)
-		_legenda(r, ["ANDANDO", "FALANDO", "ATACANDO"][fase_])
+		_legenda(r, ["ANDANDO", "FALANDO", "ATACANDO" if not soca else "SOCOS E GANCHO", "ESPECIAL", "DERROTA"][fase_])
 	var X := r.end.x + 26; var lw := c.end.x - X - 22; y = c.position.y + 44; Dados.txt(self, Vector2(X, y), x.nome if ab else "???", 34, cor.lightened(.25), 0, 8); var tag: String = x.mundo; var tl := Dados.fonte.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 22; draw_style_box(Estilo.caixa(cor.darkened(.45), cor, 2, 8), Rect2(c.end.x - tl - 18, y - 26, tl, 28)); Dados.txt(self, Vector2(c.end.x - tl * .5 - 18, y - 7), tag, 14, Color.WHITE, 1, 3)
-	if not ab: Dados.txt(self, Vector2(X, y + 32), "Segredo do último castelo", 18, Color(.8, .82, 1)); _par("Vença a Feiticeira Tiktoker para descobrir quem é.", Vector2(X, y + 74), lw, 18, Color.WHITE); return
-	Dados.txt(self, Vector2(X, y + 27), x.titulo, 18, Color(.80, .84, 1), 0, 5); y = _par("“%s”" % x.bordao, Vector2(X, y + 62), lw, 19, Color("ffe08a")); y = _par(x.texto, Vector2(X, y + 8), lw, 17, Color.WHITE)
+	if not ab: Dados.txt(self, Vector2(X, y + 32), "Segredo do último castelo", 18, Color("e8d2ad")); _par("Vença a Feiticeira Tiktoker para descobrir quem é.", Vector2(X, y + 74), lw, 18, Color.WHITE); return
+	Dados.txt(self, Vector2(X, y + 27), x.titulo, 18, Color("e8d2ad"), 0, 5); y = _par("“%s”" % x.bordao, Vector2(X, y + 62), lw, 19, Color("ffe08a")); y = _par(x.texto, Vector2(X, y + 8), lw, 17, Color.WHITE)
 	y += 6; for i in int(x.vida): Dados.ic(self, "ui_coracao", Vector2(X + 10 + i * 24, y), 20)
 	y += 30; Dados.txt(self, Vector2(X, y), "Golpes", 14, cor.lightened(.3), 0, 4); y = _par(x.golpes, Vector2(X + 92, y), lw - 92, 15, Color(.92, .94, 1)); Dados.txt(self, Vector2(X, y + 4), "Fraqueza", 14, cor.lightened(.3), 0, 4); _par(x.fraqueza, Vector2(X + 92, y + 4), lw - 92, 15, Color(.92, .94, 1))
 func _cap(c: Rect2, x: Dictionary, ab: bool) -> void:

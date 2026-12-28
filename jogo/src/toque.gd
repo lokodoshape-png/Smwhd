@@ -1,6 +1,6 @@
 class_name Toque extends Node2D
 ## Controles: teclado, controle (gamepad) e botões de toque no mesmo lugar.
-var dedos := {}; var visivel := false; var tela := Vector2(960, 540); var trocou := false; var pausou := false; var ativo := false
+var dedos := {}; var lado := {}; var corre := false; var visivel := false; var tela := Vector2(960, 540); var trocou := false; var pausou := false; var ativo := false
 func _ready() -> void: visivel = DisplayServer.is_touchscreen_available() or OS.get_cmdline_user_args().has("--toque")
 func _botoes() -> Dictionary:
 	var k: float = Dados.aj.toque; var W := tela.x; var H := tela.y
@@ -8,12 +8,12 @@ func _botoes() -> Dictionary:
 func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		if e.pressed:
-			visivel = true; dedos[e.index] = e.position
+			visivel = true; dedos[e.index] = e.position; lado[e.index] = e.position.x < tela.x * .45 and e.position.y > tela.y * .35 # o dedo que nasce no direcional continua sendo do direcional
 			if ativo:
 				var b := _botoes()
 				if e.position.distance_to(b.r[0]) < b.r[1] * 1.3: trocou = true
 				if e.position.distance_to(b.pausa[0]) < 40: pausou = true
-		else: dedos.erase(e.index)
+		else: dedos.erase(e.index); lado.erase(e.index)
 	elif e is InputEventScreenDrag: dedos[e.index] = e.position
 	elif e is InputEventKey and e.pressed and not e.echo and ativo:
 		if e.keycode in [KEY_C, KEY_TAB]: trocou = true
@@ -22,18 +22,20 @@ func _input(e: InputEvent) -> void:
 		if e.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_Y]: trocou = true
 		if e.button_index == JOY_BUTTON_START: pausou = true
 func _t(l: Array) -> bool: return l.any(func(k): return Input.is_physical_key_pressed(k))
-func _g(l: Array) -> bool: return Input.get_connected_joypads().any(func(j): return l.any(func(b): return Input.is_joy_button_pressed(j, b)))
+## lista própria de controles: só muda um quadro depois do aviso do sistema, para nunca ler um aparelho que acabou de ser desligado
+static var pads: Array = []
+func _g(l: Array) -> bool: return pads.any(func(j): return l.any(func(b): return Input.is_joy_button_pressed(j, b)))
 func le() -> Dictionary:
 	var x := 0.0; var y := 0.0
-	for j in Input.get_connected_joypads(): x += Input.get_joy_axis(j, JOY_AXIS_LEFT_X); y += Input.get_joy_axis(j, JOY_AXIS_LEFT_Y)
+	for j in pads: x += Input.get_joy_axis(j, JOY_AXIS_LEFT_X); y += Input.get_joy_axis(j, JOY_AXIS_LEFT_Y)
 	var e := _t([KEY_LEFT, KEY_A]) or _g([JOY_BUTTON_DPAD_LEFT]) or x < -.4; var d := _t([KEY_RIGHT, KEY_D]) or _g([JOY_BUTTON_DPAD_RIGHT]) or x > .4
 	var u := _t([KEY_UP, KEY_W]) or _g([JOY_BUTTON_DPAD_UP]) or y < -.5; var b := _t([KEY_DOWN, KEY_S]) or _g([JOY_BUTTON_DPAD_DOWN]) or y > .5
 	var p := _t([KEY_SPACE, KEY_Z, KEY_K]) or _g([JOY_BUTTON_A]); var c := _t([KEY_X, KEY_SHIFT, KEY_J]) or _g([JOY_BUTTON_X, JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER])
-	var bt := _botoes()
+	var bt := _botoes(); var borda := false
 	for i in dedos:
 		var v: Vector2 = dedos[i]; var o: Vector2 = v - bt.dir[0]
-		if v.x < tela.x * .45 and v.y > tela.y * .35:
-			if absf(o.x) > bt.dir[1] * .62: c = true # empurrar até a borda já corre
+		if lado.get(i, false):
+			if absf(o.x) > bt.dir[1] * (.48 if corre else .62): borda = true # empurrar até a borda só corre; bater é no botão
 			if o.x < -14: e = true
 			if o.x > 14: d = true
 			if o.y < -absf(o.x) * .9 - 26: u = true
@@ -41,7 +43,8 @@ func le() -> Dictionary:
 		else:
 			if v.distance_to(bt.p[0]) < bt.p[1] * 1.35: p = true
 			if v.distance_to(bt.c[0]) < bt.c[1] * 1.35: c = true
-	return {"d": (1 if d else 0) - (1 if e else 0), "p": p, "c": c, "b": b, "u": u}
+	corre = borda
+	return {"d": (1 if d else 0) - (1 if e else 0), "p": p, "c": c, "b": b, "u": u, "r": corre}
 var ult := {"d": 0, "p": false, "c": false, "b": false, "u": false}
 func _draw() -> void:
 	if not visivel or not ativo: return

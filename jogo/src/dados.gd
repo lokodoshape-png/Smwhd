@@ -1,19 +1,26 @@
 extends Node
 ## Dados globais: sprites, mundos, progresso salvo e ajustes.
 var meta := {}; var folha := {}; var ceus := {}; var tex := {}; var fonte: Font; var jog := {}; var vaga := -1; var teste := false
-var aj := {"musica": .7, "efeitos": .8, "toque": 1.0, "opaco": .55, "auto": false, "tela": false, "tremor": true, "visual": true, "pad": 0, "filtro": 0, "xbrz": false}
+var aj := {"musica": .7, "efeitos": .8, "toque": 1.0, "opaco": .55, "auto": false, "tela": false, "tremor": true, "visual": true, "pad": 0, "filtro": 1, "xbrz": false}
 const MUNDOS := [["Colinas Verdes", "colinas", "guardiao", "cogumelo"], ["Deserto Dourado", "deserto", "escorpiao_rei", "escaravelho"], ["Reino Congelado", "gelo", "dragao", "pinguim"], ["Floresta Assombrada", "sombra", "fantasma_rei", "lanterna"], ["Reino Vulcânico", "lava", "touro", "caranguejo"], ["Ilhas Celestiais", "ceu", "tempestade", "abelha"], ["Reino dos Cristais", "cristal", "golem", "quartzo"], ["Fortaleza Mecânica", "metal", "imperador", "vigia"], ["Estúdio das Trevas", "final", "soberano", "cavaleiro"]]
 const NFASES := 14
-const ABRE := {1: [2], 2: [3, 14], 3: [4], 14: [4], 4: [5], 5: [6], 6: [7], 7: [8], 8: [9], 9: [10], 10: [], 11: [6], 12: [13, 9], 13: []}
+const ABRE := {1: [2], 2: [3, 14], 3: [4], 14: [], 4: [5], 5: [6], 6: [7], 7: [8], 8: [9], 9: [10], 10: [], 11: [6], 12: [13, 9], 13: []}
 const SECRETO := {4: 11, 7: 12}
 const TIPO := {1: "fase", 2: "fase", 3: "caverna", 4: "fase", 5: "forte", 6: "fase", 7: "casa", 8: "fase", 9: "ar", 10: "castelo", 11: "secreta", 12: "secreta", 13: "bonus", 14: "fase"}
 func _ready() -> void:
 	meta = JSON.parse_string(FileAccess.get_file_as_string("res://arte/sprites.json")); ceus = JSON.parse_string(FileAccess.get_file_as_string("res://arte/ceus.json"))
+	falas = JSON.parse_string(FileAccess.get_file_as_string("res://fases/falas.json"))
 	teste = OS.get_cmdline_user_args().has("--robo")
 	if DisplayServer.get_name() != "headless":
-		for g in ["heroi", "inimigos", "chefes", "cenario", "itens"]: folha[g] = load("res://arte/%s.png" % g)
+		for g in ["heroi", "inimigos", "chefes", "cenario", "itens", "novos", "efeitos"]: folha[g] = load("res://arte/%s.png" % g)
 	fonte = load("res://arte/fonte.ttf"); _le_aj(); nova(-1, false)
 var fundos := {}
+var falas := {}
+## folha de sprites; as dos chefes (mestres/...) só entram na memória quando aparecem
+func fo(n: String) -> Texture2D:
+	if folha.has(n) or folha.is_empty(): return folha.get(n)
+	var ms := folha.keys().filter(func(z): return z.begins_with("mestres/")); if ms.size() > 8: folha.erase(ms[0])
+	folha[n] = load("res://arte/%s.png" % n); return folha[n]
 ## paisagem de um lugar (arquivo webp próprio, fora do importador, para o jogo ficar leve)
 func fundo(n: String) -> Texture2D:
 	if not fundos.has(n):
@@ -30,16 +37,36 @@ func textura(n: String) -> Texture2D:
 		if tex.size() > 80: tex.clear()
 		tex[n] = load("res://arte/%s.png" % n)
 	return tex[n]
+## pontos da tela por unidade do jogo: os sprites param sempre num ponto inteiro, para o movimento não borrar
+var px := 0.0
 ## desenha um sprite com o pivô nos pés
 func sp(ci: CanvasItem, nome: String, i: int, x: float, y: float, dir := 1, esc := 1.0, cor := Color.WHITE, rot := 0.0, sy := 1.0) -> void:
 	if not meta.has(nome) or folha.is_empty(): return
 	var m: Dictionary = meta[nome]; var q: Array = m.q[i % m.q.size()]
-	ci.draw_set_transform(Vector2(x, y), rot, Vector2(float(m.k) * esc * dir, float(m.k) * esc * sy)); ci.draw_texture_rect_region(folha[m.folha], Rect2(-q[4], -q[5], q[2], q[3]), Rect2(q[0], q[1], q[2], q[3]), cor); ci.draw_set_transform(Vector2.ZERO)
+	if px > 0: x = roundf(x * px) / px; y = roundf(y * px) / px
+	ci.draw_set_transform(Vector2(x, y), rot, Vector2(float(m.k) * esc * dir, float(m.k) * esc * sy)); ci.draw_texture_rect_region(fo(m.folha), Rect2(-q[4], -q[5], q[2], q[3]), Rect2(q[0], q[1], q[2], q[3]), cor); ci.draw_set_transform(Vector2.ZERO)
 ## desenha centrado numa caixa
 func ic(ci: CanvasItem, nome: String, c: Vector2, alt: float, cor := Color.WHITE, i := 0) -> void:
-	var m: Dictionary = meta[nome]; var q: Array = m.q[i]; var k := alt / float(q[3]); var s := Vector2(q[2], q[3]) * k; ci.draw_texture_rect_region(folha[m.folha], Rect2(c - s * .5, s), Rect2(q[0], q[1], q[2], q[3]), cor)
+	if alt <= 44 and i == 0 and meta.has("mi_" + nome): nome = "mi_" + nome # versão miúda, na grade do jogo
+	elif nome == "st_engrenagem": nome = "ui_ajustes"
+	var m: Dictionary = meta[nome]; var q: Array = m.q[i]; var k := alt / float(q[3]); var s := Vector2(q[2], q[3]) * k; ci.draw_texture_rect_region(fo(m.folha), Rect2(c - s * .5, s), Rect2(q[0], q[1], q[2], q[3]), cor)
 func txt(ci: CanvasItem, p: Vector2, s: String, tam := 20, cor := Color.WHITE, al := 0, borda := 5) -> void:
 	var l := fonte.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x; p.x -= l * .5 * al; ci.draw_string_outline(fonte, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, borda, Color(.08, .05, .12, cor.a)); ci.draw_string(fonte, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, cor)
+## título em letra de pixel com relevo: sombra, lateral escura e frente clara
+func tit(ci: CanvasItem, p: Vector2, s: String, tam: int, a := 1.0, frente_ := Color("ffe27a"), lado := Color("d9791c")) -> void:
+	var l := fonte.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x; p.x -= l * .5; var u := maxf(1.5, tam / 24.0); var b := int(maxf(6, tam * .28))
+	ci.draw_string_outline(fonte, p + Vector2(0, u * 2.4), s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, b, Color(.10, .05, .13, a)); ci.draw_string_outline(fonte, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, b, Color(.10, .05, .13, a))
+	for z in 3: ci.draw_string(fonte, p + Vector2(0, u * (2.4 - z * .8)), s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(lado.darkened(.25 - z * .12), a))
+	ci.draw_string(fonte, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, Color(frente_, a))
+## quebra o texto em linhas de tamanho parecido, sem deixar uma palavra sozinha no fim
+func quebra(s: String, tam: int, larg: float) -> Array:
+	var tot := fonte.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x; var n := maxi(1, ceili(tot / larg)); var alvo := minf(larg, tot / n * 1.10 + tam); var o := []; var a := ""
+	for w in s.split(" "):
+		var t: String = (a + " " + w) if a != "" else w
+		if a != "" and fonte.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > (alvo if o.size() < n - 1 else larg): o.append(a); a = w
+		else: a = t
+	if a != "": o.append(a)
+	return o
 ## maior tamanho de letra que cabe na largura
 func cabe(s: String, tam: int, larg: float) -> int:
 	while tam > 9 and fonte.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > larg: tam -= 1
@@ -65,6 +92,7 @@ func aplica() -> void:
 func conclui(id: String, seg: bool, mascara: int) -> Array:
 	if not "-" in id:
 		jog.feitas[id] = true; jog.joias[id] = int(jog.joias.get(id, 0)) | mascara; jog.marco = {}; salva(); return []
+	jog.marco = {} # fase vencida: os checkpoints voltam ao começo
 	var p := id.split("-"); var m := int(p[0]); var n := int(p[1]); var novas := []
 	if seg: jog.segredos[id] = true
 	else: jog.feitas[id] = true

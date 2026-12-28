@@ -7,7 +7,7 @@
    "mundo": "Herói",
    "bordao": "Vocês queriam conteúdo? ENTÃO TOMA CONTEÚDO!",
    "texto": "Abriu a live com um óculos torto, uma cadeira emprestada e um sonho. Sete pessoas assistiam. Uma era a mãe. Aí o número pulou para um milhão, e ninguém ali tinha vindo por carinho.",
-   "golpes": "Pulo, corrida, dez formas e uma teimosia fora do normal",
+   "golpes": "Direita, esquerda e gancho. Pulo, corrida e dez formas",
    "fraqueza": "Notificação às três da manhã",
    "vida": 3
   },
@@ -16,9 +16,9 @@
    "nome": "Trollzito",
    "titulo": "Rei do Caps Lock",
    "mundo": "Mundo 1",
-   "bordao": "EU NÃO FALO, EU NOTIFICO!",
+   "bordao": "EU NÃO TENHO TEXTÃO! EU TENHO ALTO-FALANTE!",
    "texto": "Começou gritando porque ninguém ouvia. Ganhou um selo de verificado para gritar com uma pessoa só. Hoje fala tão alto que esqueceu o que queria dizer.",
-   "golpes": "Grito em onda, microfone que vai e volta, chuva de decibéis",
+   "golpes": "Murro no chão, xingamentos no megafone, chuva de teclas",
    "fraqueza": "Silêncio constrangedor",
    "vida": 5
   },
@@ -27,9 +27,9 @@
    "nome": "Moneycoach",
    "titulo": "Barão do Pix",
    "mundo": "Mundo 2",
-   "bordao": "O Pix é agora! A aula é quando der!",
+   "bordao": "Toca na tela! Cada toque seu é um boleto meu pago!",
    "texto": "Vende um curso que ensina a vender cursos. Jura que já fez sete dígitos, contando a senha do Wi-Fi. Mora dentro da própria pirâmide porque o aluguel não aceita engajamento.",
-   "golpes": "Leque de notas, moeda que quica, última chance (que nunca é a última)",
+   "golpes": "Canhão de moedas, mordida do porquinho, chuva de moedas",
    "fraqueza": "Nota fiscal",
    "vida": 6
   },
@@ -38,9 +38,9 @@
    "nome": "Climático",
    "titulo": "Profeta da Previsão",
    "mundo": "Mundo 3",
-   "bordao": "Eu não errei. O tempo é que não se adaptou a mim.",
+   "bordao": "Previsão da sua live: queda brusca de audiência!",
    "texto": "Há três anos comenta \"essa live cai amanhã\" na esperança de acertar um dia. Previu a queda do Ricky, e foi a única vez que torceu para estar errado.",
-   "golpes": "Colunas de gelo, vento contra, tempestade",
+   "golpes": "Guarda-chuvada, vento forte, tempestade de raios",
    "fraqueza": "Abrir a janela e olhar",
    "vida": 6
   },
@@ -49,9 +49,9 @@
    "nome": "Teórico",
    "titulo": "Mestre das Conspirações",
    "mundo": "Mundo 4",
-   "bordao": "A caneca NUNCA NEGOU!",
+   "bordao": "O ALGORITMO É UM POMBO! ACORDA!",
    "texto": "Fez cento e doze vídeos sobre a caneca do Ricky. Desconfia de óculos, de escadas e do número cinco. No fim ligou os pontos certos: todos os ataques saíam do mesmo castelo.",
-   "golpes": "Olho que persegue, sumiço, roda de olhares",
+   "golpes": "Bote do tentáculo, sumiço, casaco que puxa tudo",
    "fraqueza": "Uma explicação simples",
    "vida": 7
   },
@@ -60,21 +60,21 @@
    "nome": "Ragegamer",
    "titulo": "Vulcão do Rage",
    "mundo": "Mundo 5",
-   "bordao": "CALMO?! EU TÔ CALMÍSSIMO!",
+   "bordao": "BANIRAM A MINHA LIVE TRÊS VEZES! SÓ HOJE!",
    "texto": "Nunca perdeu uma partida: todas foram lag. Já quebrou onze controles e um ventilador que não jogava. Ninguém nunca tinha chamado ele para uma dupla.",
-   "golpes": "Investida, salto que treme a tela, onda de fúria",
+   "golpes": "Soco de fogo, investida, erupção no chão",
    "fraqueza": "Convite para jogar junto",
    "vida": 8
   },
   {
    "id": "guruzinha",
-   "nome": "Guruzinha",
-   "titulo": "Mestra do Hype",
+   "nome": "Mimizinha",
+   "titulo": "A que Chora por Tudo",
    "mundo": "Mundo 6",
-   "bordao": "Se não postou, não aconteceu!",
-   "texto": "Transforma a vergonha dos outros em alcance e chama isso de gratidão. Gravava dancinha no quintal com a Feiticeira, antes da coroa. Ainda guarda os vídeos. Todos.",
-   "golpes": "Roda de energia, voo rasante, hype em coluna",
-   "fraqueza": "Foto sem filtro",
+   "bordao": "Isso não é drama. É CONTEÚDO!",
+   "texto": "Já chorou porque o elevador fechou, porque abriu e porque era um elevador. Tem publi de lenço, contrato com o rímel e três pedidos de desculpa agendados. Gravava dancinha no quintal com a Feiticeira, antes da coroa.",
+   "golpes": "Jato de lágrima, birra que alaga o chão, lenço que vai e volta",
+   "fraqueza": "Alguém dizer \"tá bom\" e continuar a vida",
    "vida": 7
   },
   {
@@ -84,7 +84,7 @@
    "mundo": "Mundo 7",
    "bordao": "Vim só pra dizer que não vim!",
    "texto": "Deu deslike em todas as lives do Ricky. O que significa que assistiu a todas. Desde a primeira. Até o boa-noite.",
-   "golpes": "Comentário que quica, sumiço, chuva de deslike",
+   "golpes": "Mãozona de \"não curti\", sumiço, enxame de comentários",
    "fraqueza": "Alguém responder com educação",
    "vida": 7
   },
@@ -95,7 +95,7 @@
    "mundo": "Mundo 8",
    "bordao": "PROVE QUE VOCÊ NÃO É UM ROBÔ. EU NÃO CONSEGUI.",
    "texto": "É o fã número 1. E o 2. E do 3 ao 999.993. Foi ligado para odiar e nunca perguntaram se ele queria. Descobriu a palavra \"piedade\" procurando outro erro.",
-   "golpes": "Laser, enxame de drones, atualização forçada",
+   "golpes": "Patada elétrica, raio laser, chamada de drones",
    "fraqueza": "Selecione todos os semáforos",
    "vida": 8
   },
@@ -218,6 +218,13 @@
    "nome": "12. Dezesseis pessoas",
    "fundo": "1_1",
    "texto": "A live voltou. E desta vez todo mundo ficou até o final.",
+   "fase": "9-10"
+  },
+  {
+   "id": "gancho",
+   "nome": "Depois dos créditos",
+   "fundo": "1_1",
+   "texto": "Todo mundo rindo na festa. Só que alguém estava olhando de cima do galho.",
    "fase": "9-10"
   }
  ],

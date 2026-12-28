@@ -8,12 +8,12 @@ void fragment() {
 	vec2 uv = SCREEN_UV; vec2 px = SCREEN_PIXEL_SIZE; vec2 res = 1.0 / px; float alt = res.y; vec3 c;
 	if (modo == 1) {
 		// linhas presas aos pixels da tela (passo inteiro): sem ondas nem faixas tortas em nenhuma resolucao, e sem entortar a imagem, para o toque cair no lugar certo
-		float P = max(3.0, floor(alt / 270.0 + .5)); vec2 e = vec2(px.x * alt / 1300.0, 0.0);
+		float P = max(3.0, floor(alt / 270.0 + .5)); vec2 e = vec2(px.x * alt / 2600.0, 0.0);
 		c = vec3(texture(tela, uv + e).r, texture(tela, uv).g, texture(tela, uv - e).b);
-		vec3 g = vec3(0.0); for (int i = -2; i <= 2; i++) { g += texture(tela, uv + vec2(float(i) * px.x * alt / 300.0, 0.0)).rgb; } g /= 5.0; c = c * .86 + g * .20;
+		vec3 g = vec3(0.0); for (int i = -2; i <= 2; i++) { g += texture(tela, uv + vec2(float(i) * px.x * alt / 300.0, 0.0)).rgb; } g /= 5.0; c = c * .93 + g * .08;
 		float y = mod(floor(FRAGCOORD.y), P) / P; float s = .5 + .5 * cos((y + .5 / P) * 6.2831853); float lum = clamp(dot(c, vec3(.3, .6, .1)), 0.0, 1.0); c *= 1.0 - s * mix(.34, .12, lum);
 		float t = floor(mod(floor(FRAGCOORD.x / max(1.0, floor(alt / 540.0))), 3.0) + .5); c *= vec3(t < .5 ? 1.07 : .965, abs(t - 1.0) < .5 ? 1.07 : .965, t > 1.5 ? 1.07 : .965);
-		c *= 1.16; vec2 b = abs(uv - .5) * 2.0; c *= 1.0 - .30 * pow(clamp(max(b.x, b.y), 0.0, 1.0), 9.0) - .16 * dot(b * b, b * b) * .5;
+		c *= 1.12; vec2 b = abs(uv - .5) * 2.0; c *= 1.0 - .30 * pow(clamp(max(b.x, b.y), 0.0, 1.0), 9.0) - .16 * dot(b * b, b * b) * .5;
 		vec2 asp = vec2(res.x / alt, 1.0); vec2 cn = max(b * asp - (asp - .07), 0.0); c *= 1.0 - smoothstep(.066, .072, length(cn));
 	} else if (modo == 2) {
 		c = texture(tela, uv).rgb; float l = dot(c, vec3(.3, .59, .11)); c = mix(c, vec3(l) * vec3(1.12, .96, .68), .52); c = c * vec3(1.04, .97, .78) * .88 + vec3(.085, .062, .025);

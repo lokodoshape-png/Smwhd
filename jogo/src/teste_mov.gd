@@ -36,4 +36,14 @@ func _ready() -> void:
 	e(r.borda > 0, "caindo rente ao abismo ele segura na beirada"); for i in 40: r.passo(N, g)
 	e(r.borda > 0, "fica pendurado sem cair"); r.passo(c(0, true), g); n = 0; while n < 70: r.passo(c(1, true), g); n += 1
 	e(r.chao and absf(r.y - 5 * 48) < 2 and r.x > 12 * 48 - 14, "pular na beirada sobe para o topo (y=%.0f x=%.0f)" % [r.y, r.x])
+	# toque: direcional na borda corre sem bater, e o botão de bater funciona correndo
+	var tq := Toque.new(); add_child(tq); tq.ativo = true; tq.tela = Vector2(960, 540); var bt := tq._botoes(); var pd: Vector2 = bt.dir[0]
+	var toca := func(i: int, p: Vector2, on: bool) -> void: var ev := InputEventScreenTouch.new(); ev.index = i; ev.position = p; ev.pressed = on; tq._input(ev)
+	var larga := sala(["....................................................................................................", "....................................................................................................", "....................................................................................................", "####################################################################################################"]); r = Ricky.new(); r.x = 200; r.y = 144; for i in 5: r.passo(N, larga)
+	toca.call(0, pd + Vector2(bt.dir[1] * .9, 0), true); r.eventos.clear(); for i in 120: r.passo(tq.le(), larga)
+	var batidas := r.eventos.filter(func(z): return z[0] == "socos").size(); e(batidas == 0 and r.vx > Ricky.ANDA + 40, "toque: correr no direcional não bate (batidas=%d vel=%.0f)" % [batidas, r.vx])
+	toca.call(1, bt.c[0], true); for i in 6: r.passo(tq.le(), larga)
+	toca.call(1, bt.c[0], false); for i in 10: r.passo(tq.le(), larga)
+	batidas = r.eventos.filter(func(z): return z[0] == "socos").size(); e(batidas == 1 and r.vx > Ricky.ANDA + 40, "toque: bater correndo dá um golpe só e não perde a corrida (batidas=%d vel=%.0f)" % [batidas, r.vx])
+	var arr := InputEventScreenDrag.new(); arr.index = 0; arr.position = Vector2(600, 300); tq._input(arr); var lt := tq.le(); e(lt.d == 1 and not lt.c and not lt.p, "toque: dedo que escorrega do direcional não aperta outros botões"); toca.call(0, Vector2.ZERO, false); lt = tq.le(); e(lt.d == 0 and not lt.r, "toque: soltar para de correr")
 	print("MOV ok=%d falhas=%d" % [ok, ruim]); get_tree().quit()

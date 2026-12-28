@@ -3,7 +3,7 @@ class_name Continua extends Control
 signal volta; signal mapa; signal menu
 var t := 0.0; var falta := 10.99; var fim := false; var bts := []; var fase := ""; var muda := 0.0
 func _ready() -> void:
-	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; texture_filter = TEXTURE_FILTER_LINEAR; _monta([["CONTINUAR", "i_play", _sim], ["DESISTIR", "i_x", _nao]])
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; texture_filter = TEXTURE_FILTER_NEAREST; _monta([["CONTINUAR", "i_play", _sim], ["DESISTIR", "i_x", _nao]])
 func _monta(l: Array) -> void:
 	for b in bts: b.queue_free()
 	bts.clear()
@@ -35,10 +35,10 @@ func _unhandled_input(e: InputEvent) -> void:
 func _draw() -> void:
 	var W := size.x; var H := size.y; draw_rect(Rect2(0, 0, W, H), Color(.03, .02, .08)); Cena.cine(self, "fim" if fim else "continua", t, Rect2(0, 0, W, H), false, 0.0 if fim else -1.0)
 	if fim:
-		var y := H * .19 + sin(t * 1.6) * 3; draw_rect(Rect2(0, 0, W, H * .36), Color(.02, .03, .12, .35)); Dados.txt(self, Vector2(W * .5, y), "GAME OVER", 66, Color("ff5a6a"), 1, 14); Dados.txt(self, Vector2(W * .5, y + 40), "Live encerrada. O gato ficou até o final.", 20, Color("d8e2ff"), 1, 6)
+		var y := H * .19 + sin(t * 1.6) * 3; draw_rect(Rect2(0, 0, W, H * .36), Color(.02, .03, .12, .35)); Dados.txt(self, Vector2(W * .5, y), "GAME OVER", 66, Color("ff5a6a"), 1, 14); Dados.txt(self, Vector2(W * .5, y + 40), "Live encerrada. O gato ficou até o final.", 20, Color("f0e2c8"), 1, 6)
 	else:
 		var c := Vector2(W * .72, H * .33); var n := clampi(int(falta), 0, 10); var pul := 1 + .28 * pow(fposmod(falta, 1.0), 3); var cor := Color("ffd23a") if n > 3 else Color("ff5a5a"); Dados.txt(self, Vector2(c.x, H * .15), "CONTINUE?", 46, Color.WHITE, 1, 11)
 		draw_arc(c + Vector2(0, 14), 62, -PI / 2, -PI / 2 + TAU, 48, Color(0, 0, 0, .5), 13, true); draw_arc(c + Vector2(0, 14), 62, -PI / 2, -PI / 2 + TAU * clampf(falta / 10.99, .001, 1), 48, cor, 8, true)
 		draw_set_transform(c + Vector2(0, 14), 0, Vector2(pul, pul)); Dados.txt(self, Vector2(0, 24), str(n), 66, cor, 1, 12); draw_set_transform(Vector2.ZERO)
-		Dados.txt(self, Vector2(c.x, H * .56), "Você volta com 5 vidas no começo da %s." % fase, 16, Color("d8d4ff"), 1, 5)
+		Dados.txt(self, Vector2(c.x, H * .56), "Você volta com 5 vidas no começo da %s." % fase, 16, Color("e8d2ad"), 1, 5)
 	if muda > 0: draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, muda))

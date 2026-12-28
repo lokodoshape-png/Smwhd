@@ -12,12 +12,12 @@ enum Voo { NADA, SUBINDO, PLANANDO, MERGULHO, PUXADA }
 var x := 0.0; var y := 0.0; var vx := 0.0; var vy := 0.0; var w := 28.0; var h := 76.0
 var dir := 1; var chao := false; var na_rampa := false; var plat = null; var coiote := 0; var quer_pulo := 0
 var agachado := false; var escada := false; var embalo := 0; var voo := 0; var voo_t := 0; var pulos := 0
-var poder := ""; var estrela := 0; var inv := 0; var giro := 0; var lanca := 0; var soco := 0; var desliza := false; var derrapa := 0; var passos := 0.0
+var poder := ""; var estrela := 0; var inv := 0; var giro := 0; var lanca := 0; var soco := 0; var desliza := false; var derrapa := 0; var passos := 0.0; var impulso := 0
 var ar := 1500; var molhado := false; var forma_t := 0; var antes := ""; var racha := false; var corta := 0; var ap := false; var aa := false; var anim := 0.0; var morto := 0; var bunda := 0; var bunda_ok := 0; var borda := 0; var borda_l := 0; var parede := 0; var trava := 0; var seq := 0; var no_chao := 99; var salto_n := 0; var bx := false; var amassa_ := 0; var solta_ := 0; var eventos := []; var sim := false; var esp_dano := false; var empurra := 0.0
 
 func copia() -> Ricky:
 	var r := Ricky.new(); r.x = x; r.y = y; r.vx = vx; r.vy = vy; r.h = h; r.dir = dir; r.chao = chao; r.na_rampa = na_rampa; r.plat = plat; r.coiote = coiote; r.quer_pulo = quer_pulo
-	r.agachado = agachado; r.escada = escada; r.embalo = embalo; r.voo = voo; r.voo_t = voo_t; r.pulos = pulos; r.poder = poder; r.estrela = estrela; r.inv = inv; r.ap = ap; r.aa = aa; r.w = w; r.molhado = molhado; r.ar = ar; r.bunda = bunda; r.borda = borda; r.borda_l = borda_l; r.trava = trava; r.seq = seq; r.no_chao = no_chao; r.sim = true; return r
+	r.agachado = agachado; r.impulso = impulso; r.escada = escada; r.embalo = embalo; r.voo = voo; r.voo_t = voo_t; r.pulos = pulos; r.poder = poder; r.estrela = estrela; r.inv = inv; r.ap = ap; r.aa = aa; r.w = w; r.molhado = molhado; r.ar = ar; r.bunda = bunda; r.borda = borda; r.borda_l = borda_l; r.trava = trava; r.seq = seq; r.no_chao = no_chao; r.sim = true; return r
 func alt_pe() -> float: return 92.0 if poder == "gigante" else (30.0 if poder == "mini" else 76.0)
 func alt_ag() -> float: return 60.0 if poder == "gigante" else (22.0 if poder == "mini" else 36.0)
 func habil() -> Array: return Fase.regras.get("habilidades", {}).get(poder, []) if not Fase.regras.is_empty() else []
@@ -31,7 +31,7 @@ func _ev(a: Array) -> void:
 
 ## c: {d:-1..1, p:pular, c:correr/ação, b:baixo, u:cima}
 func passo(c: Dictionary, f: Fase) -> void:
-	var d: int = c.d; var pp: bool = c.p and not ap; var pa: bool = c.c and not aa; ap = c.p; aa = c.c
+	var d: int = c.d; var pp: bool = c.p and not ap; var pa: bool = c.c and not aa; ap = c.p; aa = c.c; corr = c.c or c.get("r", false)
 	if inv > 0: inv -= 1
 	if estrela > 0: estrela -= 1
 	if giro > 0: giro -= 1
@@ -39,6 +39,9 @@ func passo(c: Dictionary, f: Fase) -> void:
 	if esp_t > 0: esp_t -= 1
 	if esp_a > 0: esp_a -= 1
 	if soco > 0: soco -= 1
+	if sobe_b > 0: sobe_b -= 1
+	if socos_t > 0: socos_t -= 1
+	elif soco == 0: socos = 0
 	if derrapa > 0: derrapa -= 1
 	if corta > 0: corta -= 1
 	w = 44.0 if poder == "gigante" else (18.0 if poder == "mini" else 28.0)
@@ -55,6 +58,7 @@ func passo(c: Dictionary, f: Fase) -> void:
 	if chao and no_chao > JANELA: seq = 0
 	quer_pulo = 7 if pp else maxi(0, quer_pulo - 1); coiote = 6 if chao else maxi(0, coiote - 1)
 	if pa: _acao()
+	elif fila_s and soco <= 5: _soca()
 	# água
 	var ag := f.molhado(x, y - alt_pe() * .5)
 	if ag != 0:
@@ -97,9 +101,12 @@ func passo(c: Dictionary, f: Fase) -> void:
 	desliza = agachado and na_rampa and chao
 	# horizontal
 	var piso := f.em(floori(x / 48), floori((y + 4) / 48)); var liso: bool = f.gelo and chao and poder != "gelo" and plat == null
+	if impulso > 0: impulso -= 1; if impulso > 8 and impulso % 3 == 0: _ev(["rastro"])
+	if chao: impulso = 0
+	if pp and poder == "capa" and not chao and coiote == 0 and pulos < 1 and voo != Voo.SUBINDO: pulos += 1; impulso = 28; vy = -PULO * 1.12; voo = 0; giro = 0; quer_pulo = 0; _ev(["som", "voo"]); _ev(["impulso"])
 	if voo >= Voo.PLANANDO: _voa(d, c, f)
 	else:
-		var top := (DISPARA if embalo >= EMBALO else CORRE) if c.c else ANDA
+		var top := (DISPARA if embalo >= EMBALO else CORRE) if corr else ANDA
 		match poder:
 			"blindado": top *= .9
 			"eletrico": top *= 1.15
@@ -119,11 +126,11 @@ func passo(c: Dictionary, f: Fase) -> void:
 			else: vx = move_toward(vx, d * top, a * DT)
 			if vx * d < -120 and chao: _ev(["poeira", x, y])
 		elif chao: vx = move_toward(vx, 0, (ATRITO * (.7 if agachado else 1.0) * (.28 if liso else 1.0)) * DT)
-		if chao and c.c and absf(vx) > CORRE * .88 and vx * d > 0: embalo = mini(embalo + 1, EMBALO + 12)
+		if chao and corr and absf(vx) > CORRE * .88 and vx * d > 0: embalo = mini(embalo + 1, EMBALO + 12)
 		elif chao or absf(vx) < ANDA: embalo = maxi(0, embalo - 2)
 		# salto
 		if quer_pulo > 0 and (chao or coiote > 0): _pula()
-		elif pp and poder in ["nuvem", "ninja"] and pulos < 1 and not chao: pulos += 1; vy = -PULO * .90; _ev(["som", "asa"]); _ev(["poeira", x, y])
+		elif pp and poder in ["nuvem", "ninja"] and pulos < 1 and not chao: pulos += 1; vy = -PULO * .90; _ev(["som", "asa"]); _ev(["salto2"])
 		if voo == Voo.SUBINDO:
 			voo_t -= 1; vy = -540.0
 			if voo_t <= 0 or not c.p: voo = Voo.PLANANDO; vy = -260
@@ -147,18 +154,17 @@ func passo(c: Dictionary, f: Fase) -> void:
 
 ## no ar, encostado numa parede: agarra a beirada, escorrega devagar ou pula para o outro lado
 func _agarra(c: Dictionary, pp: bool, f: Fase) -> void:
-	var l: int = c.d
-	if l == 0: return
+	var l: int = c.d; var solto := l == 0
+	if solto: l = dir # sem segurar o direcional ele também se agarra, se estiver rente e de frente para a quina
 	var px := x + l * (w * .5 + 4); var cx := floori(px / 48); var ym := floori((y - h * .55) / 48)
-	if not _firme(f, cx, ym) and not _firme(f, cx, floori((y - h + 6) / 48)): return
 	# beirada: bloco firme com espaço livre em cima, mãos na altura da quina
 	if vy > -60 and not c.b and solta_ == 0:
 		var cy := floori((y - h + 10) / 48)
 		for k in [cy, cy + 1]:
 			var topo: float = k * 48.0
-			if _firme(f, cx, k) and f.em(cx, k - 1) == 0 and f.em(cx, k - 2) == 0 and f.em(floori(x / 48), k - 1) == 0 and absf((y - h) - topo) < 15.0 and not f.duro_em(x, y + 26):
+			if Fase.duro(f.em(cx, k)) and f.em(cx, k - 1) == 0 and f.em(cx, k - 2) == 0 and f.em(floori(x / 48), k - 1) == 0 and (y - h) - topo < 16.0 and (y - h) - topo > -20.0 and not f.duro_em(x, y + 26):
 				borda = 1; borda_l = l; dir = l; y = topo + h - 2.0; vx = 0; vy = 0; embalo = 0; seq = 0; _ev(["som", "pousa"]); _ev(["poeira", px, topo + 6]); return
-	if not _firme(f, cx, ym) or chao: return
+	if solto or not _firme(f, cx, ym) or chao: return
 	if vy > 0:
 		parede = l; dir = l; vy = minf(vy, ESCORREGA)
 		if fmod(y, 26) < 3: _ev(["poeira", px, y - 6])
@@ -169,11 +175,11 @@ func _pula_parede(l: int) -> void:
 ## pendurado: pular ou cima sobe, para trás com pulo salta da parede, baixo solta
 func _pendura(c: Dictionary, pp: bool, f: Fase) -> void:
 	borda += 1; vx = 0; vy = 0; chao = false; h = alt_pe(); quer_pulo = 0
-	if not _firme(f, floori((x + borda_l * (w * .5 + 8)) / 48), floori((y - h + 12) / 48)): borda = 0; return
+	if not Fase.duro(f.em(floori((x + borda_l * (w * .5 + 8)) / 48), floori((y - h + 12) / 48))): borda = 0; return
 	if borda < 8: return
 	if c.d == -borda_l and pp: _pula_parede(borda_l)
 	elif pp or c.u:
-		borda = 0; solta_ = 14; vy = -640.0; vx = borda_l * 70.0; salto_n = 0; _ev(["som", "pula"])
+		borda = 0; solta_ = 14; vy = -640.0; vx = borda_l * 70.0; salto_n = 0; sobe_b = 13; _ev(["som", "pula"])
 	elif c.b or c.d == -borda_l and borda > 14: borda = 0; solta_ = 20; vy = 60.0
 
 ## nado: todo mundo nada; o Submarino tem controle total, fôlego longo e vence a corrente
@@ -183,12 +189,12 @@ func _nada(c: Dictionary, d: int, pp: bool, f: Fase, ag: int) -> void:
 	voo = 0; escada = false; agachado = false; h = alt_pe() if poder == "mini" else 44.0; w = minf(w, 30.0); ar = mini(1500, ar + 3) if s else ar - 1
 	if d != 0: dir = d
 	if s:
-		var v := 400.0 if c.c else 290.0; var a := (1 if c.b else 0) - (1 if c.u or c.p else 0); vx = move_toward(vx, d * v, 1300 * DT); vy = move_toward(vy, a * v * .8 + (0.0 if a != 0 else 14.0), 1300 * DT)
+		var v := 400.0 if corr else 290.0; var a := (1 if c.b else 0) - (1 if c.u or c.p else 0); vx = move_toward(vx, d * v, 1300 * DT); vy = move_toward(vy, a * v * .8 + (0.0 if a != 0 else 14.0), 1300 * DT)
 	else:
-		vx = move_toward(vx, d * (215.0 if c.c else 170.0), (700 if d != 0 else 350) * DT); vy = minf(vy + (300 if c.p else 620) * DT, 210.0 if c.b else 130.0)
+		vx = move_toward(vx, d * (215.0 if corr else 170.0), (700 if d != 0 else 350) * DT); vy = minf(vy + (300 if c.p else 620) * DT, 210.0 if c.b else 130.0)
 		if pp: vy = -330.0; _ev(["som", "nada"])
 		if ag == Fase.CORRENTE: vx = move_toward(vx, -260, 2600 * DT)
-	_move_x(f); _move_y(f); anim += .02 + absf(vx) * .0002; embalo = 0
+	_move_x(f); _move_y(f); anim += .02 + absf(vx) * .0002; embalo = 0; impulso = 0; if chao: passos += absf(vx) * DT
 	if ar <= 0: ar = 240; _ev(["sufoca"])
 
 func _pula() -> void:
@@ -203,7 +209,7 @@ func _pula() -> void:
 func _anjo(c: Dictionary, d: int, f: Fase) -> void:
 	h = 76.0; voo = 0; escada = false; agachado = false; plat = null; embalo = 0
 	if d != 0: dir = d
-	vx = move_toward(vx, d * (430.0 if c.c else 370.0), (1900.0 if d != 0 else 1100.0) * DT)
+	vx = move_toward(vx, d * (430.0 if corr else 370.0), (1900.0 if d != 0 else 1100.0) * DT)
 	var s := -1 if c.p or c.u else (1 if c.b else 0); vy = move_toward(vy, [-350.0, 60.0, 400.0][s + 1], 1900.0 * DT)
 	if c.c and lanca == 0: lanca = 11; _ev(["fogo", poder])
 	_move_x(f); _move_y(f); if chao: passos += absf(vx) * DT
@@ -226,10 +232,19 @@ func _voa(d: int, c: Dictionary, _f: Fase) -> void:
 	if c.b or v < 90: voo = 0
 
 ## golpe especial de cada forma: baixo + ação, com os pés no chão; recarrega em 5 segundos
+var corr := false # correndo: botão de ação segurado ou direcional de toque empurrado até a borda
 var esp_t := 0; var esp_a := 0
+var sobe_b := 0; var socos := 0; var socos_t := 0; var fila_s := false # sequência do Ricky normal: direita, esquerda e gancho de direita
+const DUR_S := [0, 13, 13, 22]
+func _soca() -> void:
+	if soco > 6: fila_s = true; return # apertou cedo: o próximo golpe sai logo depois
+	fila_s = false; socos = socos % 3 + 1; soco = DUR_S[socos]; socos_t = soco + 20
+	if chao and absf(vx) < 110: vx = dir * [0, 90.0, 90.0, 150.0][socos]; trava = maxi(trava, soco - 5) # correndo, soca sem perder o embalo
+	_ev(["socos", socos])
 func _acao() -> void:
 	if agachado and chao and esp_t == 0 and poder != "rickanjo": esp_t = 300; esp_a = 30; vx = 0; trava = maxi(trava, 12); _ev(["especial", poder]); if poder != "mineiro": return
 	match poder:
+		"", "nuvem", "mini": if not molhado: _soca()
 		"cabeludo", "gelo", "eletrico":
 			if lanca == 0: lanca = 14 if poder != "eletrico" else 24; _ev(["fogo", poder])
 		"submarino":
@@ -256,7 +271,8 @@ func _move_x(f: Fase) -> void:
 func _move_y(f: Fase) -> void:
 	var y0 := y; var foi := chao; y += vy * DT; chao = false; esp_dano = false
 	if plat != null and vy >= 0: # vai junto com a plataforma
-		x += plat.vx; y = plat.y; vy = 0
+		x += plat.vx; y = plat.y; vy = 0; var cp := floori((y - 1) / 48)
+		if f.duro_em(x, y - 1) and y > y0: y = cp * 48.0; plat = null; _pousa(foi); return # a plataforma afundou no chão: ele fica em cima dele
 		if absf(x - plat.x) < plat.w * .5 + 12: chao = true; return
 		plat = null; y0 = y
 	if vy >= 0:

@@ -12,9 +12,10 @@ const TAB := {
 	"drone": [32, 30, 1, true, true, "Drone Sentinela"], "patrulha": [42, 42, 2, true, true, "Robô Patrulheiro"], "torre": [46, 36, 3, false, true, "Torre de Canhão"],
 	"raio": [50, 34, 1, true, true, "Nuvem Relâmpago"], "cavaleiro": [40, 54, 2, true, true, "Cavaleiro Sombrio"], "mimico": [46, 34, 2, true, true, "Mímico"], "vigia": [44, 28, 1, true, true, "Vigia Alado"], "moranguinho": [40, 38, 1, true, true, "Rosa-Soldado"], "morangovoa": [44, 36, 1, true, true, "Coração Alado"]}
 const VOA := ["abelha", "morcego", "lanterna", "corvo", "peixe", "aranha", "olho", "morcristal", "drone", "raio", "vigia", "areia", "morangovoa"]
+var alvo_x := 0.0; var alvo_y := 0.0
 var fam := ""; var x := 0.0; var y := 0.0; var x0 := 0.0; var y0 := 0.0; var vx := 0.0; var vy := 0.0; var w := 40.0; var h := 32.0
 var dir := -1; var hp := 1; var t := 0; var est := 0; var et := 0; var chao := false; var rampa := false; var g := false; var esc := 1.0
-var pisa := true; var fogo := true; var fere := true; var inv := 0; var morre := 0; var ataca := 0; var some := false; var acordou := false; var giro := 0.0; var voa := false; var alfa := 1.0; var gelo := 0; var tom := Color.WHITE; var roubo := 0
+var pisa := true; var fogo := true; var fere := true; var inv := 0; var morre := 0; var ataca := 0; var some := false; var acordou := false; var giro := 0.0; var voa := false; var alfa := 1.0; var gelo := 0; var tom := Color.WHITE; var roubo := 0; var como := ""; var qm := ["", 0]; var lado := 1; var fim := false
 
 static func novo(fa: String, px: float, py: float, gr := false) -> Inimigo:
 	var e := Inimigo.new(); var d: Array = TAB[fa] if TAB.has(fa) else Inimigo2.TAB[fa]; e.fam = fa; e.x = px; e.y = py; e.x0 = px; e.y0 = py; e.g = gr; e.esc = 1.0
@@ -34,6 +35,7 @@ func passo(j) -> void:
 	if inv > 0: inv -= 1
 	if ataca > 0: ataca -= 1
 	if morre > 0:
+		if como != "": Morte.passo(j, self); return
 		morre += 1; vy += 40; y += vy / 60.0; x += vx / 60.0; giro += .12 if voa else 0.0
 		if morre > (40 if voa else 26): some = true
 		return
@@ -313,7 +315,9 @@ func leva(j, de: String, n := 1) -> bool:
 	if hp > 0: j.som("acerta"); return true
 	if fam == "slime" and esc >= 1.0 and de != "queda":
 		for s in [-1, 1]: var b := Inimigo.novo("slime", x + s * 14, y - 6); b.esc = .62; b.w *= .62; b.h *= .62; b.vy = -380; b.dir = s; b.inv = 24; j.novos.append(b)
-	morre = 1; vy = -260 if voa else 0.0; vx = 0; j.som("pisa" if de == "pisao" else "acerta"); j.pontua(x, y - h, 200 if g else 100); return true
+	if j is Jogo: j._cq("inimigos")
+	qm = quadro(); if fam == "ourico" and est in [1, 2]: qm = ["ourico_bola", 0]
+	Morte.comeca(j, self, de); j.pontua(x, y - h, 200 if g else 100); return true
 
 func quadro() -> Array:
 	var p := fam + ("G" if g and Dados.meta.has(fam + "G_anda") else "")

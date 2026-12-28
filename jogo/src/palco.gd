@@ -17,6 +17,13 @@ static func novo(jg: Jogo) -> Palco:
 	return p
 func reg(k: String, sx := 0.0, sw := -1.0, sy := 0.0, sh := -1.0) -> Rect2: var a: Array = m[k]; return Rect2((a[0] + sx) * 3, (a[1] + sy) * 3, (sw if sw >= 0 else a[2] - sx) * 3, (sh if sh >= 0 else a[3] - sy) * 3)
 func poe(k: String, p: Vector2, r: Rect2, c := Color.WHITE) -> void: j.draw_texture_rect_region(tx, Rect2(p, r.size * .5), r, c)
+var _cc := Color(0, 0, 0, 0)
+## cor clara da superfície do chão, tirada do próprio bloco
+func cor_chao() -> Color:
+	if _cc.a > 0 or tx == null: return _cc if _cc.a > 0 else Color.WHITE
+	var im := tx.get_image(); if im.is_compressed(): im.decompress()
+	var r := Rect2i(reg("meio", 0, 64, 7, 5)); var l := []; for y in range(r.position.y + 1, r.end.y, 3): for x in range(r.position.x + 1, r.end.x, 3): l.append(im.get_pixel(x, y))
+	l.sort_custom(func(a, b): return a.get_luminance() < b.get_luminance()); _cc = l[int(l.size() * (.5 if w in [1, 4, 6] else .82))]; _cc.a = 1.0; return _cc
 # ---- paisagem
 func fundo(o: Vector2) -> void:
 	var tf := Dados.fundo(bg); if tf == null: return
@@ -34,7 +41,7 @@ static func corre(ci: CanvasItem, k: String, p: Vector2, e: float, esp: bool, la
 		var x: float = p.x + (a[0] if not esp else larg - a[0] - a[2]) * e; var w: float = a[2] * e
 		if x > x1 or x + w < x0: continue
 		var r := Rect2((a[4] + i * (a[2] + 1)) * 2, a[5] * 2, a[2] * 2, a[3] * 2)
-		if esp: r.position.x += r.size.x; r.size.x = -r.size.x
+		if esp: r.size.x = -r.size.x
 		ci.draw_texture_rect_region(tq, Rect2(x, p.y + a[1] * e, w, a[3] * e), r)
 		for n in 4: var u := fposmod(t * (.7 + n * .13) + n * .31 + a[0], 1.0); ci.draw_circle(Vector2(x + w * (.1 + .27 * n) + sin(t * 2 + n) * 2, p.y + (a[1] + a[3]) * e - u * 9), (2.5 + u * 4) * clampf(w / 40, .5, 1.6), Color(1, 1, 1, .20 * (1 - u)) if not k in ["5_a", "5_b", "8_a", "t5", "t8"] else Color(1, .7, .3, .22 * (1 - u)))
 ## superfície de lagos: riscos de luz que piscam [x, y, largura, altura] na pintura
@@ -47,20 +54,20 @@ func _brilho(o: Vector2, dx: float, fy: float, e: float, aw: float) -> void:
 		var x := fposmod(ax * e - dx, aw); if x > j.tela.x: continue
 		var w := (3 + i % 4 * 2) * u * e; j.draw_rect(Rect2(o.x + x - w * .5, fy + roundf(a[1] + fposmod(i * 17.3, a[3])) * e, w, e), Color(1, 1, 1, .55 * u))
 # ---- terreno
-func chao(x: int, y: int, p: Vector2, c: Color) -> void: poe("meio", p, reg("meio", posmod(x, n) * 32, 32.3, 6, 32.3), c)
-func corpo(x: int, y: int, p: Vector2, c: Color) -> void: poe("corpo", p, reg("corpo", posmod(x, 3) * 32, 32.3, posmod(y, 2) * 32, 32.3), c)
+func chao(x: int, y: int, p: Vector2, c: Color) -> void: poe("meio", p, reg("meio", posmod(x, n) * 32, 32, 6, 32), c)
+func corpo(x: int, y: int, p: Vector2, c: Color) -> void: poe("corpo", p, reg("corpo", posmod(x, 3) * 32, 32, posmod(y, 2) * 32, 32), c)
 func lado(esq: bool, topo: bool, y: int, p: Vector2, c: Color) -> void:
 	if topo: poe("", p + Vector2(-12, -9), reg("esq", 0, 24), c) if esq else poe("", p + Vector2(24, -9), reg("dir", 16, 24), c)
-	else: poe("", p + Vector2(0 if esq else 33, 0), reg("le" if esq else "ld", 0, 10, posmod(y, 2) * 32, 32.3), c)
+	else: poe("", p + Vector2(0 if esq else 33, 0), reg("le" if esq else "ld", 0, 10, posmod(y, 2) * 32, 32), c)
 ## pontas do capim, por cima dos personagens, inclinadas pelo vento
 func capim(x: int, p: Vector2) -> void:
-	var v := sin(j.q * .035 + x * .55) * .30 + sin(j.q * .09 + x * 1.7) * .10; j.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-v, 1), p)); j.draw_texture_rect_region(tx, Rect2(0, -9, 48.4, 13.5), reg("meio", posmod(x, n) * 32, 32.3, 0, 9)); j.draw_set_transform(Vector2.ZERO)
+	var v := sin(j.q * .035 + x * .55) * .30 + sin(j.q * .09 + x * 1.7) * .10; j.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-v, 1), p)); j.draw_texture_rect_region(tx, Rect2(0, -9, 48, 13.5), reg("meio", posmod(x, n) * 32, 32, 0, 9)); j.draw_set_transform(Vector2.ZERO)
 func plat(x: int, y: int, p: Vector2) -> void:
 	var a := j.f.em(x - 1, y) != Fase.PLAT; var b := j.f.em(x + 1, y) != Fase.PLAT; var h := 34.0
 	if a and b: poe("", p + Vector2(-9, -9), reg("pe", 0, 22, 0, h)); poe("", p + Vector2(24, -9), reg("pd", 34, 22, 0, h))
-	elif a: poe("", p + Vector2(-9, -9), reg("pe", 0, 38.2, 0, h))
+	elif a: poe("", p + Vector2(-9, -9), reg("pe", 0, 38, 0, h))
 	elif b: poe("", p + Vector2(0, -9), reg("pd", 18, 38, 0, h))
-	else: poe("", p + Vector2(0, -9), reg("pm", posmod(x, 3) * 32, 32.3, 0, h))
+	else: poe("", p + Vector2(0, -9), reg("pm", posmod(x, 3) * 32, 32, 0, h))
 func rampa(p: Vector2, a: float, b: float, x: int, y: int) -> void:
 	var t := tx.get_size(); var r := reg("corpo", posmod(x, 3) * 32, 32, posmod(y, 2) * 32, 32); var u := func(q: Vector2): return (r.position + q * 2) / t
 	var ps := [Vector2(0, a), Vector2(48, b), Vector2(48 if a > 0 else 0, 48)]; j.draw_polygon(PackedVector2Array(ps.map(func(q): return p + q)), PackedColorArray([Color.WHITE]), PackedVector2Array(ps.map(u)), tx)
@@ -101,6 +108,7 @@ func enfeites(o: Vector2) -> void:
 		var r := reg("p%d" % d[0]); var s := r.size * .5; var v := 0.0
 		if d[0] in MOLE[w]: v = (sin(t * 1.1 + d[4]) * .022 + sin(t * 2.7 + d[4] * 2) * .009) * (1.0 if d[0] != 5 else 1.7)
 		j.draw_set_transform_matrix(Transform2D(Vector2(d[3], 0), Vector2(v, 1), Vector2(d[1], d[2]))); j.draw_texture_rect_region(tx, Rect2(-s.x * .5, -s.y, s.x, s.y), r, Color(.90, .90, .95))
+		if w == 1 and d[0] == 6: j.draw_set_transform(Vector2.ZERO); Dados.sp(j, "placa_ic", int(d[4] * 5.3), d[1] - s.x * .5 + 36, d[2] - s.y + 18.5) # desenho entalhado na plaquinha
 		if LUZ[w].has(d[0]): j.brilha.append([Vector2(d[1], d[2] - s.y * (.72 if d[0] == 6 else .45)), LUZ[w][d[0]], 150.0, .5])
 	j.draw_set_transform(Vector2.ZERO)
 ## folhas, pétalas ou flocos que caem girando
@@ -109,7 +117,7 @@ func folhas(ci: CanvasItem, o: Vector2) -> void:
 	var tl: Vector2 = j.tela; var t := j.q / 60.0; var cs: Array = FOLHA[w]; var A := tl + Vector2(80, 80); var sobe := w == 5
 	for i in 16:
 		var pr := .7 + (i % 4) * .18; var b := Vector2(i * 211.3 - t * (38 + i % 5 * 9) * pr - o.x * pr + sin(t * 1.3 + i) * 34, i * 97.7 + t * (46 + i % 3 * 14) * pr * (-1 if sobe else 1) - o.y * pr); var p := o + Vector2(fposmod(b.x, A.x) - 40, fposmod(b.y, A.y) - 40); var a := t * (1.4 + i % 3 * .6) + i
-		var c := Color(cs[i % cs.size()]); var l := absf(cos(a)); ci.draw_set_transform(p, sin(a * .7) * 1.2, Vector2(1, .35 + .65 * l)); ci.draw_rect(Rect2(-4.5, -3, 9, 6), c.darkened(.35)); ci.draw_rect(Rect2(-4.5, -3, 7.5, 4.5), c); ci.draw_rect(Rect2(3, -1.5, 3, 1.5), c.darkened(.5))
+		var c := Color(cs[i % cs.size()]); var l := absf(cos(a)); Dados.sp(ci, "folha", int(a * 1.6 + l) % 6, p.x, p.y, 1 if i % 2 else -1, 1.0, c)
 	ci.draw_set_transform(Vector2.ZERO)
 
 # ---- o mesmo cenário para cenas, saves e galeria
@@ -126,6 +134,6 @@ static func piso(ci: CanvasItem, mu: int, x0: float, x1: float, y: float, y1: fl
 	var a := json[str(mu)] as Dictionary; var tt := Dados.textura("mundo_%d" % mu); var nn := int(a.meio[2]) / 32; var x := x0; var i := 0; var b := 48.0 * k
 	while x < x1:
 		var yy := y + b; var l := 0
-		while yy < y1: ci.draw_texture_rect_region(tt, Rect2(x, yy, b + .4, b + .4), Rect2((a.corpo[0] + i % 3 * 32) * 3, (a.corpo[1] + l % 2 * 32) * 3, 97, 97), c.darkened(minf(.7, .06 + l * .14))); yy += b; l += 1
-		ci.draw_texture_rect_region(tt, Rect2(x, y, b + .4, b + .4), Rect2((a.meio[0] + i % nn * 32) * 3, (a.meio[1] + 6) * 3, 97, 97), c)
-		var v := sin(t * 2.1 + i * .55) * .30 + sin(t * 5.4 + i * 1.7) * .10; ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-v, 1), Vector2(x, y))); ci.draw_texture_rect_region(tt, Rect2(0, -9 * k, b + .4, 13.5 * k), Rect2((a.meio[0] + i % nn * 32) * 3, a.meio[1] * 3, 97, 27), c); ci.draw_set_transform(Vector2.ZERO); x += b; i += 1
+		while yy < y1: ci.draw_texture_rect_region(tt, Rect2(x, yy, b, b), Rect2((a.corpo[0] + i % 3 * 32) * 3, (a.corpo[1] + l % 2 * 32) * 3, 96, 96), c.darkened(minf(.7, .06 + l * .14))); yy += b; l += 1
+		ci.draw_texture_rect_region(tt, Rect2(x, y, b, b), Rect2((a.meio[0] + i % nn * 32) * 3, (a.meio[1] + 6) * 3, 96, 96), c)
+		var v := sin(t * 2.1 + i * .55) * .30 + sin(t * 5.4 + i * 1.7) * .10; ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-v, 1), Vector2(x, y))); ci.draw_texture_rect_region(tt, Rect2(0, -9 * k, b, 13.5 * k), Rect2((a.meio[0] + i % nn * 32) * 3, a.meio[1] * 3, 96, 27), c); ci.draw_set_transform(Vector2.ZERO); x += b; i += 1

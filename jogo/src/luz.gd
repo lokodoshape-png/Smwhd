@@ -48,12 +48,12 @@ func _luzes() -> void:
 	for jo in j.f.joias: if not (j.pego >> jo.n) & 1: res.append([Vector2(jo.x, jo.y), [Color(.4, 1, .6), Color(.4, .7, 1), Color(.9, .5, 1)][jo.n], 110.0, .5])
 	if j.f.saida.x < 1e8 and not j.f.info.has("chefe"): res.append([j.f.saida - Vector2(0, 90), Color(1, .9, .5), 220.0, .6])
 	if j.f.segredo.x < 1e8: res.append([j.f.segredo - Vector2(0, 50), Color(.7, .4, 1), 170.0, .6])
-	for x in j.brilha: res.append([x[0], x[1], x[2] * fl.call(x[0].x), x[3]])
+	for x in j.brilha: if j.f.sala(int(x[0].x / 48), int(x[0].y / 48)) != 1: res.append([x[0], x[1], x[2] * fl.call(x[0].x), x[3]])
 	for e in j.inim: if e.fam in ["lanterna", "brasa", "raio", "olho", "vigia"]: res.append([Vector2(e.x, e.y - 20), {"brasa": Color(1, .5, .2), "raio": Color(.6, .8, 1), "olho": Color(.9, .4, 1)}.get(e.fam, Color(1, .85, .4)), 130.0, .5])
-	if j.chefe and j.chefe.morre == 0: res.append([Vector2(j.chefe.x, j.chefe.y - j.chefe.h * .5), j.chefe.cor_luz, 230.0, .42])
+	if j.chefe and j.chefe.morre == 0: res.append([Vector2(j.chefe.x, j.chefe.y - j.chefe.h * .5), j.chefe.cor_luz, 270.0 if Chefe.NOVO.has(j.chefe.id) else 230.0, .80 if j.chefe.id in ["climatico", "haterzinho", "botnet", "teorico"] else .5])
 	for p in j.fx: if p.k == "bum": res.append([Vector2(p.x, p.y), Color(1, .7, .3), 240.0, 1.0 - float(p.t) / p.d])
 	res = res.filter(func(a): return absf(a[0].x - m.x) < tl.x * .5 + a[2] and absf(a[0].y - m.y) < tl.y * .5 + a[2])
-	if res.size() > 10: res.sort_custom(func(a, b): return a[0].distance_squared_to(m) < b[0].distance_squared_to(m)); res.resize(10)
+	if res.size() > 10: res.sort_custom(func(a, b): return a[0].distance_squared_to(m) < b[0].distance_squared_to(m)); var lim: float = (res[10][0] as Vector2).distance_to(m); res.resize(10); for a in res: a[3] *= clampf((lim - (a[0] as Vector2).distance_to(m)) / 90.0, 0, 1) # a luz mais distante some aos poucos, sem piscar
 	lz.append_array(res); var v := []; var cs := []
 	for l in lz: var u: Vector2 = (l[0] - o) / tl; v.append(Vector4(u.x, u.y, l[2] / tl.y, l[3])); cs.append(Vector3(l[1].r, l[1].g, l[1].b))
 	while v.size() < 12: v.append(Vector4.ZERO); cs.append(Vector3.ZERO)
@@ -78,7 +78,7 @@ func _ar(o: Vector2, tl: Vector2, q: int) -> void:
 		match k:
 			"vagalume", "brilho", "brasa": _halo(p, s * (4.5 + a * 3), Color(c, .5 * a)); draw_rect(Rect2(p - Vector2(s, s) * .5, Vector2(s, s)), Color(1, 1, .85, a))
 			"areia": draw_rect(Rect2(p, Vector2(s * 5, 1.5)), Color(c, .20 * a))
-			"folha", "petala": var g := absf(sin(t * 2 + i)); draw_rect(Rect2(p, Vector2(s * 1.6, maxf(1.5, s * 1.5 * g))), Color(c, .62))
+			"folha", "petala": Dados.sp(self, "folha", int(t * 3 + i) % 6, p.x, p.y, 1, .667, Color(c, .8))
 			"vapor": _halo(p, 26 * pr, Color(c, .07 * a))
 			_: draw_rect(Rect2(p - Vector2(s, s) * .5, Vector2(s, s)), Color(c, (.75 if k == "neve" else .5) * (a * .5 + .5)))
 func _frente() -> void:
