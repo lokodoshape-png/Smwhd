@@ -2,7 +2,7 @@ Unicode true
 !include MUI2.nsh
 !include LogicLib.nsh
 !define NOME "Ricky World"
-!define VER "0.9.4"
+!define VER "0.9.5"
 !define UK "Software\Microsoft\Windows\CurrentVersion\Uninstall\RickyWorld"
 Name "${NOME}"
 OutFile "${SAIDA}"
@@ -11,7 +11,7 @@ InstallDirRegKey HKCU "${UK}" "InstallLocation"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
-VIProductVersion "0.9.4.0"
+VIProductVersion "0.9.5.0"
 VIAddVersionKey /LANG=1046 "ProductName" "${NOME}"
 VIAddVersionKey /LANG=1046 "CompanyName" "Rafiux"
 VIAddVersionKey /LANG=1046 "FileDescription" "Instalador do ${NOME}"

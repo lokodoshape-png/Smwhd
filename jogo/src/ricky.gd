@@ -17,7 +17,7 @@ var ar := 1500; var molhado := false; var forma_t := 0; var antes := ""; var rac
 
 func copia() -> Ricky:
 	var r := Ricky.new(); r.x = x; r.y = y; r.vx = vx; r.vy = vy; r.h = h; r.dir = dir; r.chao = chao; r.na_rampa = na_rampa; r.plat = plat; r.coiote = coiote; r.quer_pulo = quer_pulo
-	r.agachado = agachado; r.impulso = impulso; r.escada = escada; r.embalo = embalo; r.voo = voo; r.voo_t = voo_t; r.pulos = pulos; r.poder = poder; r.estrela = estrela; r.inv = inv; r.ap = ap; r.aa = aa; r.w = w; r.molhado = molhado; r.ar = ar; r.bunda = bunda; r.borda = borda; r.borda_l = borda_l; r.trava = trava; r.seq = seq; r.no_chao = no_chao; r.sim = true; return r
+	r.agachado = agachado; r.impulso = impulso; r.escada = escada; r.embalo = embalo; r.voo = voo; r.voo_t = voo_t; r.pulos = pulos; r.poder = poder; r.estrela = estrela; r.inv = inv; r.ap = ap; r.aa = aa; r.w = w; r.molhado = molhado; r.ar = ar; r.bunda = bunda; r.borda = borda; r.borda_l = borda_l; r.trava = trava; r.seq = seq; r.no_chao = no_chao; r.nuv = nuv; r.sim = true; return r
 func alt_pe() -> float: return 92.0 if poder == "gigante" else (30.0 if poder == "mini" else 76.0)
 func alt_ag() -> float: return 60.0 if poder == "gigante" else (22.0 if poder == "mini" else 36.0)
 func habil() -> Array: return Fase.regras.get("habilidades", {}).get(poder, []) if not Fase.regras.is_empty() else []
@@ -53,6 +53,7 @@ func passo(c: Dictionary, f: Fase) -> void:
 	if bunda_ok > 0: bunda_ok -= 1
 	if solta_ > 0: solta_ -= 1
 	no_chao = no_chao + 1 if chao else 0; parede = 0
+	if chao and (plat == null or plat.get("k", "") != "N") or molhado or borda > 0 or escada: nuv = true # nuvem nova só depois de pisar em lugar de verdade
 	if borda > 0:
 		_pendura(c, pp, f); return
 	if chao and no_chao > JANELA: seq = 0
@@ -130,7 +131,8 @@ func passo(c: Dictionary, f: Fase) -> void:
 		elif chao or absf(vx) < ANDA: embalo = maxi(0, embalo - 2)
 		# salto
 		if quer_pulo > 0 and (chao or coiote > 0): _pula()
-		elif pp and poder in ["nuvem", "ninja"] and pulos < 1 and not chao: pulos += 1; vy = -PULO * .90; _ev(["som", "asa"]); _ev(["salto2"])
+		elif pp and poder == "ninja" and pulos < 1 and not chao: pulos += 1; vy = -PULO * .90; _ev(["som", "asa"]); _ev(["salto2"])
+		elif pp and poder == "nuvem" and nuv and not chao: nuv = false; pulos += 1; vy = -PULO * .90; _ev(["nuvem"]); _ev(["som", "asa"]); _ev(["salto2"])
 		if voo == Voo.SUBINDO:
 			voo_t -= 1; vy = -540.0
 			if voo_t <= 0 or not c.p: voo = Voo.PLANANDO; vy = -260
@@ -189,7 +191,7 @@ func _nada(c: Dictionary, d: int, pp: bool, f: Fase, ag: int) -> void:
 	voo = 0; escada = false; agachado = false; h = alt_pe() if poder == "mini" else 44.0; w = minf(w, 30.0); ar = mini(1500, ar + 3) if s else ar - 1
 	if d != 0: dir = d
 	if s:
-		var v := 400.0 if corr else 290.0; var a := (1 if c.b else 0) - (1 if c.u or c.p else 0); vx = move_toward(vx, d * v, 1300 * DT); vy = move_toward(vy, a * v * .8 + (0.0 if a != 0 else 14.0), 1300 * DT)
+		var v := 540.0 if corr else 385.0; var a := (1 if c.b else 0) - (1 if c.u or c.p else 0); vx = move_toward(vx, d * v, 2100 * DT); vy = move_toward(vy, a * v * .8 + (0.0 if a != 0 else 14.0), 2100 * DT)
 	else:
 		vx = move_toward(vx, d * (215.0 if corr else 170.0), (700 if d != 0 else 350) * DT); vy = minf(vy + (300 if c.p else 620) * DT, 210.0 if c.b else 130.0)
 		if pp: vy = -330.0; _ev(["som", "nada"])
@@ -232,7 +234,7 @@ func _voa(d: int, c: Dictionary, _f: Fase) -> void:
 	if c.b or v < 90: voo = 0
 
 ## golpe especial de cada forma: baixo + ação, com os pés no chão; recarrega em 5 segundos
-var corr := false # correndo: botão de ação segurado ou direcional de toque empurrado até a borda
+var nuv := true; var corr := false # correndo: botão de ação segurado ou direcional de toque empurrado até a borda
 var esp_t := 0; var esp_a := 0
 var sobe_b := 0; var socos := 0; var socos_t := 0; var fila_s := false # sequência do Ricky normal: direita, esquerda e gancho de direita
 const DUR_S := [0, 13, 13, 22]

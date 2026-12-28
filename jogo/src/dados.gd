@@ -40,7 +40,9 @@ func textura(n: String) -> Texture2D:
 ## pontos da tela por unidade do jogo: os sprites param sempre num ponto inteiro, para o movimento não borrar
 var px := 0.0
 ## desenha um sprite com o pivô nos pés
+var roupa := "" # "nv_" enquanto o Ricky Nuvem é desenhado: troca cada pose pela versão com roupa de nuvem
 func sp(ci: CanvasItem, nome: String, i: int, x: float, y: float, dir := 1, esc := 1.0, cor := Color.WHITE, rot := 0.0, sy := 1.0) -> void:
+	if roupa != "" and meta.has(roupa + nome): nome = roupa + nome
 	if not meta.has(nome) or folha.is_empty(): return
 	var m: Dictionary = meta[nome]; var q: Array = m.q[i % m.q.size()]
 	if px > 0: x = roundf(x * px) / px; y = roundf(y * px) / px

@@ -36,7 +36,7 @@ func _painel_licao(h: Node2D, W: float) -> void:
 	var b := _bt_tuto(); h.draw_style_box(Estilo.arte("botao", 14), b); var tq := Controle.atual() == "toque"; var s := "Pular tutorial"; var tc := "" if tq else ("Select" if Controle.atual() == "pad" else "T"); Dados.txt(h, Vector2(b.get_center().x, b.position.y + 22), s if tc == "" else "%s  [%s]" % [s, tc], 16 if tc == "" else 14, Color.WHITE, 1, 4)
 	if lic < 0: return
 	var l: Dictionary = licoes[lic]; var u := clampf(lic_t / 14.0, 0, 1); var e := 1.0 - pow(1.0 - u, 3); var tam := Dados.cabe(l.t, 20, W - 150); var lw := maxf(Dados.fonte.get_string_size(l.t, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x + 120, 420); var y := 106.0 - (1 - e) * 24; var dois: bool = not l.k.is_empty()
-	var c := Rect2(W * .5 - lw * .5, y, lw, 76 if dois else 50); h.draw_style_box(Estilo.arte("painel", 22, Color(1, 1, 1, e)), c); Dados.ic(h, ITEM[l.p] if l.p != "" else "ui_ricky", Vector2(c.position.x + 36, c.get_center().y), 36.0 if l.p != "nuvem" else 22.0, Color(1, 1, 1, e)); Dados.txt(h, Vector2(W * .5 + 18, y + 32), l.t, tam, Color(1, .93, .6, e), 1, 5)
+	var c := Rect2(W * .5 - lw * .5, y, lw, 76 if dois else 50); h.draw_style_box(Estilo.arte("painel", 22, Color(1, 1, 1, e)), c); Dados.ic(h, ITEM[l.p] if l.p != "" else "ui_ricky", Vector2(c.position.x + 36, c.get_center().y), 36.0, Color(1, 1, 1, e)); Dados.txt(h, Vector2(W * .5 + 18, y + 32), l.t, tam, Color(1, .93, .6, e), 1, 5)
 	if not dois or u < 1: return
 	if tq: Dados.txt(h, Vector2(W * .5 + 18, y + 60), l.tq, 16, Color.WHITE, 1, 4)
 	else: Controle.linha(h, Vector2(W * .5 + 18, y + 55), l.k, 15, 1, 11.0)
@@ -136,6 +136,32 @@ func _lasca(p: Dictionary, a: float) -> void:
 	draw_colored_polygon(fora, Color("1b0f16")); draw_polygon(den, PackedColorArray([Color.WHITE]), uv, tx)
 func tiro(k: String, x: float, y: float, vx: float, vy: float, g: float, vida := 240) -> Dictionary:
 	var t := {"k": k, "x": x, "y": y, "vx": vx, "vy": vy, "g": g, "t": 0, "v": vida, "meu": false, "sx": x}; tiros.append(t); return t
+func _des_plat(p: Dictionary) -> void:
+	if p.k == "N": # nuvem do Ricky Nuvem: incha ao nascer, balança e se desfaz piscando
+		var v := clampf(p.cai / 9.0, 0, 1); var fi := 260 - int(p.cai); if fi < 50 and (q / 4) % 2 == 0: return
+		var af := 3.0 if r.plat != null and is_same(r.plat, p) else 0.0; Dados.sp(self, "nv_plat", q / 7, p.x, p.y + af, 1, .5 + .5 * v + .14 * sin(v * PI), Color.WHITE, 0.0, 1.0 - af * .03); return
+	var tr := rng.randf_range(-1.5, 1.5) if p.k != "I" and p.cai > 0 and p.cai < 34 else 0.0
+	if p.k == "I" or tema == "gelo":
+		var fi := 420 - int(p.cai) if p.k == "I" else 999; if fi < 60 and (q / 5) % 2 == 0: return
+		Dados.sp(self, "gelo_plat", 0, p.x + tr, p.y, 1, 1.0, Color(1, .82, .86) if p.k == "Q" else Color.WHITE); return
+	Dados.sp(self, "plataforma", 0, p.x + tr, p.y + 17, 1, 1.0, Color(1, .75, .7) if p.k == "Q" else Color.WHITE)
+## nuvem criada no ar: só uma por vez, e a próxima só depois de pisar em chão ou plataforma de verdade
+var nuvs := []
+func _cria_nuvem() -> void:
+	for n in nuvs: f.plats.erase(n)
+	nuvs.clear(); var p := {"x0": r.x, "y0": r.y + 6, "x": r.x, "y": r.y + 6, "vx": 0.0, "vy": 0.0, "w": 100.0, "k": "N", "cai": 1, "fase": 0.0}; f.plats.append(p); nuvs.append(p); som("ab_nuvem"); fumaca(r.x - 30, r.y + 8); fumaca(r.x + 30, r.y + 8)
+func _nuvens() -> void:
+	for i in range(nuvs.size() - 1, -1, -1):
+		var n: Dictionary = nuvs[i]; n.cai += 1
+		if n.cai > 260: f.plats.erase(n); nuvs.remove_at(i); fumaca(n.x - 26, n.y + 6); fumaca(n.x + 26, n.y + 6)
+## jato d'água do Submarino: um esguicho contínuo que fura a água, empurra e derruba quem estiver na frente
+var jato := 0
+func _jato() -> void:
+	if jato <= 0: return
+	jato -= 1
+	if not r.molhado or r.poder != "submarino": jato = 0; return
+	if jato % 2 == 0: tiros.append({"k": "jato", "x": r.x + r.dir * 40, "y": r.y - 24 + sin(jato * 1.7) * 3, "vx": r.dir * 760.0 + r.vx * .5, "vy": sin(jato * 2.3) * 22.0, "g": 0.0, "t": 0, "v": 26, "meu": true, "p": jato})
+	if not mudo and jato % 3 == 0: fx.append({"k": "bolha", "x": r.x + r.dir * 46, "y": r.y - 26, "vx": r.dir * 90.0, "vy": -40.0, "t": 0, "d": 40, "r": jato % 3, "c": Color.WHITE})
 ## xingamentos do Trollzito: os leves saem inteiros, os pesados saem com o bipe da censura
 const XINGA := [["LIXO!", "tz_lixo"], ["#$@%!", "tz_bip"], ["FLOPOU!", "tz_flopou"], ["C*@#%!", "tz_bip"], ["NOOB!", "tz_noob"], ["RUIM!", "tz_ruim"], ["P#$@!", "tz_bip"], ["CHATO!", "tz_chato"], ["F%#*!", "tz_bip"], ["PERDEU!", "tz_perdeu"]]
 var nx := 0
@@ -145,7 +171,7 @@ func xinga(x: float, y: float, vx: float, vida: int, fala_ := true) -> void:
 ## efeito desenhado em 6 quadros (fx_gelo, fx_raio, fx_corte, fx_terra, fx_luz, fx_boom, fx_fruta, fx_grito, fx_agua, fx_sombra)
 func efeito(n: String, x: float, y: float, e := 1.0, dr := 1, d := 24) -> void:
 	if not mudo: fx.append({"k": "ef", "n": n, "x": x, "y": y, "vx": 0.0, "vy": 0.0, "t": 0, "d": d, "e": e, "dr": dr, "r": 1, "c": Color.WHITE})
-const FIM_T := {"fogo": "fx_boom", "furia_p": "fx_boom", "bomba": "fx_boom", "tiro_verm": "fx_boom", "nucleo": "fx_boom", "bola_gelo": "fx_gelo", "neve": "fx_gelo", "cristal_gelo": "fx_gelo", "bola_raio": "fx_raio", "tiro_azul": "fx_raio", "hate": "fx_raio", "bolha": "fx_agua", "lagrima": "fx_agua", "lenco": "fx_luz", "moedao": "fx_luz", "pena": "fx_luz", "nota": "fx_luz", "mic": "fx_luz", "orbe_h": "fx_sombra", "olho_t": "fx_sombra", "tiro_roxo": "fx_sombra", "morango": "fx_fruta", "semente": "fx_fruta", "geleia": "fx_fruta"}
+const FIM_T := {"fogo": "fx_boom", "furia_p": "fx_boom", "bomba": "fx_boom", "tiro_verm": "fx_boom", "nucleo": "fx_boom", "bola_gelo": "fx_gelo", "neve": "fx_gelo", "cristal_gelo": "fx_gelo", "bola_raio": "fx_raio", "tiro_azul": "fx_raio", "hate": "fx_raio", "bolha": "fx_agua", "jato": "fx_agua", "lagrima": "fx_agua", "lenco": "fx_luz", "moedao": "fx_luz", "pena": "fx_luz", "nota": "fx_luz", "mic": "fx_luz", "orbe_h": "fx_sombra", "olho_t": "fx_sombra", "tiro_roxo": "fx_sombra", "morango": "fx_fruta", "semente": "fx_fruta", "geleia": "fx_fruta"}
 const ESP := {"": "fx_grito", "nuvem": "fx_grito", "cabeludo": "fx_boom", "gelo": "fx_gelo", "eletrico": "fx_raio", "ninja": "fx_corte", "blindado": "fx_terra", "gigante": "fx_terra", "mineiro": "fx_terra", "capa": "fx_corte", "submarino": "fx_agua", "mini": "fx_luz"}
 ## golpe especial: acerta quem estiver perto e apaga os tiros ao redor
 func _cq_combo() -> void: if not mudo: Conquistas.maior("combo", combo)
@@ -206,7 +232,8 @@ func _restaura() -> void:
 	var n := Fase.abre(f.id); if n == null or n.t.size() != f.t.size(): return
 	for k in f.t.size():
 		if n.t[k] == Fase.PORTAO and f.t[k] == 0: n.t[k] = 0 # portão já aberto com a chave continua aberto
-	f.t = n.t; f.oc = n.oc; batidas.clear(); for g in gelos: f.plats.erase(g)
+	f.t = n.t; f.oc = n.oc; batidas.clear(); for g in gelos + nuvs: f.plats.erase(g)
+	nuvs.clear()
 	gelos.clear(); for i in mini(f.peds.size(), n.peds.size()): f.peds[i] = n.peds[i]
 	for i in mini(f.molas.size(), n.molas.size()): f.molas[i] = n.molas[i]
 func _ready_musica() -> void: Som.musica(_faixa()); Som.sala(f.info.tipo in ["caverna", "casa", "forte", "castelo"] or f.info.has("escuro")); Som.abaixa(1.0)
@@ -250,6 +277,7 @@ func passo() -> void:
 	q += 1; et += 1; Dados.jog.tempo += Ricky.DT
 	if salvou > 0: salvou -= 1
 	if not licoes.is_empty(): _licao()
+	_jato(); _nuvens()
 	if titulo > 0: titulo -= 1
 	if dica_t > 0: dica_t -= 1
 	if aprende > 0: aprende -= 1; if aprende == 0: diz(ENSINA[f.id]); aviso_t = 300
@@ -341,7 +369,9 @@ func _eventos() -> void:
 				var n := 0; var k: String = {"cabeludo": "fogo", "gelo": "bola_gelo", "eletrico": "bola_raio", "submarino": "bolha"}[e[1]]
 				for t in tiros: if t.meu: n += 1
 				var reto := k in ["bola_raio", "bolha"]
+				if k == "bolha" and r.molhado: jato = 18; r.lanca = 18; som("ab_vup"); som("agua"); r.vx -= r.dir * 90.0; continue # debaixo d'água o Submarino solta um jato forte
 				if n < 3: tiros.append({"k": k, "x": r.x + r.dir * 22, "y": r.y - (40 if not r.molhado else 22), "vx": r.dir * ((430 if not reto else 520) + absf(r.vx) * .4), "vy": 0.0 if reto else 120.0, "g": 0.0 if reto else 1900.0, "t": 0, "v": 60 if reto else 110, "meu": true}); som({"fogo": "fogo", "bola_gelo": "gelo", "bola_raio": "raio", "bolha": "nada"}[k])
+			"nuvem": _cria_nuvem()
 			"soco": _soco()
 			"socos": _socos(e[1])
 			"especial": _especial(e[1])
@@ -418,7 +448,7 @@ func _reserva() -> void:
 	var k: String = Dados.jog.get("reserva", "")
 	if k == "": som("bloco"); return
 	Dados.jog.reserva = r.poder if r.poder != "gigante" else ""; veste(k, false)
-const NOMES := {"cabeludo": ["Ricky Cabeludo", "Ação lança bolas de fogo que quicam"], "capa": ["Ricky Capa", "Corra, pule e segure para voar"], "eletrico": ["Ricky Elétrico", "Ação dispara um raio que atravessa tudo"], "gelo": ["Ricky Gelo", "Ação congela inimigos, água e lava"], "blindado": ["Ricky de Pedra", "Ação dá um soco que quebra rocha"], "ninja": ["Ricky Ninja", "Pule de novo no ar; ação corta"], "submarino": ["Ricky Submarino", "Nade para qualquer lado e vença a correnteza"], "mineiro": ["Ricky Mineiro", "Ação escava; com baixo, cava o chão"], "mini": ["Ricky Mini", "Passe pelas frestas"], "gigante": ["Ricky Gigante", "Derrube tudo por 15 segundos"], "nuvem": ["Ricky Nuvem", "Pule de novo e segure para planar"]}
+const NOMES := {"cabeludo": ["Ricky Cabeludo", "Ação lança bolas de fogo que quicam"], "capa": ["Ricky Capa", "Corra, pule e segure para voar"], "eletrico": ["Ricky Elétrico", "Ação dispara um raio que atravessa tudo"], "gelo": ["Ricky Gelo", "Ação congela inimigos, água e lava"], "blindado": ["Ricky de Pedra", "Ação dá um soco que quebra rocha"], "ninja": ["Ricky Ninja", "Pule de novo no ar; ação corta"], "submarino": ["Ricky Submarino", "Nade rápido para qualquer lado; ação solta um jato d'água"], "mineiro": ["Ricky Mineiro", "Ação escava; com baixo, cava o chão"], "mini": ["Ricky Mini", "Passe pelas frestas"], "gigante": ["Ricky Gigante", "Derrube tudo por 15 segundos"], "nuvem": ["Ricky Nuvem", "No ar, pule de novo: nasce uma nuvem para pisar; segure para planar"]}
 func veste(k: String, guarda := true) -> void:
 	if guarda and r.poder != "" and r.poder != "gigante" and r.poder != k: Dados.jog.reserva = r.poder
 	if not mudo and licoes.is_empty(): Conquistas.marca("poderes", k)
@@ -516,7 +546,7 @@ func _tiros() -> void:
 			if hb != "":
 				for o in [Vector2(12, 0), Vector2(0, 14)]: if reage(floori((t.x + signf(t.vx) * o.x) / 48), floori((t.y + o.y) / 48), hb) if not f.em(floori((t.x + signf(t.vx) * o.x) / 48), floori((t.y + o.y) / 48)) in [Fase.AGUA, Fase.LAVA] else false: fim = true
 			var liq := f.em(floori(t.x / 48), floori((t.y + 6) / 48))
-			if liq in [Fase.LAVA, Fase.AGUA] and not r.molhado and t.k != "bolha" and t.k != "bola_raio":
+			if liq in [Fase.LAVA, Fase.AGUA] and not r.molhado and not t.k in ["bolha", "bola_raio", "jato"]:
 				if f.requer[liq].has(hb): congela((floorf(t.x / 48) + .5) * 48, floorf((t.y + 6) / 48) * 48 + 8)
 				fim = true
 			if f.duro_em(t.x + signf(t.vx) * 10, t.y): fim = true
@@ -624,12 +654,12 @@ func _cena() -> void:
 	if f.saida.x < 1e8 and not f.info.has("chefe"): _saida()
 	if not com_chave and rev == 0 and f.chave.x < 1e8 and f.sala(int(f.chave.x / 48), int(f.chave.y / 48)) != 1: Dados.sp(self, "orbe", q / 6, f.chave.x, f.chave.y + sin(q * .07) * 5, 1, 1.15, cor_p().lightened(.12)); brilha.append([f.chave, cor_p(), 110.0, .45])
 	for m in f.molas: _base(m.x, m.y, 44); Dados.sp(self, "mola", 0, m.x, m.y + 6, 1, .62, Color.WHITE, 0, .55 if m.t > 11 else 1.12 if m.t > 0 else 1.0); _finca(m.x, m.y, 44)
-	for p in f.plats: if p.x > o.x - 100 and p.x < o.x + tela.x + 100: Dados.sp(self, "plataforma", 0, p.x + (rng.randf_range(-1.5, 1.5) if p.cai > 0 and p.cai < 34 else 0.0), p.y + 17, 1, 1.0, Color(1, .75, .7) if p.k == "Q" else (Color(.6, .95, 1.25) if p.k == "I" else Color.WHITE))
+	for p in f.plats: if p.x > o.x - 100 and p.x < o.x + tela.x + 100: _des_plat(p)
 	for p in f.peds:
 		_base(p.x, p.y, 58); Dados.sp(self, "pedestal", 0, p.x, p.y + 6); _finca(p.x, p.y, 58)
-		if p.t == 0: draw_circle(Vector2(p.x, p.y - 44), 26 + sin(q * .1) * 3, Color(COR_F[p.k], .28)); Dados.sp(self, ITEM[p.k], (q / 8) % 4, p.x, p.y - 24 + sin(q * .08) * 3, 1, .8 if p.k != "nuvem" else .5)
+		if p.t == 0: draw_circle(Vector2(p.x, p.y - 44), 26 + sin(q * .1) * 3, Color(COR_F[p.k], .28)); Dados.sp(self, ITEM[p.k], (q / 8) % 4, p.x, p.y - 24 + sin(q * .08) * 3, 1, .8)
 	for j in f.joias: if not (pego >> j.n) & 1: Dados.ic(self, ["gema_v", "gema_a", "gema_l"][j.n], Vector2(j.x, j.y + sin(q * .06 + j.n) * 4), 34)
-	for t in itens: Dados.sp(self, ITEM.get(t.k, t.k), (q / 8) % 4, t.x, t.y - 2 + sin(q * .1) * 2, 1, .85 if t.k != "nuvem" else .55)
+	for t in itens: Dados.sp(self, ITEM.get(t.k, t.k), (q / 8) % 4, t.x, t.y - 2 + sin(q * .1) * 2, 1, .85)
 	_avisos(o)
 	for e in inim: if e.morre == 0 and e.alfa > .4: _sombra(e.x, e.y, e.w)
 	if chefe and chefe.morre == 0: _sombra(chefe.x, chefe.y, chefe.w * chefe.alfa)
@@ -887,6 +917,11 @@ func _des_chefe() -> void:
 	Dados.sp(self, qd[0], qd[1], e.x, e.y + 3 - ((9.0 + sin(e.t * .07) * 6.0) if e.id in ["climatico", "haterzinho"] and not e.golpe in ["dislike"] else 0.0), e.dir, e.esc, c, clampf(e.vx * .0004, -.12, .12) if e.golpe == "investida" else 0.0, 1.0 + am if not e.golpe in ["salto"] or nv else 1.06)
 	if e.golpe == "tonto" and e.morre == 0: for k in 3: var a := e.t * .1 + k * TAU / 3; Dados.ic(self, "estrela", Vector2(e.x + cos(a) * e.w * .5, e.y - e.h - 22 + sin(a) * 8), 18)
 func _des_tiro(t: Dictionary) -> void:
+	if t.k == "jato": # gotas esticadas em pixel: miolo branco, corpo azul e espuma na ponta
+		var u: float = t.t / 26.0; var l := 34.0 + u * 14; var g := roundf((13.0 - u * 6.0) / 1.5) * 1.5; var s := signf(t.vx); var y0: float = roundf(t.y / 1.5) * 1.5; var x0: float = roundf(t.x / 1.5) * 1.5; var al := 1.0 - u * u
+		for z in 3: var gg: float = g * [1.0, .66, .30][z]; var ll: float = l * [1.0, .92, .74][z]; draw_rect(Rect2(x0 - (ll if s > 0 else 0.0), y0 - gg * .5, ll, gg), Color([Color("1c78d8"), Color("58c8ff"), Color.WHITE][z], al))
+		for z in 3: draw_rect(Rect2(x0 + s * (3 + z * 4) - 2, y0 + sin(t.t * 1.9 + z * 2.1) * g * .7 - 2, 4.5, 4.5), Color(.9, 1, 1, al * .9))
+		brilha.append([Vector2(t.x, t.y), Color(.4, .85, 1), 60.0, .25]); return
 	if t.k == "xinga": # a palavra incha ao sair e treme; a censurada pisca em vermelho
 		var ce: bool = not t.s[1] in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"; var e := minf(1.0, .35 + t.t * .08) * (1.0 + sin(t.t * .5) * .05); draw_set_transform(Vector2(t.x, t.y) + Vector2(sin(t.t * 1.9), cos(t.t * 2.3)) * (2.0 if ce else 1.0), sin(t.t * .22) * .05, Vector2(e, e)); var l: float = t.lw - 8
 		for z in 3: var xx := -signf(t.vx) * (l + 10 + z * 9); draw_rect(Rect2(xx - 3, -12 + z * 6 + t.t / 3 % 2 * 2, 7, 3), Color(1, 1, 1, .7 - z * .2))
@@ -917,6 +952,8 @@ func _uma(k: String, em_: int, pk: int, fn: Callable) -> void:
 	if pausado or pk < em_ or absi(q - pk - int(_um.get(k, -99))) < 3: return
 	_um[k] = q - pk; fn.call()
 func _des_ricky() -> void:
+	Dados.roupa = "nv_" if r.poder == "nuvem" else ""; _des_ricky2(); Dados.roupa = ""
+func _des_ricky2() -> void:
 	if r.inv % 8 > 4 and estado == "joga" and transf == 0 and rev == 0 or estado == "venceu" and seg: return
 	var a := absf(r.vx); var n := _pose("parado"); var i := q / 11; var rot := 0.0; var d := r.dir; var py := r.y + 2; var e := 1.0; var sy := 1.0; var px_ := 0.0
 	if transf > 0: n = _pose("transf") if Dados.meta.has(r.poder + "_transf") else _pose("festa"); i = q / 6
@@ -946,9 +983,11 @@ func _des_ricky() -> void:
 		var pk := 16 - r.giro; n = "ninja_p_golpe"; i = [0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 6][clampi(pk, 0, 16)]; _uma("golpe", 3, pk, func(): Morte.solta(self, "px_corte", r.x + d * 84, r.y - 34, 20, .8, d * .01))
 	elif r.escada: n = "ricky_escada"; n = _pose("escada"); i = int(r.anim * (.40 if not n.begins_with("x_") else 3.4))
 	elif r.molhado:
-		if r.poder == "submarino": n = "submarino_" + ("sobe" if absf(r.vy) > 90 and a < 120 else ("rapido" if a > 300 else "nada")); i = q / 7; py = r.y - 2
+		if r.poder == "submarino" and r.lanca > 0: n = "submarino_rapido"; i = q / 3; px_ = -d * 6.0 * (r.lanca / 18.0); py = r.y - 2 # recuo do jato
+		elif r.poder == "submarino": n = "submarino_" + ("sobe" if absf(r.vy) > 90 and a < 120 else ("rapido" if a > 300 else "nada")); i = q / 7; py = r.y - 2
 		elif r.chao and f.duro_em(r.x, r.y + 6): n = _pose("anda") if a > 14 else _pose("parado"); i = int(r.passos / 24) if a > 14 else q / 22; rot = d * clampf(a * .0006, 0, .10); py += sin(q * .06) * 1.5 # andando no fundo, devagar
 		elif r.poder in ["", "nuvem"]: n = "ricky_nada"; i = q / (6 if a > 60 or r.vy < -60 else 11); rot = clampf(r.vy * .0011, -.55, .45) * d; py = r.y - 4
+		elif r.poder == "mini" or Dados.meta.has(r.poder + "_nada"): n = "ricky_nada" if r.poder == "mini" else r.poder + "_nada"; e = .5 if r.poder == "mini" else 1.0; i = q / (6 if a > 60 or r.vy < -60 else 11); rot = clampf(r.vy * .0011, -.50, .42) * d; py = r.y - (2 if r.poder == "mini" else 4)
 		else: n = _pose("cai") if (q / 9) % 2 == 0 else _pose("anda"); i = (q / 9) % 4; rot = d * (clampf(a * .003, .25, .85) + sin(q * .11) * .08); py = r.y - 6 + sin(q * .08) * 3
 		if q % 46 == 0 and not mudo: for z in 3: fx.append({"k": "bolha", "x": r.x + d * (26 + z * 4), "y": r.y - 44 - z * 5, "vx": rng.randf_range(-8, 14), "vy": -58.0 - z * 12, "t": -z * 4, "d": 58, "r": z, "c": Color.WHITE})
 	elif r.esp_a > 0: n = _pose("especial"); i = 0 if r.esp_a > 6 else 1
@@ -1007,7 +1046,6 @@ func _des_ricky() -> void:
 		var ab := minf(1, (ocio - OC) / 14.0); var es: float = (.5 if r.poder == "mini" else 1.0) * (1.0 + .25 * sin(ab * PI)) * ab; if not joga: Dados.sp(self, "portatil", (q / 13) % 8, r.x + d * 9 * es, py - 19 * (.5 if r.poder == "mini" else 1.0), d, maxf(.05, es))
 		brilha.append([Vector2(r.x + d * 9, r.y - 34), Color.from_hsv(float((q / 13) % 8) / 8, .35, 1), 70.0, .35]); if (q / 30) % 3 == 0: Dados.txt(self, Vector2(r.x + d * 26, r.y - 92 - (q % 30) * .5), ["+1", "!", "+5"][(q / 90) % 3], 18, Color(1, 1, .8, 1 - (q % 30) / 30.0), 1, 4)
 	if r.poder == "rickanjo": Cena.aureola(self, Vector2(r.x + d * 2, py - 88), 1.0, q / 60.0)
-	if r.poder == "nuvem" and not r.chao: Dados.ic(self, "nuvem_item", Vector2(r.x, r.y + 8), 26)
 ## o Ricky Capa é bem mais largo que a área de colisão: no voo e no giro o desenho sobe do chão e se afasta da parede;
 ## de pé, o pano que passaria da parede fica escondido atrás dela
 func _capa(n: String, i: int, py: float, d: int, e: float, rot: float, sy: float) -> void:
@@ -1079,9 +1117,9 @@ func _hud() -> void:
 	Dados.ic(h, "ui_moeda", Vector2(m + 226, 32), 27); Dados.txt(h, Vector2(m + 242, 40), "%02d" % Dados.jog.moedas, 20)
 	for i in 3: Dados.ic(h, ["gema_v", "gema_a", "gema_l"][i], Vector2(m + 306 + i * 30, 32), 23, Color.WHITE if (pego >> i) & 1 else Color(.14, .12, .2, .65))
 	var ip: String = ITEM.get(r.poder, "")
-	h.draw_texture_rect(Estilo.tex("slot"), Rect2(m + 402, 5, 54, 54), false); if ip != "": Dados.ic(h, ip, Vector2(m + 429, 32), 30 if not ip in ["nuvem_item", "nuvem"] else 18)
+	h.draw_texture_rect(Estilo.tex("slot"), Rect2(m + 402, 5, 54, 54), false); if ip != "": Dados.ic(h, ip, Vector2(m + 429, 32), 30)
 	var rs: String = Dados.jog.get("reserva", ""); h.draw_texture_rect(Estilo.tex("slot"), Rect2(m + 462, 9, 46, 46), false, Color(1, 1, 1, 1.0 if rs != "" else .55)); if rs != "" and Controle.atual() != "toque": Controle.troca(h, Vector2(m + 485, 62))
-	if rs != "": Dados.ic(h, ITEM[rs], Vector2(m + 485, 32), 24 if rs != "nuvem" else 15)
+	if rs != "": Dados.ic(h, ITEM[rs], Vector2(m + 485, 32), 24)
 	var lv := Vector2(m + 19, 71); h.draw_texture_rect(Dados.textura("ui/m_faixa"), Rect2(lv.x - 37, lv.y - 9, 74, 22), false); Dados.txt(h, lv + Vector2(4, 1.5), "AO VIVO", 10, Color.WHITE, 1, 2); h.draw_circle(lv + Vector2(-22, -1.5), 2.2, Color(1, 1, 1, .35 + .65 * absf(sin(q * .05))))
 	if com_chave: var pu_ := 1.0 + .5 * maxf(0, sin(chave_t * .25)) if chave_t > 0 else 1.0; Dados.sp(h, "orbe", q / 7, lv.x + 52, lv.y + 1, 1, .667 * pu_, cor_p().lightened(.12))
 	if not anjo: _esp_barra(h, Vector2(m + 516, 21))

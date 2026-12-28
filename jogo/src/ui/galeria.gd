@@ -109,7 +109,7 @@ func _vazio(c: Rect2) -> void:
 ## listas montadas na hora com os dados do jogo
 func _monta_listas() -> void:
 	d.formas = []; d.inimigos = []; d.heroi = d.chefes.filter(func(z): return z.id in ["ricky", "rickanjo"]); d.chefes = d.chefes.filter(func(z): return not z.id in ["ricky", "rickanjo"])
-	for k in ["ricky", "cabeludo", "capa", "eletrico", "gelo", "blindado", "ninja", "submarino", "mineiro", "mini", "gigante", "rickanjo"]:
+	for k in ["ricky", "cabeludo", "capa", "eletrico", "gelo", "blindado", "ninja", "submarino", "mineiro", "mini", "nuvem", "gigante", "rickanjo"]:
 		var nn: Array = Jogo.NOMES.get(k, ["Ricky", "Pula, corre, se pendura e dá bundada"] if k == "ricky" else ["Rickanjo", "Voa livre e atira penas de luz"]); d.formas.append({"id": k, "nome": nn[0], "texto": nn[1] + "."})
 	var on := {}; var fs_ := {}
 	for w in 9:
@@ -130,7 +130,7 @@ func _vitrine(r: Rect2, mu: int, cor: Color) -> float:
 func _sombra(p: Vector2, l: float) -> void: draw_set_transform(p, 0, Vector2(1, .22)); draw_circle(Vector2.ZERO, l, Color(0, 0, 0, .38)); draw_set_transform(Vector2.ZERO)
 func _legenda(r: Rect2, s: String) -> void: var w := Dados.fonte.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 24; draw_style_box(Estilo.lisa(Color(.06, .03, .16, .85), Estilo.OURO, 2, 9), Rect2(r.position + Vector2(10, 10), Vector2(w, 28))); Dados.txt(self, r.position + Vector2(10 + w * .5, 29), s, 14, Color.WHITE, 1, 3)
 func _forma(c: Rect2, x: Dictionary) -> void:
-	var r := Rect2(c.position + Vector2(18, 18), Vector2(c.size.x * .52, c.size.y - 36)); var cor: Color = Jogo.COR_F.get(x.id, Color("ffc526")); var mu: int = {"ricky": 1, "cabeludo": 1, "capa": 6, "eletrico": 8, "gelo": 3, "blindado": 5, "ninja": 4, "submarino": 7, "mineiro": 7, "mini": 2, "gigante": 9, "rickanjo": 9}[x.id]; var y := _vitrine(r, mu, cor)
+	var r := Rect2(c.position + Vector2(18, 18), Vector2(c.size.x * .52, c.size.y - 36)); var cor: Color = Jogo.COR_F.get(x.id, Color("ffc526")); var mu: int = {"ricky": 1, "cabeludo": 1, "capa": 6, "eletrico": 8, "gelo": 3, "blindado": 5, "ninja": 4, "submarino": 7, "mineiro": 7, "mini": 2, "nuvem": 6, "gigante": 9, "rickanjo": 9}[x.id]; var y := _vitrine(r, mu, cor)
 	var F := [["parado", "PARADO", 1.6], ["corre", "CORRENDO", 2.0], ["pula", "PULANDO", 1.1], ["bunda", "BUNDADA", 1.0], ["especial", "GOLPE ESPECIAL", 1.3], ["morte", "CAIU!", 1.6]]; var tt := fposmod(t, 8.6); var k := 0; while tt > F[k][2]: tt -= F[k][2]; k += 1
 	var a: String = F[k][0]; var u: float = tt / F[k][2]; var es := 2.1 if x.id != "gigante" else 1.75; var px := r.get_center().x; var py := y + 3; var n: String = x.id + "_" + a; var q := int(t * (12 if a == "corre" else 6)); var ro := 0.0
 	if a == "pula": py -= sin(u * PI) * 120; n = x.id + ("_pula" if u < .5 else "_cai"); q = 0

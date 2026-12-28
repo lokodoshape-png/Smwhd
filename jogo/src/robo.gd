@@ -59,7 +59,7 @@ func escolhe() -> void:
 	var L := []; var corre := true
 	L.append([[_c(rumo, false, true), 26]]); L.append([[_c(rumo, false, false), 26]])
 	for t in ([4, 12, 24] if r.chao or r.coiote > 0 else [12]): L.append([[_c(rumo, true), t], [_c(rumo, false), 46 - t / 2]]); L.append([[_c(rumo, true, false), t], [_c(rumo, false, false), 40 - t / 2]])
-	if r.poder in ["ninja", "nuvem"] and r.pulos == 0: L.append([[_c(rumo, true), 20], [_c(rumo, false), 3], [_c(rumo, true), 22], [_c(rumo), 20]])
+	if (r.poder == "ninja" and r.pulos == 0) or (r.poder == "nuvem" and r.nuv): L.append([[_c(rumo, true), 20], [_c(rumo, false), 3], [_c(rumo, true), 22], [_c(rumo), 20]])
 	L.append([[_c(0, true, false), 22], [_c(rumo, false), 26]]); L.append([[_c(0, false, false), 14]]); L.append([[_c(-rumo, false), 18]]); L.append([[_c(-rumo, true), 14], [_c(rumo, false), 30]])
 	if parado > 40: L.append([[_c(0, true, false), 24], [_c(rumo, false, true), 34]]); L.append([[_c(-rumo, false), 26], [_c(rumo, false), 26], [_c(rumo, true), 24], [_c(rumo, false), 20]]); L.append([[_c(rumo, false, false, true), 40]]); L.append([[_c(0, false, false, false, true), 30]])
 	if r.molhado: L.append([[_c(rumo, true), 2], [_c(rumo, false), 14]]); L.append([[_c(rumo, false, true, true), 16]]); L.append([[_c(rumo, false, true, false, true), 16]]); L.append([[_c(0, true, true, false, true), 14]])

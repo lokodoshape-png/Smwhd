@@ -12,7 +12,7 @@ const SOM := [[6.0, "ab_nuvem"], [6.6, "ab_vento"], [7.56, "ab_letra"], [8.36, "
 	[32.9, "ab_vup"], [33.2, "ab_cristal"], [33.56, "mola"], [33.96, "ab_corre"], [34.4, "ab_cristal"], [34.76, "ab_vup"], [35.96, "ab_queda"], [36.42, "ab_tum"], [36.5, "ab_corre"], [37.56, "ab_vibra"], [38.16, "ab_vibra"], [38.56, "ab_misterio"], [38.76, "ab_vibra"], [39.16, "ab_mao"], [39.3, "ab_fuga"], [39.62, "ab_susto"],
 	[41.2, "ab_vup"], [42.36, "ab_vup"], [42.6, "ab_engole"], [43.76, "ab_trovao"], [43.8, "ab_mao"], [44.96, "ab_soco"], [45.76, "ab_soco"], [46.86, "ab_tim"], [48.1, "ab_carrega"], [48.42, "pula"], [49.56, "ab_titulo"], [51.16, "ab_cristal"]]
 ## falas do Ricky na abertura
-const VOZ := [[11.45, "Opa, opa! Tô caindooooo!"], [19.7, "Selfie!"], [22.35, "Ei! Volta aquiiiii!"], [42.3, "O quêêêêê?!"], [46.1, "Agora é pessoal!"], [50.3, "Ricky World!"]]
+const VOZ := [[10.95, "Opa, opa! Tô caindooooo!"], [19.45, "Selfie!"], [22.35, "Ei! Volta aquiiiii!"], [42.3, "O quêêêêê?!"], [46.1, "Agora é pessoal!"], [50.3, "Ricky World!"]]
 var nv := 0; var leg := ""; var leg_t := 0.0
 var T := 0.0; var saiu := false; var tx := {}; var ped := {}; var md := {}; var ns := 0; var W := 960.0; var H := 540.0; var base := Transform2D.IDENTITY; var titulo: Control; var frente: Control; var toque := 0.0; var veu := 0.0
 func _ready() -> void:
