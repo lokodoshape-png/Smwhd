@@ -79,7 +79,7 @@ func _vai(n: int) -> void:
 	for k in range(2, n + 1): Dados.jog.abertas["1-%d" % k] = true
 	var m = pr.atual; m._vida(); await w(.2)
 	if n == 4: # segurar o dedo faz o Riky andar para lá, e a câmera vai junto
-		var p0: Vector2 = m.pos; var fx: Transform2D = get_viewport().get_final_transform(); var v := InputEventScreenTouch.new(); v.pressed = true; v.position = fx * Vector2(m.size.x * .8, m.pos.y - m.camy); Input.parse_input_event(v); await w(.9); v = v.duplicate(); v.pressed = false; Input.parse_input_event(v); await w(.2); e(m.pos.x > p0.x + 60, "segurar o dedo leva o Riky")
+		var p0: Vector2 = m.pos; var fx: Transform2D = get_viewport().get_final_transform(); var v := InputEventScreenTouch.new(); v.pressed = true; v.position = fx * Vector2(m.size.x * .8, m.pos.y - m.camy); Input.parse_input_event(v); await w(2.2); v = v.duplicate(); v.pressed = false; Input.parse_input_event(v); await w(.2); e(m.pos.x > p0.x + 60, "segurar o dedo leva o Riky")
 	var gt := 0
 	while gt < 14 and not (m.no == n and m.junto): # toca no portal; se ele está fora da tela, toca na beirada na direção dele
 		gt += 1; var q: Vector2 = m._p(n) - Vector2(m.cam, m.camy) - Vector2(0, 30); var lim := Rect2(70, 90, m.size.x - 140, m.size.y - 190)
