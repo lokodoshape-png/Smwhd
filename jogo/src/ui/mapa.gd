@@ -11,7 +11,7 @@ const LUZP := [[Color("38c86a"), Color("d8ffb0")], [Color("ff9a2e"), Color("fff0
 const FRIO := 1.0 / 60.0
 static var maquete_vista := false
 var E := .84; var mundo := 0; var no := 1; var pos := Vector2.ZERO; var vel := Vector2.ZERO; var rota := []; var linha := []; var t := 0.0; var novas := []; var info := {}; var dados := {}; var m := {}; var dir := 1; var entrando := false; var cam := 0.0; var camy := 0.0; var solta := 0.0; var troca_t := 0.0; var av := ""; var av_t := 0.0; var texto: Control; var luz: ColorRect; var painel := ""; var zoom := 0.0; var preso := 0.0; var toque := false
-var junto := true; var chao: TextureRect; var nevoa: ColorRect; var gr := PackedByteArray(); var nn := PackedByteArray(); var rot: AStarGrid2D = null; var rot_k := ""; var ver_t := -1.0; var foco: Array = []; var foco_t := 0.0; var corrida := 0.0; var avisou := 0.0; var po := []; var dedo := Vector2.INF; var dedo_t := 0.0; var dedo_d := 0.0; var anda_q := false; var maq: Maquete = null; var bau_t := 0.0; var brotou := {}
+var junto := true; var chao: TextureRect; var nevoa: ColorRect; var gr := PackedByteArray(); var nn := PackedByteArray(); var rot: AStarGrid2D = null; var rot_k := ""; var ver_t := -1.0; var foco: Array = []; var foco_t := 0.0; var corrida := 0.0; var avisou := 0.0; var po := []; var dedo := Vector2.INF; var dedo_t := 0.0; var dedo_d := 0.0; var anda_q := false; var maq: Maquete = null; var bau_t := 0.0; var brotou := {}; var olha := Vector2.DOWN; var vista := "frente"; var fase_p := 0.0; var vr := 0.0; var pegadas := []; var derrapa := 0.0; var freia_t := 0.0; var gira_t := 0.0; static var rk := {}; static var rk_tex := {}
 func _praca() -> bool: return mundo == PRACA
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT); focus_mode = FOCUS_ALL; texture_filter = TEXTURE_FILTER_NEAREST; var o: String = Dados.jog.onde; toque = DisplayServer.is_touchscreen_available()
@@ -25,7 +25,7 @@ func _ready() -> void:
 	if not maquete_vista and novas.is_empty() and OS.get_cmdline_user_args().is_empty(): maquete_vista = true; maq = Maquete.new(); add_child(maq); maq.fim.connect(func(): maq.queue_free(); maq = null; grab_focus()) # a mesa da live: o mapa é uma maquete dela
 func _mede() -> void: var W := size.x if size.x > 10 else get_viewport_rect().size.x; var H := size.y if size.y > 10 else get_viewport_rect().size.y; E = maxf(maxf(W / 2048.0, H / 1152.0), .84)
 func _monta() -> void:
-	Estilo.w = 1 if _praca() else mundo + 1; m = dados[str(mundo + 1)]; Som.musica("mapa"); gr = _abre_z("vale_%d_g" % (mundo + 1), LG * AG); nn = _abre_z("vale_%d_n" % (mundo + 1), 128 * 72); rot = null; rot_k = ""; chao.texture = Dados.fundo("vale_%d" % (mundo + 1)); vel = Vector2.ZERO; po.clear(); foco = []; brotou.clear()
+	Estilo.w = 1 if _praca() else mundo + 1; m = dados[str(mundo + 1)]; Som.musica("mapa"); gr = _abre_z("vale_%d_g" % (mundo + 1), LG * AG); nn = _abre_z("vale_%d_n" % (mundo + 1), 128 * 72); rot = null; rot_k = ""; chao.texture = Dados.fundo("vale_%d" % (mundo + 1)); vel = Vector2.ZERO; vr = 0.0; pegadas.clear(); po.clear(); foco = []; brotou.clear()
 	var cl: Array = Luz.T["ceu" if _praca() else Dados.MUNDOS[mundo][1]]; var s: ShaderMaterial = luz.material; s.set_shader_parameter("clara", Vector3(cl[1].r, cl[1].g, cl[1].b)); s.set_shader_parameter("escura", Vector3(cl[2].r, cl[2].g, cl[2].b) * .7)
 	chao.material.set_shader_parameter("tom", TRISTE[mundo]); var nv: Array = NEVOA[mundo]; nevoa.material.set_shader_parameter("escura", Vector3(nv[0].r, nv[0].g, nv[0].b)); nevoa.material.set_shader_parameter("clara", Vector3(nv[1].r, nv[1].g, nv[1].b)); _vida()
 func _abre_z(n: String, tam: int) -> PackedByteArray: return FileAccess.get_file_as_bytes("res://fundos/%s.fundo" % n).decompress(tam, FileAccess.COMPRESSION_DEFLATE)
@@ -56,11 +56,40 @@ func _reg(p: Vector2) -> int:
 	var x := int(p.x / E / 4); var y := int(p.y / E / 4)
 	return 0 if x < 0 or y < 0 or x >= LG or y >= AG else gr[y * LG + x]
 func _pisa(p: Vector2) -> bool: var r := _reg(p) & 127; return r > 0 and _aberta(r)
+## portais, casinhas e enfeites têm base sólida: uma elipse no chão que o Riky contorna
+var corpos := []; var corpos_k := ""
+func _corpos() -> Array:
+	var ch := "%d_%d_%d" % [mundo, Dados.jog.abertas.size(), Dados.jog.feitas.size()]
+	if ch == corpos_k: return corpos
+	corpos_k = ch; corpos = []
+	for k in _nos():
+		if _some(k) or (k > 21): continue
+		corpos.append([_p(k) + Vector2(0, -26 if k == 21 else -9) * E, Vector2(66, 21) * E if k == 21 else Vector2(38, 13) * E])
+	for a in m.enf:
+		if not Dados.jog.feitas.has(_id(int(a[3]))): continue
+		var n := "df%d_%d" % [mundo + 1, int(a[0])]; if not Dados.meta.has(n): continue
+		var rx := clampf(float(Dados.meta[n].q[0][2]) * .17, 14, 32); corpos.append([Vector2(a[1], a[2] - 5) * E, Vector2(rx, rx * .42) * E])
+	corpos = corpos.filter(func(c): # em passagem estreita a base não fecha o caminho
+		for a in 16: if _reg(c[0] + Vector2.RIGHT.rotated(a * TAU / 16) * (c[1] + Vector2(18, 16) * E)) & 127 == 0: return false
+		return true)
+	return corpos
+func _bate(p: Vector2, folga := 1.0) -> bool:
+	for c in _corpos(): if ((p - c[0]) / c[1]).length_squared() < folga: return true
+	return false
+func _cabe(p: Vector2) -> bool: return _pisa(p) and not _bate(p)
+## encostou numa base: o corpo escorrega em volta dela
+func _empurra(a: Vector2) -> void:
+	for c in _corpos():
+		var q: Vector2 = (pos - c[0]) / c[1]; var l := q.length()
+		if l >= 1.0: continue
+		var fora: Vector2 = c[0] + (q / l if l > .01 else Vector2.DOWN) * 1.01 * c[1]
+		if _pisa(fora) and fora.distance_to(pos) < 4 * E: pos = fora
+		elif ((a - c[0]) / c[1]).length() > l: pos = a # nunca entra mais fundo, mas sempre pode sair
 ## o ponto liberado mais perto de p
 func _acha(p: Vector2) -> Vector2:
-	if _pisa(p): return p
+	if _cabe(p): return p
 	for r in range(1, 40):
-		for a in 16: var q := p + Vector2.RIGHT.rotated(a * TAU / 16) * r * 6 * E; if _pisa(q): return q
+		for a in 16: var q := p + Vector2.RIGHT.rotated(a * TAU / 16) * r * 6 * E; if _cabe(q): return q
 	return p
 ## duas imagens pequenas dizem ao desenho onde há neblina e onde a cor voltou: a de antes e a de agora
 func _figura(fecha: Array, triste: Array) -> ImageTexture:
@@ -123,19 +152,55 @@ func _move(d: float) -> void:
 		while falta.length() < 7 * E and not linha.is_empty(): linha.pop_front(); falta = ((linha[0] as Vector2) - pos) if not linha.is_empty() else Vector2.ZERO
 		if linha.is_empty(): _chegou()
 		else: v = falta.normalized()
-	anda_q = v.length() > .25; corrida = minf(1.0, corrida + d) if anda_q else 0.0
-	var gelo := _reg(pos) >= 128 and rota.is_empty(); var alvo := v.limit_length(1) * (235.0 + 135.0 * smoothstep(.45, 1.0, corrida)) * E; vel = vel.lerp(alvo, 1 - exp(-(2.1 if gelo else 16.0) * d))
-	if vel.length() < 3: vel = Vector2.ZERO
-	if not _livre(): vel = Vector2.ZERO
+	_fisica(v, d); _perto(); _bau()
+## corpo do Riky no mapa: força acelera, atrito freia, parede tira velocidade, e o passo segue o chão percorrido
+const PASSO_ANDA := 58.0; const PASSO_CORRE := 104.0
+func _fisica(v: Vector2, d: float) -> void:
+	d = minf(d, .1); var livre := _livre(); var quer := v.length() > .25 and livre; var gelo := _reg(pos) >= 128 and rota.is_empty(); derrapa = maxf(0, derrapa - d)
+	corrida = minf(1.0, corrida + d * (4.0 if Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER) else 1.0)) if quer and v.length() > .7 and vr > 60 * E else maxf(0, corrida - d * 4)
+	var forca := v.limit_length(1); var teto := lerpf(190.0, 350.0, smoothstep(.35, .95, corrida)) * E
+	if quer and not rota.is_empty() and rota.size() == 1: # freia antes de chegar, em vez de parar de uma vez
+		var falta: float = pos.distance_to(linha[-1]) if not linha.is_empty() else 0.0; teto = minf(teto, maxf(70 * E, sqrt(2 * 900 * E * falta)))
+	var alvo := forca * teto * Vector2(1, .84) if quer else Vector2.ZERO # subir e descer a tela é andar para longe: anda um pouco menos
+	var contra := quer and vel.length() > 210 * E and vel.normalized().dot(forca.normalized()) < -.3
+	if contra and derrapa <= 0: derrapa = .22; Som.toca("ab_desliza" if gelo else "pousa", 1.3, .35); for i in 5: _poeira(vel.normalized() * 10, 1.2)
+	var ac := 1250.0 if quer else 1500.0
+	if contra: ac = 2100.0
+	if not rota.is_empty(): ac = 2600.0 # no caminho do toque ele contorna as curvas sem abrir demais
+	if gelo: ac *= .20 if quer else .11
+	vel = vel.move_toward(alvo, ac * E * d)
+	if not livre: vel = Vector2.ZERO
+	var a := pos
 	if vel != Vector2.ZERO:
-		var a := pos; var n := maxi(1, ceili(vel.length() * d / (3 * E)))
-		for i in n: _passo(vel * d / n)
-		if absf(v.x) > .2: dir = 1 if v.x > 0 else -1
-		if a.distance_to(pos) < .2 * d * vel.length(): vel *= .4
-		if int(t * 5) != int((t - d) * 5) and corrida > .5: po.append({"p": pos + Vector2(-dir * 8, 0), "t": 0.0})
-	_perto(); _bau()
+		var n := maxi(1, ceili(vel.length() * d / (3 * E))); for i in n: var a1 := pos; _passo(vel * d / n); _empurra(a1)
+	var real := (pos - a) / maxf(d, .001); if real.length() < vel.length() * .97: vel = vel.lerp(real, 1 - exp(-22 * d)) # encostou: a parede segura, nada de correr no lugar
+	vr = lerpf(vr, real.length(), 1 - exp(-24 * d)); anda_q = vr > 16 * E
+	# para onde o corpo aponta
+	var r := vel if contra or not quer else forca * Vector2(1, .84)
+	if r.length() > (.2 if quer and not contra else 25 * E): olha = olha.slerp(r.normalized(), 1 - exp(-18 * d)) if olha.dot(r.normalized()) > -.95 else r.normalized()
+	if anda_q or quer: _vista()
+	# o pé só avança o que o chão andou
+	if anda_q:
+		var f0 := fase_p; fase_p = fposmod(fase_p + real.length() * d / (E * (PASSO_CORRE if _correndo() else PASSO_ANDA)), 1.0)
+		if int(f0 * 2) != int(fase_p * 2): _pisada(int(fase_p * 2))
+	else: fase_p = 0.0
+	for z in pegadas: z.t += d
+	while pegadas.size() > 26 or (not pegadas.is_empty() and pegadas[0].t > 4.0): pegadas.pop_front()
+func _correndo() -> bool: return vr > 232 * E
+## escolhe o desenho pela direção, com folga nas divisas para não piscar entre dois
+func _vista() -> void:
+	var ax := absf(olha.x); var g := rad_to_deg(atan2(absf(olha.y) / .84, ax)); var f := 7.0; var sobe := olha.y < 0; var atual := vista
+	var tipo := 0 if g < (24.0 + (f if atual == "lado" else -f)) else (1 if g < (66.0 + (f if atual.ends_with("d") else -f)) else 2)
+	vista = "lado" if tipo == 0 else (("costas" if sobe else "frente") + ("d" if tipo == 1 else ""))
+	if ax > .12: dir = 1 if olha.x > 0 else -1
+const PISO := {1: Color(.86, .68, .36), 2: Color(.93, .97, 1), 4: Color(.42, .34, .34)} # areia, neve e cinza guardam a pegada
+func _pisada(pe: int) -> void:
+	var cor := _correndo(); Som.toca("pousa", 1.75 if pe == 0 else 1.6, .16 if cor else .09)
+	if cor: _poeira(-olha * 5, .75)
+	if PISO.has(mundo) and _reg(pos) < 128: pegadas.append({"p": pos + Vector2(-olha.y, olha.x) * (4.0 if pe else -4.0), "o": olha, "t": 0.0})
+func _poeira(o: Vector2, e: float) -> void: po.append({"p": pos + o + Vector2(randf_range(-5, 5), randf_range(-3, 2)), "t": 0.0, "e": e, "c": PISO.get(mundo, Color.WHITE)})
 func _chegou() -> void:
-	var k: int = rota.pop_front(); vel = Vector2.ZERO; pos = _frente(k) if k > 0 else _acha(solto); _perto(); Som.toca("pousa")
+	var k: int = rota.pop_front(); linha.clear(); _perto()
 func _passo(d: Vector2) -> void:
 	if _pisa(pos + d): pos += d; return
 	if absf(d.x) > .01 and _pisa(pos + Vector2(d.x, 0)): pos.x += d.x; return
@@ -167,7 +232,7 @@ func _bau() -> void:
 	var n := 100 + mundo * 50; Dados.jog.baus[str(mundo + 1)] = true; Dados.jog.moedas = mini(9999, int(Dados.jog.moedas) + n); Dados.salva(); bau_t = 1.6; Som.toca("segredo"); _diz("Baú escondido! Você ganhou %d moedas de live." % n)
 ## caminho a pé até um ponto, só pela parte liberada
 func _traca(a: Vector2, b: Vector2) -> Array:
-	var ch := "%d_%d" % [mundo, Dados.jog.abertas.size()]
+	var ch := "%d_%d_%d" % [mundo, Dados.jog.abertas.size(), Dados.jog.feitas.size()]
 	if rot == null or rot_k != ch:
 		rot_k = ch; rot = AStarGrid2D.new(); rot.region = Rect2i(0, 0, LG / 2, AG / 2); rot.cell_size = Vector2.ONE; rot.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES; rot.update(); var ab := PackedByteArray(); ab.resize(256); for k in 128: var on := 1 if k > 0 and _aberta(k) else 0; ab[k] = on; ab[k + 128] = on
 		for y in AG / 2:
@@ -177,6 +242,11 @@ func _traca(a: Vector2, b: Vector2) -> Array:
 				if ok or x == LG / 2:
 					if x > i0: rot.fill_solid_region(Rect2i(i0, y, x - i0, 1), true)
 					i0 = x + 1
+		for c in _corpos():
+			var u: float = 8 * E; var r0 := Vector2i(((c[0] - c[1]) / u).floor()); var r1 := Vector2i(((c[0] + c[1]) / u).ceil())
+			for y in range(r0.y, r1.y + 1):
+				for x in range(r0.x, r1.x + 1):
+					var z := Vector2i(x, y); if rot.is_in_boundsv(z) and (((Vector2(z) + Vector2(.5, .5)) * u - c[0]) / c[1]).length() < 1.08: rot.set_point_solid(z, true)
 	var ia := _celula(a); var ib := _celula(b); if ia.x < 0 or ib.x < 0: return []
 	var l: Array = Array(rot.get_id_path(ia, ib)).map(func(c): return Vector2(c.x * 8 + 4, c.y * 8 + 4) * E); if l.is_empty(): return []
 	l.append(b); var r := []; var i := 0; var p := a
@@ -191,7 +261,7 @@ func _celula(p: Vector2) -> Vector2i:
 		var q := c + Vector2i(x, y); if maxi(absi(x), absi(y)) == r and rot.is_in_boundsv(q) and not rot.is_point_solid(q): return q
 	return Vector2i(-1, -1)
 func _reto(a: Vector2, b: Vector2) -> bool:
-	var n := ceili(a.distance_to(b) / (4 * E)); for i in range(1, n): if not _pisa(a.lerp(b, float(i) / n)): return false
+	var n := ceili(a.distance_to(b) / (4 * E)); for i in range(1, n): if not _cabe(a.lerp(b, float(i) / n)): return false
 	return true
 func _caminho(b: int) -> Array: return [b] if _aberta(b) and not _traca(pos, _frente(b)).is_empty() else []
 # ---- trocar de lugar
@@ -326,6 +396,7 @@ func _draw() -> void:
 		var nx := fposmod(t * (14 + i * 3) + i * 620, 2048 * E + 500) - 250; draw_set_transform_matrix(B * Transform2D(0, Vector2(1, .42), 0, Vector2(nx, (260 + i * 230) * E))); for z2 in 3: draw_circle(Vector2(z2 * 70 - 70, z2 % 2 * 26), 78 - z2 * 8, Color(.02, .02, .12, .08))
 	draw_set_transform_matrix(B)
 	if _praca(): var an := Vector2(978, 388) * E; for i in 3: var u := fposmod(t * .45 + i / 3.0, 1.0); draw_arc(an, 26 + u * 150, 0, TAU, 40, Color(.65, .95, 1, .5 * (1 - u)), 4 - u * 2) # a antena transmite para todos os mundos
+	_marcas(B)
 	var li := [] # tudo na ordem de quem está mais perto da tela
 	for k in _nos(): if not _some(k): var p := _p(k); if ve.has_point(p): li.append([p.y - 6 * E, "no", k])
 	for a in m.enf: if Dados.jog.feitas.has(_id(int(a[3]))) and not (int(a[3]) == no and ver_t >= 0 and ver_t < .9): var p := Vector2(a[1], a[2]) * E; if ve.has_point(p): li.append([p.y, "enf", a])
@@ -339,10 +410,24 @@ func _draw() -> void:
 			"riky": _riky(B)
 	_vida_mapa(B); _rumo(B); draw_set_transform(Vector2.ZERO)
 func _riky(B: Transform2D) -> void:
-	for z in po: draw_circle(z.p + Vector2(0, -z.t * 12), 3 + z.t * 11, Color(1, 1, 1, .42 * (1 - z.t * 2)))
-	var pd: String = Dados.jog.poder; var pr := pd if pd != "" and Dados.meta.has(pd + "_anda") else "ricky"; draw_set_transform_matrix(B * Transform2D(0, Vector2(1, .36), 0, pos + Vector2(0, 2))); draw_circle(Vector2.ZERO, 21, Color(.05, .03, .08, .45)); draw_set_transform_matrix(B)
-	var rn := "rm_%s_%s" % [pr, "anda" if anda_q else "parado"]; if not Dados.meta.has(rn): rn = "rm_ricky_" + ("anda" if anda_q else "parado")
-	_spm(rn, int(t * ((13 + corrida * 8) if anda_q else 3)), pos + Vector2(0, 5), dir, B)
+	for z in po: draw_circle(z.p + Vector2(0, -z.t * 16), (2.5 + z.t * 11) * z.e, Color(z.c, .5 * (1 - z.t * 2)))
+	var pd: String = Dados.jog.poder; _carrega_rk(pd); var fm: String = pd if rk.has(pd) else "ricky"; var cor := _correndo(); var an := "parado"; var i := int(t * 2.6); var u := fase_p; var sb := 1.0; var alt := 0.0; var vs := vista
+	if entrando: vs = "costas"; an = "anda"; u = fposmod(t * 2.2, 1.0); alt = zoom * 16 * E # entra no portal andando, de costas
+	elif anda_q and derrapa <= 0: an = "corre" if cor else "anda"
+	elif derrapa > 0: an = "corre"; u = .25
+	if an != "parado": i = int(u * 8) % 8; sb = 1.0 - (.16 if an == "corre" else .06) * absf(sin(u * TAU))
+	draw_set_transform_matrix(B * Transform2D(0, Vector2(1, .36), 0, pos + Vector2(0, 2))); draw_circle(Vector2.ZERO, 20 * sb, Color(.05, .03, .08, .42)); draw_circle(Vector2.ZERO, 13 * sb, Color(.05, .03, .08, .22)); draw_set_transform_matrix(B)
+	var mt: Dictionary = rk[fm]["%s_%s" % [vs, an]]; var q: Array = mt.q[i % mt.q.size()]; var k: float = mt.k * E / .92; var s := (get_viewport().get_final_transform() * get_global_transform_with_canvas()).get_scale().x; var p := B * (pos + Vector2(0, 5 - alt)); if s > 0: p = (p * s).round() / s # para sempre num ponto inteiro da tela
+	var z := B.get_scale().x; draw_set_transform_matrix(Transform2D(0, Vector2(k * z * dir, k * z), 0, p)); draw_texture_rect_region(rk_tex[fm], Rect2(-q[4], -q[5], q[2], q[3]), Rect2(q[0], q[1], q[2], q[3])); draw_set_transform_matrix(B)
+## só a forma em uso fica carregada
+static func _carrega_rk(f: String) -> void:
+	if rk.is_empty(): rk = JSON.parse_string(FileAccess.get_file_as_string("res://arte/mapa/rk.json"))
+	if not rk.has(f): f = "ricky"
+	if not rk_tex.has(f): rk_tex.clear(); rk_tex[f] = load("res://arte/mapa/rk_%s.png" % f)
+## marcas dos pés na areia, na neve e na cinza
+func _marcas(B: Transform2D) -> void:
+	for z in pegadas: var c: Color = PISO[mundo].darkened(.42) if PISO.has(mundo) else Color.BLACK; draw_set_transform_matrix(B * Transform2D(0, Vector2(1, .6), 0, z.p + Vector2(0, 3)) * Transform2D(z.o.angle(), Vector2(1.5, 1), 0, Vector2.ZERO)); draw_circle(Vector2.ZERO, 2.7, Color(c, .42 * clampf(4.0 - z.t, 0, 1)))
+	draw_set_transform_matrix(B)
 ## enfeite que brota quando a fase é vencida; bichos respiram e luzes piscam
 func _enfeite(a: Array, B: Transform2D) -> void:
 	var p := Vector2(a[1], a[2]) * E; var e := 1.0; var bt: float = brotou.get(int(a[3]), -9.0); var u := clampf((t - bt) / .5, 0, 1); if u < 1: e = sin(u * PI * .5) * (1 + sin(u * PI) * .35)

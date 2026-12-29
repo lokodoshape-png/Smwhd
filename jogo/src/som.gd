@@ -29,13 +29,13 @@ func boca() -> float:
 func ponto_voz() -> float: return maxf(0, fv.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()) if fv and fv.playing else -1.0
 func cala() -> void: falando = 0.0; if fv and fv.playing: fv.stop()
 ## o mesmo efeito não toca duas vezes no mesmo instante (evita estouro quando vários inimigos caem juntos)
-func toca(n: String, tom := 1.0) -> void:
+func toca(n: String, tom := 1.0, vol := 1.0) -> void:
 	if mudo or Dados.aj.efeitos <= 0: return
 	var s = _st(n); var ag := Time.get_ticks_msec()
 	if s == null or ag - int(ultimo.get(n, -99)) < 28: return
 	ultimo[n] = ag
 	for p in fx:
-		if not p.playing: p.stream = s; p.volume_db = linear_to_db(Dados.aj.efeitos * .85); p.pitch_scale = tom * (randf_range(.97, 1.03) if not n in ["moeda", "clique", "vida", "poder", "joia", "bandeira", "pix", "segredo"] else 1.0); p.play(); return
+		if not p.playing: p.stream = s; p.volume_db = linear_to_db(Dados.aj.efeitos * .85 * vol); p.pitch_scale = tom * (randf_range(.97, 1.03) if not n in ["moeda", "clique", "vida", "poder", "joia", "bandeira", "pix", "segredo"] else 1.0); p.play(); return
 ## monta a faixa; quando existe a camada de ação, as duas tocam juntas e só o volume da segunda muda
 func _faixa(n: String) -> AudioStream:
 	var c: String = "m_" + n; var a = load("res://som/%s.ogg" % c) if ResourceLoader.exists("res://som/%s.ogg" % c) else null
