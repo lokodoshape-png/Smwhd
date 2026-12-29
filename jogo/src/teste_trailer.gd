@@ -13,6 +13,15 @@ func _ready() -> void:
 		"mapa10":
 			var m = pr.atual; for n in range(1, 9): Dados.jog.abertas["10-%d" % n] = true
 			m.mundo = 8; m._mundo(9, 1); m.no = 1; m.pos = m._p(1); m.cam = m._alvo(); m.camy = m._alvoy(); m.troca_t = 0; await espera(10); m.rota = m._caminho(4)
+		"maquete":
+			var m = pr.atual; m.texto.visible = false; m.maq = Maquete.new(); m.add_child(m.maq)
+		"vale": # --mundo M --abre n --de a --ate b [--volta 1]: passeio pelo vale, ou a cor voltando
+			var m = pr.atual; var w := int(pr.arg.mundo); var n := int(pr.arg.get("abre", "14")); Dados.jog.abertas = {"1-1": true}; Dados.jog.feitas = {}
+			for z in range(1, w): Dados.jog.abertas["%d-1" % z] = true; Dados.jog.feitas["%d-10" % z] = true
+			if w < 11: for k in range(1, n + 1): Dados.jog.abertas["%d-%d" % [w, k]] = true; if k < n or n == 14: Dados.jog.feitas["%d-%d" % [w, k]] = true
+			m.mundo = -1; m._mundo(w - 1); m.troca_t = 0; m.texto.visible = false; m.sem_rumo = true; var de := int(pr.arg.de); m.no = de if de < 90 else 1; m.pos = m._acha(m._p(de)); m.cam = m._alvo(); m.camy = m._alvoy()
+			if pr.arg.has("volta"): await espera(6); m.novas = Array(Dados.conclui("%d-%d" % [w, de], false, 7)); m.no = de; m._revela(); m.av_t = 0; m.foco_t = 0.4
+			else: await espera(4); m.solto = m._acha(m._p(int(pr.arg.ate))); m.linha = m._traca(m.pos, m.solto); m.rota = [-1]; m.corrida = 1.0
 		"capa":
 			var L := 60; g.f.t = PackedByteArray(); g.f.larg = L; g.f.alt = 0; g.f.moedas.clear(); g.f.joias.clear(); g.f.bandeiras.clear(); g.f.molas.clear(); g.f.plats.clear(); g.f.jatos.clear(); g.f.peds.clear(); g.f.piscas.clear(); g.f.canhoes.clear(); g.f.rodas.clear(); g.f.oc = PackedByteArray(); g.f.saida = Vector2(1e9, 0); g.f.segredo = Vector2(1e9, 0); g.f.chave = Vector2(1e9, 0)
 			for y in 50: g.f._linha(".".repeat(L) if y < 44 else "#".repeat(L))

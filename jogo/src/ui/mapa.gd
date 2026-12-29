@@ -398,8 +398,9 @@ func _alvo_no() -> int:
 func prox_mundo() -> int:
 	for k in range(1, 11): if _mundo_aberto(k) and not Dados.jog.feitas.has("%d-%d" % [k, 10 if k < 10 else 8]): return k
 	return 0
+var sem_rumo := false
 func _rumo(_B: Transform2D) -> void:
-	var k := _alvo_no(); if k <= 0 or entrando or (junto and k == no) or not foco.is_empty(): return
+	var k := _alvo_no(); if sem_rumo or k <= 0 or entrando or (junto and k == no) or not foco.is_empty(): return
 	var p := _p(k) + Vector2(0, (-150 if not _praca() else -92) * E + sin(t * 5) * 5); var v := Rect2(cam + 70, camy + 88, size.x - 140, size.y - 170); var c := p; var an := PI / 2
 	if not v.has_point(p): c = Vector2(clampf(p.x, v.position.x, v.end.x), clampf(p.y, v.position.y, v.end.y)); an = (_p(k) - c).angle()
 	var d := Vector2.RIGHT.rotated(an); var o := d.orthogonal(); for z in 2: var s := 17.0 if z == 0 else 12.0; draw_colored_polygon(PackedVector2Array([c + d * s, c - d * s * .6 + o * s, c - d * s * .6 - o * s]), Color("2a1238") if z == 0 else Color("ffd23a"))
