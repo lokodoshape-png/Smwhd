@@ -218,7 +218,7 @@ func machuca(de := "") -> void:
 	danos += 1; causa = de
 	if anjo: # quem tem torcida não cai: um Pix sempre levanta o Rickanjo
 		cor -= 1; r.inv = 100; r.vx = -r.dir * 200; treme = 6; som("dano"); faisca(r.x, r.y - 40, Color(1, .9, .5), 14)
-		if cor <= 0: var px: Array = [["mãe_do_ricky", "1,00", "Levanta, filho!"], ["haterzinho", "0,50", "Nem ligo. Levanta."], ["trollzito", "5,00", "força, ricky"], ["ragegamer", "7,00", "FOI LAG! SEGUE!"]][pixs % 4]; pixs += 1; cor = 3; r.inv = 200; som("pix"); fala("%s (Pix de R$ %s)" % [px[2], px[1]], px[0])
+		if cor <= 0: var px: Array = [["mãe_do_riky", "1,00", "Levanta, filho!"], ["haterzinho", "0,50", "Nem ligo. Levanta."], ["trollzito", "5,00", "força, ricky"], ["ragegamer", "7,00", "FOI LAG! SEGUE!"]][pixs % 4]; pixs += 1; cor = 3; r.inv = 200; som("pix"); fala("%s (Pix de R$ %s)" % [px[2], px[1]], px[0])
 		return
 	if r.poder == "gigante" and not de in ["lava", "buraco"]: r.forma_t = maxi(1, r.forma_t - 240); r.inv = 50; som("bloco"); return
 	if r.poder == "blindado" and not r.racha: r.racha = true; r.inv = 90; som("quebra"); caco(r.x, r.y - 40, Color(.6, .6, .65)); return

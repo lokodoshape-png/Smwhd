@@ -31,7 +31,7 @@ func _ready() -> void:
 		if arg.has("moedas"): Dados.jog.moedas = int(arg.moedas)
 		if arg.has("anjo"): jogo.r.x = jogo.arena.x + 300; jogo.lutando = true; jogo.vira_anjo()
 		if arg.has("robo"): robo = Robo.new(jogo, int(arg.get("sem", "1")))
-		if arg.has("x"): jogo.r.x = float(arg.x) * 48; jogo.r.y = jogo.f.chao(jogo.r.x, 48 * 6, 20); jogo.cam = jogo._alvo(); jogo.volta = Vector2(jogo.r.x, jogo.r.y)
+		if arg.has("x"): jogo.r.x = float(arg.x) * 48; jogo.r.y = jogo.f.chao(jogo.r.x, 48 * 6, jogo.f.alt + 40); jogo.cam = jogo._alvo(); jogo.volta = Vector2(jogo.r.x, jogo.r.y)
 	elif arg.has("continua"):
 		fase = "1-3"
 		_continua()
@@ -53,6 +53,7 @@ func _ready() -> void:
 	if arg.has("abreteste"): add_child(load("res://src/teste_abre.gd").new())
 	if arg.has("golpeteste"): add_child(load("res://src/teste_golpe.gd").new())
 	if arg.has("mapa98"): add_child(load("res://src/teste_mapa98.gd").new())
+	if arg.has("trailer"): add_child(load("res://src/teste_trailer.gd").new())
 	if arg.has("caso"): add_child(load("res://src/teste_98.gd").new())
 	if arg.has("uiteste"): add_child(load("res://src/teste_ui.gd").new())
 var filtro: ColorRect

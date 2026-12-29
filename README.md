@@ -2,7 +2,7 @@
 
 Jogo de plataforma 2D original em Godot 4.4 (GDScript), em português.
 
-## Estado atual (versão 0.9.8)
+## Estado atual (versão 0.9.9)
 10 mundos e 134 fases (9 de 14 e a cidade secreta com 8), 19 estruturas de fase, lojinhas com 8 personagens, chaves, cavernas de joias, 9 chefes mais o Senhor TIKTRETA com cinco formas, 12 formas do Riky, dois finais.
 
 As fases são criadas por `ferramentas/fases98.py`, provadas com a física real por `ferramentas/valida98.py` e comparadas entre si por `ferramentas/notas98.py`. Não testado em aparelho físico nem em Windows real.
