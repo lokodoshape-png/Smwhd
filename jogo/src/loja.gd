@@ -19,17 +19,20 @@ const GENTE := {
 	"rafiux": {"nome": "Rafiux", "sub": "Criador do jogo (não conta para ninguém)", "cor": "b07aff", "oi": ["Oi, Riky. Eu fiz este mundo. A parte difícil foi sem querer. A outra também.", "Se achar um bug, é recurso. Se achar dois, é festa.", "Eu coloquei um buraco ali só para ver a sua cara. Valeu a pena."],
 		"papo": ["Compilei o jogo trinta vezes hoje. Na trigésima eu tinha esquecido de salvar.", "O Trollzito pediu aumento. Eu dei mais uma linha de código. Ele chorou em CAPS.", "Tem um segredo na tela de título. Mentira. Mas agora você vai procurar."], "vendeu": ["Instalado. Não precisa reiniciar. Provavelmente.", "Atualização concluída com zero erros visíveis."]}}
 const ONDE := ["henrique", "najita", "rafaela", "osni", "gabriel", "bee", "evelin", "rafiux", "henrique"]
+## fases que abrem a casa do vendedor e a caverna em cada mundo
+const PERTO := [[2, 9], [3, 8], [4, 1], [5, 9], [3, 3], [6, 1], [4, 1], [2, 1], [3, 5]]
 const COR_I := ["coracao", "Coração extra", "Mais um coração no seu medidor, para sempre."]
 const ITENS := [
-	[["coracao1", "", "", "m", 300, "coracao"], ["escudo", "Carinho de fã", "Você começa cada fase protegido: o primeiro golpe não machuca.", "j", 34, "ui_coracao"]],
-	[["ima", "Ímã de moedas", "As moedas de live voam até você quando estão por perto.", "m", 450, "ui_moeda"], ["reserva", "Bolso fundo", "O poder guardado não se perde quando você fica sem vidas.", "m", 350, "capa_item"]],
-	[["rasteira", "Rasteira", "Correndo, aperte BAIXO: desliza por baixo de tudo e derruba inimigos.", "m", 900, "bandana"], ["coracao3", "", "", "j", 16, "coracao"]],
-	[["cura", "Remédio de bandeira", "Os pontos de retorno devolvem todos os seus corações.", "j", 22, "tonico"], ["folego", "Pulmão de baleia", "O seu fôlego debaixo d'água dura três vezes mais.", "m", 400, "barbatana"]],
-	[["triplo", "Pulo triplo", "No ar, aperte PULAR de novo para dar mais um salto. Vale para quase todas as formas!", "j", 48, "nuvem_item"], ["coracao5", "", "", "m", 800, "coracao"]],
-	[["mel", "Mel da sorte", "Cada moeda de live vale por duas.", "j", 40, "ui_moeda"], ["pouso", "Asinha de brinquedo", "Segure PULAR na queda e desça mais devagar.", "m", 1000, "capa_item"]],
-	[["grito", "Voz de diva", "O golpe especial recarrega na metade do tempo.", "m", 950, "raio_item"], ["coracao7", "", "", "j", 28, "coracao"]],
-	[["radar", "Radar de segredos", "Um brilho aponta paredes falsas, orbes e portais por perto.", "m", 1100, "orbe"], ["vidas", "Pacote de 10 vidas", "Dez vidas de uma vez. Este dá para comprar uma vez só!", "m", 500, "vida"]],
-	[["coracao9", "", "", "m", 1500, "coracao"], ["estrela", "Estrela de bolso", "Cada fase começa com 5 segundos de Riky Dourado.", "j", 60, "estrela"]]]
+	[["coracao1", "Cesta de piquenique", "Lanche da colina: mais um coração no seu medidor, para sempre.", "m", 300, "it_coracao1"], ["escudo", "Trevo da sorte", "Você começa cada fase protegido: o primeiro golpe não machuca.", "j", 34, "it_escudo"]],
+	[["ima", "Ferradura da areia", "É um ímã! As moedas de live voam até você quando estão por perto.", "m", 450, "it_ima"], ["folego", "Cantil do oásis", "O seu fôlego debaixo d'água dura três vezes mais.", "m", 400, "it_folego"]],
+	[["rasteira", "Bota de gelo", "Correndo, aperte BAIXO: desliza por baixo de tudo e derruba inimigos.", "m", 900, "it_rasteira"], ["coracao3", "Chocolate quente", "Esquenta o peito: mais um coração no seu medidor, para sempre.", "j", 16, "it_coracao3"]],
+	[["cura", "Poção do Doutor Osni", "Os pontos de retorno devolvem todos os seus corações.", "j", 22, "it_cura"], ["reserva", "Amuleto do fantasma", "O poder guardado não some quando você fica sem vidas.", "m", 350, "it_reserva"]],
+	[["triplo", "Tênis de lava", "No ar, aperte PULAR de novo para dar mais um salto. Vale para quase todas as formas!", "j", 48, "it_triplo"], ["coracao5", "Coração de magma", "Não apaga nunca: mais um coração no seu medidor, para sempre.", "m", 800, "it_coracao5"]],
+	[["mel", "Mel da sorte", "Cada moeda de live vale por duas.", "j", 40, "it_mel"], ["pouso", "Asinha de brinquedo", "Segure PULAR na queda e desça mais devagar.", "m", 1000, "it_pouso"]],
+	[["grito", "Microfone de cristal", "O golpe especial recarrega na metade do tempo.", "m", 950, "it_grito"], ["coracao7", "Coração de ametista", "Brilha no escuro: mais um coração no seu medidor, para sempre.", "j", 28, "it_coracao7"]],
+	[["radar", "Radar de engrenagem", "Um brilho aponta paredes falsas, orbes e portais por perto.", "m", 1100, "it_radar"], ["vidas", "Robô reserva", "Dez vidas de uma vez. Este dá para comprar uma vez só!", "m", 500, "it_vidas"]],
+	[["coracao9", "Rosa sem espinho", "Flor de fã de verdade: mais um coração no seu medidor, para sempre.", "m", 1500, "it_coracao9"], ["estrela", "Holofote da fama", "Cada fase começa com 5 segundos de Riky Dourado.", "j", 60, "it_estrela"]]]
+const CHAVES := ["Chave de folha", "Chave do sol", "Chave de neve", "Chave da caveira", "Chave de fogo", "Chave de asas", "Chave de cristal", "Chave de engrenagem", "Chave do coração"]
 const CHAVE_P := [120, 160, 200, 240, 280, 320, 360, 420, 500]
 static func tem(k: String) -> bool: return Dados.jog.get("melhorias", {}).has(k)
 static func coracoes() -> int:
@@ -40,9 +43,8 @@ static func joias() -> int: return maxi(0, Dados.total_joias() - int(Dados.jog.g
 static func itens(m: int) -> Array:
 	var l := []
 	for i in ITENS[m - 1]:
-		var j: Array = i.duplicate(); if String(j[0]).begins_with("coracao"): j[1] = COR_I[1]; j[2] = COR_I[2]
-		l.append(j)
-	l.append(["chave%d" % m, "Chave do Mundo %d" % m, "Abre a porta trancada da fase %d-14 no mapa." % m, "m", CHAVE_P[m - 1], "ui_chave"]); return l
+		l.append(i.duplicate())
+	l.append(["chave%d" % m, CHAVES[m - 1], "Abre a porta trancada da fase %d-14 no mapa." % m, "m", CHAVE_P[m - 1], "it_chave%d" % m]); return l
 static func comprado(id: String) -> bool:
 	if id.begins_with("chave"): return Dados.jog.chaves.has(id.substr(5)) or porta_aberta(int(id.substr(5)))
 	return tem(id)

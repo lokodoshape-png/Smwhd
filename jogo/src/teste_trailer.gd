@@ -12,7 +12,7 @@ func _ready() -> void:
 			m.loja._ok(); await espera(400)
 		"mapa10":
 			var m = pr.atual; for n in range(1, 9): Dados.jog.abertas["10-%d" % n] = true
-			m.mundo = 8; m._mundo(9, 1); m.no = 1; m.pos = m._p(1); m.cam = m._alvo(); m.camy = m._alvoy(); m.troca_t = 0; await espera(10); m.rota = [2, 3, 4]
+			m.mundo = 8; m._mundo(9, 1); m.no = 1; m.pos = m._p(1); m.cam = m._alvo(); m.camy = m._alvoy(); m.troca_t = 0; await espera(10); m.rota = m._caminho(4)
 		"capa":
 			var L := 60; g.f.t = PackedByteArray(); g.f.larg = L; g.f.alt = 0; g.f.moedas.clear(); g.f.joias.clear(); g.f.bandeiras.clear(); g.f.molas.clear(); g.f.plats.clear(); g.f.jatos.clear(); g.f.peds.clear(); g.f.piscas.clear(); g.f.canhoes.clear(); g.f.rodas.clear(); g.f.oc = PackedByteArray(); g.f.saida = Vector2(1e9, 0); g.f.segredo = Vector2(1e9, 0); g.f.chave = Vector2(1e9, 0)
 			for y in 50: g.f._linha(".".repeat(L) if y < 44 else "#".repeat(L))

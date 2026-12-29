@@ -3,7 +3,7 @@ class_name Salvos extends RefCounted
 const VERSAO := 2; const N := 3; const PASTA := "user://saves"
 static func arq(v: int) -> String: return "%s/save_%02d.json" % [PASTA, v + 1]
 static func vazio() -> Dictionary:
-	return {"versao": VERSAO, "vidas": 5, "moedas": 0, "poder": "", "coracoes": 3, "abertas": {}, "feitas": {}, "segredos": {}, "joias": {}, "onde": lista()[0], "tempo": 0.0, "desbloq": {}, "reserva": "", "marco": {}, "salvo_em": 0, "melhorias": {}, "gastas": 0, "chaves": {}, "portas": {}, "visitas": {}, "cavernas": {}, "conta": 0, "veio": 1, "verdadeiro": false}
+	return {"versao": VERSAO, "vidas": 5, "moedas": 0, "poder": "", "coracoes": 3, "abertas": {}, "feitas": {}, "segredos": {}, "joias": {}, "onde": lista()[0], "tempo": 0.0, "desbloq": {}, "reserva": "", "marco": {}, "salvo_em": 0, "melhorias": {}, "gastas": 0, "chaves": {}, "portas": {}, "visitas": {}, "cavernas": {}, "baus": {}, "conta": 0, "veio": 1, "verdadeiro": false}
 static func lista() -> Array: return JSON.parse_string(FileAccess.get_file_as_string("res://fases/lista.json"))
 static func _parse(cam: String):
 	if not FileAccess.file_exists(cam): return null

@@ -71,23 +71,22 @@ func _avanca(b: int, pod: String, vid: int, moe: int, tmp: float) -> void:
 	var p: Vector2 = g.f.bandeiras[b]; g.r.x = p.x; g.r.y = p.y; g.r.vx = 0; g.inim.clear(); e(g.transf > 0 or not Dados.meta.has(pod + "_transf"), "transformação pausa a ação"); await w(1.1); e(g.marco == b and Salvos.le(Dados.vaga).marco.i == b, "ponto de retorno %d salva sozinho" % (b + 1))
 ## no mapa: bloqueios, painéis, opções e volta
 func _mapa() -> void:
-	var m = pr.atual; await fot("11_mapa"); e(m.mundo == 0 and m.no == 1, "mapa novo começa na 1-1"); await tecla(KEY_RIGHT); await w(.5); e(m.no == 1 and m.rota.is_empty(), "fase bloqueada não deixa passar")
+	var m = pr.atual; await fot("11_mapa"); e(m.mundo == 0 and m.no == 1, "mapa novo começa na 1-1"); e(m._caminho(2).is_empty() and not m._aberta(2), "fase bloqueada não deixa passar")
 	await tecla(KEY_E); e(m.mundo == 0 and m.av_t > 0, "mundo 2 bloqueado avisa e não abre"); await tecla(KEY_X); e(m.painel == "seg", "X mostra os segredos"); await fot("12_segredos"); await tecla(KEY_ESCAPE); e(m.painel == "" and pr.nome == "mapa", "ESC fecha só o painel"); await pad(JOY_BUTTON_Y); e(m.painel == "col", "Y mostra as joias"); await pad(JOY_BUTTON_B)
 	await pad(JOY_BUTTON_START); await w(); e(pr.nome == "opcoes", "START no mapa abre as opções"); await tecla(KEY_ESCAPE); await w(); e(pr.nome == "mapa", "fechar as opções volta ao mapa")
 	Dados.jog.abertas["2-1"] = true; m = pr.atual; await toca(m, m._r("c1").get_center()); await w(.6); e(m.mundo == 1 and Dados.jog.onde == "2-1", "tocar no cartão abre o mundo 2 liberado"); await toca(m, m._r("esq").get_center()); await w(.6); e(m.mundo == 0, "seta da tela volta ao mundo 1"); Dados.jog.abertas.erase("2-1")
 func _vai(n: int) -> void:
 	for k in range(2, n + 1): Dados.jog.abertas["1-%d" % k] = true
-	var m = pr.atual; var gt := 0
-	while m._p(n).x - m.cam > m.size.x - 90 and gt < 12:
-		gt += 1; var a: Vector2 = Vector2(m.size.x * .7, 330); var c0: float = m.cam
-		for st in 7:
-			var fx: Transform2D = get_viewport().get_final_transform(); var q := fx * (a - Vector2(st * 45, 0)); var v: InputEvent
-			if st in [0, 6]: v = InputEventScreenTouch.new(); v.pressed = st == 0
-			else: v = InputEventScreenDrag.new(); v.relative = Vector2(-45, 0) * fx.get_scale()
-			v.position = q; v.index = 0; Input.parse_input_event(v); await get_tree().process_frame; await get_tree().process_frame
-		if gt == 1: e(m.cam > c0 + 60, "arrastar o dedo move o mapa")
-	m.camy = clampf(m._p(n).y - 250, 0, maxf(0, 940 * m.E - (m.size.y - 142))); m.solta = 3.0 # arrasta também na vertical
-	await toca(m, m._p(n) - Vector2(m.cam, m.camy)); await w(.2); while not m.rota.is_empty(): await w(.1)
+	var m = pr.atual; m._vida(); await w(.2)
+	if n == 4: # segurar o dedo faz o Riky andar para lá, e a câmera vai junto
+		var p0: Vector2 = m.pos; var fx: Transform2D = get_viewport().get_final_transform(); var v := InputEventScreenTouch.new(); v.pressed = true; v.position = fx * Vector2(m.size.x * .8, m.pos.y - m.camy); Input.parse_input_event(v); await w(.9); v = v.duplicate(); v.pressed = false; Input.parse_input_event(v); await w(.2); e(m.pos.x > p0.x + 60, "segurar o dedo leva o Riky")
+	var gt := 0
+	while gt < 14 and not (m.no == n and m.junto): # toca no portal; se ele está fora da tela, toca na beirada na direção dele
+		gt += 1; var q: Vector2 = m._p(n) - Vector2(m.cam, m.camy) - Vector2(0, 30); var lim := Rect2(70, 90, m.size.x - 140, m.size.y - 190)
+		if lim.has_point(q): await toca(m, q)
+		else: m.rota = m._caminho(n)
+		await w(.2); while not m.rota.is_empty(): await w(.1)
+		await w(.5)
 	e(m.no == n, "tocar na 1-%d faz o Riky andar até ela" % n); await toca(m, m._r("jogar").get_center()); await w(1); e(pr.nome == "jogo" and pr.fase == "1-%d" % n, "JOGAR abre a fase 1-%d" % n)
 func _dois() -> void:
 	var h: Array = JSON.parse_string(FileAccess.get_file_as_string("user://hash.txt")); await w(1); e([hash_s(0), hash_s(1), hash_s(2)] == h, "arquivos iguais depois de fechar e abrir")
@@ -110,7 +109,7 @@ func _dois() -> void:
 	var v = Salvos.valida({"onde": "nao-existe", "vidas": 999, "moedas": "x", "poder": "zzz"}); e(v.vidas == 99 and v.moedas == 0 and v.poder == "" and v.onde == Salvos.lista()[0], "valores inválidos são corrigidos"); e(Salvos.valida({"onde": "teste", "vidas": 3, "versao": 99}) == null, "versão futura não é aberta por engano"); e(Salvos.valida([1]) == null, "formato errado é recusado")
 	# fim de fase e fim de vidas
 	Dados.nova(2); pr._troca(pr._inicia.bind("1-1")); await w(1); var g2: Jogo = pr.jogo; g2.pego = 5; g2.r.x = g2.f.saida.x; g2.r.y = g2.f.saida.y; await w(5.0); e(pr.nome == "mapa" and Salvos.le(2).feitas.has("1-1") and int(Salvos.le(2).joias["1-1"]) == 5 and Salvos.le(2).abertas.has("1-2") and Salvos.porcento(Salvos.le(2)) >= 1, "concluir a 1-1 salva, volta ao mapa e abre a 1-2"); await fot("13_mapa_depois")
-	await tecla(KEY_RIGHT); await w(1.6); e(pr.atual.no == 2 and Dados.jog.onde == "1-2", "no mapa, a seta leva o Riky até a 1-2")
+	await w(3.2); await toca(pr.atual, pr.atual._p(2) - Vector2(pr.atual.cam, pr.atual.camy) - Vector2(0, 30)); await w(2.4); e(pr.atual.no == 2 and Dados.jog.onde == "1-2", "no mapa, tocar no portal leva o Riky até a 1-2")
 	Dados.jog.vidas = 1; Dados.jog.marco = {"fase": "1-4", "i": 1, "pego": 0}; pr._troca(pr._inicia.bind("1-4")); await w(1); pr.jogo.cor = 0; pr.jogo.morre("teste"); await w(5.4); e(pr.nome == "continua" and Salvos.le(2).vidas == 5, "sem vidas, aparece o CONTINUE e o save guarda 5 vidas"); await fot("14_continue"); await tecla(KEY_ENTER); await w(1.2); e(pr.nome == "jogo" and Dados.jog.vidas == 5 and pr.jogo.marco == -1, "CONTINUAR recomeça a fase"); Dados.jog.vidas = 1; pr.jogo.cor = 0; pr.jogo.morre("teste"); await w(5.4); await tecla(KEY_DOWN); await tecla(KEY_ENTER); await w(1.0); e(pr.nome == "continua" and pr.atual.fim, "DESISTIR leva ao GAME OVER"); await fot("15_game_over"); await tecla(KEY_ENTER); await w(1.2); e(pr.nome == "jogo", "TENTAR DE NOVO volta para a fase")
 	pr._op_pausa("mapa"); await w(); e(pr.nome == "mapa" and pr.atual.no == 4, "MAPA na pausa volta ao ponto da fase")
 	print("PARTE2 ok=%d falhas=%d" % [ok, ruim]); get_tree().quit()

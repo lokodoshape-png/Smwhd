@@ -53,6 +53,8 @@ func _ready() -> void:
 	if arg.has("abreteste"): add_child(load("res://src/teste_abre.gd").new())
 	if arg.has("golpeteste"): add_child(load("res://src/teste_golpe.gd").new())
 	if arg.has("mapa98"): add_child(load("res://src/teste_mapa98.gd").new())
+	if arg.has("maq"): add_child(load("res://src/teste_maq.gd").new())
+	if arg.has("vale"): add_child(load("res://src/teste_vale.gd").new())
 	if arg.has("trailer"): add_child(load("res://src/teste_trailer.gd").new())
 	if arg.has("caso"): add_child(load("res://src/teste_98.gd").new())
 	if arg.has("uiteste"): add_child(load("res://src/teste_ui.gd").new())
