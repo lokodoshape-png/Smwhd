@@ -2,11 +2,17 @@ extends Node
 ## Dados globais: sprites, mundos, progresso salvo e ajustes.
 var meta := {}; var folha := {}; var ceus := {}; var tex := {}; var fonte: Font; var jog := {}; var vaga := -1; var teste := false
 var aj := {"musica": .7, "efeitos": .8, "toque": 1.0, "opaco": .55, "auto": false, "tela": false, "tremor": true, "visual": true, "pad": 0, "filtro": 1, "xbrz": false}
-const MUNDOS := [["Colinas Verdes", "colinas", "guardiao", "cogumelo"], ["Deserto Dourado", "deserto", "escorpiao_rei", "escaravelho"], ["Reino Congelado", "gelo", "dragao", "pinguim"], ["Floresta Assombrada", "sombra", "fantasma_rei", "lanterna"], ["Reino Vulcânico", "lava", "touro", "caranguejo"], ["Ilhas Celestiais", "ceu", "tempestade", "abelha"], ["Reino dos Cristais", "cristal", "golem", "quartzo"], ["Fortaleza Mecânica", "metal", "imperador", "vigia"], ["Estúdio das Trevas", "final", "soberano", "cavaleiro"]]
+const MUNDOS := [["Colinas Verdes", "colinas", "guardiao", "cogumelo"], ["Deserto Dourado", "deserto", "escorpiao_rei", "escaravelho"], ["Reino Congelado", "gelo", "dragao", "pinguim"], ["Floresta Assombrada", "sombra", "fantasma_rei", "lanterna"], ["Reino Vulcânico", "lava", "touro", "caranguejo"], ["Ilhas Celestiais", "ceu", "tempestade", "abelha"], ["Reino dos Cristais", "cristal", "golem", "quartzo"], ["Fortaleza Mecânica", "metal", "imperador", "vigia"], ["Estúdio das Trevas", "final", "soberano", "cavaleiro"], ["Neon TikCity", "cyber", "tiktreta", "cbtanque"]]
 const NFASES := 14
 const ABRE := {1: [2], 2: [3, 14], 3: [4], 14: [], 4: [5], 5: [6], 6: [7], 7: [8], 8: [9], 9: [10], 10: [], 11: [6], 12: [13, 9], 13: []}
 const SECRETO := {4: 11, 7: 12}
 const TIPO := {1: "fase", 2: "fase", 3: "caverna", 4: "fase", 5: "forte", 6: "fase", 7: "casa", 8: "fase", 9: "ar", 10: "castelo", 11: "secreta", 12: "secreta", 13: "bonus", 14: "fase"}
+## o mundo 10 é uma linha de 8 fases: a saída comum não abre nada; só o portal secreto libera a próxima
+const TIPO10 := {1: "fase", 2: "fase", 3: "fase", 4: "fase", 5: "fase", 6: "fase", 7: "fase", 8: "castelo"}
+func tipos(m: int) -> Dictionary: return TIPO if m < 10 else TIPO10
+func viz_abre(m: int) -> Dictionary: return ABRE if m < 10 else {1: [2], 2: [3], 3: [4], 4: [5], 5: [6], 6: [7], 7: [8]}
+func viz_sec(m: int) -> Dictionary: return SECRETO if m < 10 else {}
+func secretas(m: int) -> Array: return SECRETO.keys() if m < 10 else [1, 2, 3, 4, 5, 6, 7]
 func _ready() -> void:
 	meta = JSON.parse_string(FileAccess.get_file_as_string("res://arte/sprites.json")); ceus = JSON.parse_string(FileAccess.get_file_as_string("res://arte/ceus.json"))
 	falas = JSON.parse_string(FileAccess.get_file_as_string("res://fases/falas.json"))
@@ -99,8 +105,9 @@ func conclui(id: String, seg: bool, mascara: int) -> Array:
 	if seg: jog.segredos[id] = true
 	else: jog.feitas[id] = true
 	jog.joias[id] = int(jog.joias.get(id, 0)) | mascara
-	var alvo: Array = [SECRETO[n]] if seg else ABRE[n]
+	var alvo: Array = ([SECRETO[n]] if seg else ABRE[n]) if m < 10 else ([n + 1] if seg and n < 8 else [])
 	var ids := alvo.map(func(a): return "%d-%d" % [m, a])
+	if m == 10 and n == 8: jog.verdadeiro = true
 	if n == 10 and not seg and m < 9: ids.append("%d-1" % (m + 1))
 	for i in ids:
 		if not jog.abertas.has(i): jog.abertas[i] = true; novas.append(i)

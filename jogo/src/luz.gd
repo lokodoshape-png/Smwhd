@@ -2,6 +2,7 @@ class_name Luz extends Node2D
 ## Clima da fase: luzes, raios de sol, partículas no ar, primeiro plano desfocado e acabamento da tela.
 ## Cada mundo: ambiente, cor das claras, cor das sombras, brilho, sol [cor, força], partícula, raios
 const T := {
+	"cyber": [Color(1.08, 1.04, 1.16), Color(1.06, 1.0, 1.10), Color(.05, .02, .09), 1.18, [Color(1, .3, .85), .34], "brilho", false],
 	"colinas": [Color(0.92, 0.92, 0.96), Color(1.06, 1.02, .92), Color(.00, .012, .05), .60, [Color(1, .86, .55), .30], "polen", true],
 	"floresta": [Color(0.89, 0.93, 0.92), Color(1.05, 1.06, .88), Color(.0, .03, .04), .75, [Color(.95, 1, .6), .50], "folha", true],
 	"deserto": [Color(0.93, 0.90, 0.89), Color(1.08, 1.0, .88), Color(.05, .01, .04), .70, [Color(1, .75, .4), .32], "areia", true],
@@ -57,7 +58,8 @@ func _luzes() -> void:
 	lz.append_array(res); var v := []; var cs := []
 	for l in lz: var u: Vector2 = (l[0] - o) / tl; v.append(Vector4(u.x, u.y, l[2] / tl.y, l[3])); cs.append(Vector3(l[1].r, l[1].g, l[1].b))
 	while v.size() < 12: v.append(Vector4.ZERO); cs.append(Vector3.ZERO)
-	var am: Color = tem[0]; mat.set_shader_parameter("amb", Vector3(am.r, am.g, am.b)); mat.set_shader_parameter("luz", v); mat.set_shader_parameter("lcor", cs); mat.set_shader_parameter("nl", lz.size()); mat.set_shader_parameter("asp", tl.x / tl.y)
+	var am: Color = tem[0]; if j.apagao > 0: var fa_ := minf(1, minf(j.apagao, 420 - j.apagao) / 24.0) * (.86 if not (j.apagao % 97 < 5) else .3); am = Color(am.r * (1 - fa_), am.g * (1 - fa_), am.b * (1 - fa_ * .92))
+	mat.set_shader_parameter("amb", Vector3(am.r, am.g, am.b)); mat.set_shader_parameter("luz", v); mat.set_shader_parameter("lcor", cs); mat.set_shader_parameter("nl", lz.size()); mat.set_shader_parameter("asp", tl.x / tl.y)
 func _halo(p: Vector2, raio: float, c: Color) -> void: draw_texture_rect(bola, Rect2(p - Vector2(raio, raio), Vector2(raio, raio) * 2), false, c)
 func _draw() -> void:
 	var o := -j.position; var tl := j.tela; var q := j.q

@@ -2,7 +2,7 @@ extends Control
 signal escolheu(o: String)
 var t := 0.0; var qd: AtlasTexture
 ## o Ricky fala: a boca de cada instante vem de fases/boca.json, tirada do próprio áudio (30 bocas por segundo)
-const FALA := {"oi": "Seja bem-vindo ao Ricky World! Já vamos começar a live!", "continuar": "Vamos continuar de onde paramos?", "novo": "Tem certeza? Aqui você começa do zero!"}
+const FALA := {"oi": "Seja bem-vindo ao Riky World! Já vamos começar a live!", "continuar": "Vamos continuar de onde paramos?", "novo": "Tem certeza? Aqui você começa do zero!", "selecionar": "Escolhe aí qual aventura você quer jogar!", "opcoes": "Deixa tudo do jeitinho que você gosta!", "galeria": "Vem ver essa turma toda de pertinho!", "conquistas": "Olha só quanta coisa a gente já conquistou!", "creditos": "Foi essa galera aqui que fez tudo acontecer!"}
 static var saudou := false; static var bocas := {}
 var diz := ""; var diz_t := 0.0; var disse := ""; var indo := false; var folha: Texture2D; var balao: Control
 func fala(k: String) -> float:

@@ -10,7 +10,12 @@ const TAB := {
 	"areia": [40, 46, 1, false, true, "Espírito de Areia"], "lobo": [54, 34, 1, true, true, "Lobo Congelado"], "pinguim": [36, 46, 1, true, true, "Pinguim Arremessador"],
 	"brasa": [46, 36, 2, true, false, "Dragãozinho de Brasa"], "morcristal": [40, 30, 1, true, true, "Morcego Cristalino"], "quartzo": [58, 48, 3, true, true, "Golem de Quartzo"],
 	"drone": [32, 30, 1, true, true, "Drone Sentinela"], "patrulha": [42, 42, 2, true, true, "Robô Patrulheiro"], "torre": [46, 36, 3, false, true, "Torre de Canhão"],
-	"raio": [50, 34, 1, true, true, "Nuvem Relâmpago"], "cavaleiro": [40, 54, 2, true, true, "Cavaleiro Sombrio"], "mimico": [46, 34, 2, true, true, "Mímico"], "vigia": [44, 28, 1, true, true, "Vigia Alado"], "moranguinho": [40, 38, 1, true, true, "Rosa-Soldado"], "morangovoa": [44, 36, 1, true, true, "Coração Alado"]}
+	"raio": [50, 34, 1, true, true, "Nuvem Relâmpago"], "cavaleiro": [40, 54, 2, true, true, "Cavaleiro Sombrio"], "mimico": [46, 34, 2, true, true, "Mímico"], "vigia": [44, 28, 1, true, true, "Vigia Alado"], "moranguinho": [40, 38, 1, true, true, "Rosa-Soldado"], "morangovoa": [44, 36, 1, true, true, "Coração Alado"],
+	"cbdrone": [64, 34, 1, true, true, "Drone Propaganda"], "cbrato": [64, 34, 1, true, true, "Rato de Cabo"], "cbtv": [54, 54, 2, true, true, "Televisão Zumbi"], "cbcao": [66, 48, 2, true, true, "Cão de Guarda 2.0"],
+	"cbninja": [46, 62, 2, true, true, "Ninja Holográfico"], "cbcaveira": [42, 44, 1, true, true, "Caveira Bugada"], "cbtanque": [62, 66, 3, true, true, "Tanque de Spam"], "cbbomba": [40, 44, 1, true, true, "Bomba Saltadora"]}
+## robôs da cidade secreta: cada um pensa como um inimigo conhecido, com corpo próprio
+const IA := {"cbdrone": "drone", "cbrato": "lobo", "cbtv": "patrulha", "cbcao": "escorpiao", "cbninja": "cavaleiro", "cbcaveira": "olho", "cbtanque": "quartzo", "cbbomba": "cogumelo"}
+var ia := ""
 const VOA := ["abelha", "morcego", "lanterna", "corvo", "peixe", "aranha", "olho", "morcristal", "drone", "raio", "vigia", "areia", "morangovoa"]
 var alvo_x := 0.0; var alvo_y := 0.0
 var fam := ""; var x := 0.0; var y := 0.0; var x0 := 0.0; var y0 := 0.0; var vx := 0.0; var vy := 0.0; var w := 40.0; var h := 32.0
@@ -18,9 +23,9 @@ var dir := -1; var hp := 1; var t := 0; var est := 0; var et := 0; var chao := f
 var pisa := true; var fogo := true; var fere := true; var inv := 0; var morre := 0; var ataca := 0; var some := false; var acordou := false; var giro := 0.0; var voa := false; var alfa := 1.0; var gelo := 0; var tom := Color.WHITE; var roubo := 0; var como := ""; var qm := ["", 0]; var lado := 1; var fim := false
 
 static func novo(fa: String, px: float, py: float, gr := false) -> Inimigo:
-	var e := Inimigo.new(); var d: Array = TAB[fa] if TAB.has(fa) else Inimigo2.TAB[fa]; e.fam = fa; e.x = px; e.y = py; e.x0 = px; e.y0 = py; e.g = gr; e.esc = 1.0
+	var e := Inimigo.new(); var d: Array = TAB[fa] if TAB.has(fa) else Inimigo2.TAB[fa]; e.fam = fa; e.ia = IA.get(fa, fa); e.x = px; e.y = py; e.x0 = px; e.y0 = py; e.g = gr; e.esc = 1.0
 	var k := 1.25 if gr else 1.0
-	e.w = d[0] * k; e.h = d[1] * k; e.hp = d[2] + (1 if gr else 0); e.pisa = d[3]; e.fogo = d[4]; e.voa = fa in VOA or fa in Inimigo2.VOA; e.t = int(px) % 60; return e
+	e.w = d[0] * k; e.h = d[1] * k; e.hp = d[2] + (1 if gr else 0); e.pisa = d[3]; e.fogo = d[4]; e.voa = e.ia in VOA or fa in Inimigo2.VOA; e.t = int(px) % 60; return e
 
 func fogo_ok() -> bool: return not (fam == "toupeira" and est == 0) and not (fam in ["polvo", "lobo", "pinguim"])
 func _est(n: int) -> void: est = n; et = 0
@@ -41,7 +46,7 @@ func passo(j) -> void:
 		return
 	var vv := 1.2 if g else 1.0; var frente: int = 1 if dx > 0 else -1
 	if not voa and fam != "aranha": vy = minf(vy + 2400 / 60.0, 780)
-	match fam:
+	match ia:
 		"cogumelo", "moranguinho":
 			if chao and et > 80 and ad < 260: vy = -620; et = 0; dir = frente; j.som("bloco")
 			if chao: _patrulha(j, 62 * vv)
@@ -321,7 +326,7 @@ func leva(j, de: String, n := 1) -> bool:
 
 func quadro() -> Array:
 	var p := fam + ("G" if g and Dados.meta.has(fam + "G_anda") else "")
-	if morre > 0 or (fam == "esqueleto" and est == 1): return [p + "_morto", 0]
+	if morre > 0 or (fam == "esqueleto" and est == 1): return [p + "_morto" if Dados.meta.has(p + "_morto") else p + "_anda", 0]
 	if fam == "toupeira" and est == 0: return ["", 0]
 	if fam == "mimico" and est == 0: return [p + "_anda", 5 % Dados.meta[p + "_anda"].q.size()]
 	if ataca > 0 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (t / 5) % Dados.meta[p + "_ataca"].q.size()]

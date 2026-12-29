@@ -36,7 +36,7 @@ const TAB := {
 	"geodo": [48, 46, 3, true, false, "Geodo", "A picareta abre de uma vez e solta moedas."],
 	"bateria": [36, 50, 1, false, false, "Pilha Ambulante", "Dá choque. Com raio, sobrecarrega e explode."],
 	"aguaviva": [42, 44, 1, false, true, "Água-Viva", "Mora na água. A bolha do Submarino estoura."],
-	"elefante": [74, 56, 3, true, true, "Elefante Medroso", "Investe forte, mas morre de medo do Ricky Mini."],
+	"elefante": [74, 56, 3, true, true, "Elefante Medroso", "Investe forte, mas morre de medo do Riky Mini."],
 	"sorvete": [44, 62, 2, true, true, "Sorvetão", "Joga neve. Derrete no fogo."]}
 const VOA := ["balao", "foguete", "cegonha", "fantasma", "coruja", "pipa", "aguaviva"]
 static func _para(e, f: Fase) -> void: e.vx = 0; f.anda(e, Ricky.DT)

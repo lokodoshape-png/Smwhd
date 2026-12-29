@@ -1,14 +1,14 @@
 class_name Fase extends RefCounted
 ## Mapa de uma fase: lê o arquivo de texto e responde perguntas de colisão.
 const T := 48.0
-enum { VAZIO, SOLIDO, PLAT, RAMPA_D, RAMPA_E, TIJOLO, CAIXA, CAIXA_P, USADA, PEDRA, ESPINHO, LAVA, ESCADA, AGUA, GELO, MATO, PORTA, TERMINAL, RACHADA, TERRA, FRESTA, FRAGIL, PORTAO, PRESSAO, CORRENTE, ESTEIRA_D, ESTEIRA_E, SOBE, FINO, FALSA, CHAO_F }
-const LETRA := {"#": SOLIDO, "=": PLAT, "/": RAMPA_D, "\\": RAMPA_E, "B": TIJOLO, "C": CAIXA, "P": CAIXA_P, "S": PEDRA, "^": ESPINHO, "~": LAVA, "H": ESCADA, "w": AGUA, "c": CORRENTE, "g": GELO, "x": MATO, "Y": PORTA, "y": TERMINAL, "R": RACHADA, "J": TERRA, "m": FRESTA, "Z": FRAGIL, "X": PORTAO, "b": PRESSAO, ">": ESTEIRA_D, "<": ESTEIRA_E, "u": SOBE, "n": FINO, "f": FALSA, "h": CHAO_F}
-const DURO := [0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1]
+enum { VAZIO, SOLIDO, PLAT, RAMPA_D, RAMPA_E, TIJOLO, CAIXA, CAIXA_P, USADA, PEDRA, ESPINHO, LAVA, ESCADA, AGUA, GELO, MATO, PORTA, TERMINAL, RACHADA, TERRA, FRESTA, FRAGIL, PORTAO, PRESSAO, CORRENTE, ESTEIRA_D, ESTEIRA_E, SOBE, FINO, FALSA, CHAO_F, PISCA_A, PISCA_B, PISCA_X, CANHAO_E, CANHAO_D }
+const LETRA := {"#": SOLIDO, "=": PLAT, "/": RAMPA_D, "\\": RAMPA_E, "B": TIJOLO, "C": CAIXA, "P": CAIXA_P, "S": PEDRA, "^": ESPINHO, "~": LAVA, "H": ESCADA, "w": AGUA, "c": CORRENTE, "g": GELO, "x": MATO, "Y": PORTA, "y": TERMINAL, "R": RACHADA, "J": TERRA, "m": FRESTA, "Z": FRAGIL, "X": PORTAO, "b": PRESSAO, ">": ESTEIRA_D, "<": ESTEIRA_E, "u": SOBE, "n": FINO, "f": FALSA, "h": CHAO_F, "a": PISCA_A, "e": PISCA_X, "L": CANHAO_E, "r": CANHAO_D}
+const DURO := [0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1]
 static var regras := {}
 var requer := {}; var peds := []
 var id := ""; var larg := 0; var alt := 0; var t := PackedByteArray()
 var info := {}; var inimigos := []; var inicio := Vector2.ZERO; var saida := Vector2(1e9, 0); var segredo := Vector2(1e9, 0); var chave := Vector2(1e9, 0)
-var moedas := {}; var joias := []; var bandeiras := []; var molas := []; var plats := []; var jatos := []; var gelo := false; var sopro := 0.0; var piscas := {}
+var moedas := {}; var joias := []; var bandeiras := []; var molas := []; var plats := []; var jatos := []; var gelo := false; var sopro := 0.0; var piscas := {}; var canhoes := []; var rodas := []; var grav := 1.0
 
 static func abre(nome: String) -> Fase:
 	var f := Fase.new(); f.id = nome
@@ -32,7 +32,12 @@ static func abre(nome: String) -> Fase:
 			if f.t[y * f.larg + x] == VAZIO and lin[i - f.alt + y][x] != "." and (f.em(x - 1, y) in [AGUA, CORRENTE] or f.em(x + 1, y) in [AGUA, CORRENTE] or f.em(x, y - 1) == AGUA and f.em(x, y + 1) != VAZIO): f.t[y * f.larg + x] = AGUA
 	f.peds.sort_custom(func(a, b): return a.x < b.x)
 	var pd: PackedStringArray = f.info.get("ped", "").split(","); for k in f.peds.size(): f.peds[k].k = pd[mini(k, pd.size() - 1)]
-	f._salas(); f.gelo = f.info.has("gelo"); f.sopro = float(f.info.get("vento", "0"))
+	var od: String = f.info.get("ordem", "")
+	f.bandeiras.sort_custom((func(a, b): return a.y > b.y) if od == "sobe" else ((func(a, b): return a.y < b.y) if od == "desce" else (func(a, b): return a.x < b.x)))
+	if od == "vai": # serpentina: a ordem vem escrita no arquivo, como colunas,linhas
+		var ob := []; for z in f.info.bandeiras.split(";"): var u: PackedStringArray = z.split(","); ob.append(Vector2((float(u[0]) + .5) * T, (float(u[1]) + 1) * T))
+		f.bandeiras = ob
+	f.grav = float(f.info.get("grav", "1")); f._salas(); f.gelo = f.info.has("gelo"); f.sopro = float(f.info.get("vento", "0"))
 	return f
 
 func _linha(s: String) -> void:
@@ -45,6 +50,10 @@ func _linha(s: String) -> void:
 			"@": inicio = p
 			"G": saida = p
 			"D": segredo = p
+			"a", "e": piscas[y * larg + x] = c
+			"L", "r": canhoes.append({"x": p.x, "y": p.y - 24, "d": -1 if c == "L" else 1, "f": (x * 31 + y * 17) % 150})
+			"W":
+				rodas.append(p - Vector2(0, 24)); for z in 4: plats.append({"x0": p.x, "y0": p.y - 24, "x": p.x + cos(z * TAU / 4) * 132, "y": p.y - 24 + sin(z * TAU / 4) * 132, "vx": 0.0, "vy": 0.0, "w": 84.0, "k": "R", "cai": 0, "fase": z / 4.0, "s": 1 if (x / 5) % 2 == 0 else -1})
 			"K": chave = p - Vector2(0, 24)
 			"F": bandeiras.append(p)
 			"T": peds.append({"x": p.x, "y": p.y, "t": 0})
@@ -53,7 +62,7 @@ func _linha(s: String) -> void:
 			"M", "V", "Q": plats.append({"x0": p.x, "y0": p.y - 40, "x": p.x, "y": p.y - 40, "vx": 0.0, "vy": 0.0, "w": 96.0, "k": c, "cai": 0, "fase": float((x * 7) % 10) / 10.0})
 
 func copia_leve() -> Fase:
-	var f := Fase.new(); f.t = t; f.larg = larg; f.alt = alt; f.plats = plats.duplicate(true); f.gelo = gelo; f.jatos = jatos; f.sopro = sopro; return f
+	var f := Fase.new(); f.t = t; f.larg = larg; f.alt = alt; f.plats = plats.duplicate(true); f.gelo = gelo; f.jatos = jatos; f.sopro = sopro; f.grav = grav; return f
 
 func em(x: int, y: int) -> int:
 	if x < 0 or x >= larg: return SOLIDO
@@ -118,8 +127,16 @@ static func jato(j: Dictionary, q: int) -> int:
 static func plat_em(p: Dictionary, q: int) -> Vector2:
 	var a = (q / 60.0 / (3.6 if p.k == "M" else 3.2) + p.fase) * TAU
 	if p.k == "M": return Vector2(p.x0 + sin(a) * 108.0, p.y0)
+	if p.k == "R": var b: float = (q / 60.0 / 6.4 * p.s + p.fase) * TAU; return Vector2(p.x0 + cos(b) * 132.0, p.y0 + sin(b) * 132.0)
 	if p.k == "V": return Vector2(p.x0, p.y0 + sin(a) * 96.0)
 	return Vector2(p.x, p.y)
+## blocos que piscam: os rosas e os azuis trocam de lugar a cada batida. bate: 0..PISCA
+const PISCA := 132
+func bate_pisca(q: int) -> bool:
+	if piscas.is_empty() or q % PISCA != 0: return false
+	var on := "a" if (q / PISCA) % 2 == 0 else "e"
+	for k in piscas: t[k] = (PISCA_A if piscas[k] == "a" else PISCA_B) if piscas[k] == on else PISCA_X
+	return true
 func move_plats(q: int) -> void:
 	for p in plats:
 		if p.k == "Q":

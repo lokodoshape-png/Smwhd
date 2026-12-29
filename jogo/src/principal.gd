@@ -52,6 +52,8 @@ func _ready() -> void:
 	if arg.has("cqteste"): add_child(load("res://src/teste_cq.gd").new())
 	if arg.has("abreteste"): add_child(load("res://src/teste_abre.gd").new())
 	if arg.has("golpeteste"): add_child(load("res://src/teste_golpe.gd").new())
+	if arg.has("mapa98"): add_child(load("res://src/teste_mapa98.gd").new())
+	if arg.has("caso"): add_child(load("res://src/teste_98.gd").new())
 	if arg.has("uiteste"): add_child(load("res://src/teste_ui.gd").new())
 var filtro: ColorRect
 func _process(_d: float) -> void:
@@ -68,6 +70,7 @@ func _cena(id: String, depois: Callable) -> void:
 func _viagem(m: int) -> void:
 	var v := Viagem.new(); v.mundo = m; filmezinho = v; nome = "cena"; ctl.ativo = false; telas.add_child(v); await v.fim
 	while trocando: await get_tree().process_frame
+	if Dados.jog.abertas.has("%d-1" % (m + 1)): Dados.jog.onde = "%d-1" % (m + 1); Dados.salva() # já aparece no mundo novo
 	_troca(func(): _tira_cena(); mostra("mapa"))
 func _tira_cena() -> void: if filmezinho: filmezinho.queue_free(); filmezinho = null
 func _cena_jogo(id: String) -> void:
@@ -184,15 +187,16 @@ func _acabou(como: String, s: bool, m: int) -> void:
 	if como == "morreu":
 		Dados.jog.vidas -= 1
 		if Dados.jog.vidas <= 0:
-			Dados.jog.vidas = 5; Dados.jog.moedas = 0; Dados.jog.poder = ""; Dados.jog.coracoes = 3; Dados.jog.marco = {}; Dados.salva()
+			Dados.jog.vidas = 5; Dados.jog.moedas = int(Dados.jog.moedas) / 2; Dados.jog.poder = ""; Dados.jog.reserva = Dados.jog.reserva if Loja.tem("reserva") else ""; Dados.jog.coracoes = Loja.coracoes(); Dados.jog.marco = {}; Dados.salva()
 			_troca_espera(_inicia.bind(fase) if robo else _continua)
 		else: jogo.renasce(); jogo.guarda()
 	else:
 		var nova: bool = not Dados.jog.feitas.has(fase); var ch: String = "pos_" + str(jogo.f.info.get("chefe", ""))
 		Dados.jog.onde = fase; novas = Dados.conclui(fase, s, m); Conquistas.confere(Dados.jog)
 		if fase.ends_with("-10") and jogo.danos == 0 and jogo.mortes == 0: Conquistas.maior("limpo", 1)
-		if fase == "9-10": pos_final = true; _so_cena("final", "creditos")
-		elif nova and fase.ends_with("-10") and Cena.tem(ch): _so_cena(ch, "viagem:" + fase[0])
+		if fase == "9-10": pos_final = false; _so_cena("final", "creditos")
+		elif fase == "10-8": pos_final = true; _so_cena("final_v", "creditos")
+		elif nova and fase.ends_with("-10") and Cena.tem(ch): _so_cena(ch, "viagem:" + fase.split("-")[0])
 		else: _troca(func(): _fecha_jogo(); mostra("mapa"))
 ## vidas zeradas: tela de continue e, se desistir, game over
 func _continua() -> void:
@@ -273,6 +277,7 @@ func _alcance() -> void:
 			if p.k == "Q": continue
 			for s in [-1.0, -.5, .5, 1.0]: var n: Dictionary = p.duplicate(); n.x += s * 100 if p.k == "M" else 0.0; n.y += s * 90 if p.k == "V" else 0.0; f.plats.append(n)
 		for p in f.plats: p.vx = 0.0; p.vy = 0.0; p.k = "I"
+		for i in f.t.size(): if f.t[i] in [Fase.PISCA_A, Fase.PISCA_B, Fase.PISCA_X]: f.t[i] = Fase.PLAT # os dois tipos ficam de pé em algum momento
 		for m in f.moedas: falta["moeda %d,%d" % [m % f.larg, m / f.larg]] = Rect2((m % f.larg) * 48 - 14, (m / f.larg) * 48 - 10, 76, 72)
 		for jj in f.joias: falta["JOIA%d %d,%d" % [jj.n + 1, jj.x / 48, jj.y / 48]] = Rect2(jj.x - 32, jj.y - 46, 64, 92)
 		if f.chave.x < 1e8: falta["CHAVE"] = Rect2(f.chave.x - 34, f.chave.y - 50, 68, 100)
@@ -307,11 +312,12 @@ func _alcance() -> void:
 				var no_ar := false; var mola := 0
 				for k in 170:
 					var sobe: bool = m[2] == -1; var c := {"d": m[0] if m[1] > 0 or k > 12 else 0, "p": k < m[2] or mola > 0, "c": m[3], "b": m[2] == -2, "u": sobe}
-					if r.molhado: c.p = k % 24 < 12
+					if r.molhado: c.p = k % 24 < 12 and not m[2] in [-2, 5, 6, 0] or m[2] == 0 and k % 60 < 12
 					if pd == "nuvem" or pd == "ninja": if no_ar and r.vy > 60 and r.pulos == 0: c.p = k % 2 == 0
 					if pd == "capa" and r.voo > 0: c.p = true
+					if r.borda > 0: c.p = false; c.u = true; c.b = false; c.d = 0 # pendurado na beirada: sobe
 					r.passo(c, mp)
-					if r.esp_dano or r.y > f.alt * 48 + 60: break
+					if r.esp_dano or r.y > f.alt * 48 + 60 or r.y < -500: break
 					if mp.em(floori(r.x / 48), floori((r.y - 14) / 48)) == Fase.LAVA: break
 					if mola > 0: mola -= 1
 					for ml in f.molas: if r.vy >= 0 and absf(r.x - ml.x) < 34 and r.y > ml.y - 34 and r.y < ml.y + 12: r.y = ml.y - 36; r.vy = -1330; r.chao = false; r.plat = null; mola = 45
@@ -322,9 +328,10 @@ func _alcance() -> void:
 					if r.chao or r.escada or (r.molhado and k % 12 == 0):
 						var ch := "%s %d %d" % [pd, floori(r.x / 48), floori(r.y / 24)]
 						if not visto.has(ch): visto[ch] = true; fila2.append([pd, Vector2(r.x, r.y)])
-						elif no_ar and k > 6 and not r.molhado and mola == 0: break
+						elif no_ar and k > 6 and not r.molhado and not r.escada and mola == 0: break
 		var moe := falta.keys().filter(func(k): return k.begins_with("moeda")); var gra := falta.keys().filter(func(k): return not k.begins_with("moeda")); ruins += 1 if not gra.is_empty() or moe.size() > 0 else 0
-		print("ALCANCE %s %s moedas_fora=%d nos=%d ms=%d %s | %s" % [id, "OK" if gra.is_empty() else "FALTA", moe.size(), visto.size(), Time.get_ticks_msec() - t0, " ".join(gra), " ".join(moe.slice(0, 12))])
+		if arg.has("ver"): print("VISTO ", ";".join(visto.keys()))
+		print("ALCANCE %s %s moedas_fora=%d nos=%d ms=%d %s | %s" % [id, "OK" if gra.is_empty() else "FALTA", moe.size(), visto.size(), Time.get_ticks_msec() - t0, " ".join(gra), " ".join(moe if arg.has("tudo") else moe.slice(0, 12))])
 	print("ALCANCE ruins=%d" % ruins); get_tree().quit()
 ## mede pulo e corrida no motor real
 func _fisica() -> void:

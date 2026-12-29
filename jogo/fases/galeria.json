@@ -2,7 +2,7 @@
  "chefes": [
   {
    "id": "ricky",
-   "nome": "Ricky",
+   "nome": "Riky",
    "titulo": "O streamer de sete pessoas",
    "mundo": "Herói",
    "bordao": "Vocês queriam conteúdo? ENTÃO TOMA CONTEÚDO!",
@@ -39,7 +39,7 @@
    "titulo": "Profeta da Previsão",
    "mundo": "Mundo 3",
    "bordao": "Previsão da sua live: queda brusca de audiência!",
-   "texto": "Há três anos comenta \"essa live cai amanhã\" na esperança de acertar um dia. Previu a queda do Ricky, e foi a única vez que torceu para estar errado.",
+   "texto": "Há três anos comenta \"essa live cai amanhã\" na esperança de acertar um dia. Previu a queda do Riky, e foi a única vez que torceu para estar errado.",
    "golpes": "Guarda-chuvada, vento forte, tempestade de raios",
    "fraqueza": "Abrir a janela e olhar",
    "vida": 6
@@ -50,7 +50,7 @@
    "titulo": "Mestre das Conspirações",
    "mundo": "Mundo 4",
    "bordao": "O ALGORITMO É UM POMBO! ACORDA!",
-   "texto": "Fez cento e doze vídeos sobre a caneca do Ricky. Desconfia de óculos, de escadas e do número cinco. No fim ligou os pontos certos: todos os ataques saíam do mesmo castelo.",
+   "texto": "Fez cento e doze vídeos sobre a caneca do Riky. Desconfia de óculos, de escadas e do número cinco. No fim ligou os pontos certos: todos os ataques saíam do mesmo castelo.",
    "golpes": "Bote do tentáculo, sumiço, casaco que puxa tudo",
    "fraqueza": "Uma explicação simples",
    "vida": 7
@@ -83,7 +83,7 @@
    "titulo": "Senhor dos Comentários",
    "mundo": "Mundo 7",
    "bordao": "Vim só pra dizer que não vim!",
-   "texto": "Deu deslike em todas as lives do Ricky. O que significa que assistiu a todas. Desde a primeira. Até o boa-noite.",
+   "texto": "Deu deslike em todas as lives do Riky. O que significa que assistiu a todas. Desde a primeira. Até o boa-noite.",
    "golpes": "Mãozona de \"não curti\", sumiço, enxame de comentários",
    "fraqueza": "Alguém responder com educação",
    "vida": 7
@@ -124,7 +124,7 @@
   },
   {
    "id": "rickanjo",
-   "nome": "Rickanjo",
+   "nome": "Rikanjo",
    "titulo": "Patrocinado por todo mundo",
    "mundo": "Forma secreta",
    "bordao": "Quem cai ao vivo... LEVANTA AO VIVO!",
@@ -140,7 +140,7 @@
    "id": "abertura",
    "nome": "1. Ao vivo",
    "fundo": "7_1",
-   "texto": "Sete pessoas, uma live e um milhão de gritos. Como o Ricky caiu dentro do próprio aplicativo.",
+   "texto": "Sete pessoas, uma live e um milhão de gritos. Como o Riky caiu dentro do próprio aplicativo.",
    "livre": 1
   },
   {
@@ -246,7 +246,7 @@
   },
   {
    "id": "a_formas",
-   "nome": "As formas do Ricky",
+   "nome": "As formas do Riky",
    "texto": "Doze formas: andar, correr, pular, agachar, bater, golpe especial, festa e derrota."
   },
   {

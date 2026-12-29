@@ -5,7 +5,7 @@ var qd: AtlasTexture
 func _ready() -> void:
 	qd = AtlasTexture.new(); qd.atlas = Dados.textura("ui/ricky_titulo"); qd.region = Rect2(0, 0, 480, 312); $Ricky.texture = qd; $Ricky.offset_left -= 14; $Ricky.offset_right += 14; $Ricky.offset_top -= 8
 	Estilo.nitido($Ricky, 4); Estilo.nitido($Logo, 6)
-	Estilo.rotulo($Start, 38, Color("fff4dc"), 14); Estilo.rotulo($Direitos, 14, Color.WHITE, 5); $Direitos.text = "© 2026 Ricky World – Todos os direitos reservados"; $Logo.pivot_offset = $Logo.size * .5; $Ricky.pivot_offset = Vector2($Ricky.size.x * .5, $Ricky.size.y); $Start.draw.connect(_estrelas)
+	Estilo.rotulo($Start, 38, Color("fff4dc"), 14); Estilo.rotulo($Direitos, 14, Color.WHITE, 5); $Direitos.text = "© 2026 Riky World – Todos os direitos reservados"; $Logo.pivot_offset = $Logo.size * .5; $Ricky.pivot_offset = Vector2($Ricky.size.x * .5, $Ricky.size.y); $Start.draw.connect(_estrelas)
 func _estrelas() -> void: for x in [-28.0, $Start.size.x + 28]: Dados.ic($Start, "ui_moeda" if false else "estrela", Vector2(x, $Start.size.y * .52 + sin(t * 4) * 3), 34)
 func _process(d: float) -> void:
 	if $Start.text != Controle.start(): $Start.text = Controle.start()

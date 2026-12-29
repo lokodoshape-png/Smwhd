@@ -1,13 +1,13 @@
-# Ricky World
+# Riky World
 
 Jogo de plataforma 2D original em Godot 4.4 (GDScript), em português.
 
-## Estado atual (versão 0.9.5)
-9 mundos com 14 fases (126) mais um tutorial com os 11 poderes, 70 inimigos, 9 chefes com desenho, golpes, especiais e derrota próprios, 12 formas do Ricky, história com cenas animadas e cena pós-créditos com os esquilos Tik e Treta, vozes para o Ricky e todos os chefes, boca do menu sincronizada com o áudio, galeria que se abre conforme o progresso, 3 saves, teclado, controle e toque.
+## Estado atual (versão 0.9.8)
+10 mundos e 134 fases (9 de 14 e a cidade secreta com 8), 19 estruturas de fase, lojinhas com 8 personagens, chaves, cavernas de joias, 9 chefes mais o Senhor TIKTRETA com cinco formas, 12 formas do Riky, dois finais.
 
-Testes automáticos da 0.9.5: telas e saves 96 de 96, inimigos 68 de 68, movimentos 14 de 14, luta final até os créditos sem falhas, tutorial e fases 1-1, 1-10 e 3-4 concluídos pelo robô. Não testado em aparelho: celular, controle físico e som de ouvido.
+As fases são criadas por `ferramentas/fases98.py`, provadas com a física real por `ferramentas/valida98.py` e comparadas entre si por `ferramentas/notas98.py`. Não testado em aparelho físico nem em Windows real.
 
-Vozes, músicas e parte da arte foram feitas com inteligência artificial. Trilhas e efeitos: Soundza (https://soundza.com), veja `jogo/som/SOUNDZA-LICENSE.txt`. Vozes: Soundza e Chatterbox (`ferramentas/gera_r.py`, `vilao.py`, `vozes93.py`, `vozes94.py`). Efeitos de golpe: pixelfx, de Patch (MIT). Fonte: Jersey 15 (SIL Open Font). Poses: Hugging Face. Tik e Treta: referência do autor em `ferramentas/guias/tik_treta.png`, animada por `ferramentas/tiktreta94.py`.
+Vozes, músicas e parte da arte foram feitas com inteligência artificial. Trilhas e efeitos: Soundza (https://soundza.com), veja `jogo/som/SOUNDZA-LICENSE.txt`. Vozes: Soundza e Chatterbox (`ferramentas/vozes98.py`). Arte nova da 0.9.8: Z-Image, no Hugging Face, montada por `ferramentas/arte98.py`.
 
 A música da abertura e do final ("Pixel Drift", de Pecan Pie) não está neste repositório: `jogo/som/m_pixel.ogg` precisa ser colocada por quem tem a licença. Sem ela, a abertura toca sem essa faixa.
 

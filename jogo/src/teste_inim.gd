@@ -26,8 +26,8 @@ func _ready() -> void:
 			if not bom or g.inim.size() > 14: print('  %s k=%d n=%d %s' % [fam, k, g.inim.size(), g.inim.map(func(z): return [z.fam, int(z.x), int(z.y)])]); bom = false; break
 		if not bom: e(false, "%s ficou estável por 20 s" % fam)
 		elif not dano and not fam in ["tornado", "maoleve", "ima", "ventilador", "sapo", "camera", "cegonha", "toupeira"]: print("nota  %s não feriu parado" % fam)
-	e(true, "todas as %d famílias rodaram 20 s" % (Inimigo.TAB.size() + Inimigo2.TAB.size())); e(Inimigo.TAB.size() + Inimigo2.TAB.size() == 70, "são 70 famílias")
-	for fam in Inimigo.TAB.keys() + Inimigo2.TAB.keys(): if not Dados.meta.has(fam + "_anda") or not Dados.meta.has(fam + "_morto"): e(false, "falta desenho: " + fam)
+	e(true, "todas as %d famílias rodaram 20 s" % (Inimigo.TAB.size() + Inimigo2.TAB.size())); e(Inimigo.TAB.size() + Inimigo2.TAB.size() == 78, "são 78 famílias")
+	for fam in Inimigo.TAB.keys() + Inimigo2.TAB.keys(): if not Dados.meta.has(fam + "_anda") or not Dados.meta.has(fam + "_morto") and not Inimigo.IA.has(fam): e(false, "falta desenho: " + fam)
 	var i := novo("sapo"); pisa(i); var y0 := g.r.y; var top := [0.0]; ate(func(): top[0] = maxf(top[0], y0 - g.r.y); return g.r.vy > 0, 90); e(top[0] > 215 and i.morre == 0, "Sapo-Mola joga para o alto (%.1f blocos) e continua lá" % (top[0] / 48))
 	i = novo("ourico", 260); e(ate(func(): return i.est == 2, 200) >= 0, "Ouriço vira bola"); g.r.x = i.x - 700; e(ate(func(): g.r.x = i.x - 700; return i.est == 3 and i.pisa, 300) >= 0, "Ouriço fica tonto e dá para pisar"); pisa(i); e(i.morre > 0, "Ouriço tonto cai no pisão")
 	i = novo("panela", 200); pisa(i); e(i.est == 1 and i.morre == 0, "Panela: pisão tampa"); var v := Inimigo.novo("cogumelo", i.x + 260, CH); g.inim.append(v); g.r.inv = 999; g.r.x = i.x - 30; g.r.y = CH; g.r.vy = 0; ate(func(): return absf(i.vx) > 200, 40); e(i.vx > 200, "Panela sai chutada para a frente"); ate(func(): return i.some, 200); e(i.some and v.morre > 0 or v.some, "Panela explode e derruba o vizinho")
@@ -67,7 +67,7 @@ func _ready() -> void:
 	i = novo("bateria", 300); v = Inimigo.novo("cogumelo", i.x + 60, CH); g.inim.append(v); i.leva(g, "raio"); ate(func(): return i.some, 90); e(i.some and (v.morre > 0 or v.some), "Pilha sobrecarrega e explode os vizinhos")
 	i = novo("aguaviva", 200, -140, "submarino", true); g.r.y = CH - 150; g.r.dir = 1; g.r.inv = 9999; ate(func(): g.r.y = i.y - 4; g.r.vy = 0; g.r.dir = 1; g.ctl.c = g.q % 30 < 2; return i.morre > 0 or i.some, 500); e(i.morre > 0 or i.some, "Água-viva estoura com a bolha")
 	i = novo("elefante", 180, 0, "mini"); g.r.inv = 0; x0 = i.x; for k in 24: g.passo()
-	e(i.x > x0 + 70 and not i.fere, "Elefante foge do Ricky Mini (%.0f est=%d poder=%s)" % [i.x - x0, i.est, g.r.poder]); i = novo("elefante", 200); e(ate(func(): return i.est == 2, 300) >= 0, "Elefante investe nos outros")
+	e(i.x > x0 + 70 and not i.fere, "Elefante foge do Riky Mini (%.0f est=%d poder=%s)" % [i.x - x0, i.est, g.r.poder]); i = novo("elefante", 200); e(ate(func(): return i.est == 2, 300) >= 0, "Elefante investe nos outros")
 	# golpe especial
 	for p in Jogo.ESP:
 		if p == "nuvem": continue

@@ -110,7 +110,7 @@ func _vazio(c: Rect2) -> void:
 func _monta_listas() -> void:
 	d.formas = []; d.inimigos = []; d.heroi = d.chefes.filter(func(z): return z.id in ["ricky", "rickanjo"]); d.chefes = d.chefes.filter(func(z): return not z.id in ["ricky", "rickanjo"])
 	for k in ["ricky", "cabeludo", "capa", "eletrico", "gelo", "blindado", "ninja", "submarino", "mineiro", "mini", "nuvem", "gigante", "rickanjo"]:
-		var nn: Array = Jogo.NOMES.get(k, ["Ricky", "Pula, corre, se pendura e dá bundada"] if k == "ricky" else ["Rickanjo", "Voa livre e atira penas de luz"]); d.formas.append({"id": k, "nome": nn[0], "texto": nn[1] + "."})
+		var nn: Array = Jogo.NOMES.get(k, ["Riky", "Pula, corre, se pendura e dá bundada"] if k == "ricky" else ["Rikanjo", "Voa livre e atira penas de luz"]); d.formas.append({"id": k, "nome": nn[0], "texto": nn[1] + "."})
 	var on := {}; var fs_ := {}
 	for w in 9:
 		for n in 14:

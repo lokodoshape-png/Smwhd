@@ -2,8 +2,8 @@ class_name Cena extends Control
 ## Cutscenes e conversas, tocadas a partir de fases/historia.json com os sprites do jogo.
 ## Toque, Enter ou A: avança. Botão Pular, Esc ou B: fecha a cena.
 signal fim
-const NOME := {"ricky": "Ricky", "rickanjo": "Rickanjo", "rainha": "Feiticeira Tiktoker", "rainhaf": "Feiticeira Viral", "vitamina": "Feiticeira Offline", "trollzito": "Trollzito", "moneycoach": "Moneycoach", "climatico": "Climático", "teorico": "Teórico", "ragegamer": "Ragegamer", "guruzinha": "Mimizinha", "haterzinho": "Haterzinho", "botnet": "BotNÉT", "narra": ""}
-const COR := {"ricky": "ffd23a", "rickanjo": "ffe890", "rainha": "ff4050", "rainhaf": "ff3040", "vitamina": "d8b8c0", "trollzito": "ff7060", "moneycoach": "ffc83c", "climatico": "7cc8ff", "teorico": "c08aff", "ragegamer": "ff6a3c", "guruzinha": "ff9ae0", "haterzinho": "9aa8ff", "botnet": "ff5a50"}
+const NOME := {"ricky": "Riky", "rickanjo": "Rikanjo", "rainha": "Feiticeira Tiktoker", "rainhaf": "Feiticeira Viral", "vitamina": "Feiticeira Offline", "trollzito": "Trollzito", "moneycoach": "Moneycoach", "climatico": "Climático", "teorico": "Teórico", "ragegamer": "Ragegamer", "guruzinha": "Mimizinha", "haterzinho": "Haterzinho", "botnet": "BotNÉT", "tiktreta": "Senhor TIKTRETA", "narra": ""}
+const COR := {"ricky": "ffd23a", "rickanjo": "ffe890", "rainha": "ff4050", "rainhaf": "ff3040", "vitamina": "d8b8c0", "trollzito": "ff7060", "moneycoach": "ffc83c", "climatico": "7cc8ff", "teorico": "c08aff", "ragegamer": "ff6a3c", "guruzinha": "ff9ae0", "haterzinho": "9aa8ff", "botnet": "ff5a50", "tiktreta": "ff4ad8"}
 static var roteiro := {}; static var atual_n := 0
 var id := ""; var passos := []; var i := -1; var t := 0.0; var esp := 0.0; var at := {}; var ordem := []; var an := []; var fal := {}; var ft := 0.0; var bg := ""; var solo := "colinas"; var preto := 0.0; var esc := 0.0; var clarao := 0.0; var ccor := Color.WHITE; var treme := 0.0; var tit := {}; var chat := []; var viz := -1.0; var viz_a := -1.0; var pix := {}; var feixe := ""; var voa := []; var auto := false; var acabou := false; var so_fala := true; var cin := {}
 static func tem(k: String) -> bool:
@@ -61,7 +61,7 @@ func _roda(p: Array) -> bool:
 		"apaga": _anima(self_d, "preto", float(p[1]), float(p[2]))
 		"escuro": _anima(self_d, "esc", float(p[1]), float(p[2]))
 		"espera": esp = float(p[1]); return true
-		"titulo": tit = {"a": p[1], "b": p[2], "t": 0.0, "d": float(p[3])}; esp = float(p[3]); return true
+		"titulo": tit = {"a": p[1], "b": str(p[2]).replace("{joias}", str(Dados.total_joias())).replace("{total}", str(Salvos.lista().size() * 3)).replace("{faltam}", str(maxi(0, Salvos.lista().size() * 3 - Dados.total_joias()))), "t": 0.0, "d": float(p[3])}; esp = float(p[3]); return true
 		"pix": pix = {"v": p[1], "n": p[2], "m": p[3], "t": 0.0, "d": float(p[4])}; chat.append(["PIX de " + str(p[2]), t]); Som.toca("pix"); esp = float(p[4]); return true
 		"fala": fal = {"q": p[1], "s": p[2], "v": Som.voz(p[1], p[2])}; ft = 0.0; esp = INF; return true
 	return false
@@ -141,7 +141,7 @@ func _palco(W: float, H: float, tr: Vector2) -> void:
 	if cin.has("n"): cine(self, cin.n, cin.t, Rect2(Vector2(-14, -12) + tr, Vector2(W + 28, H + 24)), cin.uma, 0.0, 1.0 + minf(.08, cin.t * .006)); return
 	var gy := _chao(H); draw_rect(Rect2(0, 0, W, H), Color(.05, .03, .12))
 	if bg != "":
-		Palco.paisagem(self, bg, Rect2(-24, -14, W + 48, H + 28), t, Color.WHITE, sin(t * .12) * 7 - tr.x * .2); Palco.piso(self, int(bg[0]), fposmod(tr.x, 48) - 48, W, gy + 6 + tr.y, H, 1.0, t, Color(.94, .93, .97))
+		Palco.paisagem(self, bg, Rect2(-24, -14, W + 48, H + 28), t, Color.WHITE, sin(t * .12) * 7 - tr.x * .2); Palco.piso(self, int(bg.split("_")[0]), fposmod(tr.x, 48) - 48, W, gy + 6 + tr.y, H, 1.0, t, Color(.94, .93, .97))
 	if feixe != "" and at.has(feixe):
 		var cx: float = W * .5 + at[feixe].x
 		for z in 4: var l := 46.0 + z * 26 + sin(t * 5 + z) * 6; draw_polygon(PackedVector2Array([Vector2(cx - l * .55, 0), Vector2(cx + l * .55, 0), Vector2(cx + l, gy + 8), Vector2(cx - l, gy + 8)]), PackedColorArray([Color(1, .95, .6, .26), Color(1, .95, .6, .26), Color(1, .85, .4, .10), Color(1, .85, .4, .10)]))
@@ -210,6 +210,10 @@ func _linhas(s: String, w: float, tam: int) -> Array:
 	o.append(a); return o
 const CORTE := {"ricky": ["ricky_parado", .0, .54], "rickanjo": ["rickanjo_parado", .0, .62], "vitamina": ["vitamina", .0, 1.0]}
 func _retrato(q: String, r: Rect2) -> void:
+	if q == "tiktreta": # as duas cabeças do esquilo, tiradas do próprio desenho dele
+		var mt: Dictionary = Dados.meta.tt1_anda; var a: Array = mt.q[int(t * 7) % 8]; var lq := 92.0; var hq := lq * r.size.y / r.size.x; draw_texture_rect_region(Dados.fo("n98"), r, Rect2(a[0] + a[2] - lq - 40, a[1], lq, hq)); return
+	_retrato_(q, r)
+func _retrato_(q: String, r: Rect2) -> void:
 	var n := "ret_" + q; var m: Dictionary; var a: Array; var src: Rect2
 	if Dados.meta.has(n): m = Dados.meta[n]; a = m.q[0]; src = Rect2(a[0] + 3, a[1] + 3, a[2] - 6, a[3] - 6)
 	else: var c: Array = CORTE.get(q, CORTE.ricky); m = Dados.meta[c[0]]; a = m.q[0]; src = Rect2(a[0], a[1] + a[3] * c[1], a[2], a[3] * c[2])

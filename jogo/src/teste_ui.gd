@@ -58,7 +58,7 @@ func _um() -> void:
 	await pad(JOY_BUTTON_A); await w(); e(pr.nome == "menu_principal", "SALVAR E SAIR volta ao menu"); e(not pr.atual.get_node("Painel/Lista/continuar").disabled, "CONTINUAR ligado depois de salvar")
 	while foco() != "novo": await pad(JOY_BUTTON_DPAD_UP)
 	await pad(JOY_BUTTON_A); await w(); e(pr.atual.sel == 1, "NOVO JOGO já aponta o arquivo vazio"); await pad(JOY_BUTTON_A); await _pulac(); e(pr.nome == "mapa" and Dados.vaga == 1, "controle cria o SAVE 02"); await _vai(6); await _avanca(1, "eletrico", 11, 2981, 50609.0); pr._op_pausa("sair"); await w()
-	await toca(pr.atual.get_node("Painel/Lista/novo")); await w(); e(pr.nome == "selecionar_save", "toque abre NOVO JOGO"); await toca(pr.atual.get_node("Lista/save3")); await _pulac(); e(pr.nome == "mapa" and Dados.vaga == 2, "toque cria o SAVE 03"); await _vai(8); await _avanca(2, "ninja", 5, 873, 16672.0); pr._op_pausa("sair"); await w()
+	await toca(pr.atual.get_node("Painel/Lista/novo")); await w(); e(pr.nome == "selecionar_save", "toque abre NOVO JOGO"); await toca(pr.atual.get_node("Lista/save3")); await _pulac(); e(pr.nome == "mapa" and Dados.vaga == 2, "toque cria o SAVE 03"); await _vai(8); await _avanca(1, "ninja", 5, 873, 16672.0); pr._op_pausa("sair"); await w()
 	var h := [hash_s(0), hash_s(1), hash_s(2)]; e(h[0] != h[1] and h[1] != h[2], "três arquivos com estados diferentes")
 	# sobrescrever e cancelar
 	await toca(pr.atual.get_node("Painel/Lista/novo")); await w(); await fot("7_saves"); await toca(pr.atual.get_node("Lista/save2")); e(pr.janela == null, "primeiro toque só seleciona"); await toca(pr.atual.get_node("Lista/save2")); await w(.4); e(pr.janela != null, "arquivo ocupado pede confirmação"); e(foco() == "nao", "foco começa em CANCELAR"); await fot("8_confirma")
@@ -88,11 +88,11 @@ func _vai(n: int) -> void:
 		if gt == 1: e(m.cam > c0 + 60, "arrastar o dedo move o mapa")
 	m.camy = clampf(m._p(n).y - 250, 0, maxf(0, 940 * m.E - (m.size.y - 142))); m.solta = 3.0 # arrasta também na vertical
 	await toca(m, m._p(n) - Vector2(m.cam, m.camy)); await w(.2); while not m.rota.is_empty(): await w(.1)
-	e(m.no == n, "tocar na 1-%d faz o Ricky andar até ela" % n); await toca(m, m._r("jogar").get_center()); await w(1); e(pr.nome == "jogo" and pr.fase == "1-%d" % n, "JOGAR abre a fase 1-%d" % n)
+	e(m.no == n, "tocar na 1-%d faz o Riky andar até ela" % n); await toca(m, m._r("jogar").get_center()); await w(1); e(pr.nome == "jogo" and pr.fase == "1-%d" % n, "JOGAR abre a fase 1-%d" % n)
 func _dois() -> void:
 	var h: Array = JSON.parse_string(FileAccess.get_file_as_string("user://hash.txt")); await w(1); e([hash_s(0), hash_s(1), hash_s(2)] == h, "arquivos iguais depois de fechar e abrir")
 	await toca(pr.atual); await w(1.2); e(pr.nome == "menu_principal", "toque na tela funciona como START"); await toca(pr.atual.get_node("Painel/Lista/selecionar")); await w()
-	var esp := [[0, "cabeludo", 7, 1347], [1, "eletrico", 11, 2981], [2, "ninja", 5, 873]]
+	var esp := [[0, "cabeludo", 7, 1347], [1, "eletrico", 11, 2981], [1, "ninja", 5, 873]]
 	for i in 3:
 		while pr.atual.sel != i: await tecla(KEY_DOWN if pr.atual.sel < i else KEY_UP)
 		await tecla(KEY_ENTER); await w(1); var g: Jogo = pr.jogo; var x: Array = esp[i]; e(pr.nome == "jogo" and Dados.vaga == i and g.marco == x[0] and g.r.poder == x[1] and Dados.jog.vidas == x[2] and Dados.jog.moedas >= x[3] and absf(g.r.x - g.f.bandeiras[x[0]].x) < 60 and Dados.jog.desbloq.has(x[1]), "SAVE 0%d recupera ponto, poder, vidas e moedas" % (i + 1))
@@ -110,7 +110,7 @@ func _dois() -> void:
 	var v = Salvos.valida({"onde": "nao-existe", "vidas": 999, "moedas": "x", "poder": "zzz"}); e(v.vidas == 99 and v.moedas == 0 and v.poder == "" and v.onde == Salvos.lista()[0], "valores inválidos são corrigidos"); e(Salvos.valida({"onde": "teste", "vidas": 3, "versao": 99}) == null, "versão futura não é aberta por engano"); e(Salvos.valida([1]) == null, "formato errado é recusado")
 	# fim de fase e fim de vidas
 	Dados.nova(2); pr._troca(pr._inicia.bind("1-1")); await w(1); var g2: Jogo = pr.jogo; g2.pego = 5; g2.r.x = g2.f.saida.x; g2.r.y = g2.f.saida.y; await w(5.0); e(pr.nome == "mapa" and Salvos.le(2).feitas.has("1-1") and int(Salvos.le(2).joias["1-1"]) == 5 and Salvos.le(2).abertas.has("1-2") and Salvos.porcento(Salvos.le(2)) >= 1, "concluir a 1-1 salva, volta ao mapa e abre a 1-2"); await fot("13_mapa_depois")
-	await tecla(KEY_RIGHT); await w(1.6); e(pr.atual.no == 2 and Dados.jog.onde == "1-2", "no mapa, a seta leva o Ricky até a 1-2")
+	await tecla(KEY_RIGHT); await w(1.6); e(pr.atual.no == 2 and Dados.jog.onde == "1-2", "no mapa, a seta leva o Riky até a 1-2")
 	Dados.jog.vidas = 1; Dados.jog.marco = {"fase": "1-4", "i": 1, "pego": 0}; pr._troca(pr._inicia.bind("1-4")); await w(1); pr.jogo.cor = 0; pr.jogo.morre("teste"); await w(5.4); e(pr.nome == "continua" and Salvos.le(2).vidas == 5, "sem vidas, aparece o CONTINUE e o save guarda 5 vidas"); await fot("14_continue"); await tecla(KEY_ENTER); await w(1.2); e(pr.nome == "jogo" and Dados.jog.vidas == 5 and pr.jogo.marco == -1, "CONTINUAR recomeça a fase"); Dados.jog.vidas = 1; pr.jogo.cor = 0; pr.jogo.morre("teste"); await w(5.4); await tecla(KEY_DOWN); await tecla(KEY_ENTER); await w(1.0); e(pr.nome == "continua" and pr.atual.fim, "DESISTIR leva ao GAME OVER"); await fot("15_game_over"); await tecla(KEY_ENTER); await w(1.2); e(pr.nome == "jogo", "TENTAR DE NOVO volta para a fase")
 	pr._op_pausa("mapa"); await w(); e(pr.nome == "mapa" and pr.atual.no == 4, "MAPA na pausa volta ao ponto da fase")
 	print("PARTE2 ok=%d falhas=%d" % [ok, ruim]); get_tree().quit()

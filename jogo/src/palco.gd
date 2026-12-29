@@ -3,16 +3,17 @@ class_name Palco extends RefCounted
 ## Arte: tools/mundos6.py -> arte/mundo_N.png (3x) e arte/mundos.json (posições em pixels de arte; 1 pixel = 1,5 unidade).
 const K := 1.5
 ## peças de cada mundo: 0 árvore grande, 1 par alto, 2 pedras, 3 cerca, 4 arco, 5 moita, 6 poste, 7 objeto
-const MOLE := {1: [0, 1, 5], 2: [0], 3: [0, 1], 4: [0, 1], 5: [0, 1], 6: [0, 1, 5], 7: [], 8: [], 9: [0, 1, 5]}
-const LUZ := {1: {6: Color(1, .75, .35)}, 2: {6: Color(1, .75, .35)}, 3: {5: Color(.4, .85, 1), 6: Color(1, .75, .35)}, 4: {0: Color(1, .7, .2), 5: Color(.75, .4, 1), 6: Color(1, .75, .35), 7: Color(1, .55, .15)}, 5: {2: Color(1, .4, .1), 5: Color(1, .3, .15), 6: Color(1, .55, .15), 7: Color(1, .5, .15)}, 6: {6: Color(1, .85, .5)}, 7: {0: Color(1, .45, .8), 1: Color(.35, .9, 1), 2: Color(.4, .9, .9), 5: Color(.3, .7, 1), 6: Color(.6, .7, 1), 7: Color(.8, .5, 1)}, 8: {0: Color(1, .55, .2), 5: Color(.45, .75, 1), 6: Color(1, .75, .4)}, 9: {6: Color(1, .75, .4)}}
-const FOLHA := {1: ["7ad03a", "b8e860", "f0d060"], 2: ["f0d090", "e8b860"], 3: ["ffffff", "d8f0ff"], 4: ["9a50d0", "6ad0b0"], 5: ["ff9030", "ffd050"], 6: ["ffb0d0", "ffe0ec"], 7: ["f0a0ff", "90f0ff"], 8: ["ffb050", "c8d0d8"], 9: ["ff2a3a", "c01020", "ff8088"]}
+const MOLE := {1: [0, 1, 5], 2: [0], 3: [0, 1], 4: [0, 1], 5: [0, 1], 6: [0, 1, 5], 7: [], 8: [], 9: [0, 1, 5], 10: [0]}
+const LUZ := {10: {0: Color(.3, 1, .8), 1: Color(.6, .5, 1), 2: Color(.9, .4, 1), 3: Color(.3, .9, 1), 4: Color(1, .35, 1), 6: Color(1, .8, .4), 7: Color(1, .4, .9)}, 1: {6: Color(1, .75, .35)}, 2: {6: Color(1, .75, .35)}, 3: {5: Color(.4, .85, 1), 6: Color(1, .75, .35)}, 4: {0: Color(1, .7, .2), 5: Color(.75, .4, 1), 6: Color(1, .75, .35), 7: Color(1, .55, .15)}, 5: {2: Color(1, .4, .1), 5: Color(1, .3, .15), 6: Color(1, .55, .15), 7: Color(1, .5, .15)}, 6: {6: Color(1, .85, .5)}, 7: {0: Color(1, .45, .8), 1: Color(.35, .9, 1), 2: Color(.4, .9, .9), 5: Color(.3, .7, 1), 6: Color(.6, .7, 1), 7: Color(.8, .5, 1)}, 8: {0: Color(1, .55, .2), 5: Color(.45, .75, 1), 6: Color(1, .75, .4)}, 9: {6: Color(1, .75, .4)}}
+const FOLHA := {10: ["ff50d0", "50f0ff", "b080ff"], 1: ["7ad03a", "b8e860", "f0d060"], 2: ["f0d090", "e8b860"], 3: ["ffffff", "d8f0ff"], 4: ["9a50d0", "6ad0b0"], 5: ["ff9030", "ffd050"], 6: ["ffb0d0", "ffe0ec"], 7: ["f0a0ff", "90f0ff"], 8: ["ffb050", "c8d0d8"], 9: ["ff2a3a", "c01020", "ff8088"]}
 static var json := {}
 var j: Jogo; var w := 1; var m := {}; var tx: Texture2D; var bg := ""; var dec := []; var pronto := false; var n := 8; var quedas := []; var qt: Texture2D
 static func novo(jg: Jogo) -> Palco:
 	var p := Palco.new(); p.j = jg
 	if json.is_empty(): json = JSON.parse_string(FileAccess.get_file_as_string("res://arte/mundos.json"))
-	var s: String = jg.f.id.split("-")[0]; p.w = clampi(int(s), 1, 9) if s.is_valid_int() else maxi(1, ["", "colinas", "deserto", "gelo", "sombra", "lava", "ceu", "cristal", "metal", "final"].find(jg.tema))
+	var s: String = jg.f.id.split("-")[0]; p.w = clampi(int(s), 1, 10) if s.is_valid_int() else maxi(1, ["", "colinas", "deserto", "gelo", "sombra", "lava", "ceu", "cristal", "metal", "final", "cyber"].find(jg.tema))
 	p.m = json[str(p.w)]; p.n = int(p.m.meio[2]) / 32; p.bg = "%d_%s" % [p.w, "b" if jg.f.info.get("tipo", "") in ["caverna", "forte", "casa", "castelo"] or jg.f.info.has("escuro") else "a"]
+	if p.w == 10: p.bg = "10_" + jg.f.info.get("vista", "a")
 	if DisplayServer.get_name() != "headless": p.tx = Dados.textura("mundo_%d" % p.w)
 	return p
 func reg(k: String, sx := 0.0, sw := -1.0, sy := 0.0, sh := -1.0) -> Rect2: var a: Array = m[k]; return Rect2((a[0] + sx) * 3, (a[1] + sy) * 3, (sw if sw >= 0 else a[2] - sx) * 3, (sh if sh >= 0 else a[3] - sy) * 3)
