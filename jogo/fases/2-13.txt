@@ -1,4 +1,5 @@
 tema=deserto
+caixas=26:8:mineiro
 tipo=bonus
 nome=Feira das Moedas
 fundo=2_4

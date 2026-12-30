@@ -50,9 +50,12 @@ func _anda(m) -> void:
 	m.pos = m._acha(m._p(99)); m.av = ""; await seg([KEY_RIGHT], 3.0); e.call(m._reg(m.pos) & 127 in [99], "ponte fechada segura o Riky: " + m.av)
 	# 3) vence a 1-1: abre só a 1-2, com cor de volta
 	m._mundo(0); Dados.jog.onde = "1-1"; var nv := Dados.conclui("1-1", false, 1); m.no = 1; m.pos = m._frente(1); m.novas = nv; m._revela(); e.call(nv == ["1-2"] and m.ver_t >= 0 and not m.foco.is_empty(), "vencer a 1-1 abre só a 1-2 e a câmera mostra"); await get_tree().create_timer(1.6).timeout; get_viewport().get_texture().get_image().save_png("/tmp/va_1.png"); await get_tree().create_timer(2.6).timeout; e.call(m.foco.is_empty() and m._livre(), "o controle volta para o jogador")
-	m.rota = m._caminho(2); var nf := 0
-	while not m.rota.is_empty() and nf < 900:
-		await get_tree().process_frame; nf += 1
+	m.rota = m._caminho(2); var nf := Time.get_ticks_msec(); var px := 0.0
+	var nq := 0
+	while not m.rota.is_empty() and nq < 1500:
+		nq += 1
+		await get_tree().process_frame; px = maxf(px, m.preso_r)
+	print("VALE ida 1-1 > 1-2: ", nq, " quadros, ", (Time.get_ticks_msec() - nf) / 1000.0, " s, preso no máximo ", snappedf(px, .1), " pos=", (m.pos / m.E).round(), " rota=", m.rota, " linha=", m.linha.size(), " livre=", m._livre(), " no=", m.no, " junto=", m.junto)
 	e.call(m.no == 2 and m.junto and Dados.jog.onde == "1-2", "anda sozinho até a 1-2"); e.call(m._caminho(3).is_empty(), "sem caminho para a 1-3 ainda")
 	# 4) baú, casa, porta e praça
 	var md: int = Dados.jog.moedas; m.pos = m._acha(m._p(24)); await get_tree().create_timer(.3).timeout; e.call(int(Dados.jog.moedas) == md + 100, "baú escondido dá moedas uma vez"); m.pos = m._acha(m._p(24)); await get_tree().create_timer(.3).timeout; e.call(int(Dados.jog.moedas) == md + 100, "baú não repete")

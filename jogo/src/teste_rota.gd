@@ -3,7 +3,8 @@ extends Node
 ## --alcance ids: com a física de verdade, tudo o que o Riky alcança na fase, e os lugares de onde não dá mais para sair
 ## --rota ids: acha o caminho até o fim e manda o jogador automático percorrer esse caminho no jogo de verdade, com inimigos
 var arg := {}
-func _ch(pd: String, p: Vector2) -> String: return "%s %d %d" % [pd, floori(p.x / 48), floori(p.y / 24)]
+var gros := false # no levantamento, dentro da água basta uma grade mais aberta
+func _ch(pd: String, p: Vector2) -> String: return "%s ~%d %d" % [pd, floori(p.x / 144), floori(p.y / 96)] if gros else "%s %d %d" % [pd, floori(p.x / 48), floori(p.y / 24)]
 func _nova(pd: String, p: Vector2, de: String, visto: Dictionary, pai: Dictionary, lugar: Dictionary, fila2: Array, m := []) -> void:
 	var ch := _ch(pd, p)
 	if visto.has(ch): return
@@ -11,6 +12,7 @@ func _nova(pd: String, p: Vector2, de: String, visto: Dictionary, pai: Dictionar
 func _ready() -> void:
 	arg = get_parent().arg; get_parent().set_physics_process(false)
 	if arg.has("rota"): _rota()
+	elif arg.has("altos"): _altos()
 	else: _alcance()
 func _alcance() -> void:
 	var ruins := 0
@@ -85,8 +87,12 @@ func _percorre(id: String, cam: Array, sem: int) -> Array:
 		elif fim[0] != "": break
 	var bom: bool = fim[0] == "venceu"; var tx := "seg=%d mortes=%d danos=%d caminho=%d/%d x=%d %s" % [n / 60, g.mortes, g.danos, topo, cam.size(), g.r.x / 48, " ".join(hist)]; g.free(); return [bom, tx]
 ## verifica, com a física de verdade, tudo o que o Ricky alcança na fase: saída, joias, moedas, chave, retornos e plataformas
-func explora(id: String) -> Dictionary:
-		var f := Fase.abre(id); var visto := {}; var formas := {"": true}; var ini := _ch("", f.inicio); var fila2 := [["", f.inicio, ini]]; var falta := {}
+func explora(id: String, junto := "", de_ped := {}) -> Dictionary:
+		var f := Fase.abre(id); if junto != "": f.peds.append({"x": f.inicio.x, "y": f.inicio.y, "t": 0, "k": junto})
+		var visto := {}; var formas := {"": true}; var ini := _ch("", f.inicio)
+		if arg.has("leve"): f.peds = f.peds.filter(func(z): return not z.k in ["capa", "submarino"])
+		if not de_ped.is_empty(): formas = {de_ped.k: true}; f.peds.clear(); ini = _ch(de_ped.k, Vector2(de_ped.x, de_ped.y))
+		var fila2 := [["", f.inicio, ini]] if de_ped.is_empty() else [[de_ped.k, Vector2(de_ped.x, de_ped.y), ini]]; var falta := {}
 		var lig := {}; var pai := {ini: ""}; var lugar := {ini: ["", f.inicio, []]}; var fim := {}; var mata := {}; var i0 := 0; visto[ini] = true
 		for p in f.plats.duplicate():
 			if p.k == "Q": continue
@@ -129,12 +135,13 @@ func explora(id: String) -> Dictionary:
 				for k in 170:
 					var sobe: bool = m[2] == -1; var c := {"d": m[0] if m[1] > 0 or k > 12 else 0, "p": k < m[2] or mola > 0, "c": m[3], "b": m[2] == -2, "u": sobe}
 					if r.molhado: c.p = k % 24 < 12 and not m[2] in [-2, 5, 6, 0] or m[2] == 0 and k % 60 < 12
-					if pd == "nuvem" or pd == "ninja": if no_ar and r.vy > 60 and r.pulos == 0: c.p = k % 2 == 0
+					if pd in ["nuvem", "ninja", "capa"]: if no_ar and r.voo == 0 and r.vy > 60 and r.pulos == 0: c.p = k % 2 == 0
 					if pd == "capa" and r.voo > 0: c.p = true
 					if r.borda > 0: c.p = false; c.u = true; c.b = false; c.d = 0 # pendurado na beirada: sobe
 					r.passo(c, mp)
 					if r.esp_dano or r.y > f.alt * 48 + 60: mata[de] = true; break
 					if r.y < -500: break
+					if not de_ped.is_empty() and (absf(r.x - de_ped.x) > 48 * 62 or absf(r.y - de_ped.y) > 48 * 45): break
 					if mp.em(floori(r.x / 48), floori((r.y - 14) / 48)) == Fase.LAVA: mata[de] = true; break
 					if mola > 0: mola -= 1
 					for ml in f.molas: if r.vy >= 0 and absf(r.x - ml.x) < 34 and r.y > ml.y - 34 and r.y < ml.y + 12: r.y = ml.y - 36; r.vy = -1330; r.chao = false; r.plat = null; mola = 45
@@ -143,8 +150,40 @@ func explora(id: String) -> Dictionary:
 					if k % 2 == 0 and alvo_fim.intersects(co) and not fim.has(de): fim[de] = Vector2(r.x, r.y)
 					for pp in f.peds: if absf(r.x - pp.x) < 34 and absf(r.y - pp.y) < 70 and not formas.has(pp.k): formas[pp.k] = true; _nova(pp.k, Vector2(pp.x, pp.y), de, visto, pai, lugar, fila2)
 					if not r.chao: no_ar = true
+					gros = false
 					if r.chao or r.escada or (r.molhado and k % 12 == 0):
+						gros = r.molhado and arg.has("altos")
 						var ch := _ch(pd, Vector2(r.x, r.y)); if ch != de: lig[de][ch] = true
 						if not visto.has(ch): _nova(pd, Vector2(r.x, r.y), de, visto, pai, lugar, fila2, m)
 						elif no_ar and k > 6 and not r.molhado and not r.escada and mola == 0: break
 		return {"f": f, "falta": falta, "visto": visto, "lig": lig, "pai": pai, "lugar": lugar, "fim": fim, "mata": mata}
+
+## --altos 1 --alcance ids: grava onde o Riky pisa com o que a fase oferece hoje e onde pisaria tendo a capa, mais o caminho até o fim
+func _altos() -> void:
+	for id in arg.alcance.split(","):
+		var t0 := Time.get_ticks_msec(); var e := explora(id); var c := []
+		if not e.fim.is_empty():
+			var mt := 1 << 30; var melhor := ""
+			for a in e.fim:
+				var n := 0; var b: String = a; while b != "": n += 1; b = e.pai[b]
+				if n < mt: mt = n; melhor = a
+			while melhor != "": c.push_front(e.lugar[melhor]); melhor = e.pai[melhor]
+		var perto := []; if arg.has("leve"): for pp in Fase.abre(id).peds: if pp.k == "capa": gros = false; perto.append(explora(id, "", pp))
+		var z := func(ex: Dictionary) -> Array: return ex.lugar.values().map(func(l): return [l[0], roundi(l[1].x), roundi(l[1].y)])
+		var f: Fase = e.f; gros = false; var g := explora(id, "capa") if _sobra(f, e.lugar) and arg.has("dupla") else e
+		var r := {"id": id, "larg": f.larg, "alt": f.alt, "hoje": z.call(e), "capa": z.call(g), "perto": perto.map(func(ex): return z.call(ex)), "caminho": c.map(func(l): return [l[0], roundi(l[1].x), roundi(l[1].y)]), "falta": e.falta.keys(), "falta_capa": g.falta.keys(), "fim": not e.fim.is_empty()}
+		FileAccess.open("/tmp/%s/%s.json" % [arg.get("pasta", "altos"), id], FileAccess.WRITE).store_string(JSON.stringify(r)); print("ALTOS ", id, " ", Time.get_ticks_msec() - t0, "ms hoje=", e.visto.size(), " capa=", g.visto.size())
+	get_tree().quit()
+
+## sobrou algum piso à vista onde ninguém pisou?
+func _sobra(f: Fase, lugar: Dictionary) -> bool:
+	var pe := {}; for l in lugar.values(): var a := floori(l[1].x / 48); var b := floori((l[1].y + 2) / 48); for z in [-1, 0, 1]: pe[Vector2i(a, b + z)] = true
+	for y in range(3, f.alt):
+		var x := 0
+		while x < f.larg:
+			var a := x; var tem := false
+			while x < f.larg and _piso(f, x, y): tem = tem or pe.has(Vector2i(x, y)); x += 1
+			if x - a >= 2 and not tem: return true
+			x += 1
+	return false
+func _piso(f: Fase, x: int, y: int) -> bool: var c := f.em(x, y); var d := f.em(x, y - 1); return (Fase.duro(c) or c == Fase.PLAT) and not Fase.duro(d) and d != Fase.PLAT and not d in [Fase.LAVA, Fase.ESPINHO, Fase.AGUA, Fase.CORRENTE] and not Fase.duro(f.em(x, y - 2))

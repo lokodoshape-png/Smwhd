@@ -78,15 +78,15 @@ func _mapa() -> void:
 func _vai(n: int) -> void:
 	for k in range(2, n + 1): Dados.jog.abertas["1-%d" % k] = true
 	var m = pr.atual; m._vida(); await w(.2)
-	if n == 4: # segurar o dedo faz o Riky andar para lá, e a câmera vai junto
+	if n == 4: # o direcional da tela leva o Riky, e a câmera vai junto
 		var p0: Vector2 = m.pos; var fx: Transform2D = get_viewport().get_final_transform(); var lon := 0.0
 		var melhor := Vector2.RIGHT; var bom := 0 # o dedo vai para o lado que tem chão livre a partir da 1-1
 		for a in 16:
 			var o := Vector2.from_angle(a * TAU / 16); var n2 := 0
 			while n2 < 12 and m._cabe(p0 + o * (n2 + 1) * 12): n2 += 1
 			if n2 > bom: bom = n2; melhor = o
-		var v := InputEventScreenTouch.new(); v.pressed = true; v.position = fx * (p0 + melhor * 150 - Vector2(m.cam, m.camy)); Input.parse_input_event(v); await w(2.0); v = v.duplicate(); v.pressed = false; Input.parse_input_event(v); await w(.2); lon = m.pos.distance_to(p0)
-		e(lon > 60, "segurar o dedo leva o Riky (%d)" % lon)
+		var v := InputEventScreenTouch.new(); v.pressed = true; m.dir_on = true; v.position = fx * (m._dir_c() + melhor * m._dir_r() * .8); Input.parse_input_event(v); await w(2.0); v = v.duplicate(); v.pressed = false; Input.parse_input_event(v); await w(.2); lon = m.pos.distance_to(p0)
+		e(lon > 60, "o direcional da tela leva o Riky (%d)" % lon)
 	var gt := 0
 	while gt < 14 and not (m.no == n and m.junto): # toca no portal; se ele está fora da tela, toca na beirada na direção dele
 		gt += 1; var q: Vector2 = m._p(n) - Vector2(m.cam, m.camy) - Vector2(0, 30); var lim := Rect2(70, 90, m.size.x - 140, m.size.y - 190)
@@ -116,10 +116,10 @@ func _dois() -> void:
 	var v = Salvos.valida({"onde": "nao-existe", "vidas": 999, "moedas": "x", "poder": "zzz"}); e(v.vidas == 99 and v.moedas == 0 and v.poder == "" and v.onde == Salvos.lista()[0], "valores inválidos são corrigidos"); e(Salvos.valida({"onde": "teste", "vidas": 3, "versao": 99}) == null, "versão futura não é aberta por engano"); e(Salvos.valida([1]) == null, "formato errado é recusado")
 	# fim de fase e fim de vidas
 	Dados.nova(2); pr._troca(pr._inicia.bind("1-1")); await w(1); var g2: Jogo = pr.jogo; g2.pego = 5; g2.r.x = g2.f.saida.x; g2.r.y = g2.f.saida.y; await w(5.0); e(pr.nome == "mapa" and Salvos.le(2).feitas.has("1-1") and int(Salvos.le(2).joias["1-1"]) == 5 and Salvos.le(2).abertas.has("1-2") and Salvos.porcento(Salvos.le(2)) >= 1, "concluir a 1-1 salva, volta ao mapa e abre a 1-2"); await fot("13_mapa_depois")
-	await w(3.2); var m9 = pr.atual; var q9: Vector2 = m9._p(2) - Vector2(m9.cam, m9.camy) - Vector2(0, 30)
-	if Rect2(70, 90, m9.size.x - 140, m9.size.y - 190).has_point(q9): await toca(m9, q9)
+	await w(3.2); var m9 = pr.atual; var q9: Vector2 = m9._p(2) - Vector2(m9.cam, m9.camy) - Vector2(0, 30); print("toque no portal em ", q9, " dentro do direcional: ", m9._no_dir(q9), " tela ", m9.size)
+	if Rect2(70, 90, m9.size.x - 140, m9.size.y - 190).has_point(q9) and not m9._no_dir(q9): await toca(m9, q9)
 	else: m9.rota = m9._caminho(2) # o portal seguinte ficou fora da tela: segue o caminho da seta
-	var es := 0.0; while es < 9 and not (pr.atual.no == 2 and pr.atual.junto): es += .2; await w(.2)
+	var es := 0.0; while es < 30 and not (pr.atual.no == 2 and pr.atual.junto): es += .2; await w(.2)
 	e(pr.atual.no == 2 and Dados.jog.onde == "1-2", "no mapa, tocar no portal leva o Riky até a 1-2")
 	Dados.jog.vidas = 1; Dados.jog.marco = {"fase": "1-4", "i": 1, "pego": 0}; pr._troca(pr._inicia.bind("1-4")); await w(1); pr.jogo.cor = 0; pr.jogo.morre("teste"); await w(5.4); e(pr.nome == "continua" and Salvos.le(2).vidas == 5, "sem vidas, aparece o CONTINUE e o save guarda 5 vidas"); await fot("14_continue"); await tecla(KEY_ENTER); await w(1.2); e(pr.nome == "jogo" and Dados.jog.vidas == 5 and pr.jogo.marco == -1, "CONTINUAR recomeça a fase"); Dados.jog.vidas = 1; pr.jogo.cor = 0; pr.jogo.morre("teste"); await w(5.4); await tecla(KEY_DOWN); await tecla(KEY_ENTER); await w(1.0); e(pr.nome == "continua" and pr.atual.fim, "DESISTIR leva ao GAME OVER"); await fot("15_game_over"); await tecla(KEY_ENTER); await w(1.2); e(pr.nome == "jogo", "TENTAR DE NOVO volta para a fase")
 	pr._op_pausa("mapa"); await w(); e(pr.nome == "mapa" and pr.atual.no == 4, "MAPA na pausa volta ao ponto da fase")

@@ -1,4 +1,5 @@
 tema=metal
+caixas=43:14:blindado;44:14:gigante
 tipo=bonus
 nome=Linha de Moedas
 fundo=8_3

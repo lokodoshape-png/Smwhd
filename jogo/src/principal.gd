@@ -21,6 +21,7 @@ func _ready() -> void:
 	if arg.has("fisica"): _fisica(); return
 	if arg.has("danos"): _danos(); return
 	if arg.has("caos"): add_child(load("res://src/teste_caos.gd").new()); return
+	if arg.has("corpos"): add_child(load("res://src/teste_fisica.gd").new()); return
 	if arg.has("alcance") or arg.has("rota"): add_child(load("res://src/teste_rota.gd").new()); return
 	if arg.has("fluidez"): _fluidez(); return
 	if arg.has("fase"):
@@ -50,6 +51,7 @@ func _ready() -> void:
 	if arg.has("aba"): (func(): atual.aba = int(arg.aba); atual.it[int(arg.aba)] = int(arg.get("item", "0")); atual.t = float(arg.get("tempo", "0"))).call_deferred()
 	if arg.has("clipe"): add_child(load("res://src/teste_clipe.gd").new())
 	if arg.has("movteste"): add_child(load("res://src/teste_mov.gd").new())
+	if arg.has("poderteste"): add_child(load("res://src/teste_poder.gd").new())
 	if arg.has("cqteste"): add_child(load("res://src/teste_cq.gd").new())
 	if arg.has("abreteste"): add_child(load("res://src/teste_abre.gd").new())
 	if arg.has("golpeteste"): add_child(load("res://src/teste_golpe.gd").new())
@@ -57,8 +59,13 @@ func _ready() -> void:
 	if arg.has("maq"): add_child(load("res://src/teste_maq.gd").new())
 	if arg.has("vale"): add_child(load("res://src/teste_vale.gd").new())
 	if arg.has("chega"): add_child(load("res://src/teste_chega.gd").new())
+	if arg.has("dedo"): add_child(load("res://src/teste_dedo.gd").new())
+	if arg.has("todosport"): add_child(load("res://src/teste_portais.gd").new())
 	if arg.has("andar"): add_child(load("res://src/teste_anda.gd").new())
 	if arg.has("acende"): add_child(load("res://src/teste_acende.gd").new())
+	if arg.has("reto"): add_child(load("res://src/teste_reto.gd").new())
+	if arg.has("olha"): add_child(load("res://src/teste_olha.gd").new())
+	if arg.has("gente"): add_child(load("res://src/teste_gente.gd").new())
 	if arg.has("pracafilme"): add_child(load("res://src/teste_praca.gd").new())
 	if arg.has("trailer"): add_child(load("res://src/teste_trailer.gd").new())
 	if arg.has("fluxo"): add_child(load("res://src/teste_fluxo.gd").new())

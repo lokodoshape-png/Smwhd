@@ -100,7 +100,7 @@ func passo(c: Dictionary, f: Fase) -> void:
 			return
 	# agachar e deslizar
 	var al := alt_pe() - 4; var teto := f.duro_em(x - 10, y - al) or f.duro_em(x + 10, y - al)
-	if chao: agachado = c.b or (agachado and teto)
+	if chao: agachado = c.b or teto # ficou grande embaixo de teto baixo: abaixa sozinho
 	elif agachado and not c.b and not teto: agachado = false
 	h = alt_ag() if agachado else alt_pe()
 	desliza = agachado and (na_rampa or ras > 0) and chao
@@ -118,11 +118,13 @@ func passo(c: Dictionary, f: Fase) -> void:
 			"eletrico": top *= 1.15
 			"gigante": top *= .82
 		if estrela > 0: top *= 1.1
+		var gatinha: bool = agachado and chao and teto and not desliza # embaixo de teto baixo ele engatinha para fora, nunca fica preso
+		if gatinha: top = 100.0
 		if ras > 0: pass
 		elif desliza:
 			var s := -1.0 if f.rampa(x, y - 1) < INF and f.em(floori(x / 48), floori((y - 1) / 48)) == Fase.RAMPA_D or f.em(floori(x / 48), floori((y + 2) / 48)) == Fase.RAMPA_D else 1.0
 			vx = clampf(vx + s * 1500 * DT, -560, 560)
-		elif d != 0 and not (agachado and chao):
+		elif d != 0 and (gatinha or not (agachado and chao)):
 			if chao and dir != d and absf(vx) > 120: derrapa = 9
 			dir = d
 			if chao and absf(vx) < 24: vx = d * 24.0

@@ -2,7 +2,7 @@ extends Node
 ## --caos id1,id2 [--sem N] [--quadros N]: joga errado de propósito em cada fase e confere se o jogo se mantém são
 ## começa em pontos sorteados da fase, troca de forma, aperta tudo fora de hora, morre no meio de golpes e reinicia
 const PODER := ["", "cabeludo", "capa", "eletrico", "gelo", "blindado", "ninja", "submarino", "mineiro", "mini", "gigante", "nuvem"]
-var pr; var g: Jogo; var rng := RandomNumberGenerator.new(); var achou := {}
+var pr; var g: Jogo; var rng := RandomNumberGenerator.new(); var achou := {}; var fora_c := 0
 func anota(k: String) -> void:
 	var c := "%s @%d,%d %s" % [k, int(g.r.x / 48), int(g.r.y / 48), g.r.poder if g.r.poder != "" else "normal"]
 	if not achou.has(k): achou[k] = [0, c]
@@ -45,6 +45,11 @@ func _ready() -> void:
 				if preso == 1 and pr.arg.has("ver"): print("ENTROU q=", n, " x=%.1f y=%.1f h=%.0f vx=%.0f vy=%.0f %s chao=%s borda=%d esc=%s bloco=%d ag=%s antes=%s" % [r.x, r.y, r.h, r.vx, r.vy, r.poder, r.chao, r.borda, r.escada, g.f.em(floori(r.x / 48), floori((r.y - r.h * .5) / 48)), r.agachado, ult]); for ze in g.inim: if absf(ze.x - r.x) < 120: print("   perto ", ze.fam, " gelo=", ze.gelo, " x=", ze.x, " y=", ze.y, " w=", ze.w, " h=", ze.h)
 				if preso == 25: anota("preso dentro de bloco")
 				ym = minf(ym, r.y)
+				# a câmera nunca perde o Riky (fora dos primeiros quadros depois de um sorteio de lugar)
+				if n % 300 > 70 and g.transf == 0 and r.y > 0 and r.y < g.f.alt * 48 and (r.x < g.cam.x or r.x > g.cam.x + g.tela.x or r.y - 30 < g.cam.y or r.y - r.h > g.cam.y + g.tela.y): fora_c += 1
+				else: fora_c = 0
+				if fora_c in [1, 8, 60] and pr.arg.has("ver"): print("CAM n=", n, " f=", fora_c, " r=", [int(g.r.x), int(g.r.y), int(g.r.vx), int(g.r.vy)], " cam=", g.cam.round(), " alvo=", g._alvo().round(), " luta=", g.lutando, " q=", g.q, " et=", g.et)
+				if fora_c == 45: anota("câmera perdeu o Riky cam=%s tela=%s" % [g.cam.round(), g.tela])
 			ult = [r.x, r.y, r.h, r.poder, r.vy, g.f.em(floori(r.x / 48), floori((r.y - r.h * .5) / 48))]
 			if Dados.jog.vidas > 99 or Dados.jog.moedas < 0 or Dados.jog.moedas > 9999: anota("contagem fora do limite")
 			for e in g.inim: if not (is_finite(e.x) and is_finite(e.y)): anota("inimigo inválido " + e.fam)

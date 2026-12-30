@@ -13,7 +13,7 @@ var E := 1.47; var U := .84; var mundo := 0; var no := 1; var pos := Vector2.ZER
 var junto := true; var chao: TextureRect; var nevoa: ColorRect; var gr := PackedByteArray(); var nn := PackedByteArray(); var rot: AStarGrid2D = null; var rot_k := ""; var ver_t := -1.0; var foco: Array = []; var foco_t := 0.0; var corrida := 0.0; var avisou := 0.0; var po := []; var dedo := Vector2.INF; var dedo_t := 0.0; var dedo_d := 0.0; var anda_q := false; var maq: Maquete = null; var bau_t := 0.0; var brotou := {}; var olha := Vector2.DOWN; var vista := "frente"; var fase_p := 0.0; var vr := 0.0; var pegadas := []; var derrapa := 0.0; static var rk := {}; static var rk_tex := {}
 func _praca() -> bool: return mundo == PRACA
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT); focus_mode = FOCUS_ALL; texture_filter = TEXTURE_FILTER_NEAREST; var o: String = Dados.jog.onde; toque = DisplayServer.is_touchscreen_available()
+	set_anchors_preset(PRESET_FULL_RECT); focus_mode = FOCUS_ALL; texture_filter = TEXTURE_FILTER_NEAREST; var o: String = Dados.jog.onde; toque = DisplayServer.is_touchscreen_available(); dir_on = toque or OS.get_cmdline_user_args().has("--toque")
 	if "-" in o: mundo = int(o.split("-")[0]) - 1; no = int(o.split("-")[1])
 	for f in JSON.parse_string(FileAccess.get_file_as_string("res://fases/matriz.json")): info[f.id] = f
 	dados = JSON.parse_string(FileAccess.get_file_as_string("res://fases/vales.json")); _mede()
@@ -21,6 +21,7 @@ func _ready() -> void:
 	for c in [chao, nevoa]: c.mouse_filter = MOUSE_FILTER_IGNORE; var sm := ShaderMaterial.new(); sm.shader = load("res://efeitos/%s.gdshader" % ("vale" if c == chao else "nevoa")); c.material = sm; add_child(c)
 	luz = ColorRect.new(); luz.set_anchors_preset(PRESET_FULL_RECT); luz.mouse_filter = MOUSE_FILTER_IGNORE; var s := ShaderMaterial.new(); s.shader = load("res://efeitos/tela.gdshader"); luz.material = s; s.set_shader_parameter("foco", 0.0); s.set_shader_parameter("vinheta", .30); s.set_shader_parameter("brilho", .24); add_child(luz); luz.visible = Dados.aj.visual
 	nuvens = Control.new(); nuvens.set_anchors_preset(PRESET_FULL_RECT); nuvens.mouse_filter = MOUSE_FILTER_IGNORE; nuvens.texture_filter = TEXTURE_FILTER_NEAREST; var sn := ShaderMaterial.new(); sn.shader = load("res://efeitos/nuvens.gdshader"); nuvens.material = sn; add_child(nuvens); move_child(nuvens, nevoa.get_index() + 1); nuvens.draw.connect(_nuvens)
+	vulto = Control.new(); vulto.set_anchors_preset(PRESET_FULL_RECT); vulto.mouse_filter = MOUSE_FILTER_IGNORE; vulto.texture_filter = TEXTURE_FILTER_NEAREST; var sv := ShaderMaterial.new(); sv.shader = load("res://efeitos/vulto.gdshader"); vulto.material = sv; add_child(vulto); vulto.draw.connect(_des_vulto)
 	texto = Control.new(); texto.set_anchors_preset(PRESET_FULL_RECT); texto.mouse_filter = MOUSE_FILTER_IGNORE; add_child(texto); texto.draw.connect(_texto); _monta(); pos = _frente(no)
 	if no == 1 and mundo > 0 and not Dados.jog.feitas.has(_id(1)): pos = _frente(23); sai_t = .55 # chegou de viagem: sai andando do portal da praça
 	cam = _alvo(); camy = _alvoy(); grab_focus.call_deferred(); _revela()
@@ -86,7 +87,7 @@ func _bate(p: Vector2, folga := 1.0) -> bool:
 func _cabe(p: Vector2) -> bool: return _pisa(p) and not _bate(p)
 ## encostou numa base: o corpo escorrega em volta dela
 func _empurra(a: Vector2) -> void:
-	for c in _corpos():
+	for c in _corpos() + vivos.filter(func(z): return z.z < 14 * U and tampa < 1.2).map(func(z): return [z.a + z.p + Vector2(0, -2 * U), Vector2(17, 9) * U]):
 		var q: Vector2 = (pos - c[0]) / c[1]; var l := q.length()
 		if l >= 1.0: continue
 		var fora: Vector2 = c[0] + (q / l if l > .01 else Vector2.DOWN) * 1.01 * c[1]
@@ -145,6 +146,13 @@ func _risca(r: Dictionary) -> void: # raio em pontos grandes, com galhos; muda d
 				if z[2] == 1: nuvens.draw_rect(Rect2(w - Vector2(q, 0) * 2, Vector2(q * 6, q)), Color(0, 0, 1, .28 * al)); nuvens.draw_rect(Rect2(w - Vector2(q, 0), Vector2(q * 4, q)), Color(.35, 0, 1, .9 * al))
 				nuvens.draw_rect(Rect2(w, Vector2(q * (2 if z[2] == 1 else 1.5), q)), Color(m, 0, 1, al))
 			ant = pt
+## torre, disco da praça, casa do Riky e a ponte dela ficam sempre à vista (as medidas contam o tamanho da nuvem)
+func _limpa(p: Vector2) -> float:
+	var q := p / E; var a := 1.0
+	a = minf(a, smoothstep(1.0, 1.30, ((q - Vector2(978, 612)) / Vector2(410, 236)).length())) # disco
+	a = minf(a, smoothstep(1.0, 1.30, ((q - Vector2(978, 420)) / Vector2(200, 130)).length())) # torre
+	a = minf(a, smoothstep(1.0, 1.35, ((q - Vector2(210, 620)) / Vector2(235, 165)).length())) # casa
+	return minf(a, smoothstep(62.0, 100.0, q.distance_to(Geometry2D.get_closest_point_to_segment(q, Vector2(300, 612), Vector2(700, 612)))))
 func _nuvens() -> void:
 	if campo.is_empty(): return
 	var tx := Dados.textura("mapa/nuvens"); var o := Vector2(cam, camy); var K := smoothstep(.55, 2.3, ver_t) if ver_t >= 0 else 1.0; var e := 2.0 * U; var cl := raios.map(_clarao)
@@ -161,6 +169,7 @@ func _nuvens() -> void:
 				if al < .03: continue
 				var abre := maxf(0, f0 - f1) * K; var perto := (p - pos).length(); al *= .30 + .70 * smoothstep(50 * U, 130 * U, perto) # abre espaço em volta do Riky
 				for g in livres: al *= .06 + .94 * smoothstep(74 * U, 138 * U, ((p - g) * Vector2(.8, 1)).length())
+				if K >= 1.0 or cd == 1: al *= _limpa(p)
 				if al < .03: continue
 				var n: Array = NUV[(int(a * 97) % 5) if f > .86 else 4 + int(a * 97) % 4]; var tam := Vector2(n[2], n[3]) * e; var luzr := 0.0
 				if cd == 1: p += Vector2(vento + sin(t * .11 + b * TAU) * 12 * U, sin(t * .23 + a * TAU) * 3 * U)
@@ -213,11 +222,35 @@ func _process(d: float) -> void:
 	for z in po: z.t += d
 	po = po.filter(func(z): return z.t < .5); queue_redraw(); texto.queue_redraw(); nuvens.queue_redraw()
 func _livre() -> bool: return not entrando and passa_t < 0 and loja == null and painel == "" and maq == null and foco.is_empty()
+## direcional na tela: oito direções e força pela distância; o dedo que nasce nele continua sendo dele
+var dir_i := -1; var dir_v := Vector2.ZERO; var dir_on := false
+func _dir_c() -> Vector2: var k: float = Dados.aj.toque; return Vector2(112 * k + 18, size.y - 96 * k - 12)
+func _dir_r() -> float: return 92.0 * Dados.aj.toque
+func _no_dir(q: Vector2) -> bool: return dir_on and painel == "" and q.distance_to(_dir_c()) < _dir_r() * 1.25
+## perto de uma das oito direções, vai reto nela: o dedo nunca fica exatamente na linha
+func _firma(v: Vector2) -> Vector2:
+	var l := v.length(); if l < .01: return v
+	var a := v.angle(); var q := snappedf(a, PI / 4); return Vector2.from_angle(q if absf(angle_difference(a, q)) < .30 else a) * l
+func _input(e: InputEvent) -> void:
+	if loja or maq: dir_i = -1; return
+	if e is InputEventScreenTouch:
+		dir_on = true; var q: Vector2 = get_global_transform_with_canvas().affine_inverse() * e.position
+		if e.pressed and dir_i < 0 and _no_dir(q): dir_i = e.index; _dir_vai(q); dedo = Vector2.INF
+		elif not e.pressed and e.index == dir_i: dir_i = -1; dir_v = Vector2.ZERO
+	elif e is InputEventScreenDrag and e.index == dir_i: _dir_vai(get_global_transform_with_canvas().affine_inverse() * e.position)
+func _dir_vai(q: Vector2) -> void: var o := (q - _dir_c()) / _dir_r(); dir_v = Vector2.ZERO if o.length() < .16 else o.limit_length(.62) / .62
+func _notification(w: int) -> void: if w == NOTIFICATION_APPLICATION_FOCUS_OUT or w == NOTIFICATION_APPLICATION_PAUSED: dir_i = -1; dir_v = Vector2.ZERO; dedo = Vector2.INF
+func _des_dir(h: Control) -> void:
+	if not dir_on or not _livre(): return
+	var a: float = clampf(Dados.aj.opaco + .25, .2, 1); var c := _dir_c(); var rr := _dir_r(); h.draw_circle(c, rr * .96, Color(.08, .05, .18, a * .45)); h.draw_texture_rect(Dados.textura("ui/b_base"), Rect2(c - Vector2(rr, rr), Vector2(rr, rr) * 2), false, Color(1, 1, 1, a))
+	var b := rr * .46; var v := c + dir_v * rr * .42; h.draw_texture_rect(Dados.textura("ui/b_bola"), Rect2(v - Vector2(b, b), Vector2(b, b) * 2), false, Color(1.25, 1.2, 1) if dir_i >= 0 else Color(1, 1, 1, a))
 func _move(d: float) -> void:
+	if not _pisa(pos) and passa_t < 0 and rota.is_empty(): pos = _acha(pos) # rede de segurança: nunca fica fora do chão
 	var v := Vector2.ZERO
 	if _livre() and has_focus(): v = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if dedo != Vector2.INF: dedo_t += minf(d, .034) # um engasgo não transforma toque em segurar
-	if _livre() and dedo != Vector2.INF and (dedo_t > .22 or dedo_d > 16): var q := dedo + Vector2(cam, camy) - pos; if q.length() > 26: v = q.normalized()
+	if _livre() and not dir_on and dedo != Vector2.INF and (dedo_t > .22 or dedo_d > 16): var q := dedo + Vector2(cam, camy) - pos; if q.length() > 26: v = _firma(q.normalized())
+	if _livre() and dir_i >= 0: v = _firma(dir_v)
 	if sai_t > .12: v = Vector2.DOWN * .8
 	if v.length() > .25: rota.clear(); linha.clear(); solta = 0
 	elif not rota.is_empty() and _livre():
@@ -248,10 +281,15 @@ func _fisica(v: Vector2, d: float) -> void:
 	var a := pos
 	if vel != Vector2.ZERO:
 		var n := maxi(1, ceili(vel.length() * d / (3 * U))); for i in n: var a1 := pos; _passo(vel * d / n); _empurra(a1)
-	var real := (pos - a) / maxf(d, .001); if real.length() < vel.length() * .97: vel = vel.lerp(real, 1 - exp(-22 * d)) # encostou: a parede segura, nada de correr no lugar
+	var real := (pos - a) / maxf(d, .001); if real.length() < vel.length() * .97: vel = vel.lerp(vel.normalized() * maxf(0, real.dot(vel.normalized())), 1 - exp(-22 * d)) # encostou: a parede segura, nada de correr no lugar
 	vr = lerpf(vr, real.length(), 1 - exp(-24 * d))
-	preso_r = preso_r + d if not rota.is_empty() and not linha.is_empty() and vr < 14 * U else 0.0
-	if preso_r > .45: pos = pos.move_toward(linha[0], 130 * U * d) # enroscou numa quina: o caminho já foi conferido, então desliza até o próximo ponto
+	if rota.is_empty() or linha.is_empty(): preso_r = 0.0; rumo_d = INF
+	else: # só conta como andar se chegar mais perto do próximo ponto: tremer na quina não vale
+		var fa: float = pos.distance_to(linha[0]); if linha[0] != rumo_p: rumo_p = linha[0]; rumo_d = INF; if preso_r < .4: preso_r = 0.0
+		if fa < rumo_d - 2 * U: rumo_d = fa; preso_r = maxf(0, preso_r - d * 4)
+		else: preso_r += d
+	if preso_r > .4 and int(preso_r / .4) != int((preso_r - d) / .4): var l2 := _traca(pos, linha[-1], true); if not l2.is_empty(): linha = l2
+	if preso_r > 1.0 and not linha.is_empty() and pos.distance_to(linha[0]) < 26 * U and _pisa(linha[0]): pos = pos.move_toward(linha[0], 130 * U * d) # enroscou numa quina: refaz o resto passo a passo, pelo meio do chão
 	anda_q = vr > 16 * U
 	# para onde o corpo aponta
 	var r := vel if contra or not quer else forca * Vector2(1, .84)
@@ -279,13 +317,17 @@ func _pisada(pe: int) -> void:
 func _poeira(o: Vector2, e: float) -> void: po.append({"p": pos + o + Vector2(randf_range(-5, 5), randf_range(-3, 2)), "t": 0.0, "e": e, "c": PISO.get(mundo, Color.WHITE)})
 func _chegou() -> void:
 	var k: int = rota.pop_front(); linha.clear(); _perto()
+var desvio := 0.0 # quanto já escorregou de lado numa quina; andar para a frente zera
 func _passo(d: Vector2) -> void:
-	if _pisa(pos + d): pos += d; return
+	if _pisa(pos + d): pos += d; desvio = maxf(0, desvio - d.length()); return
+	if not rota.is_empty(): desvio = 0
 	var r := _reg(pos + d * 3) & 127; if r == 0: r = _reg(pos + d.normalized() * 14 * U) & 127
 	if r > 0 and not _solto(r) and avisou <= 0 and rota.is_empty(): avisou = 2.2; _diz(_motivo(r)); Som.toca("bloco")
-	if absf(d.x) > .01 and _pisa(pos + Vector2(d.x, 0)): pos.x += d.x; return
-	if absf(d.y) > .01 and _pisa(pos + Vector2(0, d.y)): pos.y += d.y; return
-	for s in [.8, -.8]: var q := d.rotated(s) * .8; if _pisa(pos + q): pos += q; return # contorna quina
+	if absf(d.x) > .25 * d.length() and _pisa(pos + Vector2(d.x, 0)): pos.x += d.x; return
+	if absf(d.y) > .25 * d.length() and _pisa(pos + Vector2(0, d.y)): pos.y += d.y; return
+	# quina: só desvia se logo ali ao lado o caminho em frente estiver livre; parede ou borda do escuro seguram de verdade
+	var fr := d.normalized(); var la := fr.orthogonal(); for k in [4.0, 8.0, 12.0, 16.0]:
+		for z in [1.0, -1.0]: if desvio < 20 * U and _pisa(pos + la * z * k * U + fr * 7 * U) and _pisa(pos + la * z * d.length()): pos += la * z * d.length() * .8; desvio += d.length() * .8; return
 ## por que isto ainda está fechado
 func _motivo(r: int) -> String:
 	if _praca(): return "Ainda não dá para ver nada daqui." if r == 10 else "Mundo fechado. Vença o castelo do mundo %d." % (r - 1)
@@ -317,14 +359,20 @@ func _bau() -> void:
 	if _praca() or not m.nos.has("24") or Dados.jog.baus.has(str(mundo + 1)) or pos.distance_to(_p(24)) > 40 * U: return
 	var n := 100 + mundo * 50; Dados.jog.baus[str(mundo + 1)] = true; Dados.jog.moedas = mini(9999, int(Dados.jog.moedas) + n); Dados.salva(); bau_t = 1.6; Som.toca("segredo"); _diz("Baú escondido! Você ganhou %d moedas de live." % n)
 ## caminho a pé até um ponto, só pela parte liberada
-func _traca(a: Vector2, b: Vector2) -> Array:
+var rumo_p := Vector2.INF; var rumo_d := INF
+var rot_f := false # grade folgada: só quando a justa não acha passagem
+func _traca(a: Vector2, b: Vector2, miudo := false) -> Array:
+	var l0 := _traca1(a, b, miudo)
+	if l0.is_empty(): rot_f = true; rot_k = ""; l0 = _traca1(a, b, miudo); rot_f = false; rot_k = ""
+	return l0
+func _traca1(a: Vector2, b: Vector2, miudo: bool) -> Array:
 	var ch := "%d_%d_%d" % [mundo, Dados.jog.abertas.size(), Dados.jog.feitas.size()]
 	if rot == null or rot_k != ch:
 		rot_k = ch; rot = AStarGrid2D.new(); rot.region = Rect2i(0, 0, LG / 2, AG / 2); rot.cell_size = Vector2.ONE; rot.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES; rot.update(); var ab := PackedByteArray(); ab.resize(256); for k in 128: var on := int(_solto(k)); ab[k] = on; ab[k + 128] = on
 		for y in AG / 2:
 			var i0 := 0; var y0 := y * 2 * LG
 			for x in LG / 2 + 1:
-				var ok := false; if x < LG / 2: var i := y0 + x * 2; ok = ab[gr[i]] + ab[gr[i + 1]] + ab[gr[i + LG]] + ab[gr[i + LG + 1]] >= 2
+				var ok := false; if x < LG / 2: var i := y0 + x * 2; ok = ab[gr[i]] + ab[gr[i + 1]] + ab[gr[i + LG]] + ab[gr[i + LG + 1]] >= (4 if not rot_f else 2)
 				if ok or x == LG / 2:
 					if x > i0: rot.fill_solid_region(Rect2i(i0, y, x - i0, 1), true)
 					i0 = x + 1
@@ -338,7 +386,7 @@ func _traca(a: Vector2, b: Vector2) -> Array:
 	l.append(b); var r := []; var i := 0; var p := a
 	while i < l.size(): # corta as voltas que dá para fazer em linha reta
 		var j := mini(l.size() - 1, i + 26)
-		while j > i and not _reto(p, l[j]): j -= 1
+		while j > i and (miudo or not _reto(p, l[j])): j -= 1
 		p = l[j]; r.append(p); i = j + 1
 	return r
 func _celula(p: Vector2) -> Vector2i:
@@ -418,9 +466,9 @@ func _r(n: String) -> Rect2:
 		"voltar": return Rect2(10, 10, 40, 38)
 		"menu": return Rect2(W - 50, 10, 40, 38)
 		"jogar": return Rect2(W * .5 + _larg_fase() * .5 - 50, H - 54, 112, 42)
-		"esq": return Rect2(6, H * .5 - 32, 44, 64)
+		"esq": return Rect2(6, H * (.34 if dir_on else .5) - 32, 44, 64)
 		"dir": return Rect2(W - 50, H * .5 - 32, 44, 64)
-		"seg": return Rect2(10, H - 40, 150, 32)
+		"seg": return Rect2(10, 70, 150, 32) if dir_on else Rect2(10, H - 40, 150, 32)
 	if n.begins_with("c"): return Rect2(60 + int(n.substr(1)) * 17, 46, 17, 20)
 	return Rect2()
 func _nome21() -> String:
@@ -433,10 +481,11 @@ func _gui_input(e: InputEvent) -> void:
 	if loja: return
 	if maq: if (e is InputEventMouseButton or e is InputEventKey or e is InputEventJoypadButton) and e.pressed: maq.pula(); accept_event()
 	if maq: return
+	if e is InputEventMouseButton and e.button_index == 1 and (dir_i >= 0 or (e.pressed and _no_dir(e.position))): tocou = Vector2.INF; dedo = Vector2.INF; accept_event(); return
 	if e is InputEventMouseButton and e.button_index == 1:
 		if e.pressed: dedo = e.position if e.position.y < size.y - 60 and e.position.y > 46 and painel == "" and not _na_ui(e.position) else Vector2.INF; dedo_t = 0; dedo_d = 0; tocou = e.position
 		else:
-			if dedo == Vector2.INF or (dedo_t <= .22 and dedo_d <= 16): _clica(tocou)
+			if dedo == Vector2.INF or (dedo_t <= .22 and dedo_d <= 16): if tocou != Vector2.INF: _clica(tocou)
 			dedo = Vector2.INF
 	elif e is InputEventMouseMotion and dedo != Vector2.INF: dedo = e.position; dedo_d += e.relative.length()
 	for a in ["ui_right", "ui_left", "ui_up", "ui_down"]: if e.is_action_pressed(a): accept_event()
@@ -506,7 +555,7 @@ func _draw() -> void:
 	for i in 4: # sombras de nuvem passeando pelo terreno
 		var nx := fposmod(t * (14 + i * 3) + i * 620, 2048 * E + 500) - 250; draw_set_transform_matrix(B * Transform2D(0, Vector2(1, .42), 0, Vector2(nx, (260 + i * 230) * E))); for z2 in 3: draw_circle(Vector2(z2 * 70 - 70, z2 % 2 * 26), 78 - z2 * 8, Color(.02, .02, .12, .08))
 	draw_set_transform_matrix(B)
-	if _praca(): var an := Vector2(978, 388) * E; for i in 3: var u := fposmod(t * .45 + i / 3.0, 1.0); draw_arc(an, 26 + u * 150, 0, TAU, 40, Color(.65, .95, 1, .5 * (1 - u)), 4 - u * 2) # a antena transmite para todos os mundos
+	if _praca(): var an := Vector2(980, 368.7) * E; for i in 3: var u := fposmod(t * .45 + i / 3.0, 1.0); draw_arc(an, 26 + u * 150, 0, TAU, 40, Color(.65, .95, 1, .5 * (1 - u)), 4 - u * 2) # a antena transmite para todos os mundos
 	_marcas(B)
 	if ver_t > .5 and not muda.is_empty(): _faiscas(ve)
 	var li := [] # tudo na ordem de quem está mais perto da tela
@@ -516,6 +565,7 @@ func _draw() -> void:
 	for zz in vivos: var p := _pe_vivo(zz); if ve.has_point(p) and (not _praca() or _aberta(_reg(p) & 127) or _reg(p) == 0): li.append([p.y, "vivo", zz])
 	for o in m.get("mon", []): var p := Vector2(o[1], o[2]) * E; if ve.grow(150).has_point(p): li.append([p.y, "mon", o])
 	if not _praca() and m.nos.has("24") and (not Dados.jog.baus.has(str(mundo + 1)) or bau_t > 0) and _pisa(_p(24)): li.append([_p(24).y, "bau", 0])
+	if _praca(): li.append([632 * E, "torre", 0])
 	li.append([pos.y, "riky", 0]); li.sort_custom(func(a, b): return a[0] < b[0])
 	for x in li: _no_chao(x, B)
 	var agora := t
@@ -532,10 +582,12 @@ func _draw() -> void:
 			"enf": _enfeite(x[2], B)
 			"bau": var q := _p(24); var pu := .5 + .5 * sin(t * 4); draw_circle(q + Vector2(0, -20), 30 + pu * 6, Color(1, .9, .4, .16)); _spm("df7_5", 0, q + Vector2(0, -sin(bau_t * 8) * 10 * minf(1, bau_t)), 1, B, .62 + .1 * minf(1, bau_t)); if bau_t > 0: for i in 6: Dados.ic(self, "ui_moeda", q + Vector2(cos(i * 1.05) * 60, -50 - sin(i * 1.05) * 30) * (1.6 - bau_t) + Vector2(0, -20), 20, Color(1, 1, 1, minf(1, bau_t * 2)))
 			"riky": _riky(B)
+			"torre": draw_set_transform_matrix(B); draw_texture_rect(Dados.textura("mapa/torre"), Rect2(TORRE.position * E, TORRE.size * E), false)
 			"mato": _mato(x[2], B)
 			"mon": _monumento(x[2], B)
 			"vivo": _vivo(x[2], B)
-	t = agora; gelado = false; draw_set_transform_matrix(B); _brasas(ve); _achados(B); _vida_mapa(B); _rumo(B); draw_set_transform(Vector2.ZERO)
+	t = agora; gelado = false
+	draw_set_transform_matrix(B); _brasas(ve); _achados(B); _vida_mapa(B); _rumo(B); draw_set_transform(Vector2.ZERO)
 var gelado := false
 var _rkq := {}
 func _riky_sombra(B: Transform2D) -> void:
@@ -548,6 +600,18 @@ func _riky_quadro() -> void:
 	elif derrapa > 0: an = "corre"; u = .25
 	if an != "parado": i = int(u * 8) % 8; sb = 1.0 - (.16 if an == "corre" else .06) * absf(sin(u * TAU))
 	var mt: Dictionary = rk[fm]["%s_%s" % [vs, an]]; var q: Array = mt.q[i % mt.q.size()]; var k: float = mt.k * U / .92; _rkq = {"q": q, "k": k, "fm": fm, "sb": sb, "alt": alt}
+const TORRE := Rect2(914, 358.67, 133.33, 281.33)
+## o corpo do Riky está atrás de torre, portal, monumento ou enfeite?
+func _coberto() -> bool:
+	var c := Rect2(pos.x - 13 * U, pos.y - 62 * U, 26 * U, 56 * U)
+	if _praca() and pos.y < 632 * E: for q in [Rect2(935, 366, 92, 68), Rect2(957, 420, 46, 130), Rect2(925, 540, 110, 92)]: if Rect2(q.position * E, q.size * E).intersects(c): return true
+	for k in _nos(): if not _some(k): var p := _p(k); if pos.y < p.y - 6 * U and Rect2(p.x - 34 * U, p.y - 84 * U, 68 * U, 80 * U).intersects(c): return true
+	for o in m.get("mon", []): var mt: Dictionary = _mon(o[0]); var k: float = MK * U / .84; var p := Vector2(o[1], o[2]) * E; if pos.y < p.y and Rect2(p.x - float(mt.l) * k * .42, p.y - mt.q[3] * k * .92, float(mt.l) * k * .84, mt.q[3] * k * .9).intersects(c): return true
+	return false
+var vulto: Control = null; var vulto_a := 0.0
+func _des_vulto() -> void:
+	if vulto_a <= 0 or _rkq.is_empty(): return
+	var q: Array = _rkq.q; var k: float = _rkq.k; var z := Bm.get_scale().x; vulto.draw_set_transform_matrix(Transform2D(0, Vector2(k * z * dir, k * z), 0, Bm * (pos + Vector2(0, 5 - _rkq.alt)))); vulto.draw_texture_rect_region(rk_tex[_rkq.fm], Rect2(-q[4], -q[5], q[2], q[3]), Rect2(q[0], q[1], q[2], q[3]))
 func _riky(B: Transform2D) -> void:
 	for z in po: draw_circle(z.p + Vector2(0, -z.t * 16), (2.5 + z.t * 11) * z.e, Color(z.c, .5 * (1 - z.t * 2)))
 	var q: Array = _rkq.q; var k: float = _rkq.k; var fm: String = _rkq.fm; var alt: float = _rkq.alt; var s := (get_viewport().get_final_transform() * get_global_transform_with_canvas()).get_scale().x; var p := B * (pos + Vector2(0, 5 - alt)); if s > 0: p = (p * s).round() / s # para sempre num ponto inteiro da tela
@@ -625,7 +689,7 @@ static func _mon(n: String) -> Dictionary:
 func _brilha(c: Vector2, r: float, cor: Color, a: float) -> void: for z in 3: draw_circle(c, r * (1.0 - z * .28), Color(cor, a * (.5 + z * .35)))
 func _monumento(o: Array, B: Transform2D) -> void:
 	var mt: Dictionary = _mon(o[0]); var p := Vector2(o[1], o[2]) * E; var k: float = MK * U / .84; var q: Array = mt.q; var o0 := p - Vector2(mt.px, mt.py) * k; var h: float = q[3] * k; var s := float(o[1])
-	var c := _tom(p); if pos.y < p.y - 4 and pos.y > p.y - h - 8 and absf(pos.x - p.x) < q[2] * k * .5: c.a = .55 # o Riky passa por trás
+	var c := _tom(p)
 	var ani: float = perto_mon.get(o[0], 0.0); var bal: bool = not mt.fx.is_empty() and mt.fx[0][0] == "balao"
 	if bal: # o balão puxa a corda e balança com o vento; a plataforma fica parada
 		var yc: float = mt.fx[0][2]; var v := sin(t * .8) * .035 + sin(t * 1.9) * .012; draw_texture_rect_region(mon_tex, Rect2(o0 + Vector2(0, yc * k), Vector2(q[2], q[3] - yc) * k), Rect2(q[0], q[1] + yc, q[2], q[3] - yc), c)
@@ -677,9 +741,27 @@ func _nasce() -> void:
 		if not Dados.meta.has(o[0]): continue
 		var z := {"n": o[0], "a": Vector2(o[1], o[2]) * E, "e": float(o[3]), "ps": o[4], "i": 0, "u": 0.0, "p": Vector2.ZERO, "z": 0.0, "d": 1, "ac": "olha", "leva": "", "fala": "", "mon": o[6], "ve": 0.0, "s": _acaso(o[1] + o[5] * 7.0 + o[3]) * 9.0, "andou": 0.0, "h": 0.0}
 		var q: Array = Dados.meta[o[0]].q[0]; z.h = float(q[3]) * float(Dados.meta[o[0]].k) * z.e * U / .92
+		_ajeita(z)
 		for w0 in z.ps:
 			if w0[0] == "v": z.p = Vector2(w0[1], w0[2]) * U / .84; z.z = float(w0[4]) * U; break
 		vivos.append(z); var f: float = float(o[5]); while f > 0: _rotina(z, .1); f -= .1 # começa em outro ponto da rotina
+## o pé do morador inteiro em chão de verdade e já liberado
+func _chao_vivo(p: Vector2) -> bool:
+	for o in [Vector2.ZERO, Vector2(-13, 0), Vector2(13, 0), Vector2(0, 8), Vector2(0, -6)]: if not _pisa(p + o * U): return false
+	return true
+## destino da rotina que caiu em pedra, água ou beirada vai para o chão mais perto
+func _ajeita(z: Dictionary) -> void:
+	z.ps = z.ps.duplicate(true)
+	for w0 in z.ps:
+		if w0[0] != "v" or float(w0[4]) > 2: continue
+		var p: Vector2 = z.a + Vector2(w0[1], w0[2]) * U / .84; if _chao_solto(p): continue
+		for rr in range(1, 30):
+			var ok := false; for g in 20: var q := p + Vector2.from_angle(g * TAU / 20) * rr * 6 * U; if _chao_solto(q): var n: Vector2 = (q - z.a) * .84 / U; w0[1] = n.x; w0[2] = n.y; ok = true; break
+			if ok: break
+func _chao_solto(p: Vector2) -> bool:
+	for c in _corpos(): if ((p - c[0]) / (c[1] + Vector2(12, 7) * U)).length() < 1.0: return false
+	for o in [Vector2.ZERO, Vector2(-15, 0), Vector2(15, 0), Vector2(0, 10), Vector2(0, -8)]: if _reg(p + o * U) & 127 == 0: return false
+	return true
 func _rotina(z: Dictionary, d: float) -> void:
 	var p: Array = z.ps[z.i]; z.u += d
 	match p[0]:
@@ -687,6 +769,7 @@ func _rotina(z: Dictionary, d: float) -> void:
 			var alvo := Vector2(p[1], p[2]) * U / .84; var falta: Vector2 = alvo - z.p; var v: float = float(p[3]) * U; var l := falta.length(); z.ac = "anda"; z.fala = ""
 			var dz: float = float(p[4]) * U - z.z; z.z += dz * minf(1, d * v / maxf(l, 8))
 			if l < v * d + .5: z.p = alvo; z.z = float(p[4]) * U; _prox_passo(z)
+			elif z.z < 2 and p[4] == 0 and not _chao_vivo(z.a + z.p + falta / l * v * d) and _chao_vivo(z.a + z.p): _prox_passo(z) # não sai do chão nem entra no escuro
 			else: z.p += falta / l * v * d; z.andou += v * d; if absf(falta.x) > 3: z.d = 1 if falta.x > 0 else -1
 		"f":
 			z.ac = p[1]; z.fala = p[4]
@@ -694,16 +777,25 @@ func _rotina(z: Dictionary, d: float) -> void:
 			if z.u >= float(p[2]): _prox_passo(z)
 		"L": z.leva = p[1]; _prox_passo(z)
 func _prox_passo(z: Dictionary) -> void: z.i = (int(z.i) + 1) % z.ps.size(); z.u = 0.0; z.fala = ""
+var tampa := 0.0 # passagem estreita com morador no meio: depois de um instante ele deixa passar
 func _vive(d: float) -> void:
+	tampa = maxf(0, tampa - d)
+	vulto_a = move_toward(vulto_a, 1.0 if _coberto() and passa_t < 0 and not entrando else 0.0, d * 5); vulto.material.set_shader_parameter("a", vulto_a); vulto.queue_redraw()
 	for z in vivos:
 		if _parado(z.a + z.p): z.ve = 0.0; continue # congelado até a luz voltar
 		var o: Vector2 = pos - z.a - z.p; var pt: bool = (o * Vector2(1, 1.5)).length() < 44 * U and z.z < 12 and passa_t < 0
 		z.ve = move_toward(z.ve, 1.0 if pt else 0.0, d * 3)
 		if not pt: _rotina(z, d)
 		elif absf(o.x) > 5: z.d = 1 if o.x > 0 else -1
+		if pt and vel.length() > 20 * U and o.length() < 34 * U: # o Riky quer passar: ele abre caminho
+			for g in [0.0, .9, -.9, 1.6, -1.6]: var n: Vector2 = z.p + (-o.normalized() if o.length() > .1 else Vector2.RIGHT).rotated(g) * 95 * U * d; if _chao_vivo(z.a + n): z.p = n; break
+			if vr < 16 * U: tampa = minf(1.6, tampa + d * 2)
 		if z.ac == "sino" and not pt and sin(z.u * 4.2) > .6: perto_mon[z.mon] = 1.0
 		elif z.ac in ["sopra", "solda", "carrega"] and not pt: perto_mon[z.mon] = maxf(perto_mon.get(z.mon, 0.0), .7)
-		if pt and rota.is_empty() and o.length() < 17 * U and o.length() > .1: var n := pos + o.normalized() * minf(3.0, 17 * U - o.length()); if _cabe(n): pos = n # tem corpo: não dá para atravessar
+		if z.z < 12 * U and not pt: # cada um no seu espaço: dois moradores não ficam no mesmo lugar
+			for c in _corpos(): # contorna monumento, portal e enfeite
+				var q: Vector2 = (z.a + z.p - c[0]) / (c[1] + Vector2(8, 5) * U); var l := q.length(); if l < 1.0: var n: Vector2 = c[0] + (q / l if l > .01 else Vector2.DOWN) * (c[1] + Vector2(8, 5) * U) * 1.01 - z.a; if _chao_vivo(z.a + n): z.p = z.p.move_toward(n, 60 * U * d)
+			for y in vivos: if y != z and y.z < 12 * U: var q: Vector2 = (z.a + z.p - y.a - y.p) * Vector2(1, 1.5); if q.length() < 46 * U: var n: Vector2 = z.p + (q.normalized() if q.length() > .1 else Vector2.RIGHT) * 46 * U * d; if _chao_vivo(z.a + n): z.p = n
 func _pe_vivo(z: Dictionary) -> Vector2: return z.a + z.p
 func _pulo_vivo(z: Dictionary) -> float:
 	if z.ve > 0 and z.ve < 1 and z.ac != "dorme": return sin(z.ve * PI) * 7 * U
@@ -913,6 +1005,7 @@ func _bicone(h: Control, r: Rect2, acao: String, ic: String) -> void:
 	else: Estilo._icone(h, ic, r.get_center(), 18)
 ## interface do mapa: só o essencial, encostado nas bordas
 func _texto() -> void:
+	_des_dir(texto)
 	var h := texto; var W := size.x; var H := size.y; var id := _id(no); var i: Dictionary = info.get(id, {}); var j: Dictionary = Dados.jog
 	_iris(h)
 	for z in 2: var e0 := Color(.05, .03, .02, .58); var e1 := Color(.05, .03, .02, 0); var ya := 0.0 if z == 0 else H; var yb := 74.0 if z == 0 else H - 78; h.draw_polygon(PackedVector2Array([Vector2(0, ya), Vector2(W, ya), Vector2(W, yb), Vector2(0, yb)]), PackedColorArray([e0, e0, e1, e1]))

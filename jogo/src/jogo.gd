@@ -223,6 +223,18 @@ func _fim_tiro(t: Dictionary) -> void:
 func explode(x: float, y: float, raio: float) -> void:
 	efeito("fx_boom", x, y + 36, 1.0 if raio > 0 else .7); som("impacto"); faisca(x, y, Color(1, .7, .2), 16, 320); if not mudo: fx.append({"k": "bum", "x": x, "y": y, "vx": 0.0, "vy": 0.0, "t": 0, "d": 18, "r": maxf(raio, 50), "c": Color(1, .8, .3)})
 	if raio > 0 and Vector2(r.x - x, r.y - 30 - y).length() < raio + 10: machuca("explosao")
+## para que lado o item da caixa cai: um vão livre com chão de verdade embaixo, de preferência do lado do Riky
+func _queda_item(x: int, y: int) -> Dictionary:
+	var l := 1 if r.x > x * 48 + 24 else (-1 if r.x < x * 48 + 23 else r.dir)
+	for n in 4: # caixa cercada de outras caixas: o item pula por cima delas até o primeiro vão
+		for s in [l * (n + 1), -l * (n + 1)]:
+			var livre := true; for z in range(1, n + 2): livre = livre and not f.duro_em((x + signi(s) * z) * 48 + 24, y * 48 - 10)
+			if not livre or f.duro_em((x + s) * 48 + 24, y * 48 + 20): continue
+			for k in range(y, mini(f.alt, y + 9)):
+				var c := f.em(x + s, k)
+				if c in [Fase.LAVA, Fase.ESPINHO]: break
+				if Fase.duro(c) or c == Fase.PLAT or c in [Fase.RAMPA_D, Fase.RAMPA_E]: return {"cai": s, "x1": (x + s) * 48.0 + 24, "y1": k * 48.0 - 4 + (24 if c in [Fase.RAMPA_D, Fase.RAMPA_E] else 0)}
+	return {}
 func item(k: String, x: float, y: float, vy := -260.0) -> void: itens.append({"k": k, "x": x, "y": y, "vy": vy, "t": 0, "y0": y})
 
 func machuca(de := "") -> void:
@@ -436,9 +448,9 @@ func bate(x: int, y: int, forca: int) -> void:
 	if c == Fase.TIJOLO and (r.poder != "" and r.poder != "mini" or forca >= 1) or c == Fase.PEDRA and forca == 2: f.poe(x, y, 0); caco(px, py, Color.WHITE, "bloco_" + tema, 3 if c == Fase.TIJOLO else 4); som("quebra")
 	elif c == Fase.CAIXA: f.poe(x, y, Fase.USADA); moeda(px, py - 40); batidas[y * f.larg + x] = 10
 	elif c == Fase.CAIXA_P:
-		f.poe(x, y, Fase.USADA); batidas[y * f.larg + x] = 10; var l: PackedStringArray = f.info.get("poder", "cabeludo").split(","); var k: String = l[(x * 5 + y) % l.size()] 
+		f.poe(x, y, Fase.USADA); batidas[y * f.larg + x] = 10; var l: PackedStringArray = f.info.get("poder", "cabeludo").split(","); var k: String = f.dentro.get(y * f.larg + x, l[(x * 5 + y) % l.size()])
 		if r.poder == "" and cor < 2: k = "coracao" if npoder % 2 == 0 else k
-		npoder += 1; item(k, px, y * 48); som("item")
+		npoder += 1; item(k, px, y * 48); itens[-1].merge(_queda_item(x, y)); som("item")
 	else: batidas[y * f.larg + x] = 10; som("bloco")
 	for i in inim: if absf(i.x - px) < 34 and absf(i.y - y * 48) < 8: i.leva(self, "soco")
 ## soco: quebra na frente; com BAIXO, embaixo; com CIMA, em cima
@@ -710,8 +722,11 @@ func _guia(t: Dictionary) -> void:
 func _itens() -> void:
 	for i in range(itens.size() - 1, -1, -1):
 		var t: Dictionary = itens[i]; t.t += 1
-		if t.t < 40: t.y = maxf(t.y + t.vy / 60, t.y0 - 6); t.vy += 0 
-		if t.t > 14 and absf(t.x - r.x) < 38 and t.y > r.y - r.h - 26 and t.y - 40 < r.y:
+		if t.t < 34: t.y = maxf(t.y + t.vy / 60, t.y0 - 6)
+		elif t.has("cai") and t.y < t.y1: # pula da caixa e cai no chão ao lado
+			if t.t == 34: t.vy = -150.0 - 50 * (absi(t.cai) - 1)
+			t.x = move_toward(t.x, t.x1, 2.4 + 1.8 * (absi(t.cai) - 1)); t.vy = minf(t.vy + 14, 420); t.y = minf(t.y + t.vy / 60, t.y1)
+		if t.t > 14 and absf(t.x - r.x) < 42 and t.y > r.y - r.h - 26 and t.y - 40 < r.y:
 			itens.remove_at(i); pega(t.k)
 func pega(k: String) -> void:
 	if NOMES.has(k): veste(k); return

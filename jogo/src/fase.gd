@@ -5,7 +5,7 @@ enum { VAZIO, SOLIDO, PLAT, RAMPA_D, RAMPA_E, TIJOLO, CAIXA, CAIXA_P, USADA, PED
 const LETRA := {"#": SOLIDO, "=": PLAT, "/": RAMPA_D, "\\": RAMPA_E, "B": TIJOLO, "C": CAIXA, "P": CAIXA_P, "S": PEDRA, "^": ESPINHO, "~": LAVA, "H": ESCADA, "w": AGUA, "c": CORRENTE, "g": GELO, "x": MATO, "Y": PORTA, "y": TERMINAL, "R": RACHADA, "J": TERRA, "m": FRESTA, "Z": FRAGIL, "X": PORTAO, "b": PRESSAO, ">": ESTEIRA_D, "<": ESTEIRA_E, "u": SOBE, "n": FINO, "f": FALSA, "h": CHAO_F, "a": PISCA_A, "e": PISCA_X, "L": CANHAO_E, "r": CANHAO_D}
 const DURO := [0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1]
 static var regras := {}
-var requer := {}; var peds := []
+var requer := {}; var peds := []; var dentro := {}
 var id := ""; var larg := 0; var alt := 0; var t := PackedByteArray()
 var info := {}; var inimigos := []; var inicio := Vector2.ZERO; var saida := Vector2(1e9, 0); var segredo := Vector2(1e9, 0); var chave := Vector2(1e9, 0)
 var moedas := {}; var joias := []; var bandeiras := []; var molas := []; var plats := []; var jatos := []; var gelo := false; var sopro := 0.0; var piscas := {}; var canhoes := []; var rodas := []; var grav := 1.0
@@ -32,6 +32,7 @@ static func abre(nome: String) -> Fase:
 			if f.t[y * f.larg + x] == VAZIO and lin[i - f.alt + y][x] != "." and (f.em(x - 1, y) in [AGUA, CORRENTE] or f.em(x + 1, y) in [AGUA, CORRENTE] or f.em(x, y - 1) == AGUA and f.em(x, y + 1) != VAZIO): f.t[y * f.larg + x] = AGUA
 	f.peds.sort_custom(func(a, b): return a.x < b.x)
 	var pd: PackedStringArray = f.info.get("ped", "").split(","); for k in f.peds.size(): f.peds[k].k = pd[mini(k, pd.size() - 1)]
+	if f.info.has("caixas"): for z in f.info.caixas.split(";"): var u: PackedStringArray = z.split(":"); f.dentro[int(u[1]) * f.larg + int(u[0])] = u[2] # o que há em cada caixa de poder
 	var od: String = f.info.get("ordem", "")
 	f.bandeiras.sort_custom((func(a, b): return a.y > b.y) if od == "sobe" else ((func(a, b): return a.y < b.y) if od == "desce" else (func(a, b): return a.x < b.x)))
 	if od == "vai": # serpentina: a ordem vem escrita no arquivo, como colunas,linhas
