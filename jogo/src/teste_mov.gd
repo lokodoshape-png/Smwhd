@@ -46,4 +46,15 @@ func _ready() -> void:
 	toca.call(1, bt.c[0], false); for i in 10: r.passo(tq.le(), larga)
 	batidas = r.eventos.filter(func(z): return z[0] == "socos").size(); e(batidas == 1 and r.vx > Ricky.ANDA + 40, "toque: bater correndo dá um golpe só e não perde a corrida (batidas=%d vel=%.0f)" % [batidas, r.vx])
 	var arr := InputEventScreenDrag.new(); arr.index = 0; arr.position = Vector2(600, 300); tq._input(arr); var lt := tq.le(); e(lt.d == 1 and not lt.c and not lt.p, "toque: dedo que escorrega do direcional não aperta outros botões"); toca.call(0, Vector2.ZERO, false); lt = tq.le(); e(lt.d == 0 and not lt.r, "toque: soltar para de correr")
-	print("MOV ok=%d falhas=%d" % [ok, ruim]); get_tree().quit()
+	# botão da rasteira: só aparece com a Bota de gelo, um toque dá uma rasteira, parado ou no ar não faz nada, e não rouba pulo nem soco
+	var z0 := sala(["....................................................................................................", "....................................................................................................", "....................................................................................................", "####################################################################################################"]); tq.solta(); r = Ricky.new(); r.x = 200; r.y = 144; for i in 10: r.passo(N, z0)
+	toca.call(1, bt.s[0], true); var l1 := tq.le(); e(not l1.s, "rasteira: sem a bota o botão não existe"); tq.tem_s = true; tq.celular = true; l1 = tq.le(); e(l1.s and not l1.p and not l1.c and not l1.b, "rasteira: o botão só dá a rasteira"); toca.call(1, bt.s[0], false)
+	r.rasteira = true; for i in 5: r.passo(tq.le(), z0)
+	toca.call(1, bt.s[0], true); for i in 5: r.passo(tq.le(), z0)
+	e(r.ras == 0, "rasteira: parado não escorrega"); toca.call(1, bt.s[0], false); toca.call(0, pd + Vector2(bt.dir[1] * .9, 0), true); for i in 40: r.passo(tq.le(), z0)
+	var pode := r.pode_ras(); toca.call(1, bt.s[0], true); r.passo(tq.le(), z0); var foi := r.ras > 0 and r.h < 40; var voltas := 0; for i in 150: var a0 := r.ras; r.passo(tq.le(), z0); voltas += 1 if r.ras > a0 else 0
+	e(pode and foi, "rasteira: correndo, o botão escorrega abaixado"); e(voltas == 0 and r.ras == 0, "rasteira: segurar o botão não repete sozinho"); toca.call(1, bt.s[0], false); r.passo(tq.le(), z0)
+	r.x = 300; toca.call(2, bt.p[0], true); for i in 8: r.passo(tq.le(), z0)
+	toca.call(1, bt.s[0], true); r.passo(tq.le(), z0); e(not r.chao and r.ras == 0 and r.bunda == 0, "rasteira: no ar não faz nada"); tq.solta()
+	for k2 in [.7, 1.0, 1.4]: Dados.aj.toque = k2; var b2 := tq._botoes(); e(b2.s[0].distance_to(b2.p[0]) > b2.p[1] * 1.35 + b2.s[1] * 1.25 - 1 and b2.s[0].distance_to(b2.r[0]) > b2.r[1] * 1.3 + b2.s[1] * 1.25 - 1 and b2.s[0].y - b2.s[1] > 66, "rasteira: não encosta nos outros botões no tamanho %.1f" % k2)
+	Dados.aj.toque = 1.0; print("MOV ok=%d falhas=%d" % [ok, ruim]); get_tree().quit()

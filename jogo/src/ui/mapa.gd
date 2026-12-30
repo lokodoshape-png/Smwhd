@@ -566,6 +566,11 @@ func _draw() -> void:
 	for o in m.get("mon", []): var p := Vector2(o[1], o[2]) * E; if ve.grow(150).has_point(p): li.append([p.y, "mon", o])
 	if not _praca() and m.nos.has("24") and (not Dados.jog.baus.has(str(mundo + 1)) or bau_t > 0) and _pisa(_p(24)): li.append([_p(24).y, "bau", 0])
 	if _praca(): li.append([632 * E, "torre", 0])
+	for o in _objs(): # só entra quando alguém está atrás: a pintura já traz o objeto no lugar
+		var ro := Rect2(o.x * E, o.y * E, o.w * E, o.h * E); if not ve.intersects(ro) or _parado(Vector2(o.x + o.w * .5, o.b) * E): continue
+		var alg: bool = pos.y < o.b * E and ro.intersects(_corpo(pos))
+		if not alg: for zz in vivos: var pv := _pe_vivo(zz); if pv.y < o.b * E and ro.intersects(_corpo(pv).grow(14 * U)): alg = true; break
+		if alg: li.append([o.b * E, "obj", o])
 	li.append([pos.y, "riky", 0]); li.sort_custom(func(a, b): return a[0] < b[0])
 	for x in li: _no_chao(x, B)
 	var agora := t
@@ -583,6 +588,7 @@ func _draw() -> void:
 			"bau": var q := _p(24); var pu := .5 + .5 * sin(t * 4); draw_circle(q + Vector2(0, -20), 30 + pu * 6, Color(1, .9, .4, .16)); _spm("df7_5", 0, q + Vector2(0, -sin(bau_t * 8) * 10 * minf(1, bau_t)), 1, B, .62 + .1 * minf(1, bau_t)); if bau_t > 0: for i in 6: Dados.ic(self, "ui_moeda", q + Vector2(cos(i * 1.05) * 60, -50 - sin(i * 1.05) * 30) * (1.6 - bau_t) + Vector2(0, -20), 20, Color(1, 1, 1, minf(1, bau_t * 2)))
 			"riky": _riky(B)
 			"torre": draw_set_transform_matrix(B); draw_texture_rect(Dados.textura("mapa/torre"), Rect2(TORRE.position * E, TORRE.size * E), false)
+			"obj": var ob: Dictionary = x[2]; draw_set_transform_matrix(B); draw_texture_rect_region(Dados.textura("mapa/obj_%d" % (mundo + 1)), Rect2(ob.x * E, ob.y * E, ob.w * E, ob.h * E), Rect2(ob.q[0], ob.q[1], ob.q[2], ob.q[3]), cor_obj)
 			"mato": _mato(x[2], B)
 			"mon": _monumento(x[2], B)
 			"vivo": _vivo(x[2], B)
@@ -601,8 +607,22 @@ func _riky_quadro() -> void:
 	if an != "parado": i = int(u * 8) % 8; sb = 1.0 - (.16 if an == "corre" else .06) * absf(sin(u * TAU))
 	var mt: Dictionary = rk[fm]["%s_%s" % [vs, an]]; var q: Array = mt.q[i % mt.q.size()]; var k: float = mt.k * U / .92; _rkq = {"q": q, "k": k, "fm": fm, "sb": sb, "alt": alt}
 const TORRE := Rect2(914, 358.67, 133.33, 281.33)
+## objetos altos da pintura (árvore, coqueiro, casa, lápide...): caixa, linha do pé e desenho recortado, por mundo
+static var OBJ := {}; var cor_obj := Color.WHITE
+func _objs() -> Array:
+	if OBJ.is_empty(): OBJ = JSON.parse_string(FileAccess.get_file_as_string("res://arte/mapa/objetos.json"))
+	return [] if _praca() else OBJ.get(str(mundo + 1), [])
+func _corpo(p: Vector2) -> Rect2: return Rect2(p.x - 13 * U, p.y - 62 * U, 26 * U, 56 * U)
 ## o corpo do Riky está atrás de torre, portal, monumento ou enfeite?
 func _coberto() -> bool:
+	for o in _objs():
+		if pos.y >= o.b * E or not Rect2(o.x * E, o.y * E, o.w * E, o.h * E).intersects(_corpo(pos)): continue
+		var n := 0; var g: Array = o.g
+		for ix in 3:
+			for iy in 4:
+				var pt := (pos + Vector2((ix - 1) * 9 * U, -(10 + iy * 14) * U)) / E; var cx := int((pt.x - o.x) / o.w * g[0].length()); var cy := int((pt.y - o.y) / o.h * g.size())
+				if pt.x >= o.x and pt.y >= o.y and cy < g.size() and cx < g[0].length() and g[cy][cx] == "1": n += 1
+		if n >= 5: return true
 	var c := Rect2(pos.x - 13 * U, pos.y - 62 * U, 26 * U, 56 * U)
 	if _praca() and pos.y < 632 * E: for q in [Rect2(935, 366, 92, 68), Rect2(957, 420, 46, 130), Rect2(925, 540, 110, 92)]: if Rect2(q.position * E, q.size * E).intersects(c): return true
 	for k in _nos(): if not _some(k): var p := _p(k); if pos.y < p.y - 6 * U and Rect2(p.x - 34 * U, p.y - 84 * U, 68 * U, 80 * U).intersects(c): return true

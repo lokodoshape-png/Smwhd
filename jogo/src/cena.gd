@@ -211,7 +211,7 @@ func _linhas(s: String, w: float, tam: int) -> Array:
 const CORTE := {"ricky": ["ricky_parado", .0, .54], "rickanjo": ["rickanjo_parado", .0, .62], "vitamina": ["vitamina", .0, 1.0]}
 func _retrato(q: String, r: Rect2) -> void:
 	if q == "tiktreta": # as duas cabeças do esquilo, tiradas do próprio desenho dele
-		var mt: Dictionary = Dados.meta.tt1_anda; var a: Array = mt.q[int(t * 7) % 8]; var lq := 92.0; var hq := lq * r.size.y / r.size.x; draw_texture_rect_region(Dados.fo("n98"), r, Rect2(a[0] + a[2] - lq - 40, a[1], lq, hq)); return
+		var mt: Dictionary = Dados.meta.tt1_anda; var a: Array = mt.q[int(t * 7) % 8]; var lq: float = a[2] * .66; var hq := lq * r.size.y / r.size.x; draw_texture_rect_region(Dados.fo(mt.folha), r, Rect2(a[0] + a[2] - lq, a[1], lq, hq)); return
 	_retrato_(q, r)
 func _retrato_(q: String, r: Rect2) -> void:
 	var n := "ret_" + q; var m: Dictionary; var a: Array; var src: Rect2

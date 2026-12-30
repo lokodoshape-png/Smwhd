@@ -13,10 +13,10 @@ bandeiras=42,22;6,22
 surpresa=30:22:apagao
 estrutura=labirinto de salas
 inimigo=maoleve 33 32
-inimigo=camaleao 50 22
+inimigo=escaravelho 50 22
 inimigo=areia 12 18
 inimigo=mumia 11 12
-inimigo=camaleao 30 7
+inimigo=toupeira 30 7
 inimigo=cacto 30 12
 ---
 #############################################################.......

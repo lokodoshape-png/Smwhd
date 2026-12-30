@@ -28,6 +28,7 @@ func _ready() -> void:
 		if arg.has("poder"): Dados.jog.poder = arg.poder
 		_inicia(arg.fase)
 		if arg.has("chave"): jogo.com_chave = true
+		if arg.has("bota"): jogo.r.rasteira = true
 		if arg.has("filme"): jogo.filme = true; jogo.titulo = 0; ctl.visible = false; Dados.jog.vidas = 99
 		if arg.has("pose"): jogo.pose_teste = arg.pose
 		if arg.has("moedas"): Dados.jog.moedas = int(arg.moedas)
@@ -52,6 +53,14 @@ func _ready() -> void:
 	if arg.has("clipe"): add_child(load("res://src/teste_clipe.gd").new())
 	if arg.has("movteste"): add_child(load("res://src/teste_mov.gd").new())
 	if arg.has("poderteste"): add_child(load("res://src/teste_poder.gd").new())
+	if arg.has("todos"): for z in ["ui/mapa", "teste_cena", "teste_solo", "teste_ataque", "teste_nado"]: if load("res://src/%s.gd" % z) == null: print("RUIM ", z)
+	if arg.has("ataqueteste"): add_child(load("res://src/teste_ataque.gd").new())
+	if arg.has("soloteste"): add_child(load("res://src/teste_solo.gd").new())
+	if arg.has("provateste"): add_child(load("res://src/teste_prova.gd").new())
+	if arg.has("chefeteste"): add_child(load("res://src/teste_chefe.gd").new())
+	if arg.has("rikyteste"): add_child(load("res://src/teste_riky.gd").new())
+	if arg.has("cenas"): add_child(load("res://src/teste_cena.gd").new())
+	if arg.has("nadoteste"): add_child(load("res://src/teste_nado.gd").new())
 	if arg.has("cqteste"): add_child(load("res://src/teste_cq.gd").new())
 	if arg.has("abreteste"): add_child(load("res://src/teste_abre.gd").new())
 	if arg.has("golpeteste"): add_child(load("res://src/teste_golpe.gd").new())
@@ -204,7 +213,7 @@ func _acabou(como: String, s: bool, m: int) -> void:
 	if como == "morreu":
 		Dados.jog.vidas -= 1
 		if Dados.jog.vidas <= 0:
-			Dados.jog.vidas = 5; Dados.jog.moedas = int(Dados.jog.moedas) / 2; Dados.jog.poder = ""; Dados.jog.reserva = Dados.jog.reserva if Loja.tem("reserva") else ""; Dados.jog.coracoes = Loja.coracoes(); Dados.jog.marco = {}; Dados.salva()
+			Dados.jog.vidas = 5; Dados.jog.moedas = int(Dados.jog.moedas) / 2; Dados.jog.poder = ""; Dados.jog.reserva = Dados.jog.reserva if Loja.tem("reserva") else ""; Dados.jog.reserva2 = Dados.jog.reserva2 if Loja.tem("reserva") else ""; Dados.jog.normal = false; Dados.jog.coracoes = Loja.coracoes(); Dados.jog.marco = {}; Dados.salva()
 			_troca_espera(_inicia.bind(fase) if robo else _continua)
 		else: jogo.renasce(); jogo.guarda()
 	else:
@@ -273,7 +282,7 @@ func _physics_process(_d: float) -> void:
 	if jogo:
 		if robo: robo.passo()
 		else: jogo.ctl = ctl.le() if ctl.ativo and not trocando else Robo.N.duplicate(); jogo.trocar = jogo.trocar or ctl.trocou
-		ctl.ult = jogo.ctl; ctl.trocou = false
+		ctl.tem_s = jogo.r.rasteira; ctl.pode_s = jogo.r.pode_ras(); ctl.ult = jogo.ctl; ctl.trocou = false
 		if ctl.pausou: ctl.pausou = false; _pausa(true)
 	ctl.queue_redraw()
 	if arg.has("sequencia"): # n0,passo,qtd: recortes em volta do Ricky para conferir a animação

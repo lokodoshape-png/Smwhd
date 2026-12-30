@@ -15,7 +15,7 @@ const TAB := {
 	"cbninja": [46, 62, 2, true, true, "Ninja Holográfico"], "cbcaveira": [42, 44, 1, true, true, "Caveira Bugada"], "cbtanque": [62, 66, 3, true, true, "Tanque de Spam"], "cbbomba": [40, 44, 1, true, true, "Bomba Saltadora"]}
 ## robôs da cidade secreta: cada um pensa como um inimigo conhecido, com corpo próprio
 const IA := {"cbdrone": "drone", "cbrato": "lobo", "cbtv": "patrulha", "cbcao": "escorpiao", "cbninja": "cavaleiro", "cbcaveira": "olho", "cbtanque": "quartzo", "cbbomba": "cogumelo"}
-var ia := ""
+var ia := ""; var at0 := 0; var at1 := 0
 const VOA := ["abelha", "morcego", "lanterna", "corvo", "peixe", "aranha", "olho", "morcristal", "drone", "raio", "vigia", "areia", "morangovoa"]
 var alvo_x := 0.0; var alvo_y := 0.0
 var fam := ""; var x := 0.0; var y := 0.0; var x0 := 0.0; var y0 := 0.0; var vx := 0.0; var vy := 0.0; var w := 40.0; var h := 32.0
@@ -36,9 +36,12 @@ func _patrulha(j, v: float) -> void:
 	if j.f.anda(self, Ricky.DT): dir = -dir
 
 func passo(j) -> void:
-	var r: Ricky = j.r; var f: Fase = j.f; var dx := r.x - x; var dy := r.y - y; var ad := absf(dx); t += 1; et += 1
+	var r: Ricky = j.r; var f: Fase = j.f; var dx := r.x - x; var dy := r.y - y; var ad := absf(dx); t += 1; et += 1; rel += _ritmo()
 	if inv > 0: inv -= 1
+	if ataca > at0: at0 = ataca
+	at1 = at1 + 1 if ataca > 0 else 0
 	if ataca > 0: ataca -= 1
+	if ataca == 0: at0 = 0
 	if morre > 0:
 		if como != "": Morte.passo(j, self); return
 		morre += 1; vy += 40; y += vy / 60.0; x += vx / 60.0; giro += .12 if voa else 0.0
@@ -100,7 +103,11 @@ func passo(j) -> void:
 			var c := t % 260; fere = c < 170; alfa = 1.0 if c < 150 else (.25 if c < 240 else .6); dir = frente
 			if ad < 420: x += frente * (46.0 * vv) / 60; y += clampf(dy - 16, -40, 40) / 60
 			y += sin(t * .06) * .5
-		"lesma": pisa = true; _patrulha(j, (26 if hp > 1 else 14) * vv)
+		"lesma": # recolhe na casca e sai numa cabeçada curta
+			pisa = true
+			if ataca == 0: _patrulha(j, (26 if hp > 1 else 14) * vv); if et > 110 and ad < 130 and absf(dy) < 60 and chao: ataca = 40; et = 0; dir = frente
+			else: vx = dir * (190.0 if ataca < 16 and ataca > 5 else 0.0); if _beira(f): vx = 0
+			if ataca > 0: f.anda(self, Ricky.DT)
 		"toupeira":
 			if est == 0: # debaixo da terra
 				fere = false; pisa = false; alfa = 0; vx = clampf(dx * 1.4, -110, 110) if ad < 340 else 0.0
@@ -119,10 +126,11 @@ func passo(j) -> void:
 		"caranguejo":
 			var c := t % 210
 			if c < 140: ataca = 0; pisa = true; _patrulha(j, 125 * vv)
-			else: ataca = 2; pisa = false; vx = 0; f.anda(self, Ricky.DT); if c == 165 and ad < 420: for s in [-1, 1]: j.tiro("tiro_verm", x + s * 20, y - 30, s * 150, -420, 900)
+			else: ataca = 2; pisa = false; vx = 0; f.anda(self, Ricky.DT); if c == 165 and ad < 420: j.som("fogo"); for s in [-1, 1]: j.tiro("t_magma", x + s * 20, y - 30, s * 150, -420, 900)
 		"planta":
 			dir = frente; vx = 0; f.anda(self, Ricky.DT)
-			if t % (120 if g else 150) == 0 and ad < 460: ataca = 22; j.tiro("tiro_roxo", x + dir * 18, y - 48, clampf(dx * .9, -260, 260), -430, 900); j.som("cospe")
+			if t % (120 if g else 150) > (120 if g else 150) - 26 and ad < 460: ataca = 2
+			if t % (120 if g else 150) == 0 and ad < 460: ataca = 22; j.tiro("t_caroco", x + dir * 18, y - 48, clampf(dx * .9, -260, 260), -430, 900, 170).quica = 1; j.som("cospe")
 		"corvo":
 			if est == 0:
 				y = y0 + sin(t * .05) * 10
@@ -156,7 +164,11 @@ func passo(j) -> void:
 			var alvo := y0 + (sin(t * .03) * .5 + .5) * (130 if not g else 180); y = lerpf(y, alvo, .1); dir = frente; ataca = 2 if absf(dx) < 60 else 0
 		"esqueleto":
 			if est == 0:
-				_patrulha(j, 150 * vv)
+				if ataca > 0:
+					vx = 0; f.anda(self, Ricky.DT)
+					if ataca == 10: j.tiro("t_osso", x + dir * 14, y - 34, dir * 360.0, 0, 0, 130).volta = 6.4; j.som("corte")
+				else: _patrulha(j, 150 * vv)
+				if t % 200 == 199 and ad > 110 and ad < 420 and absf(dy) < 70 and chao: dir = frente; ataca = 30 # arranca um osso e joga; ele volta
 				if ad < 300 and absf(dy) < 80 and et > 50:
 					dir = frente
 					et = 0
@@ -164,7 +176,7 @@ func passo(j) -> void:
 		"olho":
 			x = x0 + sin(t * .014) * 70; y = y0 + cos(t * .021) * 40; dir = frente
 			if t % 160 > 130: ataca = 2
-			if t % 160 == 0 and ad < 480: var a: float = atan2(dy - 30, dx); j.tiro("tiro_roxo", x, y - 20, cos(a) * 170 * vv, sin(a) * 170 * vv, 0); j.som("cospe")
+			if t % 160 == 0 and ad < 480: var a: float = atan2(dy - 30, dx); j.tiro("t_olhar", x, y - 20, cos(a) * 170 * vv, sin(a) * 170 * vv, 0); j.som("cospe")
 		"slime":
 			if chao:
 				vx = 0
@@ -179,7 +191,14 @@ func passo(j) -> void:
 		"escorpiao":
 			if ataca == 0: _patrulha(j, 88 * vv)
 			else: vx = 0; f.anda(self, Ricky.DT)
-			if t % 130 == 0 and ad < 360: dir = frente; ataca = 30; j.tiro("tiro_verde", x + dir * 6, y - 40, clampf(dx * 1.1, -300, 300), -330, 900); j.som("cospe")
+			if ataca == 0 and et > 95 and ad < 380 and absf(dy) < 150: dir = frente; ataca = 40; et = 0; est = 1 if ad < 125 else 2; j.som("corte" if est == 1 else "cospe", .8)
+			if ataca == 14: # de perto a cauda desce na ferroada; de longe o ferrão solta uma gota que vira poça
+				if est == 1:
+					vx = dir * 210.0; j.som("acerta"); j.efeito("fx_corte", x + dir * 52, y - 8, .8, dir)
+					if dx * dir > -6 and ad < 92 and absf(dy) < 58: j.machuca("ferrao")
+				else: j.tiro("t_veneno", x + dir * 4, y - 46, clampf(dx * 1.15, -310, 310), -360, 900).poca = 1
+			if ataca > 6 and ataca < 14 and est == 1: vx = dir * 210.0; if _beira(f): vx = 0
+			if ataca > 6 and ataca < 14 and est == 1: f.anda(self, Ricky.DT)
 		"escaravelho":
 			if est == 0:
 				_patrulha(j, 42 * vv)
@@ -213,7 +232,7 @@ func passo(j) -> void:
 		"pinguim":
 			if est == 0:
 				dir = frente; vx = 0; f.anda(self, Ricky.DT); if et % 95 > 70: ataca = 2
-				if et % 95 == 94 and ad < 440: j.tiro("neve", x, y - 50, clampf(dx * 1.0, -320, 320), -380, 900)
+				if et % 95 == 94 and ad < 440: j.tiro("t_peixe", x, y - 50, clampf(dx * 1.0, -320, 320), -380, 900); j.som("cospe"); ataca = 20
 				if et > 280 and ad < 300: _est(1)
 			else: _patrulha(j, 290); giro = dir * 1.3; if et > 80: _est(0); giro = 0
 		"brasa":
@@ -221,7 +240,7 @@ func passo(j) -> void:
 				vx = 0
 				f.anda(self, Ricky.DT)
 				if ataca % 9 == 0:
-					j.tiro("tiro_verm", x + dir * 30, y - 34, dir * 210, 10 - ataca * 1.5, 0, 26)
+					j.tiro("t_sopro", x + dir * 30, y - 30, dir * 210, 10 - ataca * 1.2, 0, 26)
 			else: _patrulha(j, 74 * vv); if chao and t % 100 == 0: vy = -430; chao = false
 			if t % 170 == 0 and ad < 260: dir = frente; ataca = 40; j.som("fogo")
 		"morcristal":
@@ -247,16 +266,17 @@ func passo(j) -> void:
 				vx = 0
 				f.anda(self, Ricky.DT)
 				if ataca == 12:
-					j.tiro("tiro_verm", x + dir * 26, y - 30, dir * 340, 0, 0)
+					j.tiro("t_laser", x + dir * 26, y - 30, dir * 340, 0, 0)
 					j.som("laser")
 			else: _patrulha(j, 66 * vv); if t % 120 == 0 and dx * dir > 0 and ad < 420: ataca = 34
 		"torre":
 			dir = frente; vx = 0; f.anda(self, Ricky.DT)
-			if t % (110 if g else 140) == 0 and ad < 520: ataca = 14; j.tiro("bomba", x + dir * 26, y - 40, clampf(dx * .95, -330, 330), -430, 900); j.som("impacto")
+			if t % (110 if g else 140) > (110 if g else 140) - 24 and ad < 520: ataca = 2
+			if t % (110 if g else 140) == 0 and ad < 520: ataca = 18; j.tiro("t_bala", x + dir * 26, y - 40, clampf(dx * .95, -330, 330), -430, 900); j.som("impacto")
 		"raio":
 			dir = frente; if ad < 460: vx = lerpf(vx, clampf(dx * 1.5, -150, 150), .04)
 			x += vx / 60; y = y0 + sin(t * .04) * 8; if t % 150 > 116: ataca = 2; vx *= .8
-			if t % 150 == 0 and ad < 420: j.tiro("tiro_azul", x, y + 6, 0, 430, 0); j.som("raio")
+			if t % 150 == 0 and ad < 420: j.tiro("t_raio", x, y + 6, 0, 470, 0); j.som("raio")
 		"cavaleiro":
 			if ataca > 0: vx = dir * (230.0 if ataca > 10 and ataca < 26 else 0.0); if _beira(f): vx = 0
 			if ataca > 0: f.anda(self, Ricky.DT)
@@ -305,7 +325,7 @@ func _beira_em(f: Fase, s: float) -> bool: return s != 0 and f.chao(x + s * (w *
 ## de: "pisao", "fogo", "capa", "soco", "queda"
 func leva(j, de: String, n := 1) -> bool:
 	if morre > 0 or inv > 0: return false
-	if de == "fogo" and not fogo: j.som("bloco"); return false
+	if de == "fogo" and not fogo and fam != "tatu": j.som("bloco"); return false
 	if de == "fogo" and fam == "cavaleiro" and (j.r.x - x) * dir > 0 and ataca == 0: j.som("bloco"); return false
 	if Inimigo2.TAB.has(fam):
 		var z := Inimigo2.leva(self, j, de, n); if z >= 0: inv = 10 if z > 0 else 3
@@ -324,10 +344,43 @@ func leva(j, de: String, n := 1) -> bool:
 	qm = quadro(); if fam == "ourico" and est in [1, 2]: qm = ["ourico_bola", 0]
 	Morte.comeca(j, self, de); return true
 
+## quem tem folha de andar desenhada passo a passo: o quadro segue a distância andada, então o pé não patina
+const PERNAS := ["esqueleto", "mumia", "sorvete", "pinguim", "cavaleiro", "lobo", "brasa", "escorpiao", "caranguejo", "aranha", "escaravelho", "tatu", "geodo", "bateria"]
+var rel := 0.0
+func _ritmo() -> float:
+	if voa: return .2
+	if fam in PERNAS: return clampf(absf(vx) / 60.0 * 8.0 / (w * 1.7), 0.0, .55)
+	return .13 if fam != "lesma" else .10
+## quadro do golpe para quem ataca por estado: -1 deixa a regra comum decidir. 0 guarda, 1 a 4 arma, 5 acerta, 6 segue, 7 volta
+func _golpe() -> int:
+	var arma := mini(et / 4, 4); var segura := mini(at1 / 5, 4)
+	match fam:
+		"escaravelho": return arma if est == 1 else -1
+		"slime", "lobo":
+			if not chao and (ataca > 0 or fam == "slime"): return 4 if vy < -200 else (5 if vy < 160 else 6)
+			if fam == "slime": return 1 + (t % 70 - 50) / 7 if chao and t % 70 > 49 else -1
+			return -1
+		"corvo": return -1 if est != 1 else (arma if et < 16 else (5 if vy < 40 else 4))
+		"pingente": return arma if est == 1 else (5 if est == 2 else -1)
+		"ventilador": return 5 if ataca > 0 else (mini((t % 220 - 196) / 5, 4) if t % 220 > 195 else -1)
+		"aranha": return -1 if ataca == 0 else (mini(at1 / 2, 5) if at1 < 20 else 6)
+		"caranguejo": return -1 if ataca == 0 else (segura if at1 < 25 else (5 if at1 < 38 else (6 if at1 < 50 else 7)))
+		"cavaleiro": return -1 if ataca == 0 or at0 < 5 else (mini((40 - ataca) / 3, 4) if ataca > 25 else (5 if ataca > 14 else (6 if ataca > 7 else 7)))
+		"brasa": return -1 if ataca == 0 or at0 < 5 else (mini((40 - ataca) / 2, 4) if ataca > 33 else (5 if ataca > 6 else 6))
+		"boneco", "pinguim", "sorvete", "planta", "torre", "polvo", "tatu": return -1 if ataca == 0 or est == 1 and fam in ["tatu", "boneco"] else (segura if at0 < 5 else (5 if ataca > at0 * .55 else (6 if ataca > 5 else 7)))
+	return -1
 func quadro() -> Array:
 	var p := fam + ("G" if g and Dados.meta.has(fam + "G_anda") else "")
 	if morre > 0 or (fam == "esqueleto" and est == 1): return [p + "_morto" if Dados.meta.has(p + "_morto") else p + "_anda", 0]
 	if fam == "toupeira" and est == 0: return ["", 0]
 	if fam == "mimico" and est == 0: return [p + "_anda", 5 % Dados.meta[p + "_anda"].q.size()]
-	if ataca > 0 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (t / 5) % Dados.meta[p + "_ataca"].q.size()]
-	return [p + "_anda", int(t * (.2 if voa else .11)) % Dados.meta[p + "_anda"].q.size()]
+	if ataca == 0 and _golpe() >= 0 and Dados.meta.get(p + "_ataca", {"q": []}).q.size() == 8: return [p + "_ataca", _golpe()]
+	if ataca > 0 and Dados.meta.has(p + "_ataca"):
+		var na: int = Dados.meta[p + "_ataca"].q.size()
+		if na < 8: return [p + "_ataca", (at1 / 5) % na]
+		var gl := _golpe(); if gl >= 0: return [p + "_ataca", gl]
+		if at0 > 4: # golpe com começo, meio e fim: arma, acerta e volta
+			var u := 1.0 - ataca / float(at0); return [p + "_ataca", (5 + int(u * 3.0)) if fam in ["planta", "torre", "polvo"] else (int(u / .62 * 5.0) if u < .62 else 5 + int((u - .62) / .38 * 3.0))]
+		return [p + "_ataca", mini(at1 / 4, 4)]
+	if chao and absf(vx) < 8 and fam in PERNAS and Dados.meta.get(p + "_ataca", {"q": []}).q.size() == 8: return [p + "_ataca", 0] # parado: em guarda, sem marchar no lugar
+	return [p + "_anda", int(rel) % Dados.meta[p + "_anda"].q.size()]

@@ -138,14 +138,14 @@ static func passo(e, j, r: Ricky, f: Fase, dx: float, dy: float, ad: float, vv: 
 			else: e.vx = e.dir * 44.0 * vv; if f.anda(e, Ricky.DT): e.dir = -e.dir
 		"cacto":
 			e.dir = fr; _para(e, f); e.h = 22.0 * e.hp; e.esc = .55 + .15 * e.hp; if e.t % 150 > 120: e.ataca = 2
-			if e.t % 150 == 149 and ad < 420: j.som("cospe"); for k in [-1, 0, 1]: j.tiro("tiro_verde", e.x + fr * 16, e.y - e.h * .7, fr * 210, k * 70.0, 0, 110)
+			if e.t % 150 == 149 and ad < 420: j.som("cospe"); for k in [-1, 0, 1]: j.tiro("t_espinho", e.x + fr * 16, e.y - e.h * .7, fr * 235, k * 78.0, 0, 100)
 		"ventilador":
 			_para(e, f); if e.t % 220 < 10: e.dir = fr
 			if e.t % 220 < 140 and dx * e.dir > 0 and ad < 330 and absf(dy) < 90: j.puxao += e.dir * 9.0; e.ataca = 2; if e.t % 4 == 0 and not j.mudo: j.fx.append({"k": "po", "x": e.x + e.dir * 26, "y": e.y - 20 - randf() * 34, "vx": e.dir * 380.0, "vy": 0.0, "t": 0, "d": 34, "r": 3.0, "c": Color(1, 1, 1, .7)})
 		"boneco":
 			if e.est == 0:
 				e.dir = fr; _para(e, f); if e.t % 115 > 90: e.ataca = 2
-				if e.t % 115 == 114 and ad < 430: j.tiro("neve", e.x, e.y - 48, clampf(dx, -330, 330), -400, 900); j.som("cospe")
+				if e.t % 115 == 114 and ad < 430: j.tiro("t_neve", e.x, e.y - 48, clampf(dx, -330, 330), -400, 900); j.som("cospe"); e.ataca = 20
 			else: e._patrulha(j, 165 * vv)
 		"foca":
 			match e.est:
@@ -165,7 +165,7 @@ static func passo(e, j, r: Ricky, f: Fase, dx: float, dy: float, ad: float, vv: 
 			if f.anda(e, Ricky.DT): e.dir = -e.dir; e.vx = -e.vx
 		"vulcao":
 			_para(e, f); var c: int = e.t % 190; if c > 140: e.ataca = 2; if c % 6 == 0: j.faisca(e.x, e.y - 50, Color(1, .5, .1), 2, 90)
-			if c == 189 and ad < 520: j.som("fogo"); j.treme = 4; j.efeito("fx_boom", e.x, e.y - 34, .8); for k in [-2, -1, 1, 2]: j.tiro("tiro_verm", e.x, e.y - 54, k * 78.0, -500, 900)
+			if c == 189 and ad < 520: j.som("fogo"); j.treme = 4; j.efeito("fx_boom", e.x, e.y - 34, .8); for k in [-2, -1, 1, 2]: j.tiro("t_rocha", e.x, e.y - 54, k * 78.0, -500, 900)
 		"cegonha":
 			e.x = e.x0 + sin(e.t * .013) * 180; e.y = e.y0 + sin(e.t * .05) * 12; e.dir = 1 if cos(e.t * .013) > 0 else -1
 			if e.et > 170 and ad < 330 and e.est < 2 and dy > 40: e.et = 0; e.est += 1; var b := Inimigo.novo("slime", e.x, e.y + 16); b.esc = .62; b.w *= .62; b.h *= .62; b.inv = 20; j.novos.append(b); j.som("cospe")
@@ -190,8 +190,12 @@ static func passo(e, j, r: Ricky, f: Fase, dx: float, dy: float, ad: float, vv: 
 				e.fere = true
 				e.pisa = true
 				e.giro = 0
-				e._patrulha(j, 58 * vv)
+				if e.ataca == 0: e._patrulha(j, 58 * vv)
+				else: _para(e, f)
 				if e.et % 80 == 70 and ad < 360 and perto: e.dir = fr
+				if e.t % 190 == 160 and ad < 330 and perto: e.dir = fr; e.ataca = 30 # estica a faixa e recolhe
+				if e.ataca > 0: e.vx = 0
+				if e.ataca == 12: j.tiro("t_faixa", e.x + fr * 20, e.y - 34, e.dir * 300.0, 0, 0, 96).volta = 7.0; j.som("some")
 			else: _para(e, f); e.fere = false; e.pisa = false; if e.et > 210: e._est(0); j.som("some")
 		"chama":
 			if e.chao: e.vx = 0; if e.et > 48: e.et = 0; e.vy = -430; e.dir = fr if ad < 360 else -e.dir; e.vx = e.dir * 105.0; e.chao = false
@@ -205,7 +209,7 @@ static func passo(e, j, r: Ricky, f: Fase, dx: float, dy: float, ad: float, vv: 
 			e.y = e.y0 + sin(e.t * .04) * 6; e.dir = fr; var ve: bool = ad < 420 and absf(dy) < 260 and r.poder != "ninja" and not r.agachado
 			e.est = 1 if ve else 0; if not ve: e.et = mini(e.et, 40)
 			if ve and e.et > 90: e.ataca = 2
-			if e.et > 128: e.et = 0; if ve: var a: float = atan2(dy - 30, dx); j.tiro("tiro_azul", e.x + fr * 18, e.y - 22, cos(a) * 205, sin(a) * 205, 0); j.som("cospe")
+			if e.et > 128: e.et = 0; if ve: var a: float = atan2(dy - 30, dx); j.tiro("t_pena", e.x + fr * 18, e.y - 22, cos(a) * 205, sin(a) * 205, 0); j.som("cospe")
 		"rochedo": e._patrulha(j, 26 * vv)
 		"tornado":
 			e.fere = false; var al: float = e.x0 + sin(e.t * .016) * 110; e.vx = (al - e.x) * 6; if e._beira_em(f, signf(e.vx)): e.vx = 0
@@ -226,11 +230,18 @@ static func passo(e, j, r: Ricky, f: Fase, dx: float, dy: float, ad: float, vv: 
 				if e.et % 4 == 0: j.faisca(e.x - e.dir * 14, e.y - 12, Color(1, .8, .5), 1, 80)
 				if k >= 2.0 or f.duro_em(e.x + e.dir * 20, e.y - 16): e._est(3)
 			else: e.x = lerpf(e.x, e.x0 + sin(e.t * .018) * 90, .035); e.y = lerpf(e.y, e.y0 + sin(e.t * .043) * 18, .05); e.giro = lerpf(e.giro, 0.0, .08); if e.et > 80: e._est(0)
-		"geodo": e._patrulha(j, 32 * vv)
+		"geodo": # soco de pedra: arma, avisa e bate só na frente
+			if e.ataca == 0: e._patrulha(j, 32 * vv); if e.et > 120 and ad < 105 and perto and e.chao: e.ataca = 42; e.et = 0; e.dir = fr
+			else: _para(e, f)
+			if e.ataca == 15: j.som("impacto"); j.treme = maxi(j.treme, 3); if dx * e.dir > 0 and ad < 92 and perto: j.machuca("soco de pedra")
 		"bateria":
 			if e.est == 0:
-				e._patrulha(j, 56 * vv)
+				if e.ataca == 0: e._patrulha(j, 56 * vv)
+				else: _para(e, f)
 				if e.t % 9 == 0: j.faisca(e.x, e.y - 46, Color(1, .9, .3), 1, 90)
+				if e.et > 150 and ad < 130 and perto: e.ataca = 44; e.et = 0; e.dir = fr; j.som("clique", 1.6)
+				if e.ataca > 0: e.vx = 0
+				if e.ataca == 16: j.som("raio"); j.efeito("fx_raio", e.x, e.y - 4, 1.1); if ad < 74 and perto: j.machuca("choque")
 			else: _para(e, f); e.tom = Color(2, 2, 1.2) if (e.et / 4) % 2 == 0 else Color.WHITE; if e.et > 48: _estoura(e, j, 104); j.efeito("fx_raio", e.x, e.y - 24, 1.8)
 		"aguaviva":
 			var ny: float = e.y0 + sin(e.t * .03) * 44; if f.molhado(e.x, ny - 40) != 0 and f.molhado(e.x, ny - 6) != 0: e.y = ny
@@ -254,7 +265,7 @@ static func passo(e, j, r: Ricky, f: Fase, dx: float, dy: float, ad: float, vv: 
 			if e.est == 2 and not medo: if f.anda(e, Ricky.DT) or e.et > 90: e._est(0)
 		"sorvete":
 			e._patrulha(j, 44 * vv); if e.t % 140 > 114: e.ataca = 2
-			if e.t % 140 == 139 and ad < 420: j.tiro("neve", e.x, e.y - 58, clampf(dx, -320, 320), -400, 900); j.som("cospe")
+			if e.t % 140 == 139 and ad < 420: j.tiro("t_sorvete", e.x, e.y - 58, clampf(dx, -320, 320), -400, 900); j.som("cospe"); e.ataca = 20
 		"garcom":
 			e._patrulha(j, 48 * vv); if e.t % 125 > 100: e.ataca = 2; e.vx = 0; e.dir = fr
 			if e.t % 125 == 124 and ad < 420: j.tiro("geleia", e.x + fr * 16, e.y - 50, clampf(dx * 1.05, -330, 330), -420, 900); j.som("cospe")
@@ -276,7 +287,7 @@ static func leva(e, j, de: String, n: int) -> int:
 		"foca":
 			if de == "pisao": e._est(1 if e.est != 1 else 2); e.fere = false; e.dir = -fr; j.som("bloco"); return 1
 		"moderador": if e.dir == fr and (tiro or de == "soco"): j.som("bloco"); j.faisca(e.x + e.dir * 24, e.y - 30, Color(1, .9, .4), 6); return 0
-		"tatu": if tiro: j.som("bloco"); j.tiro("tiro_azul", e.x + fr * 30, e.y - 24, fr * 300, -40, 0, 90); return 0
+		"tatu": if tiro: j.som("bloco"); j.tiro("t_caco", e.x + fr * 30, e.y - 24, fr * 300, -40, 0, 90); e.ataca = 20; e.dir = fr; return 0
 		"arbusto":
 			if de == "fogo" and e.hp <= n: j.efeito("fx_boom", e.x, e.y, .9); e.hp = 0; for o in j.inim: if o != e and o.fam == "arbusto" and o.morre == 0 and o.hp > 0 and absf(o.x - e.x) < 230: o.leva(j, "fogo")
 		"mumia":

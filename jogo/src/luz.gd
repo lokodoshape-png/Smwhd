@@ -43,7 +43,7 @@ func _luzes() -> void:
 	if r.estrela > 0: c = Color.from_hsv(fmod(q * .02, 1), .5, 1); forte = true
 	lz.append([Vector2(r.x, r.y - 40), c, (210.0 if forte else 190.0) * (1.6 if j.f.info.has("escuro") else 1.0), (.62 if forte else .36) * (2.2 if j.f.info.has("escuro") else 1.0) * fl.call(0)])
 	var res := []
-	for t in j.tiros: res.append([Vector2(t.x, t.y), Color(1, .6, .25) if t.k in ["fogo", "tiro_verm", "bomba"] else (Color(.6, .8, 1) if t.k in ["bola_gelo", "bola_raio", "neve", "tiro_azul"] else Color(.8, .6, 1)), 120.0, .6])
+	for t in j.tiros: if not t.k in ["t_espinho", "t_veneno", "t_poca", "t_peixe", "t_neve", "t_sorvete", "t_pena", "t_caroco", "t_bala", "t_osso", "t_faixa"]: res.append([Vector2(t.x, t.y), Color(1, .6, .25) if t.k in ["fogo", "tiro_verm", "bomba"] else (Color(.6, .8, 1) if t.k in ["bola_gelo", "bola_raio", "neve", "tiro_azul"] else Color(.8, .6, 1)), 120.0, .6])
 	for p in j.f.peds: res.append([Vector2(p.x, p.y - 44), Jogo.COR_F.get(p.k, Color.WHITE), 150.0, .55])
 	for b in j.f.bandeiras.size(): if b <= j.marco: res.append([j.f.bandeiras[b] - Vector2(0, 60), Color(1, .85, .5), 130.0, .4])
 	for jo in j.f.joias: if not (j.pego >> jo.n) & 1: res.append([Vector2(jo.x, jo.y), [Color(.4, 1, .6), Color(.4, .7, 1), Color(.9, .5, 1)][jo.n], 110.0, .5])

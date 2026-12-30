@@ -15,13 +15,13 @@ inimigo=caranguejo 12 44
 inimigo=chama 20 44
 inimigo=vulcao 20 91
 inimigo=caranguejo 16 112
-inimigo=panela 7 85
+inimigo=brasa 7 85
 inimigo=brasa 30 7
 inimigo=chama 22 103
 inimigo=caranguejo 24 56
 inimigo=vulcao 25 81
 inimigo=morcego 6 63
-inimigo=foguete 24 68
+inimigo=morcego 24 68
 ---
 ..............................................
 ..............................................

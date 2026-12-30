@@ -8,7 +8,7 @@ static var regras := {}
 var requer := {}; var peds := []; var dentro := {}
 var id := ""; var larg := 0; var alt := 0; var t := PackedByteArray()
 var info := {}; var inimigos := []; var inicio := Vector2.ZERO; var saida := Vector2(1e9, 0); var segredo := Vector2(1e9, 0); var chave := Vector2(1e9, 0)
-var moedas := {}; var joias := []; var bandeiras := []; var molas := []; var plats := []; var jatos := []; var gelo := false; var sopro := 0.0; var piscas := {}; var canhoes := []; var rodas := []; var grav := 1.0
+var moedas := {}; var joias := []; var bandeiras := []; var molas := []; var plats := []; var jatos := []; var gelo := false; var mundo := 1; var sopro := 0.0; var piscas := {}; var canhoes := []; var rodas := []; var grav := 1.0
 
 static func abre(nome: String) -> Fase:
 	var f := Fase.new(); f.id = nome
@@ -27,9 +27,7 @@ static func abre(nome: String) -> Fase:
 	if f.info.has("regra"): for g in f.info.regra.split(";"): f.requer[LETRA[g.split(":")[0]]] = Array(g.split(":")[1].split(","))
 	i += 1; f.larg = lin[i].length()
 	while i < lin.size() and lin[i].length() == f.larg: f._linha(lin[i]); i += 1
-	for y in range(f.alt): # moeda, joia, inimigo e enfeite dentro da água não abrem mais um buraco de ar nela
-		for x in range(1, f.larg - 1):
-			if f.t[y * f.larg + x] == VAZIO and lin[i - f.alt + y][x] != "." and (f.em(x - 1, y) in [AGUA, CORRENTE] or f.em(x + 1, y) in [AGUA, CORRENTE] or f.em(x, y - 1) == AGUA and f.em(x, y + 1) != VAZIO): f.t[y * f.larg + x] = AGUA
+	f._agua_cheia()
 	f.peds.sort_custom(func(a, b): return a.x < b.x)
 	var pd: PackedStringArray = f.info.get("ped", "").split(","); for k in f.peds.size(): f.peds[k].k = pd[mini(k, pd.size() - 1)]
 	if f.info.has("caixas"): for z in f.info.caixas.split(";"): var u: PackedStringArray = z.split(":"); f.dentro[int(u[1]) * f.larg + int(u[0])] = u[2] # o que há em cada caixa de poder
@@ -38,7 +36,7 @@ static func abre(nome: String) -> Fase:
 	if od == "vai": # serpentina: a ordem vem escrita no arquivo, como colunas,linhas
 		var ob := []; for z in f.info.bandeiras.split(";"): var u: PackedStringArray = z.split(","); ob.append(Vector2((float(u[0]) + .5) * T, (float(u[1]) + 1) * T))
 		f.bandeiras = ob
-	f.grav = float(f.info.get("grav", "1")); f._salas(); f.gelo = f.info.has("gelo"); f.sopro = float(f.info.get("vento", "0"))
+	f.grav = float(f.info.get("grav", "1")); f._salas(); f.gelo = f.info.has("gelo"); f.mundo = maxi(1, int(nome.split("-")[0])); f.sopro = float(f.info.get("vento", "0"))
 	return f
 
 func _linha(s: String) -> void:
@@ -62,8 +60,33 @@ func _linha(s: String) -> void:
 			"!": jatos.append({"x": p.x, "y": p.y, "f": (x * 37) % 180})
 			"M", "V", "Q": plats.append({"x0": p.x, "y0": p.y - 40, "x": p.x, "y": p.y - 40, "vx": 0.0, "vy": 0.0, "w": 96.0, "k": c, "cai": 0, "fase": float((x * 7) % 10) / 10.0})
 
+## a água ocupa tudo que está entre água e parede, debaixo de água ou de pedra: nenhum buraco de ar no meio, nem em volta de moeda
+var nivel := {} # célula de água -> linha da superfície do poço dela
+func _agua_cheia() -> void:
+	if t.find(AGUA) < 0 and t.find(CORRENTE) < 0: return
+	info.agua = "1"; var cheio := func(c: int) -> bool: return c in [AGUA, CORRENTE] or duro(c)
+	for v in 6:
+		var mudou := false
+		for y in range(1, alt):
+			var x := 0
+			while x < larg:
+				if em(x, y) != VAZIO: x += 1; continue
+				var a := x; var teto := true
+				while x < larg and em(x, y) == VAZIO: teto = teto and cheio.call(em(x, y - 1)); x += 1
+				if teto and (em(a - 1, y) in [AGUA, CORRENTE] or em(x, y) in [AGUA, CORRENTE] or em(a, y - 1) == AGUA) and a > 0 and x < larg:
+					for k in range(a, x): t[y * larg + k] = AGUA
+					mudou = true
+		if not mudou: break
+	var visto := {}
+	for i in t.size():
+		if visto.has(i) or not t[i] in [AGUA, CORRENTE]: continue
+		var fila := [i]; var grupo := []; var sup := i / larg; visto[i] = true
+		while not fila.is_empty():
+			var c: int = fila.pop_back(); grupo.append(c); sup = mini(sup, c / larg)
+			for e in [1, -1, larg, -larg]: var z: int = c + e; if z >= 0 and z < t.size() and not visto.has(z) and t[z] in [AGUA, CORRENTE]: visto[z] = true; fila.append(z)
+		for c in grupo: nivel[c] = sup
 func copia_leve() -> Fase:
-	var f := Fase.new(); f.t = t; f.larg = larg; f.alt = alt; f.plats = plats.duplicate(true); f.gelo = gelo; f.jatos = jatos; f.sopro = sopro; f.grav = grav; return f
+	var f := Fase.new(); f.t = t; f.larg = larg; f.alt = alt; f.plats = plats.duplicate(true); f.gelo = gelo; f.mundo = mundo; f.jatos = jatos; f.sopro = sopro; f.grav = grav; return f
 
 func em(x: int, y: int) -> int:
 	if x < 0 or x >= larg: return SOLIDO
@@ -161,7 +184,7 @@ func anda(e, dt: float) -> bool:
 		for s in [-.35, .35]:
 			var cy := floori(ny / T); var c := em(floori((e.x + s * e.w) / T), cy)
 			if (duro(c) or c == PLAT) and e.y <= cy * T + 1.0: e.y = cy * T; e.vy = 0; e.chao = true; return bateu
-	elif duro_em(e.x, ny - e.h): e.vy = 0; ny = e.y
+	elif duro_em(e.x, ny - e.h) or duro_em(e.x - e.w * .5 + 3, ny - e.h) or duro_em(e.x + e.w * .5 - 3, ny - e.h): e.vy = 0; ny = e.y
 	e.y = ny
 	if e.vy != 0: e.chao = false
 	return bateu

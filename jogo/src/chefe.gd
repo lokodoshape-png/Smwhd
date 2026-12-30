@@ -24,6 +24,7 @@ const NOVO := {"trollzito": 4, "moneycoach": 13, "climatico": 4, "teorico": 8, "
 const ESPECIAIS := ["berro", "teclado", "mordida", "chuva", "tempestade", "vento", "coluna", "vazio", "roda", "vulcao", "enxame", "laser", "invoca", "choro", "birra", "muda"]
 const INVOCA := {"botnet": "drone", "rainha": "moranguinho", "abelha": "abelha"}
 var id := ""; var nome := ""; var titulo := ""; var falas := []; var mini := false; var x := 0.0; var y := 0.0; var vx := 0.0; var vy := 0.0; var w := 80.0; var h := 80.0; var dir := -1; var hp := 6; var maxhp := 6
+var rel := 0.0; var at1 := 0; var invm := 0; var atp := 0 # relógio próprio do andar e do golpe: mudar a velocidade não pode pular quadro
 var chao := false; var rampa := false; var t := 0; var et := 0; var golpe := "entra"; var ig := 0; var rot := []; var tk := ""; var inv := 0; var morre := 0; var ataca := 0; var alfa := 1.0; var fere := true; var esc := 1.0; var y0 := 0.0; var fogo := 0; var qm := ["", 0]; var giro_m := 0.0; var xf := 0.0; var cor_luz := Color(1, .6, .5); var fa := 0; var alvos := []; var ng := 0; var luta := []; var espera := 0; var batia := true
 ## o que cada chefe está fazendo quando o Ricky chega: [jeito, falas soltas]
 const FAZ := {
@@ -65,7 +66,9 @@ func _muda_fase(j) -> void:
 	if id == "rainha": w = [72.0, 80.0, 104.0][fa]; h = [92.0, 100.0, 128.0][fa]
 func passo(j) -> void:
 	var r: Ricky = j.r; var f: Fase = j.f; var dx := r.x - x; var fr: int = 1 if dx > 0 else -1; t += 1; et += 1; var p := 1.0 + fa * (.16 if id != "tiktreta" else .09)
+	invm = maxi(invm, inv) if inv > 0 else 0
 	if inv > 0: inv -= 1
+	anima(); at1 = at1 + 1 if ataca > 0 else 0; atp = maxi(atp, ataca) if ataca > 0 else 0
 	if ataca > 0: ataca -= 1
 	if morre > 0: vx = 0; Morte.passo_chefe(j, self)
 	if morre > 0: return
@@ -355,24 +358,32 @@ func leva(j, de: String, n := 1) -> bool:
 	elif not mini and fase() > fa: _muda_fase(j)
 	elif golpe != "voo": golpe = "tonto"; et = 36
 	return true
+func anima() -> void:
+	rel += 1.0 / 7.0 if id == "tiktreta" else (clampf(absf(vx) / 420.0, .17, .5) * Dados.meta[id + "_anda"].q.size() / 16.0 if NOVO.has(id) and not mini else clampf(absf(vx) / 500.0, .09, .34))
 func quadro() -> Array:
 	var p := id + ("G" if mini and Dados.meta.has(id + "G_anda") else ""); if id == "rainha": p = ["rainha", "rainha2", "rainha3"][fa]
-	if id == "tiktreta": p = "tt%d" % (fa + 1); return [p + ("_ataca" if ataca > 0 and morre == 0 else "_anda"), (t / (5 if ataca > 0 else 7)) % 8]
+	if id == "tiktreta":
+		p = "tt%d" % (fa + 1); var g2: bool = golpe in ["teclado", "presentes", "enxame", "clones", "penas", "voo", "vazio", "espiral", "grade", "cortina", "cruzado"] and Dados.meta.has(p + "_golpe2") # mãos à obra: cada tipo de golpe tem a sua coreografia
+		if ataca > 0 and atp > 3 and morre == 0: return [p + ("_golpe2" if g2 else "_ataca"), at1 / 5 if at1 < 40 else 5 + (at1 / 7) % 3]
+		return [p + "_anda", int(rel) % 8]
 	if NOVO.has(id) and not mini: return _quadro_novo()
 	if morre > 0 or golpe == "vencida": return [p + "_morto", 0]
 	if golpe == "pose" and et < 46 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (et / 6) % Dados.meta[p + "_ataca"].q.size()]
 	if golpe == "ocupa" and mini: return [p + "_anda", 0]
-	if ataca > 0 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (t / (6 if golpe != "giro" else 3)) % Dados.meta[p + "_ataca"].q.size()]
-	return [p + "_anda", (t / (6 if absf(vx) > 20 else 11)) % Dados.meta[p + "_anda"].q.size()]
+	if ataca > 0 and atp > 3 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (at1 / (6 if golpe != "giro" else 3)) % Dados.meta[p + "_ataca"].q.size()]
+	return [p + "_anda", int(rel) % Dados.meta[p + "_anda"].q.size()]
 ## prepara, acerta no quadro certo e volta; no especial entra na pose e fica em laço até acabar
+## quadro da pancada: nas folhas novas, de 8 desenhos, é sempre o sexto
+func _bate() -> int: return 5 if Dados.meta[id + "_ataca"].q.size() == 8 else NOVO[id]
 func _quadro_novo() -> Array:
-	if golpe == "pose": return [id + "_especial", clampi(et * 17 / 30, 0, 16)] if et < 46 else [id + "_anda", 0]
-	if golpe == "ocupa" and FAZ.get(id, [""])[0] in ["bate", "conta"]: var nq: int = Dados.meta[id + "_ataca"].q.size(); var uq := et % 65; return [id + "_ataca", clampi(uq * NOVO[id] / 30, 0, nq - 1)] if uq < 44 and FAZ[id][0] == "bate" else [id + "_anda", (t / 9) % 16]
+	var ne: int = Dados.meta[id + "_especial"].q.size(); var nl: int = Dados.meta[id + "_esp_l"].q.size(); var na: int = Dados.meta[id + "_anda"].q.size()
+	if golpe == "pose": return [id + "_especial", clampi(et * ne / 30, 0, ne - 1)] if et < 46 else [id + "_anda", 0]
+	if golpe == "ocupa" and FAZ.get(id, [""])[0] in ["bate", "conta"]: var nq: int = Dados.meta[id + "_ataca"].q.size(); var uq := et % 65; return [id + "_ataca", clampi(uq * _bate() / 30, 0, nq - 1)] if uq < 44 and FAZ[id][0] == "bate" else [id + "_anda", int(rel) % na]
 	if golpe in ESPECIAIS or (golpe == "salto" and ataca > 0):
-		var e0 := et if golpe != "muda" else et * 2; return [id + "_especial", mini(16, e0 * 17 / 38)] if e0 < 38 else [id + "_esp_l", (e0 - 38) / 4 % 16]
-	if ataca > 0 or (golpe in ["murro", "canhao", "guarda", "bote", "socao", "dislike", "pernada", "leque", "lencos", "teleg"] and et < 60):
-		var n: int = Dados.meta[id + "_ataca"].q.size(); var im: int = NOVO[id]; var u := et
-		if golpe == "investida": return [id + "_anda", (t / 2) % Dados.meta[id + "_anda"].q.size()]
-		if u > 60: u = 60 - (u - 60) * 3 if u < 72 else 24 + (u - 72) * 2 # segunda pancada: recolhe e repete
+		var e0 := et if golpe != "muda" else et * 2; return [id + "_especial", mini(ne - 1, e0 * ne / 38)] if e0 < 38 else [id + "_esp_l", (e0 - 38) / (4 if nl > 8 else 7) % nl]
+	if ataca > 0 and atp > 3 or (golpe in ["murro", "canhao", "guarda", "bote", "socao", "dislike", "pernada", "leque", "lencos", "teleg"] and et < 60):
+		var n: int = Dados.meta[id + "_ataca"].q.size(); var im: int = _bate(); var u := et
+		if golpe == "investida": return [id + "_anda", int(rel) % Dados.meta[id + "_anda"].q.size()]
+		if u > 60: u = 10 + (u - 60) * 3 / 2 # segunda pancada: recolhe e repete
 		return [id + "_ataca", clampi(u * im / 38 if u < 38 else im + (u - 38) * (n - 1 - im) / 22, 0, n - 1)]
-	return [id + "_anda", (t / (4 if absf(vx) > 20 else 6)) % Dados.meta[id + "_anda"].q.size()]
+	return [id + "_anda", int(rel) % Dados.meta[id + "_anda"].q.size()]

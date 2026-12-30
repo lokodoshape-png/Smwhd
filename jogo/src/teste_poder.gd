@@ -44,6 +44,13 @@ func _ready() -> void:
 	# reserva guarda, troca e não duplica
 	var g3 := novo(sala); Dados.jog.reserva = ""; g3.veste("capa"); g3.veste("gelo"); e(Dados.jog.reserva == "capa", "reserva guarda o poder antigo"); g3._reserva(); e(g3.r.poder == "capa" and Dados.jog.reserva == "gelo", "reserva troca de verdade"); g3.veste("gigante"); g3.r.forma_t = 2; anda(g3, k(), 4); e(g3.r.poder == "capa", "gigante devolve a forma de antes (%s)" % g3.r.poder)
 	g3.r.y = 22 * 48; g3.volta = Vector2(300, 22 * 48); g3.cor = 1; g3.r.poder = ""; g3.r.inv = 0; g3.machuca("prova"); g3.renasce(); e(g3.r.poder == "" and g3.cor >= 3 and g3.estado == "joga", "depois de perder volta sem poder e com os corações cheios"); g3.free()
+	# botão de troca: poder 1, poder 2, normal, poder 1...
+	var g5 := novo(sala); var J: Dictionary = Dados.jog; J.reserva = ""; J.reserva2 = ""; J.normal = false; var tr := func() -> String: g5.transf = 0; g5._reserva(); return g5.r.poder
+	e(tr.call() == "", "troca: sem poder nenhum não acontece nada"); g5.veste("capa"); var s1 := []; for z in 4: s1.append(tr.call())
+	e(s1 == ["", "capa", "", "capa"], "troca com um poder alterna com o normal %s" % [s1]); g5.veste("gelo"); var s2 := []; for z in 7: s2.append(tr.call())
+	e(s2 == ["capa", "", "gelo", "capa", "", "gelo", "capa"], "troca com dois poderes passa pelo normal no fim da volta %s" % [s2])
+	tr.call(); g5.r.inv = 0; var ca := g5.cor; g5.machuca("prova"); e(g5.r.poder == "" and g5.cor == ca - 1, "troca: na forma normal o golpe tira coração, como sempre"); e(tr.call() == "gelo" and J.reserva == "capa", "troca: os dois poderes continuam guardados"); g5.r.inv = 0; g5.machuca("prova"); e(g5.r.poder == "" and tr.call() == "capa" and tr.call() == "" and tr.call() == "capa", "troca: perdeu um no golpe, sobra o outro")
+	g5.veste("gelo"); tr.call(); tr.call(); g5.veste("ninja"); e(g5.r.poder == "ninja" and J.reserva == "gelo" and J.reserva2 == "", "troca: poder novo pego na forma normal entra sem repetir"); var v5 = Salvos.valida(JSON.parse_string(JSON.stringify(J))); e(v5 != null and v5.reserva == "gelo", "troca: os poderes guardados vão para o save"); g5.free()
 	# caixa de poder com pouca vida dá coração primeiro e poder depois; pedestal devolve quantas vezes precisar
 	var g4 := novo(ar.slice(0, 18) + [v.substr(0, 6) + "P" + v.substr(7), v, v, v, c, c]); g4.r.x = 6.5 * 48; g4.cor = 3; anda(g4, k(), 4); anda(g4, k(0, true), 40); e(g4.f.em(6, 18) == Fase.USADA, "caixa a três blocos de altura abre com o salto comum"); anda(g4, k(), 80); anda(g4, k(1), 16); anda(g4, k(), 30); e(g4.r.poder != "" , "o poder da caixa chega ao Riky (%s, itens=%d)" % [g4.r.poder, g4.itens.size()]); g4.free()
 	# cada poder contra os inimigos que ele deve vencer, na luta de verdade

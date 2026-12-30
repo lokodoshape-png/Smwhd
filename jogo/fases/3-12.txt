@@ -17,12 +17,12 @@ inimigo=pinguim 16 93
 inimigo=lobo 9 73
 inimigo=iglu 24 73
 inimigo=pingente 25 64
-inimigo=slime 8 53
-inimigo=balao 25 47
+inimigo=pinguim 8 53
+inimigo=raio 25 47
 inimigo=pingente 12 33
 inimigo=lobo 24 33
 inimigo=raio 13 18
-inimigo=slime 6 43
+inimigo=iglu 6 43
 inimigo=boneco 36 16
 ---
 .................................................

@@ -210,10 +210,10 @@ static func _passo_novo(j, e, u: int, cx: float, cy: float) -> void:
 static func _des_novo(j, e, u: int, x: float, y: float, d: int, k: float) -> void:
 	var W := Color.WHITE; var n: String = e.id; var q: int = Dados.meta[n + "_cai"].q.size(); var i := u * q / 126; var trem := sin(u * 2.3) * 2.5 if u < 40 else 0.0; var cor := W; var by: float = j.arena_y() + 3
 	match n:
-		"climatico": if u < 46 and u % 6 < 3: cor = Color(2.2, 2.4, 3.0) if u % 12 < 6 else Color(.12, .14, .30)
+		"climatico": if u < 46: cor = W.lerp(Color(2.0, 2.2, 2.7), maxf(0, sin(u * .28)) * .8)
 		"ragegamer": luz(j, x, y - 90, Color(1, .5, .12), 300, clampf((80 - u) / 40.0, 0, 1)); if u < 44: cor = W.lerp(Color(2.0, 1.2, .8), absf(sin(u * .3)) * u / 44.0)
 		"moneycoach": luz(j, x, y - 60, Color(1, .85, .3), 260, .7 * clampf((120 - u) / 60.0, 0, 1))
-		"botnet": if u < 60 and u % 8 < 2: cor = Color(2.6, 2.6, 2.6)
+		"botnet": if u < 60: cor = W.lerp(Color(2.2, 2.2, 2.2), maxf(0, sin(u * .24)) * .7)
 	luz(j, x, y - 80, e.cor_luz, 250, .6)
 	var ni := 0.0
 	if n == "guruzinha": ni = 50.0 * smoothstep(24.0, 100.0, u) * (1.0 - smoothstep(134.0, 152.0, u)); luz(j, x, y - 70, Color(.5, .8, 1), 240, .5)

@@ -12,17 +12,17 @@ estrutura=ilhas
 inimigo=vulcao 21 36
 inimigo=caranguejo 19 36
 inimigo=chama 36 29
-inimigo=panela 46 29
+inimigo=toupeira 46 29
 inimigo=brasa 47 21
 inimigo=chama 71 24
 inimigo=vulcao 91 20
 inimigo=brasa 98 20
-inimigo=olho 95 15
-inimigo=foguete 166 10
+inimigo=morcego 95 15
+inimigo=morcego 166 10
 inimigo=morcego 171 10
 inimigo=vulcao 189 27
 inimigo=chama 155 16
-inimigo=panela 180 16
+inimigo=toupeira 180 16
 ---
 ..................................................................................................................................................................................................................................
 ..................................................................................................................................................................................................................................

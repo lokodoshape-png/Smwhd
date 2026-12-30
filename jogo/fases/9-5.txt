@@ -21,7 +21,7 @@ inimigo=garcom 29 12
 inimigo=sorvete 50 12
 inimigo=camera 51 22
 inimigo=garcom 66 22
-inimigo=cegonha 48 28
+inimigo=morangovoa 48 28
 inimigo=morangovoa 60 8
 inimigo=moranguinho 64 32
 ---
