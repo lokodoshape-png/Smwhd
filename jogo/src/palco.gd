@@ -7,7 +7,7 @@ const MOLE := {1: [0, 1, 5], 2: [0], 3: [0, 1], 4: [0, 1], 5: [0, 1], 6: [0, 1, 
 const LUZ := {10: {0: Color(.3, 1, .8), 1: Color(.6, .5, 1), 2: Color(.9, .4, 1), 3: Color(.3, .9, 1), 4: Color(1, .35, 1), 6: Color(1, .8, .4), 7: Color(1, .4, .9)}, 1: {6: Color(1, .75, .35)}, 2: {6: Color(1, .75, .35)}, 3: {5: Color(.4, .85, 1), 6: Color(1, .75, .35)}, 4: {0: Color(1, .7, .2), 5: Color(.75, .4, 1), 6: Color(1, .75, .35), 7: Color(1, .55, .15)}, 5: {2: Color(1, .4, .1), 5: Color(1, .3, .15), 6: Color(1, .55, .15), 7: Color(1, .5, .15)}, 6: {6: Color(1, .85, .5)}, 7: {0: Color(1, .45, .8), 1: Color(.35, .9, 1), 2: Color(.4, .9, .9), 5: Color(.3, .7, 1), 6: Color(.6, .7, 1), 7: Color(.8, .5, 1)}, 8: {0: Color(1, .55, .2), 5: Color(.45, .75, 1), 6: Color(1, .75, .4)}, 9: {6: Color(1, .75, .4)}}
 const FOLHA := {10: ["ff50d0", "50f0ff", "b080ff"], 1: ["7ad03a", "b8e860", "f0d060"], 2: ["f0d090", "e8b860"], 3: ["ffffff", "d8f0ff"], 4: ["9a50d0", "6ad0b0"], 5: ["ff9030", "ffd050"], 6: ["ffb0d0", "ffe0ec"], 7: ["f0a0ff", "90f0ff"], 8: ["ffb050", "c8d0d8"], 9: ["ff2a3a", "c01020", "ff8088"]}
 static var json := {}
-var j: Jogo; var w := 1; var m := {}; var tx: Texture2D; var bg := ""; var dec := []; var pronto := false; var n := 8; var quedas := []; var qt: Texture2D
+var j: Jogo; var w := 1; var m := {}; var tx: Texture2D; var bg := ""; var dec := []; var pronto := false; var n := 8; var quedas := []; 
 static func novo(jg: Jogo) -> Palco:
 	var p := Palco.new(); p.j = jg
 	if json.is_empty(): json = JSON.parse_string(FileAccess.get_file_as_string("res://arte/mundos.json"))
@@ -75,7 +75,7 @@ func rampa(p: Vector2, a: float, b: float, x: int, y: int) -> void:
 	var g := reg("meio", posmod(x, n) * 32, 32, 0, 22); var u0 := g.position / t; var u1 := g.end / t; j.draw_polygon(PackedVector2Array([p + Vector2(0, a - 9), p + Vector2(48, b - 9), p + Vector2(48, b + 24), p + Vector2(0, a + 24)]), PackedColorArray([Color.WHITE]), PackedVector2Array([u0, Vector2(u1.x, u0.y), u1, Vector2(u0.x, u1.y)]), tx)
 # ---- enfeites: escolhidos uma vez, em conjuntos, só onde a peça inteira tem chão e espaço
 func _arranja() -> void:
-	pronto = true; var g := RandomNumberGenerator.new(); g.seed = hash(j.f.id + "palco"); var f := j.f; var usado := {}
+	pronto = true; var g := RandomNumberGenerator.new(); g.seed = hash(j.f.id + "palco"); var f := j.f; 
 	var evita := []; for l in [f.peds, f.molas, f.bandeiras, f.jatos]: for z in l: evita.append(Vector2(z.x, z.y))
 	for z in [f.saida, f.segredo, f.chave]: if z.x < 1e8: evita.append(z)
 	var ordem := [0, 5, 3, 2, 1, 7, 5, 6, 0, 2, 4, 3, 5, 1, 6, 7]; var k := g.randi_range(0, 15)

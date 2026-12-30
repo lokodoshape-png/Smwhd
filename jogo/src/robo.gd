@@ -1,6 +1,6 @@
 class_name Robo extends RefCounted
 ## Jogador automático: simula o próprio pulo adiante, escolhe o melhor e joga a fase inteira pelas mesmas regras do jogador.
-var j; var plano := []; var pi := 0; var parado := 0; var melhor_x := 0.0; var alvo := Vector2(INF, 0); var rng := RandomNumberGenerator.new(); var ruido := 0; var espera := 0; var tent := 0; var recuo := 0; var busca = null
+var fino := false; var extra := []; var j; var plano := []; var pi := 0; var parado := 0; var melhor_x := 0.0; var alvo := Vector2(INF, 0); var rng := RandomNumberGenerator.new(); var espera := 0; var tent := 0; var recuo := 0; var busca = null
 const N := {"d": 0, "p": false, "c": false, "b": false, "u": false}
 func _init(jg, sem := 1) -> void: j = jg; rng.seed = sem
 func _c(d: int, p := false, c := true, b := false, u := false) -> Dictionary: return {"d": d, "p": p, "c": c, "b": b, "u": u}
@@ -59,10 +59,17 @@ func escolhe() -> void:
 	var L := []; var corre := true
 	L.append([[_c(rumo, false, true), 26]]); L.append([[_c(rumo, false, false), 26]])
 	for t in ([4, 12, 24] if r.chao or r.coiote > 0 else [12]): L.append([[_c(rumo, true), t], [_c(rumo, false), 46 - t / 2]]); L.append([[_c(rumo, true, false), t], [_c(rumo, false, false), 40 - t / 2]])
+	if fino and (r.chao or r.coiote > 0): # estuda mais saídas: corre um pouco antes de pular e varia a força
+		for a in [5, 10, 16]: for t in [8, 16, 26]: L.append([[_c(rumo), a], [_c(rumo, true), t], [_c(rumo), 40]])
+		for t in [8, 16]: L.append([[_c(rumo, true, false), t], [_c(0, false, false), 34]])
+	elif fino and alvo.x < INF: # no ar: segura, solta ou freia para cair no lugar certo
+		for t in [6, 12, 20]: L.append([[_c(rumo, true), t], [_c(0, false, false), 30]]); L.append([[_c(rumo, false), t], [_c(-rumo, false), 20]]); L.append([[_c(rumo, true, false), t], [_c(-rumo, true, false), 20]])
+		L.append([[_c(0, true, false), 30]])
 	if (r.poder == "ninja" and r.pulos == 0) or (r.poder == "nuvem" and r.nuv): L.append([[_c(rumo, true), 20], [_c(rumo, false), 3], [_c(rumo, true), 22], [_c(rumo), 20]])
 	L.append([[_c(0, true, false), 22], [_c(rumo, false), 26]]); L.append([[_c(0, false, false), 14]]); L.append([[_c(-rumo, false), 18]]); L.append([[_c(-rumo, true), 14], [_c(rumo, false), 30]])
 	if parado > 40: L.append([[_c(0, true, false), 24], [_c(rumo, false, true), 34]]); L.append([[_c(-rumo, false), 26], [_c(rumo, false), 26], [_c(rumo, true), 24], [_c(rumo, false), 20]]); L.append([[_c(rumo, false, false, true), 40]]); L.append([[_c(0, false, false, false, true), 30]])
 	if r.molhado: L.append([[_c(rumo, true), 2], [_c(rumo, false), 14]]); L.append([[_c(rumo, false, true, true), 16]]); L.append([[_c(rumo, false, true, false, true), 16]]); L.append([[_c(0, true, true, false, true), 14]])
+	for sg in extra: L.append(sg.map(func(z): return z.duplicate()))
 	var m := -INF; plano = []
 	for s in L:
 		var n := 0; for a in s: n += a[1]

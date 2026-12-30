@@ -11,7 +11,8 @@ func _ready() -> void:
 		var m := Miniatura.new(); m.name = "Mini"; m.position = Vector2(12, 10); m.size = Vector2(196, 90); b.add_child(m)
 	var acs := ["ok", "voltar", "excluir", "copiar"]; var txt := [["A", "Selecionar"], ["B", "Voltar"], ["Y", "Excluir"], ["X", "Copiar"]]
 	for i in 4:
-		var b: Button = $Rodape.get_child(i); Estilo.botao(b, 17); b.focus_mode = FOCUS_NONE; b.text = txt[i][1]; for sb in ["normal", "hover", "pressed", "disabled"]: b.get_theme_stylebox(sb).content_margin_left = 56; b.draw.connect(_ic_rodape.bind(b, i, acs[i]))
+		var b: Button = $Rodape.get_child(i); Estilo.botao(b, 17); b.focus_mode = FOCUS_NONE; b.text = txt[i][1]; for sb in ["normal", "hover", "pressed", "disabled"]: b.get_theme_stylebox(sb).content_margin_left = 56
+		b.draw.connect(_ic_rodape.bind(b, i, acs[i]))
 		b.pressed.connect([func(): _aperta(sel, true), func(): Som.toca("bloco"); voltar.emit(), _exclui, _copia][i])
 	Estilo.rotulo($Aviso, 17, Color("ffe89a"), 6); atualiza(); $Lista.get_child(sel).grab_focus.call_deferred()
 func _ic_rodape(b: Button, i: int, a: String) -> void:

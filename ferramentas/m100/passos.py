@@ -40,6 +40,50 @@ def reto(f): # de costas de verdade: some o rosto e os pes apontam para longe
             xx=2*xm-x+(1 if f!='capa' else 4)
             if xx<w and xx>=xm: R[hip+6:,xx]=P[:,x]
     return R
+def sapato(cs,W,H,brilho=None):
+    """sapato visto de frente: bico redondo apontando para quem olha"""
+    cs=cs[np.argsort(cs.sum(1))]; c=lambda f: cs[int(f*(len(cs)-1))]; esc=c(.06) if brilho is None else np.array(brilho); med=c(.5); med2=c(.36); luz=c(.66); sola=c(.95)
+    f=[.52,.66,.80,.90,.96,1,1,.97,.86]; f=[f[min(8,round(i*8/(H-1)))] for i in range(H)]; O=np.zeros((H,W,4),np.uint8); m=(W-1)/2
+    for y in range(H):
+        for x in range(W):
+            d=abs(x-m)/(W/2*f[y])
+            if d<=1.0: O[y,x]=(*med,255)
+    a=O[...,3]>0; b=a.copy(); b[1:]&=a[:-1]; b[:-1]&=a[1:]; b[:,1:]&=a[:,:-1]; b[:,:-1]&=a[:,1:]; b[0]=False; b[-1]=False; b[:,0]=b[:,-1]=False
+    for y in range(H):
+        for x in range(W):
+            if not a[y,x]: continue
+            if not b[y,x]: O[y,x,:3]=esc
+            elif y>=H-3: O[y,x,:3]=sola if y==H-2 else med2
+            elif ((x-m*.80)/(W*.20))**2+((y-H*.36)/(H*.13))**2<1: O[y,x,:3]=luz
+            elif x>m*1.45 or y<=1: O[y,x,:3]=med2
+    return O
+def pernas(R,g,f,frente):
+    """de frente, a perna desce reta embaixo do quadril; o sapato aponta para a frente (ou para a diagonal)"""
+    hip,xm,bE,bD,pe=g; h,w=R.shape[:2]; q=h/72; sap=round(9*q); N=R.copy(); yy,xx=np.mgrid[0:h,0:w]; br=np.zeros((h,w),bool)
+    for b in (bE,bD):
+        if b: br|=(yy>=b[2])&(yy<min(h,b[3]+2))&(xx>=b[0])&(xx<=b[1])
+    if f=='capa': br|=xx<22
+    leg=(yy>=hip)&~br&(R[...,3]>0); N[leg]=0; ks=[]
+    dirS=R[h-sap:,xm:].copy(); ys,xs=np.nonzero(dirS[...,3]); dirS=dirS[:,xs.min():xs.max()+1]
+    for lado in (0,1):
+        m=leg&((xx<xm) if lado==0 else (xx>=xm)); linhas=[np.nonzero(m[y])[0] for y in range(hip,h-sap+1)]; linhas=[l for l in linhas if len(l)]; topo=linhas[0]; larg=int(np.median([len(l) for l in linhas[-max(3,len(linhas)//2):]])); larg=min(larg,round(12*q)); 
+        ini=(topo.min()+topo.max())/2; fim=(xm-1-larg/2-.5) if lado==0 else (xm+larg/2+.5); fim=ini*.35+fim*.65 if abs(ini-fim)<8*q else fim; n=h-sap-hip+2
+        for i in range(n):
+            y=hip+i; l=np.nonzero(m[y])[0]
+            if not len(l): continue
+            u=min(1,i/max(1,n*.55)); alvo=ini*(1-u)+fim*u; c=(l.min()+l.max())/2; dx=round(alvo-c); X=l+dx; ok=(X<xm) if lado==0 else (X>=xm); ok&=(X>=0)&(X<w); N[y,X[ok]]=R[y,l[ok]]
+            if (~ok).any(): X=X[ok]; ex=X.max() if lado==0 else X.min(); N[y,ex,:3]=R[y,l[-1] if lado==0 else l[0],:3] # contorno de dentro da coxa
+        cs=R[h-round(6*q):,:][(leg&(xx<xm))[h-round(6*q):]][:,:3]
+        if frente: S=sapato(cs,max(9,larg+2)|1,sap,(255,238,120) if f=='eletrico' else None)
+        else: S=dirS
+        cx=fim if frente else fim+S.shape[1]*.12; x0=round(cx-S.shape[1]/2); x0=max(0,min(w-S.shape[1],x0)); a=S[...,3]>0; t=N[h-sap:,x0:x0+S.shape[1]]
+        lim=np.zeros_like(a); t[a]=S[a]; ks.append((x0,S.shape[1]))
+    a=N[...,3]>0; pn=R[hip:h-sap][leg[hip:h-sap]][:,:3]; esc=pn[np.argsort(pn.sum(1))[len(pn)//12]] # furos entre as coxas viram contorno
+    for y in range(hip,h-sap):
+        l=np.nonzero(a[y])[0]; l=l[(l>xm-14)&(l<xm+14)]
+        for p,z in zip(l,l[1:]):
+            if 1<z-p<=(6 if y<hip+(h-sap-hip)*.7 else 2): N[y,p+1:z,:3]=esc; N[y,p+1:z,3]=255
+    return N
 def rig(R,g,modo,per,tipo,i,n,f):
     """um quadro: per = fase; modo = frente/costas; tipo = anda/corre/parado; diag = passo de lado junto"""
     hip,xm,bE,bD,pe=g; h,w=R.shape[:2]; mx,my=14,14; O=np.zeros((h+2*my,w+2*mx,4),np.uint8); fr=modo[0]=='f'; dg=modo.endswith('d'); q=h/72; th=2*math.pi*i/n; cor=tipo=='corre'; an=tipo!='parado'
@@ -116,6 +160,7 @@ def quadros():
         for v,modo in (('frente','f'),('frented','fd'),('costas','c'),('costasd','cd')):
             R=reto(b) if v=='costas' else L(b+('_frente' if v[0]=='f' else '_costas')); g=G[b+('_frente' if v[0]=='f' else '_costas')]
             if b=='gelo' and v=='costasd': R=R[:,::-1].copy(); w=R.shape[1]; g=(g[0],w-g[1],(w-1-g[3][1],w-1-g[3][0],*g[3][2:]),(w-1-g[2][1],w-1-g[2][0],*g[2][2:]),g[4])
+            if v[0]=='f': R=pernas(R,g,b,v=='frente')
             h=R.shape[0]; k=.92*hl/(h-(5 if b=='eletrico' else 0)); hip,xm=g[0],g[1]; px=np.nonzero(R[h-6:,:,3].any(0))[0]; cx=(px.min()+px.max())/2+.5
             for t,n in (('parado',4),('anda',8),('corre',8)):
                 for i in range(n): O,(mx,my)=rig(R,g,modo,0,t,i,n,b); S.append((f'{v}_{t}',O,cx+mx,h+my,k))
@@ -147,4 +192,4 @@ if __name__=='__main__':
     import sys
     quadros(); folha(('ricky',),('frente','frented','costas','costasd'),'anda','/tmp/p1.png'); folha(('ricky',),('frente','frented','costas','costasd'),'corre','/tmp/p2.png')
 
-    folha(('gelo','ninja'),('costas','costasd'),'anda','/tmp/a.png',3); folha(('gigante','mini'),('costasd','costas'),'corre','/tmp/b.png',3)
+    folha(('ricky','cabeludo','capa','gelo'),('frente','frented'),'anda','/tmp/a.png',3); folha(('eletrico','blindado','ninja','submarino','mineiro','gigante'),('frente','frented'),'corre','/tmp/b.png',3)

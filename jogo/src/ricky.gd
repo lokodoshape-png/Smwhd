@@ -172,7 +172,7 @@ func _agarra(c: Dictionary, pp: bool, f: Fase) -> void:
 		var cy := floori((y - h + 10) / 48)
 		for k in [cy, cy + 1]:
 			var topo: float = k * 48.0
-			if Fase.duro(f.em(cx, k)) and f.em(cx, k - 1) == 0 and f.em(cx, k - 2) == 0 and f.em(floori(x / 48), k - 1) == 0 and (y - h) - topo < 16.0 and (y - h) - topo > -20.0 and not f.duro_em(x, y + 26):
+			if Fase.duro(f.em(cx, k)) and f.em(cx, k - 1) == 0 and f.em(cx, k - 2) == 0 and f.em(floori(x / 48), k - 1) == 0 and (y - h) - topo < 16.0 and (y - h) - topo > -20.0 and not f.duro_em(x, y + 26) and not f.duro_em(x, topo + 8) and not f.duro_em(x, topo + h * .5) and not f.duro_em(x, topo + h - 8):
 				borda = 1; borda_l = l; dir = l; y = topo + h - 2.0; vx = 0; vy = 0; embalo = 0; seq = 0; _ev(["som", "pousa"]); _ev(["poeira", px, topo + 6]); return
 	if solto or not _firme(f, cx, ym) or chao: return
 	if vy > 0:
@@ -242,7 +242,7 @@ func _voa(d: int, c: Dictionary, _f: Fase) -> void:
 	if c.b or v < 90: voo = 0
 
 ## golpe especial de cada forma: baixo + ação, com os pés no chão; recarrega em 5 segundos
-var triplo := false; var rasteira := false; var tri := 0; var giro_t := 0; var ras := 0; var ras_c := 0; var pouso := false; var pulmao := 1; var esp_v := 0 # melhorias da loja
+var triplo := false; var rasteira := false; var tri := 0; var giro_t := 0; var ras := 0; var ras_c := 0; var pouso := false; var pulmao := 1; # melhorias da loja
 var passo_n := 0; var nuv := true; var corr := false # correndo: botão de ação segurado ou direcional de toque empurrado até a borda
 var esp_t := 0; var esp_a := 0
 var sobe_b := 0; var socos := 0; var socos_t := 0; var fila_s := false # sequência do Ricky normal: direita, esquerda e gancho de direita
@@ -270,11 +270,12 @@ func _acao() -> void:
 
 func _move_x(f: Fase) -> void:
 	if vx == 0: return
-	x += vx * DT; var s := signf(vx); var l := x + s * w * .5; var cx := floori(l / 48)
+	var x0 := x; x += vx * DT; var s := signf(vx); var l := x + s * w * .5; var cx := floori(l / 48)
 	var a := floori((y - h + 3) / 48); var b := floori((y - (20.0 if na_rampa else 3.0)) / 48)
 	for r in range(a, b + 1):
 		if _du(f, cx, r):
 			x = (cx * 48 - w * .5 - .01) if s > 0 else ((cx + 1) * 48 + w * .5 + .01)
+			if absf(x - x0) > 16: x = x0 # raspou no teto ao levantar: a parede segura, mas nunca joga para dentro de outra
 			if voo > 0: voo = 0
 			if absf(vx) > 300: _ev(["parede", cx, r])
 			vx = 0; embalo = 0; return

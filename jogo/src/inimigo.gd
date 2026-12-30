@@ -20,7 +20,7 @@ const VOA := ["abelha", "morcego", "lanterna", "corvo", "peixe", "aranha", "olho
 var alvo_x := 0.0; var alvo_y := 0.0
 var fam := ""; var x := 0.0; var y := 0.0; var x0 := 0.0; var y0 := 0.0; var vx := 0.0; var vy := 0.0; var w := 40.0; var h := 32.0
 var dir := -1; var hp := 1; var t := 0; var est := 0; var et := 0; var chao := false; var rampa := false; var g := false; var esc := 1.0
-var pisa := true; var fogo := true; var fere := true; var inv := 0; var morre := 0; var ataca := 0; var some := false; var acordou := false; var giro := 0.0; var voa := false; var alfa := 1.0; var gelo := 0; var tom := Color.WHITE; var roubo := 0; var como := ""; var qm := ["", 0]; var lado := 1; var fim := false
+var pisa := true; var fogo := true; var fere := true; var inv := 0; var morre := 0; var ataca := 0; var some := false; var giro := 0.0; var voa := false; var alfa := 1.0; var gelo := 0; var tom := Color.WHITE; var roubo := 0; var como := ""; var qm := ["", 0]; var lado := 1; var fim := false
 
 static func novo(fa: String, px: float, py: float, gr := false) -> Inimigo:
 	var e := Inimigo.new(); var d: Array = TAB[fa] if TAB.has(fa) else Inimigo2.TAB[fa]; e.fam = fa; e.ia = IA.get(fa, fa); e.x = px; e.y = py; e.x0 = px; e.y0 = py; e.g = gr; e.esc = 1.0
@@ -311,7 +311,7 @@ func leva(j, de: String, n := 1) -> bool:
 		var z := Inimigo2.leva(self, j, de, n); if z >= 0: inv = 10 if z > 0 else 3
 		if z == 2: n = 2
 		elif z >= 0: return z == 1
-	if roubo > 0 and hp <= n: Dados.jog.moedas += roubo * 2; j.diz("Você recuperou %d moedas!" % (roubo * 2)); roubo = 0; j.som("vida")
+	if roubo > 0 and hp <= n: Dados.jog.moedas = mini(9999, int(Dados.jog.moedas) + roubo * 2); j.diz("Você recuperou %d moedas!" % (roubo * 2)); roubo = 0; j.som("vida")
 	if fam == "toupeira" and est == 0: return false
 	if fam == "esqueleto" and de == "pisao": _est(1); j.som("quebra"); return true
 	if fam == "peixe" and de == "pisao" and est == 1: vy = 0
@@ -322,7 +322,7 @@ func leva(j, de: String, n := 1) -> bool:
 		for s in [-1, 1]: var b := Inimigo.novo("slime", x + s * 14, y - 6); b.esc = .62; b.w *= .62; b.h *= .62; b.vy = -380; b.dir = s; b.inv = 24; j.novos.append(b)
 	if j is Jogo: j._cq("inimigos")
 	qm = quadro(); if fam == "ourico" and est in [1, 2]: qm = ["ourico_bola", 0]
-	Morte.comeca(j, self, de); j.pontua(x, y - h, 200 if g else 100); return true
+	Morte.comeca(j, self, de); return true
 
 func quadro() -> Array:
 	var p := fam + ("G" if g and Dados.meta.has(fam + "G_anda") else "")

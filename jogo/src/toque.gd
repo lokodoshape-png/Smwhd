@@ -21,6 +21,8 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventJoypadButton and e.pressed and ativo:
 		if e.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_Y]: trocou = true
 		if e.button_index == JOY_BUTTON_START: pausou = true
+## o aparelho foi para outra tela com o dedo apertado: o aviso de soltar não chega, então solta aqui
+func solta() -> void: dedos.clear(); lado.clear(); corre = false
 func _t(l: Array) -> bool: return l.any(func(k): return Input.is_physical_key_pressed(k))
 ## lista própria de controles: só muda um quadro depois do aviso do sistema, para nunca ler um aparelho que acabou de ser desligado
 static var pads: Array = []

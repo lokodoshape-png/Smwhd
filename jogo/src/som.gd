@@ -40,12 +40,12 @@ func toca(n: String, tom := 1.0, vol := 1.0) -> void:
 func _faixa(n: String) -> AudioStream:
 	var c: String = "m_" + n; var a = load("res://som/%s.ogg" % c) if ResourceLoader.exists("res://som/%s.ogg" % c) else null
 	if a == null: return null
-	var laco := not (n in ["vitoria", "vitoria_chefe", "suspense"] or n.begins_with("perdeu")); a.loop = laco
+	var laco := not (n in ["vitoria", "vitoria_chefe", "suspense", "intro"] or n.begins_with("perdeu")); a.loop = laco
 	if not laco or not ResourceLoader.exists("res://som/%s_a.ogg" % c): return a
 	var b = load("res://som/%s_a.ogg" % c); b.loop = true; var s := AudioStreamSynchronized.new(); s.stream_count = 2; s.set_sync_stream(0, a); s.set_sync_stream(1, b); s.set_sync_stream_volume(1, -60); return s
 func musica(n: String, passa := -1.0) -> void:
 	if mudo or atual == n: return
-	var seco := n in ["vitoria", "vitoria_chefe", "suspense"] or n.begins_with("perdeu"); atual = n; var s := _faixa(n); var x := velho; velho = mus; mus = x; mus.stop(); dur = passa if passa >= 0 else (.12 if seco else .9); troca = 0.0; tensao = 1.0 if n.begins_with("chefe") or n == "rickanjo" else 0.0; nivel = tensao * .5
+	var seco := n in ["vitoria", "vitoria_chefe", "suspense", "intro"] or n.begins_with("perdeu"); atual = n; var s := _faixa(n); var x := velho; velho = mus; mus = x; mus.stop(); dur = passa if passa >= 0 else (.12 if seco else .9); troca = 0.0; tensao = 1.0 if n.begins_with("chefe") or n == "rickanjo" else 0.0; nivel = tensao * .5
 	if s: mus.stream = s; mus.volume_db = -60; mus.play()
 ## queda do Ricky: a vinheta usa o tom e os instrumentos da música que estava tocando
 func perde(t: String) -> void: var n := "perdeu_" + t; musica(n if ResourceLoader.exists("res://som/m_%s.ogg" % n) else "perdeu", .06)
@@ -53,7 +53,6 @@ func para(t := .8) -> void:
 	if mudo: return
 	atual = ""; var x := velho; velho = mus; mus = x; mus.stop(); dur = t; troca = 0.0
 func abaixa(v := .45) -> void: alvo_baixo = v
-func volume() -> void: pass
 func sala(on: bool) -> void:
 	if not mudo: AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index("Efeitos"), 0, on)
 func _process(d: float) -> void:

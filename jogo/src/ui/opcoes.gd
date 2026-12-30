@@ -20,13 +20,13 @@ func _muda(b: Button, k: String, s: int) -> void:
 	if k in ["pad", "filtro"]: Dados.aj[k] = posmod(int(Dados.aj[k]) + s, 4 if k == "pad" else NF.size())
 	elif Dados.aj[k] is bool: Dados.aj[k] = not Dados.aj[k]
 	else: var a: Array = LIM[k]; Dados.aj[k] = clampf(snappedf(Dados.aj[k] + s * a[2], .1), a[0], a[1])
-	Dados.salva_aj(); Som.volume(); Som.toca("moeda"); b.queue_redraw()
+	Dados.salva_aj(); Som.toca("moeda"); b.queue_redraw()
 func _ev(e: InputEvent, b: Button, k: String) -> void:
 	if e.is_action_pressed("ui_left"): _muda(b, k, -1); accept_event()
 	elif e.is_action_pressed("ui_right"): _muda(b, k, 1); accept_event()
 	elif e.is_action_pressed("ui_accept") and (Dados.aj[k] is bool or k in ["pad", "filtro"]): _muda(b, k, 1); accept_event()
 	elif e is InputEventMouseButton and e.pressed and e.button_index == 1 and e.position.x > b.size.x - 260:
 		if Dados.aj[k] is bool or k in ["pad", "filtro"]: _muda(b, k, -1 if k in ["pad", "filtro"] and e.position.x < b.size.x - 132 else 1)
-		else: var a: Array = LIM[k]; Dados.aj[k] = clampf(snappedf(a[0] + (e.position.x - b.size.x + 232) / 200.0 * (a[1] - a[0]), .1), a[0], a[1]); Dados.salva_aj(); Som.volume(); Som.toca("moeda"); b.queue_redraw()
+		else: var a: Array = LIM[k]; Dados.aj[k] = clampf(snappedf(a[0] + (e.position.x - b.size.x + 232) / 200.0 * (a[1] - a[0]), .1), a[0], a[1]); Dados.salva_aj(); Som.toca("moeda"); b.queue_redraw()
 func _sai() -> void: Som.toca("bloco"); voltar.emit()
 func _unhandled_input(e: InputEvent) -> void: if e.is_action_pressed("ui_cancel"): _sai(); get_viewport().set_input_as_handled()

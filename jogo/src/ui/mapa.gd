@@ -1,17 +1,16 @@
 extends Control
 ## Mapa aberto: cada mundo é um vale em que o Riky anda por onde quiser, e a praça central liga os mundos.
-## A neblina fecha o que ainda não foi liberado; cada fase vencida devolve cor, luz e moradores ao pedaço dela.
+## Dentro do mundo dá para ver tudo, mas o Riky só anda onde a luz já chegou: cada fase vencida acende o pedaço dela. A neblina de tempestade só existe na praça, em cima dos mundos fechados.
 ## Arte, chão e regiões: tools/arte99.py e tools/mapas99.py -> fundos/vale_N.fundo, vale_N_g (chão), vale_N_n (região) e fases/vales.json
 signal jogar(id: String); signal voltar; signal menu
 const LG := 512; const AG := 288; const PRACA := 10; const G := 2.0
-const TP := {"fase": "Fase", "caverna": "Caverna", "forte": "Forte", "casa": "Casa assombrada", "ar": "Fase aérea", "castelo": "Castelo do chefe", "secreta": "Fase secreta", "bonus": "Bônus de moedas"}
 const TRISTE := [Vector3(.66, .70, .86), Vector3(.84, .70, .66), Vector3(.56, .64, .86), Vector3(.74, .66, .92), Vector3(.86, .66, .70), Vector3(.66, .66, .84), Vector3(.62, .60, .82), Vector3(.72, .66, .74), Vector3(.86, .60, .66), Vector3(.62, .58, .84), Vector3(1, 1, 1)]
 const NEVOA := [[Color("59639a"), Color("c3cfee")], [Color("8a5a44"), Color("efc99a")], [Color("6d8fc4"), Color("eef6ff")], [Color("2c1f4d"), Color("7f63b0")], [Color("3a1a22"), Color("a5564a")], [Color("7f9fd6"), Color("ffffff")], [Color("35205f"), Color("a987dd")], [Color("4a3a3a"), Color("b79a80")], [Color("260a14"), Color("7d2433")], [Color("1b1440"), Color("5a3f9e")], [Color("8fa6dc"), Color("ffffff")]]
 const LUZP := [[Color("38c86a"), Color("d8ffb0")], [Color("ff9a2e"), Color("fff0a0")], [Color("3a9cff"), Color("d8f6ff")], [Color("8a3cff"), Color("e8b8ff")], [Color("ff4a1e"), Color("ffd45a")], [Color("56b8ff"), Color("ffffff")], [Color("e04ad8"), Color("ffd0ff")], [Color("e8a02c"), Color("fff2b0")], [Color("e0123c"), Color("ff9aa8")], [Color("14d8e8"), Color("ff7ae8")]]
-const FRIO := 1.0 / 60.0
 static var maquete_vista := false
-var E := .84; var mundo := 0; var no := 1; var pos := Vector2.ZERO; var vel := Vector2.ZERO; var rota := []; var linha := []; var t := 0.0; var novas := []; var info := {}; var dados := {}; var m := {}; var dir := 1; var entrando := false; var cam := 0.0; var camy := 0.0; var solta := 0.0; var troca_t := 0.0; var av := ""; var av_t := 0.0; var texto: Control; var luz: ColorRect; var painel := ""; var zoom := 0.0; var preso := 0.0; var toque := false
-var junto := true; var chao: TextureRect; var nevoa: ColorRect; var gr := PackedByteArray(); var nn := PackedByteArray(); var rot: AStarGrid2D = null; var rot_k := ""; var ver_t := -1.0; var foco: Array = []; var foco_t := 0.0; var corrida := 0.0; var avisou := 0.0; var po := []; var dedo := Vector2.INF; var dedo_t := 0.0; var dedo_d := 0.0; var anda_q := false; var maq: Maquete = null; var bau_t := 0.0; var brotou := {}; var olha := Vector2.DOWN; var vista := "frente"; var fase_p := 0.0; var vr := 0.0; var pegadas := []; var derrapa := 0.0; var freia_t := 0.0; var gira_t := 0.0; static var rk := {}; static var rk_tex := {}
+const ABRE := 1.75 # quanto o vale é maior que os portais e o Riky: é o respiro entre uma fase e outra
+var E := 1.47; var U := .84; var mundo := 0; var no := 1; var pos := Vector2.ZERO; var vel := Vector2.ZERO; var rota := []; var linha := []; var t := 0.0; var novas := []; var info := {}; var dados := {}; var m := {}; var dir := 1; var entrando := false; var cam := 0.0; var camy := 0.0; var solta := 0.0; var troca_t := 0.0; var av := ""; var av_t := 0.0; var texto: Control; var luz: ColorRect; var painel := ""; var zoom := 0.0; var preso := 0.0; var toque := false
+var junto := true; var chao: TextureRect; var nevoa: ColorRect; var gr := PackedByteArray(); var nn := PackedByteArray(); var rot: AStarGrid2D = null; var rot_k := ""; var ver_t := -1.0; var foco: Array = []; var foco_t := 0.0; var corrida := 0.0; var avisou := 0.0; var po := []; var dedo := Vector2.INF; var dedo_t := 0.0; var dedo_d := 0.0; var anda_q := false; var maq: Maquete = null; var bau_t := 0.0; var brotou := {}; var olha := Vector2.DOWN; var vista := "frente"; var fase_p := 0.0; var vr := 0.0; var pegadas := []; var derrapa := 0.0; static var rk := {}; static var rk_tex := {}
 func _praca() -> bool: return mundo == PRACA
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT); focus_mode = FOCUS_ALL; texture_filter = TEXTURE_FILTER_NEAREST; var o: String = Dados.jog.onde; toque = DisplayServer.is_touchscreen_available()
@@ -21,17 +20,21 @@ func _ready() -> void:
 	chao = TextureRect.new(); chao.show_behind_parent = true; chao.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; chao.texture_filter = TEXTURE_FILTER_NEAREST; nevoa = ColorRect.new()
 	for c in [chao, nevoa]: c.mouse_filter = MOUSE_FILTER_IGNORE; var sm := ShaderMaterial.new(); sm.shader = load("res://efeitos/%s.gdshader" % ("vale" if c == chao else "nevoa")); c.material = sm; add_child(c)
 	luz = ColorRect.new(); luz.set_anchors_preset(PRESET_FULL_RECT); luz.mouse_filter = MOUSE_FILTER_IGNORE; var s := ShaderMaterial.new(); s.shader = load("res://efeitos/tela.gdshader"); luz.material = s; s.set_shader_parameter("foco", 0.0); s.set_shader_parameter("vinheta", .30); s.set_shader_parameter("brilho", .24); add_child(luz); luz.visible = Dados.aj.visual
-	texto = Control.new(); texto.set_anchors_preset(PRESET_FULL_RECT); texto.mouse_filter = MOUSE_FILTER_IGNORE; add_child(texto); texto.draw.connect(_texto); _monta(); pos = _frente(no); cam = _alvo(); camy = _alvoy(); grab_focus.call_deferred(); _revela()
+	nuvens = Control.new(); nuvens.set_anchors_preset(PRESET_FULL_RECT); nuvens.mouse_filter = MOUSE_FILTER_IGNORE; nuvens.texture_filter = TEXTURE_FILTER_NEAREST; var sn := ShaderMaterial.new(); sn.shader = load("res://efeitos/nuvens.gdshader"); nuvens.material = sn; add_child(nuvens); move_child(nuvens, nevoa.get_index() + 1); nuvens.draw.connect(_nuvens)
+	texto = Control.new(); texto.set_anchors_preset(PRESET_FULL_RECT); texto.mouse_filter = MOUSE_FILTER_IGNORE; add_child(texto); texto.draw.connect(_texto); _monta(); pos = _frente(no)
+	if no == 1 and mundo > 0 and not Dados.jog.feitas.has(_id(1)): pos = _frente(23); sai_t = .55 # chegou de viagem: sai andando do portal da praça
+	cam = _alvo(); camy = _alvoy(); grab_focus.call_deferred(); _revela()
 	if not maquete_vista and novas.is_empty() and OS.get_cmdline_user_args().is_empty(): maquete_vista = true; maq = Maquete.new(); add_child(maq); maq.fim.connect(func(): maq.queue_free(); maq = null; grab_focus()) # a mesa da live: o mapa é uma maquete dela
-func _mede() -> void: var W := size.x if size.x > 10 else get_viewport_rect().size.x; var H := size.y if size.y > 10 else get_viewport_rect().size.y; E = maxf(maxf(W / 2048.0, H / 1152.0), .84)
+func _mede() -> void: var W := size.x if size.x > 10 else get_viewport_rect().size.x; var H := size.y if size.y > 10 else get_viewport_rect().size.y; U = maxf(maxf(W / 2048.0, H / 1152.0), .84); E = U * ABRE
 func _monta() -> void:
-	Estilo.w = 1 if _praca() else mundo + 1; m = dados[str(mundo + 1)]; Som.musica("mapa"); gr = _abre_z("vale_%d_g" % (mundo + 1), LG * AG); nn = _abre_z("vale_%d_n" % (mundo + 1), 128 * 72); rot = null; rot_k = ""; chao.texture = Dados.fundo("vale_%d" % (mundo + 1)); vel = Vector2.ZERO; vr = 0.0; pegadas.clear(); po.clear(); foco = []; brotou.clear()
+	Estilo.w = 1 if _praca() else mundo + 1; m = dados[str(mundo + 1)]; Som.musica("mapa"); gr = _abre_z("vale_%d_g" % (mundo + 1), LG * AG); nn = _abre_z("vale_%d_n" % (mundo + 1), 128 * 72); rot = null; rot_k = ""; chao.texture = Dados.fundo("vale_%d" % (mundo + 1)); vel = Vector2.ZERO; vr = 0.0; pegadas.clear(); mexe.clear(); achou.clear(); perto_mon.clear(); _nasce(); po.clear(); foco = []; brotou.clear()
 	var cl: Array = Luz.T["ceu" if _praca() else Dados.MUNDOS[mundo][1]]; var s: ShaderMaterial = luz.material; s.set_shader_parameter("clara", Vector3(cl[1].r, cl[1].g, cl[1].b)); s.set_shader_parameter("escura", Vector3(cl[2].r, cl[2].g, cl[2].b) * .7)
-	chao.material.set_shader_parameter("tom", TRISTE[mundo]); var nv: Array = NEVOA[mundo]; nevoa.material.set_shader_parameter("escura", Vector3(nv[0].r, nv[0].g, nv[0].b)); nevoa.material.set_shader_parameter("clara", Vector3(nv[1].r, nv[1].g, nv[1].b)); _vida()
+	chao.material.set_shader_parameter("tom", TRISTE[mundo]); var nv: Array = NEVOA[mundo]; for c in [nevoa, nuvens]: c.material.set_shader_parameter("escura", Vector3(nv[0].r, nv[0].g, nv[0].b)); c.material.set_shader_parameter("clara", Vector3(nv[1].r, nv[1].g, nv[1].b))
+	_vida()
 func _abre_z(n: String, tam: int) -> PackedByteArray: return FileAccess.get_file_as_bytes("res://fundos/%s.fundo" % n).decompress(tam, FileAccess.COMPRESSION_DEFLATE)
 # ---- fases, regiões e liberação
 func _p(n: int) -> Vector2: var a: Array = m.nos.get(str(n), m.nos["1"]); return Vector2(a[0] * E, a[1] * E)
-func _frente(n: int) -> Vector2: return _acha(_p(n) + Vector2(0, 12 * E))
+func _frente(n: int) -> Vector2: return _acha(_p(n) + Vector2(0, 12 * U))
 func _id(n: int) -> String: return "%d-%d" % [mundo + 1, n]
 func _mundo_aberto(w: int) -> bool: return Dados.jog.abertas.has("%d-1" % w)
 func _aberta(n: int) -> bool:
@@ -55,7 +58,9 @@ func _some(k: int) -> bool: # o que o jogador ainda nem sabe que existe
 func _reg(p: Vector2) -> int:
 	var x := int(p.x / E / 4); var y := int(p.y / E / 4)
 	return 0 if x < 0 or y < 0 or x >= LG or y >= AG else gr[y * LG + x]
-func _pisa(p: Vector2) -> bool: var r := _reg(p) & 127; return r > 0 and _aberta(r)
+## só se anda onde a luz já chegou
+func _solto(r: int) -> bool: return r > 0 and _aberta(r)
+func _pisa(p: Vector2) -> bool: return _solto(_reg(p) & 127)
 ## portais, casinhas e enfeites têm base sólida: uma elipse no chão que o Riky contorna
 var corpos := []; var corpos_k := ""
 func _corpos() -> Array:
@@ -64,13 +69,15 @@ func _corpos() -> Array:
 	corpos_k = ch; corpos = []
 	for k in _nos():
 		if _some(k) or (k > 21): continue
-		corpos.append([_p(k) + Vector2(0, -26 if k == 21 else -9) * E, Vector2(66, 21) * E if k == 21 else Vector2(38, 13) * E])
+		corpos.append([_p(k) + Vector2(0, -26 if k == 21 else -9) * U, Vector2(66, 21) * U if k == 21 else Vector2(38, 13) * U])
 	for a in m.enf:
 		if not Dados.jog.feitas.has(_id(int(a[3]))): continue
 		var n := "df%d_%d" % [mundo + 1, int(a[0])]; if not Dados.meta.has(n): continue
-		var rx := clampf(float(Dados.meta[n].q[0][2]) * .17, 14, 32); corpos.append([Vector2(a[1], a[2] - 5) * E, Vector2(rx, rx * .42) * E])
+		var rx := clampf(float(Dados.meta[n].q[0][2]) * .17, 14, 32); corpos.append([Vector2(a[1], a[2]) * E + Vector2(0, -5 * U), Vector2(rx, rx * .42) * U])
+	for o in m.get("mon", []): var mt: Dictionary = _mon(o[0]); var rx := minf(float(mt.l) * MK * .44, 74); corpos.append([Vector2(o[1], o[2]) * E + Vector2(0, -2 * U), Vector2(rx, clampf(rx * .34, 9, 22)) * U / .84])
+	for q in m.get("mat", []): if int(q[3]) == 1: var rx := clampf(float(Dados.meta[q[0]].q[int(q[4])][2]) * .15, 9, 20); corpos.append([Vector2(q[1], q[2]) * E + Vector2(0, -3 * U), Vector2(rx, rx * .42) * U])
 	corpos = corpos.filter(func(c): # em passagem estreita a base não fecha o caminho
-		for a in 16: if _reg(c[0] + Vector2.RIGHT.rotated(a * TAU / 16) * (c[1] + Vector2(18, 16) * E)) & 127 == 0: return false
+		for a in 16: if _reg(c[0] + Vector2.RIGHT.rotated(a * TAU / 16) * (c[1] + Vector2(18, 16) * U)) & 127 == 0: return false
 		return true)
 	return corpos
 func _bate(p: Vector2, folga := 1.0) -> bool:
@@ -83,27 +90,94 @@ func _empurra(a: Vector2) -> void:
 		var q: Vector2 = (pos - c[0]) / c[1]; var l := q.length()
 		if l >= 1.0: continue
 		var fora: Vector2 = c[0] + (q / l if l > .01 else Vector2.DOWN) * 1.01 * c[1]
-		if _pisa(fora) and fora.distance_to(pos) < 4 * E: pos = fora
+		if _pisa(fora) and fora.distance_to(pos) < 4 * U: pos = fora
 		elif ((a - c[0]) / c[1]).length() > l: pos = a # nunca entra mais fundo, mas sempre pode sair
 ## o ponto liberado mais perto de p
 func _acha(p: Vector2) -> Vector2:
 	if _cabe(p): return p
 	for r in range(1, 40):
-		for a in 16: var q := p + Vector2.RIGHT.rotated(a * TAU / 16) * r * 6 * E; if _cabe(q): return q
+		for a in 16: var q := p + Vector2.RIGHT.rotated(a * TAU / 16) * r * 6 * U; if _cabe(q): return q
 	return p
-## duas imagens pequenas dizem ao desenho onde há neblina e onde a cor voltou: a de antes e a de agora
+## duas imagens pequenas dizem ao desenho onde está fechado e onde a cor voltou: a de antes e a de agora
 func _figura(fecha: Array, triste: Array) -> ImageTexture:
 	var b := PackedByteArray(); b.resize(128 * 72 * 3); var ab := {}
 	for i in 128 * 72:
 		var k := nn[i]
 		if not ab.has(k): ab[k] = [0 if _aberta(k) and not k in fecha else 255, 255 if _feita(k) and not k in triste else 0]
 		b[i * 3] = ab[k][0]; b[i * 3 + 1] = ab[k][1]
-	var im := Image.create_from_data(128, 72, false, Image.FORMAT_RGB8, b); im.resize(36, 20, Image.INTERPOLATE_TRILINEAR); im.resize(128, 72, Image.INTERPOLATE_CUBIC); return ImageTexture.create_from_image(im)
+	var im := Image.create_from_data(128, 72, false, Image.FORMAT_RGB8, b); im.resize(36, 20, Image.INTERPOLATE_TRILINEAR); im.resize(128, 72, Image.INTERPOLATE_CUBIC); campo = [campo[1], im] if campo.size() > 1 else [im, im]; return ImageTexture.create_from_image(im)
+# ---- neblina: nuvens de verdade, em fileiras que andam cada uma no seu passo e só existem na praça, em cima dos mundos fechados
+var nuvens: Control; var campo := []
+const NUV := [[0, 0, 150, 62], [152, 0, 170, 66], [0, 68, 130, 60], [132, 68, 188, 64], [0, 134, 118, 52], [120, 134, 96, 44], [218, 134, 74, 36], [294, 134, 56, 28]]
+func _fechado(p: Vector2, i: int) -> float: # 0 livre, 1 trancado
+	var q := p / E / 16.0 - Vector2(.5, .5); var im: Image = campo[i]; var x := clampi(int(floorf(q.x)), 0, 126); var y := clampi(int(floorf(q.y)), 0, 70); var f := Vector2(clampf(q.x - x, 0, 1), clampf(q.y - y, 0, 1))
+	return lerpf(lerpf(im.get_pixel(x, y).r, im.get_pixel(x + 1, y).r, f.x), lerpf(im.get_pixel(x, y + 1).r, im.get_pixel(x + 1, y + 1).r, f.x), f.y)
+## duas camadas: o fundo desliza sempre (só no miolo, coberto pela frente) e a frente balança devagar em volta do próprio lugar.
+## Assim nenhuma nuvem nasce nem some à vista; só quando uma fase abre é que elas sobem e se desfazem.
+## Tempestade: o clarão corre por dentro das nuvens perto do raio, e o raio fica atrás da fileira da frente.
+var raios := []; var raio_t := 1.2
+func _tempestade(d: float) -> void:
+	for r in raios: r.t += d
+	raios = raios.filter(func(r): return r.t < r.dura)
+	raio_t -= d; if raio_t > 0 or campo.is_empty() or not _praca(): return
+	raio_t = randf_range(.9, 3.2)
+	for k in 8:
+		var p := Vector2(cam + randf() * size.x, camy + size.y * randf_range(.12, .80)); if _fechado(p, 1) < .85: continue
+		var cai := randf() < .6; raios.append({"p": p, "t": 0.0, "dura": .72 if cai else 1.1, "cai": cai, "s": randf() * 99, "alt": randf_range(95, 165) * U, "lado": randf_range(-40, 40) * U})
+		if cai and Som.has_method("toca"): Som.toca("trovao_longe")
+		return
+func _clarao(r: Dictionary) -> float: # duas piscadas e um rastro que apaga
+	var u: float = r.t
+	if r.cai: return maxf(maxf(1.0 - absf(u - .10) / .07, .85 - absf(u - .24) / .06), .75 * (1.0 - (u - .24) / .48) if u > .24 else 0.0)
+	return maxf(0, sin(u / 1.1 * PI)) * (.45 + .35 * float(int(u * 17 + r.s) % 3 != 0))
+func _risca(r: Dictionary) -> void: # raio em pontos grandes, com galhos; muda de desenho a cada piscada
+	var u: float = r.t; if not r.cai or u < .04 or u > .46: return
+	var q := 2.0 * U; var fase := int(u / .055); var al := clampf((.46 - u) / .16, 0, 1) * (1.0 if fase % 3 != 1 or u < .12 else .35); var desce := clampf((u - .04) / .07, 0, 1); var alvo: Vector2 = Vector2(r.lado, r.alt) ; var tr := [[Vector2.ZERO, alvo, 1.0, r.s + fase / 3]]
+	for g in 3: var c0 := .25 + g * .2; tr.append([alvo * c0, alvo * c0 + Vector2((1 if _acaso(r.s + g) > .5 else -1) * (22 + 26 * _acaso(r.s + g * 3.1)), 26 + 22 * _acaso(r.s + g * 7.7)) * U, .55, r.s + 20 + g + fase / 3])
+	for z in tr:
+		if z[2] < 1 and desce < .9: continue
+		var ant: Vector2 = z[0]; var n := 9 if z[2] == 1 else 5; var ult := int(ceilf(n * desce))
+		for i in range(1, ult + 1):
+			var f := float(i) / n; var pt: Vector2 = (z[0] as Vector2).lerp(z[1], f) + Vector2((_acaso(z[3] * 3.3 + i * 1.7) - .5) * 26 * U * sin(f * PI) * z[2] + (_acaso(i + z[3]) - .5) * 9 * U, 0)
+			var L := maxi(1, int(maxf(absf(pt.x - ant.x), absf(pt.y - ant.y)) / q))
+			for j in L:
+				var w: Vector2 = r.p + ((ant.lerp(pt, float(j) / L)) / q).round() * q; var m: float = 1.0 if z[2] == 1 else .6
+				if z[2] == 1: nuvens.draw_rect(Rect2(w - Vector2(q, 0) * 2, Vector2(q * 6, q)), Color(0, 0, 1, .28 * al)); nuvens.draw_rect(Rect2(w - Vector2(q, 0), Vector2(q * 4, q)), Color(.35, 0, 1, .9 * al))
+				nuvens.draw_rect(Rect2(w, Vector2(q * (2 if z[2] == 1 else 1.5), q)), Color(m, 0, 1, al))
+			ant = pt
+func _nuvens() -> void:
+	if campo.is_empty(): return
+	var tx := Dados.textura("mapa/nuvens"); var o := Vector2(cam, camy); var K := smoothstep(.55, 2.3, ver_t) if ver_t >= 0 else 1.0; var e := 2.0 * U; var cl := raios.map(_clarao)
+	nuvens.draw_set_transform_matrix(Bm); var livres := []
+	for k in (range(1, 24) if not _praca() else []): if k != 21 and k != 22 and k < 15 and _aberta(k): var g := _p(k) + Vector2(0, -44 * U); if Rect2(o, size).grow(200 * U).has_point(g): livres.append(g) # nenhuma nuvem tampa portal aberto
+	for cd in 2:
+		var alt := (84.0 if cd == 0 else 60.0) * U; var passo := (270.0 if cd == 0 else 205.0) * U; var r0 := int(floorf((o.y - 70 * U) / alt)); var r1 := int(ceilf((o.y + size.y + 150 * U) / alt))
+		for r in range(r0, r1 + 1):
+			if cd == 1: for z in raios: if int(floorf((z.p.y + z.alt) / alt)) + 1 == r: _risca(z)
+			var fr := _acaso(r * 3.7 + cd * 5.1); var anda := t * (3.0 + fr * 3.0) * U + fr * 900.0 if cd == 0 else fr * passo; var vento := sin(t * .16 + r * .55) * 30 * U; var i0 := int(floorf((o.x - 230 * U - anda) / passo)); var i1 := int(ceilf((o.x + size.x + 230 * U - anda) / passo))
+			for i in range(i0, i1 + 1):
+				var a := _acaso(i * 7.31 + r * 1.93 + cd * 3.3); var b := _acaso(i * 2.17 + r * 9.1 + cd * 1.7); var p := Vector2(i * passo + anda + (a - .5) * passo * .4, r * alt + (b - .5) * alt * .6)
+				var f1 := _fechado(p, 1); var f0 := _fechado(p, 0) if K < 1.0 else f1; var f := lerpf(f0, f1, K); var al := smoothstep(.72, .98, f) * .50 if cd == 0 else smoothstep(.40, .62, f) * .80
+				if al < .03: continue
+				var abre := maxf(0, f0 - f1) * K; var perto := (p - pos).length(); al *= .30 + .70 * smoothstep(50 * U, 130 * U, perto) # abre espaço em volta do Riky
+				for g in livres: al *= .06 + .94 * smoothstep(74 * U, 138 * U, ((p - g) * Vector2(.8, 1)).length())
+				if al < .03: continue
+				var n: Array = NUV[(int(a * 97) % 5) if f > .86 else 4 + int(a * 97) % 4]; var tam := Vector2(n[2], n[3]) * e; var luzr := 0.0
+				if cd == 1: p += Vector2(vento + sin(t * .11 + b * TAU) * 12 * U, sin(t * .23 + a * TAU) * 3 * U)
+				for z in raios.size(): luzr = maxf(luzr, cl[z] * (1.0 - smoothstep(40 * U, 300 * U, (p - raios[z].p).length())))
+				nuvens.draw_texture_rect_region(tx, Rect2(p - Vector2(tam.x * .5, tam.y * .75 + abre * 46 * U), Vector2(tam.x * (1 if b > .5 else -1), tam.y)), Rect2(n[0], n[1], n[2], n[3]), Color(1, luzr, 0, al))
+	for k in 90: # chuva fina debaixo das nuvens
+			var v := 1.0 + k % 3 * .3; var x := o.x + fposmod(k * 137.3 - t * 70 * v, size.x + 60) - 30; var y := o.y + fposmod(k * 71.9 + t * 430 * v, size.y + 40) - 20
+			if _fechado(Vector2(x, y), 1) > .6: for j in 4: nuvens.draw_rect(Rect2((Vector2(x - j * 1.0 * U, y + j * 4 * U) / (2 * U)).round() * 2 * U, Vector2(2, 4) * U), Color(.45, 0, 1, .30 * (1.0 - j * .15)))
+var muda := {} # pedaços que estão acendendo agora: 0 estava fechado, 1 estava sem cor
 func _vida(fecha := [], triste := []) -> void:
-	var a := _figura(fecha, triste) if fecha or triste else null; var d := _figura([], []); if a == null: a = d
+	muda = {}; for k in triste: muda[int(k)] = 1
+	for k in fecha: muda[int(k)] = 0
+	nevoa.visible = _praca(); nuvens.visible = _praca(); var or_ := (_p(no) + Vector2(0, -20 * U)) / Vector2(2048, 1152) / E; chao.material.set_shader_parameter("origem", or_); chao.material.set_shader_parameter("escuro", 0.0 if _praca() else 1.0)
+	campo = []; var a := _figura(fecha, triste) if fecha or triste else null; var d := _figura([], []); if a == null: a = d; campo = [campo[1], campo[1]]
 	for c in [chao, nevoa]: c.material.set_shader_parameter("v0", a); c.material.set_shader_parameter("v1", d); c.material.set_shader_parameter("k", 0.0 if fecha or triste else 1.0)
 	ver_t = 0.0 if fecha or triste else -1.0
-## voltou de uma fase vencida: a câmera passeia até o pedaço que abriu, a neblina sai e a cor volta
+## voltou de uma fase vencida: a câmera passeia até o pedaço que abriu, uma onda de luz sai do portal vencido e a cor volta
 func _revela() -> void:
 	if novas.is_empty(): return
 	var fe := []; var ponte := 0
@@ -115,7 +189,7 @@ func _revela() -> void:
 	_vida(fe, fe + ([no] if _feita(no) else [])); foco = fe.filter(func(k): return k < 21).map(func(k): return _p(k)); foco_t = 0.0; brotou[no] = t + .9
 	if ponte > 0: _diz("A ponte do mundo %d abriu na praça!" % ponte)
 	elif fe.any(func(k): return k < 21 and Dados.tipos(mundo + 1)[k] == "secreta"): _diz("Uma fase secreta apareceu!")
-	elif not fe.is_empty(): _diz("A neblina saiu! O caminho está livre.")
+	elif not fe.is_empty(): _diz("As luzes voltaram! O caminho está livre.")
 func _alvoy() -> float: return clampf(_olha().y - size.y * .54, 0, maxf(0, 1152 * E - size.y))
 func _alvo() -> float: return clampf(_olha().x - size.x * .5, 0, maxf(0, 2048 * E - size.x))
 func _olha() -> Vector2: return foco[0] if not foco.is_empty() else pos
@@ -133,60 +207,64 @@ func _process(d: float) -> void:
 	if not foco.is_empty():
 		foco_t += d
 		if foco_t > (2.4 if foco.size() == 1 else 1.7): foco.pop_front(); foco_t = 0.0
-	_move(d)
+	_tempestade(d); _passagem(d); _move(d)
 	if solta <= 0: var v := 3.4 if not foco.is_empty() else 6.0; cam = lerpf(cam, _alvo(), 1 - exp(-v * d)); camy = lerpf(camy, _alvoy(), 1 - exp(-v * d))
 	for c in [chao, nevoa]: c.material.set_shader_parameter("t", t)
 	for z in po: z.t += d
-	po = po.filter(func(z): return z.t < .5); queue_redraw(); texto.queue_redraw()
-func _livre() -> bool: return not entrando and loja == null and painel == "" and maq == null and foco.is_empty()
+	po = po.filter(func(z): return z.t < .5); queue_redraw(); texto.queue_redraw(); nuvens.queue_redraw()
+func _livre() -> bool: return not entrando and passa_t < 0 and loja == null and painel == "" and maq == null and foco.is_empty()
 func _move(d: float) -> void:
 	var v := Vector2.ZERO
 	if _livre() and has_focus(): v = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if dedo != Vector2.INF: dedo_t += minf(d, .034) # um engasgo não transforma toque em segurar
 	if _livre() and dedo != Vector2.INF and (dedo_t > .22 or dedo_d > 16): var q := dedo + Vector2(cam, camy) - pos; if q.length() > 26: v = q.normalized()
+	if sai_t > .12: v = Vector2.DOWN * .8
 	if v.length() > .25: rota.clear(); linha.clear(); solta = 0
 	elif not rota.is_empty() and _livre():
 		if linha.is_empty() and rota[0] > 0: linha = _traca(pos, _frente(rota[0]))
 		if linha.is_empty(): rota.clear(); return
 		var falta := (linha[0] as Vector2) - pos
-		while falta.length() < 7 * E and not linha.is_empty(): linha.pop_front(); falta = ((linha[0] as Vector2) - pos) if not linha.is_empty() else Vector2.ZERO
+		while falta.length() < 7 * U and not linha.is_empty(): linha.pop_front(); falta = ((linha[0] as Vector2) - pos) if not linha.is_empty() else Vector2.ZERO
 		if linha.is_empty(): _chegou()
 		else: v = falta.normalized()
-	_fisica(v, d); _perto(); _bau()
+	_fisica(v, d); _perto(); _bau(); _mexe_mato(d); _percebe(d)
 ## corpo do Riky no mapa: força acelera, atrito freia, parede tira velocidade, e o passo segue o chão percorrido
-const PASSO_ANDA := 58.0; const PASSO_CORRE := 104.0
+const PASSO_ANDA := 58.0; const PASSO_CORRE := 116.0
 func _fisica(v: Vector2, d: float) -> void:
-	d = minf(d, .1); var livre := _livre(); var quer := v.length() > .25 and livre; var gelo := _reg(pos) >= 128 and rota.is_empty(); derrapa = maxf(0, derrapa - d)
-	corrida = minf(1.0, corrida + d * (4.0 if Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER) else 1.0)) if quer and v.length() > .7 and vr > 60 * E else maxf(0, corrida - d * 4)
-	var forca := v.limit_length(1); var teto := lerpf(190.0, 350.0, smoothstep(.35, .95, corrida)) * E
+	d = minf(d, .1); var livre := _livre() or sai_t > .12; var quer := v.length() > .25 and livre; var gelo := _reg(pos) >= 128 and rota.is_empty(); derrapa = maxf(0, derrapa - d)
+	corrida = minf(1.0, corrida + d * (4.0 if Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_RIGHT_SHOULDER) else 1.0)) if quer and v.length() > .7 and vr > 60 * U else maxf(0, corrida - d * 4)
+	var forca := v.limit_length(1); var teto := lerpf(205.0, 400.0, smoothstep(.35, .95, corrida)) * U
 	if quer and not rota.is_empty() and rota.size() == 1: # freia antes de chegar, em vez de parar de uma vez
-		var falta: float = pos.distance_to(linha[-1]) if not linha.is_empty() else 0.0; teto = minf(teto, maxf(70 * E, sqrt(2 * 900 * E * falta)))
+		var falta: float = pos.distance_to(linha[-1]) if not linha.is_empty() else 0.0; teto = minf(teto, maxf(70 * U, sqrt(2 * 900 * U * falta)))
 	var alvo := forca * teto * Vector2(1, .84) if quer else Vector2.ZERO # subir e descer a tela é andar para longe: anda um pouco menos
-	var contra := quer and vel.length() > 210 * E and vel.normalized().dot(forca.normalized()) < -.3
+	var contra := quer and vel.length() > 210 * U and vel.normalized().dot(forca.normalized()) < -.3
 	if contra and derrapa <= 0: derrapa = .22; Som.toca("ab_desliza" if gelo else "pousa", 1.3, .35); for i in 5: _poeira(vel.normalized() * 10, 1.2)
 	var ac := 1250.0 if quer else 1500.0
 	if contra: ac = 2100.0
 	if not rota.is_empty(): ac = 2600.0 # no caminho do toque ele contorna as curvas sem abrir demais
 	if gelo: ac *= .20 if quer else .11
-	vel = vel.move_toward(alvo, ac * E * d)
+	vel = vel.move_toward(alvo, ac * U * d)
 	if not livre: vel = Vector2.ZERO
 	var a := pos
 	if vel != Vector2.ZERO:
-		var n := maxi(1, ceili(vel.length() * d / (3 * E))); for i in n: var a1 := pos; _passo(vel * d / n); _empurra(a1)
+		var n := maxi(1, ceili(vel.length() * d / (3 * U))); for i in n: var a1 := pos; _passo(vel * d / n); _empurra(a1)
 	var real := (pos - a) / maxf(d, .001); if real.length() < vel.length() * .97: vel = vel.lerp(real, 1 - exp(-22 * d)) # encostou: a parede segura, nada de correr no lugar
-	vr = lerpf(vr, real.length(), 1 - exp(-24 * d)); anda_q = vr > 16 * E
+	vr = lerpf(vr, real.length(), 1 - exp(-24 * d))
+	preso_r = preso_r + d if not rota.is_empty() and not linha.is_empty() and vr < 14 * U else 0.0
+	if preso_r > .45: pos = pos.move_toward(linha[0], 130 * U * d) # enroscou numa quina: o caminho já foi conferido, então desliza até o próximo ponto
+	anda_q = vr > 16 * U
 	# para onde o corpo aponta
 	var r := vel if contra or not quer else forca * Vector2(1, .84)
-	if r.length() > (.2 if quer and not contra else 25 * E): olha = olha.slerp(r.normalized(), 1 - exp(-18 * d)) if olha.dot(r.normalized()) > -.95 else r.normalized()
+	if r.length() > (.2 if quer and not contra else 25 * U): olha = olha.slerp(r.normalized(), 1 - exp(-18 * d)) if olha.dot(r.normalized()) > -.95 else r.normalized()
 	if anda_q or quer: _vista()
 	# o pé só avança o que o chão andou
 	if anda_q:
-		var f0 := fase_p; fase_p = fposmod(fase_p + real.length() * d / (E * (PASSO_CORRE if _correndo() else PASSO_ANDA)), 1.0)
+		var f0 := fase_p; fase_p = fposmod(fase_p + real.length() * d / (U * (PASSO_CORRE if _correndo() else PASSO_ANDA)), 1.0)
 		if int(f0 * 2) != int(fase_p * 2): _pisada(int(fase_p * 2))
 	else: fase_p = 0.0
 	for z in pegadas: z.t += d
 	while pegadas.size() > 26 or (not pegadas.is_empty() and pegadas[0].t > 4.0): pegadas.pop_front()
-func _correndo() -> bool: return vr > 232 * E
+func _correndo() -> bool: return vr > 262 * U
 ## escolhe o desenho pela direção, com folga nas divisas para não piscar entre dois
 func _vista() -> void:
 	var ax := absf(olha.x); var g := rad_to_deg(atan2(absf(olha.y) / .84, ax)); var f := 7.0; var sobe := olha.y < 0; var atual := vista
@@ -203,23 +281,31 @@ func _chegou() -> void:
 	var k: int = rota.pop_front(); linha.clear(); _perto()
 func _passo(d: Vector2) -> void:
 	if _pisa(pos + d): pos += d; return
+	var r := _reg(pos + d * 3) & 127; if r == 0: r = _reg(pos + d.normalized() * 14 * U) & 127
+	if r > 0 and not _solto(r) and avisou <= 0 and rota.is_empty(): avisou = 2.2; _diz(_motivo(r)); Som.toca("bloco")
 	if absf(d.x) > .01 and _pisa(pos + Vector2(d.x, 0)): pos.x += d.x; return
 	if absf(d.y) > .01 and _pisa(pos + Vector2(0, d.y)): pos.y += d.y; return
 	for s in [.8, -.8]: var q := d.rotated(s) * .8; if _pisa(pos + q): pos += q; return # contorna quina
-	var r := _reg(pos + d * 3) & 127; if r == 0: r = _reg(pos + d.normalized() * 14 * E) & 127
-	if r > 0 and not _aberta(r) and avisou <= 0 and rota.is_empty(): avisou = 2.2; _diz(_motivo(r)); Som.toca("bloco")
-## por que a neblina está fechada aqui
+## por que isto ainda está fechado
 func _motivo(r: int) -> String:
-	if _praca(): return "Ainda não dá para ver nada daqui." if r == 10 else "Ponte fechada. Vença o castelo do mundo %d." % (r - 1)
-	if r >= 21: return "A neblina fecha o caminho. Vença a fase %s." % _id(int(Loja.PERTO[mundo][r - 21])) if _aberta(int(Loja.PERTO[mundo][r - 21])) else "A neblina fecha o caminho por enquanto."
-	if _some(r): return "Esta neblina é diferente... tem segredo aqui."
-	if mundo == 9: return "Só o portal secreto da %s limpa esta neblina." % _id(r - 1)
-	var ab := Dados.viz_abre(mundo + 1)
-	for a in ab: if r in ab[a] and _aberta(a): return "A neblina fecha o caminho. Vença a fase %s." % _id(a)
-	return "A neblina fecha o caminho por enquanto."
+	if _praca(): return "Ainda não dá para ver nada daqui." if r == 10 else "Mundo fechado. Vença o castelo do mundo %d." % (r - 1)
+	if _some(r): return "Este pedaço apagado é diferente... tem segredo aqui."
+	var ab := Dados.viz_abre(mundo + 1); var q := -1
+	if r >= 21: q = int(Loja.PERTO[mundo][r - 21])
+	elif mundo == 9: return "Só o portal secreto da %s acende esta fase." % _id(r - 1)
+	else: for a in ab: if r in ab[a] and _aberta(a): return "Ainda apagado. Vença a fase %s para acender aqui." % _id(a)
+	if q > 0 and _aberta(q): return "Ainda apagado. Vença a fase %s para acender aqui." % _id(q)
+	return "Ainda apagado. Vença as fases anteriores para acender aqui."
+## portal apagado bem na frente do Riky, mais perto que qualquer aberto
+func _apagado() -> int:
+	var mel := 58.0 * U; var a := -1
+	for k in _nos():
+		if _some(k): continue
+		var q := ((_p(k) - pos) * Vector2(1, 1.25)).length(); if q < mel: mel = q; a = -1 if _aberta(k) else k
+	return a
 ## qual portal está ao alcance
 func _perto() -> void:
-	var mel := 64.0 * E; var a := -1
+	var mel := 64.0 * U; var a := -1
 	for k in _nos():
 		if _some(k) or not _aberta(k): continue
 		var q := (_p(k) - pos) * Vector2(1, 1.25); if q.length() < mel: mel = q.length(); a = k
@@ -228,13 +314,13 @@ func _perto() -> void:
 		no = a; if not _praca() and no < 21: Dados.jog.onde = _id(no)
 ## baú escondido de cada mundo: moedas de live, uma vez só
 func _bau() -> void:
-	if _praca() or not m.nos.has("24") or Dados.jog.baus.has(str(mundo + 1)) or pos.distance_to(_p(24)) > 40 * E: return
+	if _praca() or not m.nos.has("24") or Dados.jog.baus.has(str(mundo + 1)) or pos.distance_to(_p(24)) > 40 * U: return
 	var n := 100 + mundo * 50; Dados.jog.baus[str(mundo + 1)] = true; Dados.jog.moedas = mini(9999, int(Dados.jog.moedas) + n); Dados.salva(); bau_t = 1.6; Som.toca("segredo"); _diz("Baú escondido! Você ganhou %d moedas de live." % n)
 ## caminho a pé até um ponto, só pela parte liberada
 func _traca(a: Vector2, b: Vector2) -> Array:
 	var ch := "%d_%d_%d" % [mundo, Dados.jog.abertas.size(), Dados.jog.feitas.size()]
 	if rot == null or rot_k != ch:
-		rot_k = ch; rot = AStarGrid2D.new(); rot.region = Rect2i(0, 0, LG / 2, AG / 2); rot.cell_size = Vector2.ONE; rot.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES; rot.update(); var ab := PackedByteArray(); ab.resize(256); for k in 128: var on := 1 if k > 0 and _aberta(k) else 0; ab[k] = on; ab[k + 128] = on
+		rot_k = ch; rot = AStarGrid2D.new(); rot.region = Rect2i(0, 0, LG / 2, AG / 2); rot.cell_size = Vector2.ONE; rot.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES; rot.update(); var ab := PackedByteArray(); ab.resize(256); for k in 128: var on := int(_solto(k)); ab[k] = on; ab[k + 128] = on
 		for y in AG / 2:
 			var i0 := 0; var y0 := y * 2 * LG
 			for x in LG / 2 + 1:
@@ -256,15 +342,35 @@ func _traca(a: Vector2, b: Vector2) -> Array:
 		p = l[j]; r.append(p); i = j + 1
 	return r
 func _celula(p: Vector2) -> Vector2i:
+	var prim := Vector2i(-1, -1)
 	var c := Vector2i(int(p.x / E / 8), int(p.y / E / 8))
 	for r in 7: for y in range(-r, r + 1): for x in range(-r, r + 1):
-		var q := c + Vector2i(x, y); if maxi(absi(x), absi(y)) == r and rot.is_in_boundsv(q) and not rot.is_point_solid(q): return q
-	return Vector2i(-1, -1)
+		var q := c + Vector2i(x, y); if maxi(absi(x), absi(y)) == r and rot.is_in_boundsv(q) and not rot.is_point_solid(q):
+			if _reto(p, Vector2(q.x * 8 + 4, q.y * 8 + 4) * E): return q
+			if prim.x < 0: prim = q
+	return prim
 func _reto(a: Vector2, b: Vector2) -> bool:
-	var n := ceili(a.distance_to(b) / (4 * E)); for i in range(1, n): if not _cabe(a.lerp(b, float(i) / n)): return false
+	var n := ceili(a.distance_to(b) / (4 * U)); for i in range(1, n): if not _cabe(a.lerp(b, float(i) / n)): return false
 	return true
 func _caminho(b: int) -> Array: return [b] if _aberta(b) and not _traca(pos, _frente(b)).is_empty() else []
 # ---- trocar de lugar
+## passagem entre um mundo e a praça: ele entra andando no portal, a tela fecha num círculo em volta dele e abre do outro lado
+var preso_r := 0.0; var passa_t := -1.0; var passa_w := 0; var passa_s := 0; var sai_t := 0.0; const P_FECHA := .62; const P_TUDO := 1.25
+func _passa(w: int, s := 0) -> void:
+	if passa_t >= 0 or entrando or loja: return
+	if w < PRACA and not _mundo_aberto(w + 1): _mundo(w, s); return
+	passa_t = 0.0; passa_w = w; passa_s = s; rota.clear(); linha.clear(); vel = Vector2.ZERO; Som.toca("porta")
+func _passagem(d: float) -> void:
+	sai_t = maxf(0, sai_t - d)
+	if passa_t < 0: return
+	var a := passa_t; passa_t += d
+	if a < P_FECHA and passa_t >= P_FECHA: _mundo(passa_w, passa_s); troca_t = 0.0; sai_t = .55
+	if passa_t >= P_TUDO: passa_t = -1.0
+func _iris(h: Control) -> void:
+	if passa_t < 0: return
+	var k := smoothstep(.16, P_FECHA, passa_t) if passa_t < P_FECHA else 1.0 - smoothstep(P_FECHA + .05, P_TUDO, passa_t); var c := pos - Vector2(cam, camy) + Vector2(0, -30 * U); var mx := maxf(c.length(), maxf((c - Vector2(size.x, 0)).length(), maxf((c - Vector2(0, size.y)).length(), (c - size).length()))) + 8; var r := mx * (1 - k)
+	if k <= .001: return
+	h.draw_arc(c, r + mx * .5, 0, TAU, 72, Color("0c0716"), mx); if r > 6: h.draw_arc(c, r, 0, TAU, 72, Color("ffd75a", .9 * k), 5)
 func _mundo(w: int, s := 0) -> void:
 	if w < 0 or w > PRACA or entrando or w == mundo or loja: return
 	if w == 9 and not _mundo_aberto(10): Som.toca("bloco"); _diz("Existe uma cidade secreta. O caminho passa pelas cavernas de joias."); return
@@ -274,15 +380,18 @@ func _mundo(w: int, s := 0) -> void:
 	if w != PRACA: Dados.jog.onde = _id(no)
 	Som.toca("poder"); _monta()
 	if w == PRACA: no = de + 1
-	pos = _frente(no); cam = _alvo(); camy = _alvoy(); troca_t = .5; _perto()
+	if de == PRACA and w < PRACA: no = 23 # quem vem da praça chega pelo portal da praça
+	pos = _frente(no); if no == 23 or w == PRACA: olha = Vector2.DOWN; vista = "frente"
+	cam = _alvo(); camy = _alvoy(); troca_t = .5; _perto()
 func _entra() -> void:
-	if entrando or loja or maq or not _aberta(no) or pos.distance_to(_p(no)) > 90 * E: return
+	if not _praca() and _livre() and avisou <= 0: var fx := _apagado(); if fx > 0: avisou = 1.2; Som.toca("bloco"); _diz(_motivo(fx)); return
+	if entrando or loja or maq or not _aberta(no) or pos.distance_to(_p(no)) > 90 * U: return
 	rota.clear(); linha.clear()
 	if _praca():
 		if no == 23: Som.toca("clique"); voltar.emit()
-		elif no <= 10: _mundo(no - 1)
+		elif no <= 10: _passa(no - 1)
 		return
-	if no == 23: _mundo(PRACA); return
+	if no == 23: _passa(PRACA); return
 	if no == 21: _abre_loja(); return
 	if no == 22: _entra_caverna(); return
 	if _trancada(no):
@@ -354,14 +463,14 @@ func _confirma() -> void:
 	elif not foco.is_empty(): foco.clear()
 	elif junto: _entra()
 func _ao_lado(s: int) -> void:
-	if _praca(): _mundo(int(String(Dados.jog.onde).split("-")[0]) - 1); return
-	if mundo + s >= 0 and mundo + s <= 9: _mundo(mundo + s, s)
+	if _praca(): _passa(int(String(Dados.jog.onde).split("-")[0]) - 1); return
+	if mundo + s >= 0 and mundo + s <= 9: _passa(mundo + s, s)
 func _painel(s: String) -> void:
 	if _praca(): return
 	av_t = 0; painel = "" if painel == s else s; Som.toca("clique")
 func _sai() -> void:
 	if painel != "": painel = ""; Som.toca("bloco"); return
-	if not _praca(): _mundo(PRACA); return
+	if not _praca(): _passa(PRACA); return
 	Som.toca("bloco"); voltar.emit()
 func _clica(q: Vector2) -> void:
 	if painel != "": painel = ""; return
@@ -372,18 +481,20 @@ func _clica(q: Vector2) -> void:
 		if _r("esq").has_point(q) and mundo > 0: _ao_lado(-1); return
 		if _r("dir").has_point(q) and mundo < 9 and _mundo_aberto(mundo + 2): _ao_lado(1); return
 		if _r("seg").has_point(q): _painel("seg"); return
-	for i in _nm(): if _r("c%d" % i).has_point(q): _mundo(i); return
+	for i in _nm(): if _r("c%d" % i).has_point(q): _passa(i); return
 	if q.y > size.y - 56 or q.y < 46 or not _livre(): foco.clear(); return
-	var w := q + Vector2(cam, camy); var mel := 60.0 * E; var a := -1
+	var w := q + Vector2(cam, camy); var mel := 60.0 * U; var a := -1
 	for k in _nos():
 		if _some(k): continue
-		var c := _p(k) - Vector2(0, 40 * E); var z := ((w - c) * Vector2(1, .75)).length(); if z < mel: mel = z; a = k
+		var c := _p(k) - Vector2(0, 40 * U); var z := ((w - c) * Vector2(1, .75)).length(); if z < mel: mel = z; a = k
 	solta = 0
 	if a > 0:
 		if not _aberta(a): Som.toca("bloco"); _diz(_motivo(a))
 		elif a == no and junto and rota.is_empty(): _entra()
 		else: rota = [a]; linha = _traca(pos, _frente(a)); Som.toca("clique"); if linha.is_empty(): rota.clear()
-	elif _pisa(w): rota.clear(); linha = _traca(pos, w); if not linha.is_empty(): solto = w; rota = [-1]
+	elif _pisa(w):
+		rota.clear(); linha = _traca(pos, w)
+		if not linha.is_empty(): solto = w; rota = [-1]
 	elif _reg(w) & 127 > 0: Som.toca("bloco"); _diz(_motivo(_reg(w) & 127))
 var solto := Vector2.ZERO
 # ---- desenho
@@ -397,27 +508,49 @@ func _draw() -> void:
 	draw_set_transform_matrix(B)
 	if _praca(): var an := Vector2(978, 388) * E; for i in 3: var u := fposmod(t * .45 + i / 3.0, 1.0); draw_arc(an, 26 + u * 150, 0, TAU, 40, Color(.65, .95, 1, .5 * (1 - u)), 4 - u * 2) # a antena transmite para todos os mundos
 	_marcas(B)
+	if ver_t > .5 and not muda.is_empty(): _faiscas(ve)
 	var li := [] # tudo na ordem de quem está mais perto da tela
-	for k in _nos(): if not _some(k): var p := _p(k); if ve.has_point(p): li.append([p.y - 6 * E, "no", k])
+	for k in _nos(): if not _some(k): var p := _p(k); if ve.has_point(p): li.append([p.y - 6 * U, "no", k])
 	for a in m.enf: if Dados.jog.feitas.has(_id(int(a[3]))) and not (int(a[3]) == no and ver_t >= 0 and ver_t < .9): var p := Vector2(a[1], a[2]) * E; if ve.has_point(p): li.append([p.y, "enf", a])
+	for i in m.get("mat", []).size(): var q: Array = m.mat[i]; var p := Vector2(q[1], q[2]) * E; if ve.has_point(p): li.append([p.y, "mato", i])
+	for zz in vivos: var p := _pe_vivo(zz); if ve.has_point(p) and (not _praca() or _aberta(_reg(p) & 127) or _reg(p) == 0): li.append([p.y, "vivo", zz])
+	for o in m.get("mon", []): var p := Vector2(o[1], o[2]) * E; if ve.grow(150).has_point(p): li.append([p.y, "mon", o])
 	if not _praca() and m.nos.has("24") and (not Dados.jog.baus.has(str(mundo + 1)) or bau_t > 0) and _pisa(_p(24)): li.append([_p(24).y, "bau", 0])
 	li.append([pos.y, "riky", 0]); li.sort_custom(func(a, b): return a[0] < b[0])
+	for x in li: _no_chao(x, B)
+	var agora := t
 	for x in li:
+		var onde := pos
+		match x[1]:
+			"no": onde = _p(x[2])
+			"mato": onde = Vector2(m.mat[x[2]][1], m.mat[x[2]][2]) * E
+			"mon": onde = Vector2(x[2][1], x[2][2]) * E
+			"vivo": onde = _pe_vivo(x[2])
+		gelado = _parado(onde); t = 1.0 if gelado else agora # o tempo não passa na parte apagada
 		match x[1]:
 			"no": _portal(x[2], B)
 			"enf": _enfeite(x[2], B)
 			"bau": var q := _p(24); var pu := .5 + .5 * sin(t * 4); draw_circle(q + Vector2(0, -20), 30 + pu * 6, Color(1, .9, .4, .16)); _spm("df7_5", 0, q + Vector2(0, -sin(bau_t * 8) * 10 * minf(1, bau_t)), 1, B, .62 + .1 * minf(1, bau_t)); if bau_t > 0: for i in 6: Dados.ic(self, "ui_moeda", q + Vector2(cos(i * 1.05) * 60, -50 - sin(i * 1.05) * 30) * (1.6 - bau_t) + Vector2(0, -20), 20, Color(1, 1, 1, minf(1, bau_t * 2)))
 			"riky": _riky(B)
-	_vida_mapa(B); _rumo(B); draw_set_transform(Vector2.ZERO)
-func _riky(B: Transform2D) -> void:
-	for z in po: draw_circle(z.p + Vector2(0, -z.t * 16), (2.5 + z.t * 11) * z.e, Color(z.c, .5 * (1 - z.t * 2)))
+			"mato": _mato(x[2], B)
+			"mon": _monumento(x[2], B)
+			"vivo": _vivo(x[2], B)
+	t = agora; gelado = false; draw_set_transform_matrix(B); _brasas(ve); _achados(B); _vida_mapa(B); _rumo(B); draw_set_transform(Vector2.ZERO)
+var gelado := false
+var _rkq := {}
+func _riky_sombra(B: Transform2D) -> void:
+	_riky_quadro(); var q: Array = _rkq.q; _deita(rk_tex[_rkq.fm], Rect2(q[0], q[1], q[2], q[3]), pos + Vector2(0, 3), Vector2(q[4], q[5]), _rkq.k, dir, B, .30); draw_set_transform_matrix(B * Transform2D(0, Vector2(1, .34), 0, pos + Vector2(0, 2))); draw_circle(Vector2.ZERO, 17 * _rkq.sb, Color(.03, .02, .08, .40)); draw_set_transform_matrix(B)
+func _riky_quadro() -> void:
 	var pd: String = Dados.jog.poder; _carrega_rk(pd); var fm: String = pd if rk.has(pd) else "ricky"; var cor := _correndo(); var an := "parado"; var i := int(t * 2.6); var u := fase_p; var sb := 1.0; var alt := 0.0; var vs := vista
-	if entrando: vs = "costas"; an = "anda"; u = fposmod(t * 2.2, 1.0); alt = zoom * 16 * E # entra no portal andando, de costas
+	if passa_t >= 0 and passa_t < P_FECHA: vs = "costas"; an = "anda"; u = fposmod(t * 2.2, 1.0); alt = minf(1, passa_t / .45) * 17 * U
+	elif entrando: vs = "costas"; an = "anda"; u = fposmod(t * 2.2, 1.0); alt = zoom * 16 * U # entra no portal andando, de costas
 	elif anda_q and derrapa <= 0: an = "corre" if cor else "anda"
 	elif derrapa > 0: an = "corre"; u = .25
 	if an != "parado": i = int(u * 8) % 8; sb = 1.0 - (.16 if an == "corre" else .06) * absf(sin(u * TAU))
-	draw_set_transform_matrix(B * Transform2D(0, Vector2(1, .36), 0, pos + Vector2(0, 2))); draw_circle(Vector2.ZERO, 20 * sb, Color(.05, .03, .08, .42)); draw_circle(Vector2.ZERO, 13 * sb, Color(.05, .03, .08, .22)); draw_set_transform_matrix(B)
-	var mt: Dictionary = rk[fm]["%s_%s" % [vs, an]]; var q: Array = mt.q[i % mt.q.size()]; var k: float = mt.k * E / .92; var s := (get_viewport().get_final_transform() * get_global_transform_with_canvas()).get_scale().x; var p := B * (pos + Vector2(0, 5 - alt)); if s > 0: p = (p * s).round() / s # para sempre num ponto inteiro da tela
+	var mt: Dictionary = rk[fm]["%s_%s" % [vs, an]]; var q: Array = mt.q[i % mt.q.size()]; var k: float = mt.k * U / .92; _rkq = {"q": q, "k": k, "fm": fm, "sb": sb, "alt": alt}
+func _riky(B: Transform2D) -> void:
+	for z in po: draw_circle(z.p + Vector2(0, -z.t * 16), (2.5 + z.t * 11) * z.e, Color(z.c, .5 * (1 - z.t * 2)))
+	var q: Array = _rkq.q; var k: float = _rkq.k; var fm: String = _rkq.fm; var alt: float = _rkq.alt; var s := (get_viewport().get_final_transform() * get_global_transform_with_canvas()).get_scale().x; var p := B * (pos + Vector2(0, 5 - alt)); if s > 0: p = (p * s).round() / s # para sempre num ponto inteiro da tela
 	var z := B.get_scale().x; draw_set_transform_matrix(Transform2D(0, Vector2(k * z * dir, k * z), 0, p)); draw_texture_rect_region(rk_tex[fm], Rect2(-q[4], -q[5], q[2], q[3]), Rect2(q[0], q[1], q[2], q[3])); draw_set_transform_matrix(B)
 ## só a forma em uso fica carregada
 static func _carrega_rk(f: String) -> void:
@@ -428,28 +561,280 @@ static func _carrega_rk(f: String) -> void:
 func _marcas(B: Transform2D) -> void:
 	for z in pegadas: var c: Color = PISO[mundo].darkened(.42) if PISO.has(mundo) else Color.BLACK; draw_set_transform_matrix(B * Transform2D(0, Vector2(1, .6), 0, z.p + Vector2(0, 3)) * Transform2D(z.o.angle(), Vector2(1.5, 1), 0, Vector2.ZERO)); draw_circle(Vector2.ZERO, 2.7, Color(c, .42 * clampf(4.0 - z.t, 0, 1)))
 	draw_set_transform_matrix(B)
+## o que prende cada coisa ao chão: a sombra é a própria silhueta deitada para a direita, com um escuro bem junto do pé,
+## e uma franja do terreno (capim, areia, neve, cinza) passa na frente da base
+func _deita(tx: Texture2D, src: Rect2, pe: Vector2, piv: Vector2, k: float, d: int, B: Transform2D, a := .27) -> void:
+	draw_set_transform_matrix(B * Transform2D(Vector2(k * d, 0), Vector2(-.46 * k, -.17 * k), pe)); draw_texture_rect_region(tx, Rect2(-piv, src.size), src, Color(.03, .02, .10, a)); draw_set_transform_matrix(B)
+func _deita_n(n: String, i: int, pe: Vector2, d: int, B: Transform2D, e := 1.0) -> void:
+	if not Dados.meta.has(n): return
+	var mt: Dictionary = Dados.meta[n]; var q: Array = mt.q[i % mt.q.size()]; _deita(Dados.fo(mt.get("folha", "novos")), Rect2(q[0], q[1], q[2], q[3]), pe, Vector2(q[4], q[5]), float(mt.k) * e * U / .92, d, B)
+func _pe(c: Vector2, rx: float, B: Transform2D, a := .34) -> void: draw_set_transform_matrix(B * Transform2D(0, Vector2(1, .24), 0, c)); draw_circle(Vector2(2, 0), rx, Color(.03, .02, .08, a * .55)); draw_circle(Vector2.ZERO, rx * .84, Color(.03, .02, .08, a)); draw_set_transform_matrix(B)
+func _franja(c: Vector2, larg: float) -> void:
+	if gelado: return
+	var r := _reg(c); if r == 0: r = _reg(c + Vector2(0, 10 * U))
+	var n := "pe%d%s" % [mundo + 1, "v" if _feita(r & 127) else "t"]; if r == 0 or r >= 128 or _praca(): return
+	_mon("mon1_0"); if not mons.has(n): return
+	var q: Array = mons[n].q; var k := larg / float(q[2]); draw_texture_rect_region(mon_tex, Rect2(c - Vector2(larg * .5, (float(q[3]) - 5) * U), Vector2(larg, float(q[3]) * U)), Rect2(q[0], q[1], q[2], q[3]))
+## enquanto a luz passa, brotam faíscas do chão que está acendendo
+func _faiscas(ve: Rect2) -> void:
+	var og := _p(no); for i in 90:
+		var p := og + Vector2.from_angle(_acaso(i * 3.1) * TAU) * (30 + 420 * _acaso(i * 1.7)) * U * Vector2(1, .8); if not ve.has_point(p) or not muda.has(_reg(p) & 127): continue
+		var u := (ver_t - .5 - p.distance_to(og) / (520 * U)) / .9; if u <= 0 or u >= 1: continue
+		var q := (p + Vector2(sin(u * 7 + i) * 5, -u * 46) * U).round(); var l := 3.0 if i % 3 else 4.5; draw_rect(Rect2(q - Vector2(l, l) * .5, Vector2(l, l)), Color(1, .93, .55, sin(u * PI))); draw_rect(Rect2(q - Vector2(l * 1.5, .75), Vector2(l * 3, 1.5)), Color(1, 1, .85, sin(u * PI) * .6)); draw_rect(Rect2(q - Vector2(.75, l * 1.5), Vector2(1.5, l * 3)), Color(1, 1, .85, sin(u * PI) * .6))
+## de qual fase é este pedaço do mapa (vale também para morro, água e telhado)
+func _dono(p: Vector2) -> int:
+	var x := clampi(int(p.x / E / 16), 0, 127); var y := clampi(int(p.y / E / 16), 0, 71); return nn[y * 128 + x] if nn.size() > 0 else 0
+## parte trancada: tudo parado no tempo, como estátua no escuro
+func _parado(p: Vector2) -> bool: var r := 0 if _praca() else _dono(p); return r > 0 and not _aberta(r)
+## brasas vermelhas que sobem devagar da escuridão
+func _brasas(ve: Rect2) -> void:
+	if _praca(): return
+	var cx := 46.0 * U; var x0 := int(floorf(ve.position.x / cx)); var y0 := int(floorf(ve.position.y / cx)); var x1 := int(ceilf(ve.end.x / cx)); var y1 := int(ceilf(ve.end.y / cx)) + 1
+	for gy in range(y0, y1): for gx in range(x0, x1):
+		var a := _acaso(gx * 12.9 + gy * 78.2); if a > .62: continue
+		var b := _acaso(gx * 3.7 + gy * 9.1); var dur := 2.6 + b * 2.8; var u := fposmod(t / dur + a * 7.0, 1.0); var p := Vector2((gx + b) * cx, (gy + a) * cx); if not _parado(p): continue
+		var q := (p + Vector2(sin(u * 5 + b * 9) * 9, -u * (52 + 40 * b)) * U); q = (q / (1.5 * U)).round() * 1.5 * U; var al := sin(u * PI) * (.75 + .25 * sin(t * 9 + b * 40)); var l := (2.0 if b < .5 else (3.0 if b < .85 else 5.0)) * U
+		if b >= .55: draw_rect(Rect2(q - Vector2(l, l) * 1.5, Vector2(l, l) * 3), Color(1, .08, .05, .13 * al))
+		draw_rect(Rect2(q - Vector2(l, l) * .5, Vector2(l, l)), Color(1, .20 + .45 * (1 - u) * b, .10, al)); if b > .3: draw_rect(Rect2(q + Vector2(-.75 * U, l * .5), Vector2(1.5, 3) * U), Color(.75, .05, .08, .5 * al))
+const TOM_FECHADO := Color(.25, .21, .29); const TOM_TRISTE := Color(.80, .82, .93)
+func _tom(c: Vector2) -> Color: # apagado onde a fase está fechada, sem cor onde falta vencer, cheio onde já venceu
+	if _praca(): return Color.WHITE
+	var r := _dono(c); if r == 0: return Color.WHITE
+	var d := Color.WHITE if _feita(r) else (TOM_TRISTE if _aberta(r) else TOM_FECHADO)
+	if ver_t >= 0 and muda.has(r): d = (TOM_FECHADO if muda[r] == 0 else TOM_TRISTE).lerp(d, smoothstep(.55, 2.0, ver_t))
+	return d
+func _no_chao(x: Array, B: Transform2D) -> void:
+	match x[1]:
+		"no":
+			var k: int = x[2]; var c := _p(k); if _praca() and (k == 23 or not _aberta(k)): return
+			if not _praca() and k == 21: var ch := c + Vector2(0, -14 * U); _deita_n("casa_%d" % (mundo + 1), 0, ch, 1, B, .98); _pe(ch, 62 * U, B); var pv := c + Vector2(66 * U, 2 * U); _deita_n("np_" + str(Loja.ONDE[mundo]), int(t * 5), pv, 1 if pos.x >= pv.x else -1, B); _pe(pv, 13 * U, B); return
+			if not _praca() and k == 22: _deita_n("mp_cav", 0, c, 1, B, 1.05); _pe(c, 40 * U, B); return
+			var tp: String = "" if _praca() or k == 23 else Dados.tipos(mundo + 1)[k]; var e := {"castelo": 1.28, "secreta": .86, "bonus": .82}.get(tp, .92) as float; if _praca(): e = .52
+			var b := c + Vector2(0, -8 * U); _deita_n("pt_praca" if k == 23 else "pt_%d" % (k if _praca() else mundo + 1), 0, b, 1, B, e); _pe(b, 48 * U * e / .92, B)
+		"enf": var a: Array = x[2]; var p := Vector2(a[1], a[2]) * E; var bt: float = brotou.get(int(a[3]), -9.0); if t - bt > .5: var n := "df%d_%d" % [mundo + 1, int(a[0])]; _deita_n(n, 0, p, 1, B, .92); if Dados.meta.has(n): _pe(p, clampf(float(Dados.meta[n].q[0][2]) * .19, 12, 34) * U / .84, B, .28)
+		"mato": var q: Array = m.mat[x[2]]; if q[0] != "": var p := Vector2(q[1], q[2]) * E; var mt: Dictionary = Dados.meta[q[0]]; var a: Array = mt.q[int(q[4]) % mt.q.size()]; _deita(Dados.fo(mt.folha), Rect2(a[0], a[1], a[2], a[3]), p, Vector2(a[4], a[5]), mt.k * U * .95, 1, B, .22); _pe(p, a[2] * mt.k * U * .34, B, .26)
+		"mon": var mt: Dictionary = _mon(x[2][0]); var p := Vector2(x[2][1], x[2][2]) * E; var q: Array = mt.q; var k: float = MK * U / .84; _deita(mon_tex, Rect2(q[0], q[1], q[2], q[3]), p, Vector2(mt.px, mt.py), k, 1, B); _pe(p, float(mt.l) * k * .50, B, .30)
+		"bau": _pe(_p(24), 26 * U, B)
+		"vivo": var z: Dictionary = x[2]; var pz := _pe_vivo(z); var f: float = 1.0 / (1.0 + z.z * .012); _pe(pz, z.h * .30 * f, B, .34 * f); if z.z < 2: _deita_n(z.n, int(z.andou / (5.5 * U)) if z.ac == "anda" else 0, pz, int(z.d), B, z.e)
+		"riky": _riky_sombra(B)
+## monumentos: poucos e grandes, com base sólida; cada um tem uma parte viva
+const MK := 1.0 / 1.7; static var mons := {}; static var mon_tex: Texture2D = null; var perto_mon := {}
+static func _mon(n: String) -> Dictionary:
+	if mons.is_empty(): mons = JSON.parse_string(FileAccess.get_file_as_string("res://arte/mapa/monumentos.json")); mon_tex = load("res://arte/mapa/monumentos.png")
+	return mons[n]
+func _brilha(c: Vector2, r: float, cor: Color, a: float) -> void: for z in 3: draw_circle(c, r * (1.0 - z * .28), Color(cor, a * (.5 + z * .35)))
+func _monumento(o: Array, B: Transform2D) -> void:
+	var mt: Dictionary = _mon(o[0]); var p := Vector2(o[1], o[2]) * E; var k: float = MK * U / .84; var q: Array = mt.q; var o0 := p - Vector2(mt.px, mt.py) * k; var h: float = q[3] * k; var s := float(o[1])
+	var c := _tom(p); if pos.y < p.y - 4 and pos.y > p.y - h - 8 and absf(pos.x - p.x) < q[2] * k * .5: c.a = .55 # o Riky passa por trás
+	var ani: float = perto_mon.get(o[0], 0.0); var bal: bool = not mt.fx.is_empty() and mt.fx[0][0] == "balao"
+	if bal: # o balão puxa a corda e balança com o vento; a plataforma fica parada
+		var yc: float = mt.fx[0][2]; var v := sin(t * .8) * .035 + sin(t * 1.9) * .012; draw_texture_rect_region(mon_tex, Rect2(o0 + Vector2(0, yc * k), Vector2(q[2], q[3] - yc) * k), Rect2(q[0], q[1] + yc, q[2], q[3] - yc), c)
+		draw_set_transform_matrix(B * Transform2D(Vector2(1, 0), Vector2(-v, 1), o0 + Vector2(0, yc * k))); draw_texture_rect_region(mon_tex, Rect2(Vector2(0, -yc * k), Vector2(q[2], yc + .5) * k), Rect2(q[0], q[1], q[2], yc + .5), c); draw_set_transform_matrix(B)
+	else: draw_texture_rect_region(mon_tex, Rect2(o0, Vector2(q[2], q[3]) * k), Rect2(q[0], q[1], q[2], q[3]), c)
+	if mt.has("gira"): var g: Array = mt.gira; var a: Array = g[0]; draw_set_transform_matrix(B * Transform2D(t * (1.1 + ani * 3.2) * (1 if mundo == 5 else -.7), Vector2(k, k), 0, o0 + Vector2(g[1], g[2]) * k)); draw_texture_rect_region(mon_tex, Rect2(-g[3], -g[3], a[2], a[3]), Rect2(a[0], a[1], a[2], a[3]), c); draw_set_transform_matrix(B)
+	if mt.has("pend"): var g: Array = mt.pend; var a: Array = g[0]; draw_set_transform_matrix(B * Transform2D(sin(t * 2.1) * (.05 + ani * .26), Vector2(k, k), 0, o0 + Vector2(g[1], g[2]) * k)); draw_texture_rect_region(mon_tex, Rect2(-g[3], -g[4], a[2], a[3]), Rect2(a[0], a[1], a[2], a[3]), c); draw_set_transform_matrix(B)
+	if int(o[0].substr(3, 1)) != 1 or o[0] != "mon1_1": _franja(p + Vector2(0, 3 * U), float(mt.l) * k * .92)
+	for f in mt.fx: _efeito(f[0], o0 + Vector2(f[1], f[2]) * k, f[3], s + f[1], ani)
+	draw_set_transform_matrix(B)
+func _efeito(tp: String, c: Vector2, f: float, s: float, ani: float) -> void:
+	var pu := .5 + .5 * sin(t * 2.6 + s)
+	match tp:
+		"luz": _brilha(c, (15 + pu * 3) * f, Color(1, .86, .5) if not mundo in [6, 9] else Color(.55, .8, 1), .07 + .05 * pu + ani * .05)
+		"tela": _brilha(c, 20 * f, Color(.3, .95, 1), .06 + .04 * pu); for i in 3: var y := fposmod(t * 16 + i * 14, 42) - 21; draw_line(c + Vector2(-14, y * .7), c + Vector2(12, y * .7 - 5), Color(1, 1, 1, .20), 1.5)
+		"fogo":
+			_brilha(c, (26 + pu * 4 + sin(t * 17 + s) * 2) * f, Color(1, .6, .2), .07 + .03 * pu)
+			for i in 4: var u := fposmod(t * .7 + i * .25 + s, 1.0); draw_circle(c + Vector2(sin(u * 7 + i * 2) * 7, -u * 46) * f, 2.6 * (1 - u) * f + .4, Color(1, .75 - u * .4, .25, 1 - u))
+		"lava": _brilha(c, 30 * f, Color(1, .45, .1), .07 + .04 * pu); for i in 3: var u := fposmod(t * .55 + i * .33, 1.0); draw_circle(c + Vector2((i - 1) * 24, -sin(u * PI) * 11), 3.2 * sin(u * PI), Color(1, .78, .25, .9))
+		"fumaca", "vapor":
+			for i in 4: var u := fposmod(t * (.30 if tp == "fumaca" else .5) + i * .25 + s, 1.0); draw_circle(c + Vector2(sin(t * .7 + u * 3) * 5 + u * 12, -u * 44 * f), (3 + u * 10) * f, Color(.86, .86, .92, (.30 if tp == "vapor" else .2) * (1 - u)))
+		"agua": for i in 4: var u := fposmod(t * 1.5 + i * .25 + s, 1.0); draw_line(c + Vector2(sin(i * 2.4) * 3, u * 30 - 15) * f, c + Vector2(sin(i * 2.4) * 3, u * 30 - 9) * f, Color(1, 1, 1, .75 * sin(u * PI)), 1.6)
+		"gota": var u := fposmod(t * .6 + s, 1.0); draw_circle(c + Vector2(0, u * u * 20), 1.8, Color(.6, .9, 1, 1 - u)); draw_arc(c + Vector2(0, 22), 3 + u * 9, 0, TAU, 14, Color(.7, .95, 1, .5 * (1 - u)), 1.2)
+		"som", "sinal": # ondas curtas; ficam fortes quando o Riky chega perto
+			for i in 2: var u := fposmod(t * .55 + i * .5, 1.0); draw_arc(c, 10 + u * 26 * f, -PI * .42, PI * .42, 12, Color(1, .95, .7, (.16 + ani * .5) * (1 - u)), 2.0)
+		"sino": if ani > .05: for i in 2: var u := fposmod(t * .9 + i * .5, 1.0); draw_arc(c + Vector2(0, 44), 22 + u * 40, 0, TAU, 28, Color(1, .92, .55, .45 * ani * (1 - u)), 2.0)
+		"raio":
+			_brilha(c, 22 + pu * 5, Color(.7, .85, 1), .08 + .05 * pu)
+			var bt := int(t * 7); if bt % 9 < 2 + int(ani * 3): var ag := fposmod(bt * 2.4, TAU); var l := PackedVector2Array([c]); for i in 4: l.append(c + Vector2(cos(ag), sin(ag) * .8) * (i + 1) * 10 + Vector2(sin(bt * 3.1 + i * 5), cos(bt * 1.7 + i * 4)) * 5); draw_polyline(l, Color(.8, .92, 1, .9), 2.0)
+		"farol": _brilha(c, 24, Color(1, .92, .55), .10 + .04 * pu); var a := sin(t * .5) * 1.1; for d in [-1, 1]: var v := Vector2(cos(a) * d, sin(a) * .28 + .10); draw_colored_polygon(PackedVector2Array([c, c + v.rotated(-.13) * 170, c + v.rotated(.13) * 170]), Color(1, .95, .65, .10))
+		"feixe": draw_colored_polygon(PackedVector2Array([c + Vector2(0, -5), c + Vector2(62, -24 + pu * 2), c + Vector2(62, 24 - pu * 2), c + Vector2(0, 5)]), Color(1, .25, .25, .20 + .05 * pu))
+		"holofote": var a := .75 + sin(t * .6) * .28; var v := Vector2(cos(a), sin(a)); draw_colored_polygon(PackedVector2Array([c, c + v.rotated(-.17) * 176, c + v.rotated(.17) * 176]), Color(1, .97, .82, .14)); _brilha(c, 13, Color(1, 1, .85), .16)
+		"holo": for i in 5: var u := fposmod(t * .35 + i * .2, 1.0); draw_line(c + Vector2(-20 - u * 10, -u * 62), c + Vector2(20 + u * 10, -u * 62), Color(.4, 1, 1, .22 * sin(u * PI)), 1.5)
+		"neve", "brilho": var u := fposmod(t * .33 + s * .17, 1.0); if u < .3: var g := sin(u / .3 * PI) * 7; for z in 2: draw_line(c - Vector2(g, 0).rotated(z * PI / 2), c + Vector2(g, 0).rotated(z * PI / 2), Color(1, 1, .9, .9), 2.0)
+## o monumento percebe quando o Riky chega
+const SOM_MON := {"mon1_0": "ab_tim", "mon2_0": "ab_misterio", "mon6_1": "ab_tim", "mon6_0": "anjo", "mon7_0": "ab_cristal", "mon8_1": "raio", "mon4_2": "ab_tim"}
+func _percebe(d: float) -> void:
+	_vive(d)
+	for a in m.enf: var n := "df%d_%d" % [mundo + 1, int(a[0])]; if VOZES.has(n): var pt: bool = ((Vector2(a[1], a[2]) * E - pos) * Vector2(1, 1.5)).length() < 62 * U; perto_mon[n] = move_toward(perto_mon.get(n, 0.0), 1.0 if pt and Dados.jog.feitas.has(_id(int(a[3]))) else 0.0, d * 3)
+	for o in m.get("mon", []):
+		var pt: bool = ((Vector2(o[1], o[2]) * E - pos) * Vector2(1, 1.5)).length() < 118 * U; var v: float = perto_mon.get(o[0], 0.0)
+		if pt and v <= 0 and SOM_MON.has(o[0]) and _livre(): Som.toca(SOM_MON[o[0]], 1.0, .35)
+		perto_mon[o[0]] = move_toward(v, 1.0 if pt else 0.0, d * (2.2 if pt else .6))
+# ---- moradores: cada um tem a própria rotina em volta do monumento; se o Riky chega perto, para e olha para ele
+var vivos := []
+func _nasce() -> void:
+	vivos.clear()
+	for o in m.get("mor", []):
+		if not Dados.meta.has(o[0]): continue
+		var z := {"n": o[0], "a": Vector2(o[1], o[2]) * E, "e": float(o[3]), "ps": o[4], "i": 0, "u": 0.0, "p": Vector2.ZERO, "z": 0.0, "d": 1, "ac": "olha", "leva": "", "fala": "", "mon": o[6], "ve": 0.0, "s": _acaso(o[1] + o[5] * 7.0 + o[3]) * 9.0, "andou": 0.0, "h": 0.0}
+		var q: Array = Dados.meta[o[0]].q[0]; z.h = float(q[3]) * float(Dados.meta[o[0]].k) * z.e * U / .92
+		for w0 in z.ps:
+			if w0[0] == "v": z.p = Vector2(w0[1], w0[2]) * U / .84; z.z = float(w0[4]) * U; break
+		vivos.append(z); var f: float = float(o[5]); while f > 0: _rotina(z, .1); f -= .1 # começa em outro ponto da rotina
+func _rotina(z: Dictionary, d: float) -> void:
+	var p: Array = z.ps[z.i]; z.u += d
+	match p[0]:
+		"v":
+			var alvo := Vector2(p[1], p[2]) * U / .84; var falta: Vector2 = alvo - z.p; var v: float = float(p[3]) * U; var l := falta.length(); z.ac = "anda"; z.fala = ""
+			var dz: float = float(p[4]) * U - z.z; z.z += dz * minf(1, d * v / maxf(l, 8))
+			if l < v * d + .5: z.p = alvo; z.z = float(p[4]) * U; _prox_passo(z)
+			else: z.p += falta / l * v * d; z.andou += v * d; if absf(falta.x) > 3: z.d = 1 if falta.x > 0 else -1
+		"f":
+			z.ac = p[1]; z.fala = p[4]
+			if int(p[3]) != 0: z.d = int(p[3])
+			if z.u >= float(p[2]): _prox_passo(z)
+		"L": z.leva = p[1]; _prox_passo(z)
+func _prox_passo(z: Dictionary) -> void: z.i = (int(z.i) + 1) % z.ps.size(); z.u = 0.0; z.fala = ""
+func _vive(d: float) -> void:
+	for z in vivos:
+		if _parado(z.a + z.p): z.ve = 0.0; continue # congelado até a luz voltar
+		var o: Vector2 = pos - z.a - z.p; var pt: bool = (o * Vector2(1, 1.5)).length() < 44 * U and z.z < 12 and passa_t < 0
+		z.ve = move_toward(z.ve, 1.0 if pt else 0.0, d * 3)
+		if not pt: _rotina(z, d)
+		elif absf(o.x) > 5: z.d = 1 if o.x > 0 else -1
+		if z.ac == "sino" and not pt and sin(z.u * 4.2) > .6: perto_mon[z.mon] = 1.0
+		elif z.ac in ["sopra", "solda", "carrega"] and not pt: perto_mon[z.mon] = maxf(perto_mon.get(z.mon, 0.0), .7)
+		if pt and rota.is_empty() and o.length() < 17 * U and o.length() > .1: var n := pos + o.normalized() * minf(3.0, 17 * U - o.length()); if _cabe(n): pos = n # tem corpo: não dá para atravessar
+func _pe_vivo(z: Dictionary) -> Vector2: return z.a + z.p
+func _pulo_vivo(z: Dictionary) -> float:
+	if z.ve > 0 and z.ve < 1 and z.ac != "dorme": return sin(z.ve * PI) * 7 * U
+	match z.ac:
+		"pula": return absf(sin(z.u * 6.0)) * 13 * U
+		"danca": return absf(sin(t * 5.2)) * 6 * U
+		"palmas", "fala": return absf(sin(z.u * 9)) * 3 * U
+	return 0.0
+func _vivo(z: Dictionary, B: Transform2D) -> void:
+	var p := _pe_vivo(z); var mt: Dictionary = Dados.meta[z.n]; var ve: bool = z.ve > .02; var an: bool = z.ac == "anda" and not ve; var voa: bool = z.z > 2
+	var i := int(z.andou / (5.5 * U)) if an and not voa else (int(t * 14 + z.s) if voa else (0 if not z.ac in ["cava", "solda", "sino", "sopra", "joga"] else int(t * 7)))
+	var sy := 1.0; var c := _tom(p)
+	match z.ac:
+		"dorme": sy = .86 + sin(t * 1.7 + z.s) * .035
+		"senta", "olha", "guarda", "compra", "enche", "aquece", "cansa": sy = 1.0 + sin(t * 2.3 + z.s) * .018
+		"bebe": sy = 1.0 - maxf(0, sin(z.u * 4.0)) * .13
+		"danca": sy = 1.0 - absf(cos(t * 5.2)) * .07
+		"uiva": sy = 1.06 + sin(z.u * 9) * .01
+		"pega", "solta", "cava": sy = 1.0 - absf(sin(z.u * 5.0)) * .12
+	if ve: sy = 1.0
+	_spm(z.n, i, p - Vector2(0, z.z + _pulo_vivo(z)), int(z.d), B, z.e, c, sy); var topo := p - Vector2(0, z.z + z.h * sy)
+	if z.leva != "" and Dados.meta.has(z.leva): var ml: Dictionary = Dados.meta[z.leva]; var ql: Array = ml.q[0]; var kl := 22.0 * U / float(ql[3]); draw_texture_rect_region(Dados.fo(ml.folha), Rect2(topo + Vector2(-ql[2] * kl * .5, -ql[3] * kl + 4 + sin(t * 10) * (1.2 if an else 0.0)), Vector2(ql[2], ql[3]) * kl), Rect2(ql[0], ql[1], ql[2], ql[3]), c)
+	if not voa: _franja(p + Vector2(0, U), z.h * .62)
+	if gelado: return
+	if ve: Dados.txt(self, topo + Vector2(0, -5 - sin(minf(1, z.ve) * PI * .5) * 5), "!" if z.ac != "dorme" else "Zzz", 19, Color(1, .88, .35, z.ve), 1, 5); return
+	match z.ac:
+		"fala": if z.fala != "": var a := minf(1, z.u * 5); Dados.txt(self, topo + Vector2(0, -8), z.fala, 13, Color(1, 1, 1, a), 1, 4)
+		"dorme": for k in 3: var u := fposmod(t * .45 + k * .33, 1.0); Dados.txt(self, topo + Vector2(8 + u * 14, -u * 24), "z", int(9 + u * 7), Color(1, 1, 1, sin(u * PI)), 1, 3)
+		"uiva": for k in 3: var u := fposmod(t * .8 + k * .33, 1.0); draw_arc(topo + Vector2(z.d * 11, 6), 5 + u * 26, -PI * .75 if z.d > 0 else -PI * .55, -PI * .10 if z.d > 0 else PI * .10 - PI, 12, Color(1, 1, 1, .55 * (1 - u)), 2.0)
+		"foto": var u := fposmod(z.u, 1.3); if u < .16: draw_circle(topo + Vector2(z.d * 10, 12), 24 * (1 - u * 3), Color(1, 1, .92, .65)); draw_circle(topo + Vector2(z.d * 10, 12), 9, Color(1, 1, 1, .95))
+		"cava", "solda":
+			var c0 := topo + Vector2(z.d * z.h * .5, z.h * (.75 if z.ac == "cava" else .5)); for k in 5: var u := fposmod(t * 2.1 + k * .2, 1.0); var g := _acaso(floorf(t * 2.1 + k * .2) * 3 + k) * PI; draw_circle(c0 + Vector2(cos(g) * 22 * u, -sin(g) * 20 * u + 16 * u * u), 2.3 * (1 - u) + .5, Color(1, .9, .5, 1 - u) if z.ac == "solda" else Color(.86, .7, 1, 1 - u))
+			if z.ac == "solda": draw_circle(c0, 9 + sin(t * 40) * 3, Color(.7, .9, 1, .35))
+		"sopra": for k in 5: var u := fposmod(t * 1.3 + k * .2, 1.0); var y0 := topo + Vector2(z.d * (16 + u * 58), 13 + (k - 2) * 7 + sin(u * 6 + k) * 2); draw_line(y0, y0 + Vector2(z.d * 13, 0), Color(1, 1, 1, .6 * sin(u * PI)), 1.8)
+		"cospe": for k in 5: var u := fposmod(t * 1.8 + k * .2, 1.0); draw_circle(topo + Vector2(z.d * (z.h * .45 + u * 30), z.h * .35 - u * 5), 2 + u * 5, Color(1, .85 - u * .5, .25, 1 - u))
+		"carrega": for k in 2: var b := int(t * 12) + k * 5; draw_polyline(PackedVector2Array([topo + Vector2(z.d * 28, -26), topo + Vector2(z.d * 17 + sin(b * 3.0) * 6, -12 + cos(b * 2.0) * 5), topo + Vector2(z.d * 4, 4)]), Color(.8, .95, 1, .85), 2.0)
+		"palmas": if sin(z.u * 9) > .7: for k in 3: var a := -PI * (.25 + k * .25); draw_line(topo + Vector2(cos(a), sin(a)) * 6, topo + Vector2(cos(a), sin(a)) * 12, Color(1, .95, .6, .9), 2.0)
+		"danca", "joga": for k in 2: var u := fposmod(t * .7 + k * .5 + z.s, 1.0); Dados.txt(self, topo + Vector2(sin(u * 5 + k * 3) * 9, -u * 26), "♪" if z.ac == "danca" and Dados.fonte.has_char(0x266A) else "+", 13, Color(1, .9, .5, sin(u * PI)), 1, 3)
+		"cansa": var u := fposmod(t * .9, 1.0); draw_circle(topo + Vector2(-z.d * 10, u * 14), 2.2, Color(.6, .9, 1, 1 - u))
+		"guarda": if z.u < .5: draw_line(topo + Vector2(z.d * 14, 4), topo + Vector2(z.d * 14, -10), Color(1, 1, .8, 1 - z.u * 2), 2.4)
+## bichos e gente que já faziam parte do lugar: respiram com os pés parados e respondem quando o Riky chega
+const VOZES := {"df1_2": "Muuu!", "df2_0": "Hmmpf!", "df3_5": "Au au!", "df4_1": "Miau!", "df4_5": "Uuuh, oi!", "df5_3": "Zzz", "df6_1": "Béé!", "df7_2": "Tem cristal aí?", "df8_1": "Bip-au!", "df10_4": "Olá, humano!"}
+# ---- clima: leve, no ritmo de cada lugar, e preso ao chão do mapa (não anda junto com a câmera)
+func _acaso(i: float) -> float: return fposmod(sin(i * 127.1) * 43758.55, 1.0)
+func _cai(i: int, vx: float, vy: float, fa := 1.0) -> Vector2: # ponto que atravessa a tela e volta, ancorado no mundo
+	var W := size.x + 90; var H := size.y + 90; return Vector2(fposmod(_acaso(i) * W + t * vx - cam * fa, W) - 45 + cam, fposmod(_acaso(i + 50.0) * H + t * vy - camy * fa, H) - 45 + camy)
+func _chuva() -> float: # chuva passageira: só em alguns mundos, com começo e fim suaves
+	if not mundo in [0, 3, 5, 9]: return 0.0
+	var ci: float = [96, 0, 0, 58, 0, 110, 0, 0, 0, 64][mundo]; var u := fposmod(t + 40, ci); var du: float = [22, 0, 0, 30, 0, 14, 0, 0, 0, 30][mundo]; return smoothstep(0, 4, u) * (1 - smoothstep(du - 4, du, u)) if u < du else 0.0
+func _clima(B: Transform2D) -> void:
+	var w := mundo + 1; var ch := _chuva(); var v := sin(t * .21) + .5 * sin(t * .53); var cs: Array = Palco.FOLHA[6 if _praca() else w]; draw_set_transform_matrix(B)
+	match w:
+		1, 6, 11: for i in (11 if w == 1 else 9): var p := _cai(i, 26 + i % 4 * 7 + v * 14, 30 + i % 3 * 8); p.x += sin(t * 1.4 + i) * 18; _spm("folha", int(t * 2.2 + i * 1.7), p, 1, B, .8, Color(cs[i % cs.size()]))
+		2:
+			var g := maxf(0, v - .35); for i in 16: var p := _cai(i, 250 + i % 5 * 40, 9); draw_line(p, p + Vector2(20 + g * 22, 1.5), Color(1, .93, .72, .10 + g * .26), 1.8)
+			var bx := fposmod(t * 62, 2048 * E + 900) - 200; var by := (.35 + .3 * _acaso(floorf(t * 62 / (2048 * E + 900)))) * 1152 * E; var pu := absf(sin(t * 3.1)) * 15; var bc := Vector2(bx, by) # um rolo de mato atravessa o deserto
+			draw_set_transform_matrix(B * Transform2D(0, Vector2(1, .35), 0, bc)); draw_circle(Vector2.ZERO, 13, Color(.2, .1, .05, .28)); draw_set_transform_matrix(B * Transform2D(t * 4.2, bc + Vector2(0, -11 - pu)))
+			for i in 7: draw_arc(Vector2(cos(i * 2.1), sin(i * 2.1)) * 3, 6 + i % 3 * 2.4, i, i + 4.1, 12, Color(.52, .34, .14) if i % 2 else Color(.72, .50, .22), 1.8)
+			draw_set_transform_matrix(B)
+		3: for i in 36: var fr := .75 + i % 3 * .3; var p := _cai(i, 14 * v + 10 * fr, 34 * fr); p.x += sin(t * .9 + i) * 10; draw_circle(p + Vector2(.8, .9), 1.5 + fr * 1.2, Color(.42, .62, .86, .5)); draw_circle(p, 1.3 + fr * 1.1, Color(1, 1, 1, .95))
+		4:
+			for i in 9: var p := _cai(i, 6, -5); p += Vector2(sin(t * .7 + i * 2), cos(t * .5 + i)) * 22; var b := maxf(0, sin(t * 1.7 + i * 1.9)); draw_circle(p, 7, Color(.75, 1, .4, .13 * b)); draw_circle(p, 2, Color(.9, 1, .6, b))
+			for i in 3: var p := _cai(i + 20, 12, 0); draw_set_transform_matrix(B * Transform2D(0, Vector2(1, .26), 0, p)); for z in 3: draw_circle(Vector2(z * 70 - 70, 0), 92 - z * 12, Color(.65, .8, .78, .045))
+			draw_set_transform_matrix(B)
+		5, 9: for i in 15: var p := _cai(i, 8 + v * 12, -(22 + i % 4 * 9)); p.x += sin(t * 1.3 + i) * 12; var b := .5 + .5 * sin(t * 3 + i * 1.3); draw_circle(p, 4.5, Color(1, .4, .1, .14 * b)); draw_circle(p, 1.7, Color(1, .74, .3, .45 + .5 * b))
+		7: for i in 13: var p := _cai(i, 5, -9); var b := maxf(0, sin(t * 1.5 + i * 2.3)); draw_line(p - Vector2(5 * b, 0), p + Vector2(5 * b, 0), Color(.9, .85, 1, b), 1.6); draw_line(p - Vector2(0, 5 * b), p + Vector2(0, 5 * b), Color(.9, .85, 1, b), 1.6)
+		8: for i in 5: var p := _cai(i, 20 + v * 6, -12); var u := fposmod(t * .16 + i * .2, 1.0); draw_circle(p, 12 + u * 22, Color(1, .95, .88, .085 * sin(u * PI)))
+	if ch > .01:
+		var cc := Color(.75, .88, 1) if w != 10 else Color(.55, .95, 1); draw_rect(Rect2(cam, camy, size.x, size.y), Color(.08, .13, .28, .13 * ch))
+		for i in int(46 * ch): var p := _cai(i + 100, -110, 620 + i % 4 * 60); draw_line(p, p + Vector2(-3.4, 19), Color(cc if w != 10 or i % 3 else Color(1, .5, .95), .42), 1.5)
+		for i in int(16 * ch): # respingos no chão
+			var u := fposmod(t * 1.5 + i * .37, 1.0); var n := floorf(t * 1.5 + i * .37) * 7.3 + i * 31.7; var p := Vector2(fposmod(_acaso(n) * size.x - cam, size.x) + cam, fposmod(_acaso(n + 9) * size.y - camy, size.y) + camy); draw_set_transform_matrix(B * Transform2D(0, Vector2(1, .42), 0, p)); draw_arc(Vector2.ZERO, 2 + u * 9, 0, TAU, 14, Color(cc, .5 * (1 - u)), 1.5)
+		draw_set_transform_matrix(B)
+## plantas e pedras do caminho: as moles balançam no vento e abrem quando o Riky passa; cinco escondem moedas
+var mexe := {}; var achou := []
+func _tem_achado(q: Array) -> bool: return int(q[5]) > 0 and not Dados.jog.baus.has("a%d_%d" % [mundo + 1, int(q[5])])
+func _mato(i: int, B: Transform2D) -> void:
+	var q: Array = m.mat[i]; var p := Vector2(q[1], q[2]) * E; var x: float = 0.0; var ab: float = mexe.get(i, 0.0)
+	if q[0] != "":
+		var mt: Dictionary = Dados.meta[q[0]]; var a: Array = mt.q[int(q[4]) % mt.q.size()]; var k: float = mt.k * U * .95
+		if int(q[3]) == 0: x = (sin(t * 1.9 + q[1] * .02) + .6 * sin(t * .53)) * .05 + ab * (1.0 if pos.x <= p.x else -1.0) * .42 * (1 + .25 * sin(t * 26))
+		draw_set_transform_matrix(B * Transform2D(Vector2(k, 0), Vector2(-x * k, k * (1 - ab * .16)), p.snapped(Vector2(.5, .5)))); draw_texture_rect_region(Dados.fo(mt.folha), Rect2(-a[4], -a[5], a[2], a[3]), Rect2(a[0], a[1], a[2], a[3]), _tom(p)); draw_set_transform_matrix(B); if int(q[3]) == 1: _franja(p + Vector2(0, U), a[2] * k * .72)
+	draw_set_transform_matrix(B)
+	if _tem_achado(q): # um brilho de vez em quando entrega o esconderijo
+		var u := fposmod(t * .42 + i * .37, 1.0); if u < .22: var g := sin(u / .22 * PI); var c := p + Vector2(4, -20 * U); for z in 2: draw_line(c - Vector2(7, 0).rotated(z * PI / 2) * g, c + Vector2(7, 0).rotated(z * PI / 2) * g, Color(1, .97, .7, g), 2.4)
+func _mexe_mato(d: float) -> void:
+	for i in mexe.keys(): mexe[i] = maxf(0, mexe[i] - d * 2.6); if mexe[i] <= 0: mexe.erase(i)
+	for z in achou: z.t += d
+	achou = achou.filter(func(z): return z.t < 1.1)
+	var l: Array = m.get("mat", [])
+	for i in l.size():
+		var q: Array = l[i]; if int(q[3]) == 1: continue
+		var o := (Vector2(q[1], q[2]) * E - pos) * Vector2(1, 1.7); if o.length() > 24 * U: continue
+		if anda_q: if not mexe.has(i): Som.toca("pousa", 2.3, .10)
+		if anda_q: mexe[i] = 1.0
+		if _tem_achado(q):
+			var n := 10 + mundo * 5; Dados.jog.baus["a%d_%d" % [mundo + 1, int(q[5])]] = true; Dados.jog.moedas = mini(9999, int(Dados.jog.moedas) + n); Dados.salva(); achou.append({"p": Vector2(q[1], q[2]) * E, "t": 0.0, "n": n}); Som.toca("pix")
+			var f := 0; for z in l: if _tem_achado(z): f += 1
+			_diz("Você achou moedas escondidas! " + ("Faltam %d neste mundo." % f if f > 1 else "Falta 1 neste mundo." if f == 1 else "Achou todas deste mundo!"))
+func _achados(B: Transform2D) -> void:
+	for z in achou:
+		for i in 5: var a := -PI * (.18 + i * .16); var v: Vector2 = Vector2(cos(a), sin(a)) * 74 * z.t + Vector2(0, 95 * z.t * z.t); Dados.ic(self, "ui_moeda", z.p + v + Vector2(0, -18), 18, Color(1, 1, 1, clampf(2.2 - z.t * 2, 0, 1)))
+		Dados.txt(self, z.p + Vector2(0, -44 - z.t * 26), "+%d" % z.n, 20, Color(1, .9, .35, clampf(2.2 - z.t * 2, 0, 1)), 1, 5)
+	draw_set_transform_matrix(B)
 ## enfeite que brota quando a fase é vencida; bichos respiram e luzes piscam
 func _enfeite(a: Array, B: Transform2D) -> void:
 	var p := Vector2(a[1], a[2]) * E; var e := 1.0; var bt: float = brotou.get(int(a[3]), -9.0); var u := clampf((t - bt) / .5, 0, 1); if u < 1: e = sin(u * PI * .5) * (1 + sin(u * PI) * .35)
 	if e <= .02: return
-	draw_set_transform_matrix(B * Transform2D(0, Vector2(1, .34), 0, p)); draw_circle(Vector2.ZERO, 30 * E * e, Color(.05, .03, .08, .26)); draw_set_transform_matrix(B); var n := "df%d_%d" % [mundo + 1, int(a[0])]
-	_spm(n, 0, p, 1, B, e * .92, Color.WHITE, 1 + sin(t * 2.6 + a[0] * 1.7) * .018)
-	if n in LUZES: var pu := .5 + .5 * sin(t * 5 + a[0]); draw_circle(p + Vector2(0, LUZES[n] * E), 26 + pu * 5, Color(1, .8, .35, .13)); draw_circle(p + Vector2(0, LUZES[n] * E), 15 + pu * 3, Color(1, .9, .55, .17))
+	var n := "df%d_%d" % [mundo + 1, int(a[0])]
+	if VOZES.has(n):
+		var o := pos - p; var pt := (o * Vector2(1, 1.5)).length() < 62 * U; var vv: float = perto_mon.get(n, 0.0); var come: float = maxf(0, sin(t * 2.2)) * .06 if n in ["df1_2", "df6_1"] and fposmod(t, 9.0) < 5.0 else 0.0
+		_spm(n, 0, p - Vector2(0, sin(vv * PI) * 7 * U if pt else 0.0), (1 if o.x >= 0 else -1) * (-1 if n in ["df1_2", "df2_0", "df5_3"] else 1) if vv > .5 else 1, B, e * .92, _tom(p), 1 + sin(t * 2.4 + a[0]) * .016 - come)
+		if vv > .1: Dados.txt(self, p - Vector2(0, float(Dados.meta[n].q[0][3]) * float(Dados.meta[n].k) * U + 8), VOZES[n], 14, Color(1, 1, 1, vv), 1, 4)
+	else: _spm(n, 0, p, 1, B, e * .92, _tom(p))
+	if Dados.meta.has(n): _franja(p + Vector2(0, U), clampf(float(Dados.meta[n].q[0][2]) * .40, 26, 66) * U)
+	if n in LUZES: var pu := .5 + .5 * sin(t * 5 + a[0]); draw_circle(p + Vector2(0, LUZES[n] * U), 26 + pu * 5, Color(1, .8, .35, .13)); draw_circle(p + Vector2(0, LUZES[n] * U), 15 + pu * 3, Color(1, .9, .55, .17))
 const LUZES := {"df2_2": -44, "df2_5": -70, "df3_2": -60, "df3_3": -22, "df3_4": -40, "df4_2": -70, "df4_3": -60, "df5_4": -90, "df7_1": -60, "df8_2": -88, "df9_4": -52, "df9_5": -84}
 ## portal, casa do vendedor, caverna ou saída
 func _portal(k: int, B: Transform2D) -> void:
-	var c := _p(k); var ab := _aberta(k); var u: float = E / .92; draw_set_transform_matrix(B * Transform2D(0, Vector2(1, .36), 0, c + Vector2(0, -6 * E))); draw_circle(Vector2.ZERO, 62 * E, Color(.05, .03, .08, .30)); draw_set_transform_matrix(B)
+	var c := _p(k); var ab := _aberta(k); var u: float = U / .92
 	if not _praca() and k == 21:
-		var qn: String = Loja.ONDE[mundo]; var ca := Color.WHITE if ab else Color(.36, .36, .5); if pos.y < c.y - 8 * E and pos.y > c.y - 130 * E and absf(pos.x - c.x) < 96 * E: ca.a = .45 # o Riky passa por trás
-		_spm("casa_%d" % (mundo + 1), 0, c + Vector2(0, -14 * E), 1, B, .98, ca); var pv := c + Vector2(66 * E, 2 * E); _spm("np_" + qn, int(t * 5), pv, 1 if pos.x >= pv.x else -1, B, 1.0, ca)
-		if ab: var by := pv.y - 74 * E + sin(t * 3) * 3; draw_rect(Rect2(pv.x - 15, by - 12, 30, 22), Color("1a1030")); draw_rect(Rect2(pv.x - 13, by - 10, 26, 18), Color("fff8ea")); draw_rect(Rect2(pv.x - 3, by + 10, 6, 4), Color("1a1030")); Dados.ic(self, "ui_moeda", Vector2(pv.x, by - 1), 15)
+		var qn: String = Loja.ONDE[mundo]; var ca := _tom(c); if pos.y < c.y - 8 * U and pos.y > c.y - 130 * U and absf(pos.x - c.x) < 96 * U: ca.a = .45 # o Riky passa por trás
+		_spm("casa_%d" % (mundo + 1), 0, c + Vector2(0, -14 * U), 1, B, .98, ca); _franja(c + Vector2(-8 * U, -12 * U), 118 * U); var pv := c + Vector2(66 * U, 2 * U); _spm("np_" + qn, int(t * 5), pv, 1 if pos.x >= pv.x else -1, B, 1.0, ca)
+		if ab: var by := pv.y - 74 * U + sin(t * 3) * 3; draw_rect(Rect2(pv.x - 15, by - 12, 30, 22), Color("1a1030")); draw_rect(Rect2(pv.x - 13, by - 10, 26, 18), Color("fff8ea")); draw_rect(Rect2(pv.x - 3, by + 10, 6, 4), Color("1a1030")); Dados.ic(self, "ui_moeda", Vector2(pv.x, by - 1), 15)
 		return
 	if not _praca() and k == 22:
 		var cheia := Loja.joias_mundo(mundo + 1) >= 42; if cheia: var pu := .5 + .5 * sin(t * 3); draw_circle(c + Vector2(0, -24), 46 + pu * 8, Color(.5, .9, 1, .13)); draw_circle(c + Vector2(0, -24), 30 + pu * 5, Color(.8, .5, 1, .16))
-		_spm("mp_cav_a" if cheia else "mp_cav", int(t * 6), c, 1, B, 1.05, Color.WHITE if ab else Color(.45, .45, .58)); draw_rect(Rect2(c.x - 25, c.y + 4, 50, 17), Color("1a1030")); Dados.txt(self, c + Vector2(7, 17), "%d/42" % Loja.joias_mundo(mundo + 1), 12, Color(.7, 1, .8) if cheia else Color.WHITE, 1, 0); Dados.ic(self, "gema_a", c + Vector2(-17, 12), 11); return
+		_spm("mp_cav_a" if cheia else "mp_cav", int(t * 6), c, 1, B, 1.05, _tom(c)); draw_rect(Rect2(c.x - 25, c.y + 4, 50, 17), Color("1a1030")); Dados.txt(self, c + Vector2(7, 17), "%d/42" % Loja.joias_mundo(mundo + 1), 12, Color(.7, 1, .8) if cheia else Color.WHITE, 1, 0); Dados.ic(self, "gema_a", c + Vector2(-17, 12), 11); return
 	if _praca() and k == 23: return # a casa já está na pintura
 	var tp: String = "" if _praca() or k == 23 else Dados.tipos(mundo + 1)[k]; var fe := _feita(k) and k != 23 and not _praca(); var w := k if _praca() else mundo + 1; var n := "pt_praca" if k == 23 else "pt_%d" % w; var e := {"castelo": 1.28, "secreta": .86, "bonus": .82}.get(tp, .92) as float; if _praca(): e = .52
-	var b := c + Vector2(0, -8 * E); var mt: Dictionary = Dados.meta[n]; var q: Array = mt.q[0]; var kk: float = mt.k * e * u; var va: Array = mt.vao; var r := Rect2(b.x - q[4] * kk + va[0] * q[2] * kk, b.y - q[5] * kk + va[1] * q[3] * kk, va[2] * q[2] * kk, va[3] * q[3] * kk)
+	var b := c + Vector2(0, -8 * U); var mt: Dictionary = Dados.meta[n]; var q: Array = mt.q[0]; var kk: float = mt.k * e * u; var va: Array = mt.vao; var r := Rect2(b.x - q[4] * kk + va[0] * q[2] * kk, b.y - q[5] * kk + va[1] * q[3] * kk, va[2] * q[2] * kk, va[3] * q[3] * kk)
 	if _praca() and not ab: return
 	var tranca := not _praca() and k != 23 and _trancada(k)
 	draw_rect(r.grow(2), Color(.05, .03, .10))
@@ -457,17 +842,27 @@ func _portal(k: int, B: Transform2D) -> void:
 		var lc: Array = [Color("ffb62e"), Color("fff6c8")] if fe else ([Color("8a3cff"), Color("f0c8ff")] if tp == "secreta" else ([Color("58c8ff"), Color("ffffff")] if k == 23 else LUZP[w - 1])); draw_rect(r, (lc[0] as Color).darkened(.28)); draw_texture_rect_region(_giro(), r, Rect2(int(t * 11 + k * 3) % 16 * 22, 0, 22, 44), lc[1]) # redemoinho pronto em 16 quadros
 		var pu := .5 + .5 * sin(t * 3.2 + k); if not fe: draw_circle(r.get_center(), r.size.y * .62 + pu * 6, Color(lc[1], .10)); draw_circle(r.get_center(), r.size.y * .44 + pu * 4, Color(lc[1], .11))
 	if tranca: _spm("mp_porta", 0, Vector2(b.x, r.end.y + 4), 1, B, r.size.y / 58.0 / u * 1.02 + (sin(abre_t * PI) * .2 if abre_t > 0 else 0.0))
-	_spm(n, 0, b, 1, B, e, Color.WHITE if ab else Color(.34, .34, .48)); var topo: float = b.y - q[5] * kk
-	if _praca(): _placa_mundo(c, k); return
-	if k == 23: draw_rect(Rect2(c.x - 34, c.y + 3, 68, 19), Color("1a1030")); draw_rect(Rect2(c.x - 32, c.y + 5, 64, 15), Color("2f5fb8")); Dados.txt(self, c + Vector2(0, 17), "PRAÇA", 13, Color.WHITE, 1, 3); return
-	if ab: _num(c + Vector2(0, -6), _id(k), ab)
+	_spm(n, 0, b, 1, B, e, _tom(c) if ab else TOM_FECHADO.lightened(.12)); _franja(b + Vector2(0, 1), 92 * U * e / .92); var topo: float = b.y - q[5] * kk
+	var pc := Vector2(b.x + (float(mt.get("num", [.5, .15])[0]) - .5) * q[2] * kk + (q[2] * .5 - q[4]) * kk, topo + float(mt.get("num", [.5, .15])[1]) * q[3] * kk)
+	if _praca(): _grava(pc, str(k), w, 12, Dados.jog.feitas.has("%d-%d" % [k, 10 if k < 10 else 8])); return
+	if k == 23: # casinha gravada na pedra de cima: a volta para a praça
+		for z in [[Color(1, 1, 1, .45), Vector2(1.5, 1.5)], [Color("2b3350"), Vector2.ZERO]]: for y in 7: for x in 9: if CASINHA[y][x] == "#": draw_rect(Rect2(pc + Vector2(x - 4.5, y - 3.5) * 1.5 + z[1], Vector2(1.5, 1.5)), z[0])
+		return
+	if ab: _grava(pc, _id(k), w, 13 if e < 1 else 17, false)
 	if tp == "castelo" and ab and not fe: _im(self, "coroa", Vector2(c.x, topo - 14 + sin(t * 2.5) * 3), .8)
 	elif tp == "bonus": Dados.ic(self, "moeda", Vector2(c.x, topo - 12 + sin(t * 2.5) * 3), 24)
 	elif tp == "secreta": _spm("orbe", int(t * 8), Vector2(c.x, topo - 6 + sin(t * 2) * 2), 1, B, .9, Color("c08aff"))
-	elif tp in ["caverna", "forte", "casa", "ar"] and ab and not fe: _spm("mi%d_%s" % [mundo, tp], 0, Vector2(c.x, topo + 6), 1, B, .8)
+	elif tp in ["caverna", "forte", "casa", "ar"] and ab and not fe: _spm("mi%d_%s" % [mundo, tp], 0, Vector2(c.x, topo - (4 if w in [1, 9] else 0)), 1, B, .8)
 	if ab and fe: var v := int(Dados.jog.joias.get(_id(k), 0)); for g in 3: _spm("estrela_m", 0 if (v >> g) & 1 else 1, Vector2(c.x + (g - 1) * 18, topo - 4 - (5 if g == 1 else 0)), 1, B)
-func _placa_mundo(c: Vector2, k: int) -> void:
-	var fe: bool = Dados.jog.feitas.has("%d-%d" % [k, 10 if k < 10 else 8]); draw_rect(Rect2(c.x - 19, c.y + 3, 38, 20), Color("1a1030")); draw_rect(Rect2(c.x - 17, c.y + 5, 34, 16), Color("c98a1e") if fe else Color("6a3fb8")); Dados.txt(self, c + Vector2(0, 18), str(k), 15, Color.WHITE, 1, 3)
+## número gravado na peça que cada portal tem na própria pintura: um fio de luz embaixo e o talho por cima; nos mundos de luz, ele brilha
+const TALHO := [["1c241f", "c4d0c0"], ["6b3410", "ffe9a8"], ["11508f", "f4feff"], ["2a120a", "d08a56"], ["ffb02e", "7a2408"], ["2b3f80", "ffffff"], ["4f1470", "ffd6ff"], ["4a2408", "fff2a8"], ["ff4a55", "4a0a14"], ["8ff6ff", "0a4a9c"]]
+const CASINHA := ["....#....", "...###...", "..#####..", ".#######.", "..#####..", "..##.##..", "..##.##.."]
+func _grava(c: Vector2, s: String, w: int, tam: int, ouro: bool, aceso := true) -> void:
+	var cr: Array = TALHO[clampi(w - 1, 0, 9)]; var y := c + Vector2(0, tam * .36); var brilha: bool = w in [5, 9, 10] and aceso; var a := .86 + .14 * sin(t * 4 + c.x) if brilha else 1.0
+	if brilha: for v in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]: Dados.txt(self, y + v, s, tam, Color(Color(cr[1]), .9), 1, 0)
+	else: Dados.txt(self, y + Vector2(.8, 1.2), s, tam, Color(cr[1]), 1, 0)
+	Dados.txt(self, y, s, tam, Color("fff0a0") if ouro and brilha else Color(Color(cr[0]), a), 1, 0)
+	if ouro: Dados.ic(self, "estrela", c + Vector2(0, -tam * .95), 11)
 static var giro: ImageTexture = null
 static func _giro() -> ImageTexture:
 	if giro: return giro
@@ -486,17 +881,17 @@ func prox_mundo() -> int:
 var sem_rumo := false
 func _rumo(_B: Transform2D) -> void:
 	var k := _alvo_no(); if sem_rumo or k <= 0 or entrando or (junto and k == no) or not foco.is_empty(): return
-	var p := _p(k) + Vector2(0, (-150 if not _praca() else -92) * E + sin(t * 5) * 5); var v := Rect2(cam + 70, camy + 88, size.x - 140, size.y - 170); var c := p; var an := PI / 2
+	var p := _p(k) + Vector2(0, (-150 if not _praca() else -92) * U + sin(t * 5) * 5); var v := Rect2(cam + 70, camy + 88, size.x - 140, size.y - 170); var c := p; var an := PI / 2
 	if not v.has_point(p): c = Vector2(clampf(p.x, v.position.x, v.end.x), clampf(p.y, v.position.y, v.end.y)); an = (_p(k) - c).angle()
 	var d := Vector2.RIGHT.rotated(an); var o := d.orthogonal(); for z in 2: var s := 17.0 if z == 0 else 12.0; draw_colored_polygon(PackedVector2Array([c + d * s, c - d * s * .6 + o * s, c - d * s * .6 - o * s]), Color("2a1238") if z == 0 else Color("ffd23a"))
 ## o mapa vive: bichos passeando, revoada, fumaça, brasas, neve e folhas de cada mundo
 func _vida_mapa(B: Transform2D) -> void:
-	var w := mundo + 1; var pr := _praca(); var cs: Array = Palco.FOLHA[6 if pr else w]; var Wm := 2048 * E; var Hm := 1152 * E
+	var w := mundo + 1; var pr := _praca(); var cs: Array = Palco.FOLHA[6 if pr else w]; var Wm := 2048 * E; 
 	# moradores: um inimigo do mundo passeia perto de tres fases ainda nao vencidas
 	var fam: Array = [["cogumelo", "abelha"], ["escorpiao", "areia"], ["pinguim", "lobo"], ["aranha", "olho"], ["brasa", "caranguejo"], ["raio", "corvo"], ["slime", "morcristal"], ["patrulha", "drone"], ["cavaleiro", "corvo"], ["cbrato", "cbdrone"], ["abelha", "abelha"]][mundo]
 	for i in (0 if pr else 3):
 		var k: int = ([3, 6, 9] if mundo < 9 else [3, 5, 7])[i]; if Dados.jog.feitas.has(_id(k)) or not _aberta(k): continue
-		var u := sin(t * .55 + i * 2); var voa: bool = fam[i % 2] in Inimigo.VOA; var ps := _p(k) + Vector2((82 + u * 20) * E, 10)
+		var u := sin(t * .55 + i * 2); var voa: bool = fam[i % 2] in Inimigo.VOA; var ps := _p(k) + Vector2((82 + u * 20) * U, 10)
 		if voa: draw_set_transform_matrix(B * Transform2D(0, Vector2(1, .34), 0, ps + Vector2(0, 3))); draw_circle(Vector2.ZERO, 11 - sin(t * 2.2 + i) * 1.5, Color(.05, .03, .08, .34)); draw_set_transform_matrix(B); ps.y -= 17 + sin(t * 2.2 + i) * 4
 		_spm("mv%d_%d" % [mundo, i] if mundo < 9 else "npm_" + fam[i % 2], int(t * (11 if voa else 8) + i * 3), ps, 1 if cos(t * .55 + i * 2) > 0 else -1, B)
 	draw_set_transform_matrix(B)
@@ -504,18 +899,13 @@ func _vida_mapa(B: Transform2D) -> void:
 	for i in 7:
 		var bx := fposmod(t * 58 + i * 34 - absf(i - 3) * 12, Wm + 700) - 350; var by := (90 + mundo * 13 % 60) * E + absf(i - 3) * 13 + sin(t * .7) * 16; var a := sin(t * 9 + i) * 6
 		draw_polyline(PackedVector2Array([Vector2(bx - 9, by - a), Vector2(bx, by), Vector2(bx + 9, by - a)]), Color(.08, .06, .16, .85), 2.5)
-	for i in 34:
-		var sobe := -1.0 if w in [5, 7] else 1.0; var x := fposmod(i * 197.3 - t * (22 + i % 5 * 8) + sin(t + i) * 26, Wm); var y := fposmod(i * 131.7 + t * (26 + i % 4 * 9) * sobe, Hm); var an := t * (1.2 + i % 3 * .5) + i; var c := Color(cs[i % cs.size()])
-		if w in [4, 5, 7, 10]: var b := .5 + .5 * sin(t * 2.2 + i * 1.7); draw_circle(Vector2(x, y), 6, Color(c, .18 * b)); draw_circle(Vector2(x, y), 2.4, Color(c.lightened(.3), b))
-		elif i % 2 == 0: _spm("folha", int(an * 1.6), Vector2(x, y), 1, B, .85, c)
+	_clima(B)
 	draw_set_transform_matrix(B)
-func _num(c: Vector2, s: String, ab: bool) -> void: draw_set_transform_matrix(Bm); var q: Array = Dados.meta["plm_%d" % mini(9, mundo + 1) if ab else "placa_c"].q[0]; draw_texture_rect_region(Dados.folha.novos, Rect2((c + Vector2(-21, 13)).snapped(Vector2(1.5, 1.5)), Vector2(42, 19.5)), Rect2(q[0], q[1], q[2], q[3])); Dados.txt(self, c + Vector2(0, 27.5), s, 14, Color("fff1cf"), 1, 0)
 var Bm := Transform2D()
 ## peça da folha nova, na grade de pixel do mapa; p é onde ela pisa
 func _spm(n: String, i: int, p: Vector2, d: int, B: Transform2D, e := 1.0, cor := Color.WHITE, sy := 1.0) -> void:
 	if not Dados.meta.has(n): return
-	var mt: Dictionary = Dados.meta[n]; var q: Array = mt.q[i % mt.q.size()]; var k: float = mt.k * e * E / .92; draw_set_transform_matrix(B * Transform2D(0, Vector2(k * d, k * sy), 0, p.snapped(Vector2(.5, .5)))); draw_texture_rect_region(Dados.fo(mt.get("folha", "novos")), Rect2(-q[4], -q[5], q[2], q[3]), Rect2(q[0], q[1], q[2], q[3]), cor); draw_set_transform_matrix(B)
-func _btn(h: Control, r: Rect2, s: String, ouro := false, tam := 17) -> void: h.draw_style_box(Estilo.caixa(Estilo.OURO, Color("fff3b8"), 4, 10, 6) if ouro else Estilo.caixa(Color("23307c"), Color("8fb0ff"), 3, 9, 4), r); Dados.txt(h, r.get_center() + Vector2(0, tam * .36), s, tam, Estilo.ESCURO if ouro else Color.WHITE, 1, 0 if ouro else 5)
+	var mt: Dictionary = Dados.meta[n]; var q: Array = mt.q[i % mt.q.size()]; var k: float = mt.k * e * U / .92; draw_set_transform_matrix(B * Transform2D(0, Vector2(k * d, k * sy), 0, p.snapped(Vector2(.5, .5)))); draw_texture_rect_region(Dados.fo(mt.get("folha", "novos")), Rect2(-q[4], -q[5], q[2], q[3]), Rect2(q[0], q[1], q[2], q[3]), cor); draw_set_transform_matrix(B)
 func _seta(h: Control, r: Rect2, s: int, _on: bool) -> void:
 	var q := Rect2(r.get_center() - Vector2(18, 22) + Vector2(s * (1 + sin(t * 4)), 0), Vector2(36, 44)); h.draw_style_box(Estilo.arte("botao", 14), q); Estilo._icone(h, "i_dir" if s > 0 else "i_esq", q.get_center(), 18)
 func _bicone(h: Control, r: Rect2, acao: String, ic: String) -> void:
@@ -524,6 +914,7 @@ func _bicone(h: Control, r: Rect2, acao: String, ic: String) -> void:
 ## interface do mapa: só o essencial, encostado nas bordas
 func _texto() -> void:
 	var h := texto; var W := size.x; var H := size.y; var id := _id(no); var i: Dictionary = info.get(id, {}); var j: Dictionary = Dados.jog
+	_iris(h)
 	for z in 2: var e0 := Color(.05, .03, .02, .58); var e1 := Color(.05, .03, .02, 0); var ya := 0.0 if z == 0 else H; var yb := 74.0 if z == 0 else H - 78; h.draw_polygon(PackedVector2Array([Vector2(0, ya), Vector2(W, ya), Vector2(W, yb), Vector2(0, yb)]), PackedColorArray([e0, e0, e1, e1]))
 	_bicone(h, _r("voltar"), "voltar", "i_esq"); _bicone(h, _r("menu"), "opcoes", "st_engrenagem")
 	# mundo atual e as nove luzinhas

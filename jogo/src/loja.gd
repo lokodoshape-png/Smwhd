@@ -21,7 +21,6 @@ const GENTE := {
 const ONDE := ["henrique", "najita", "rafaela", "osni", "gabriel", "bee", "evelin", "rafiux", "henrique"]
 ## fases que abrem a casa do vendedor e a caverna em cada mundo
 const PERTO := [[2, 9], [3, 8], [4, 1], [5, 9], [3, 3], [6, 1], [4, 1], [2, 1], [3, 5]]
-const COR_I := ["coracao", "Coração extra", "Mais um coração no seu medidor, para sempre."]
 const ITENS := [
 	[["coracao1", "Cesta de piquenique", "Lanche da colina: mais um coração no seu medidor, para sempre.", "m", 300, "it_coracao1"], ["escudo", "Trevo da sorte", "Você começa cada fase protegido: o primeiro golpe não machuca.", "j", 34, "it_escudo"]],
 	[["ima", "Ferradura da areia", "É um ímã! As moedas de live voam até você quando estão por perto.", "m", 450, "it_ima"], ["folego", "Cantil do oásis", "O seu fôlego debaixo d'água dura três vezes mais.", "m", 400, "it_folego"]],

@@ -20,7 +20,8 @@ func _ready() -> void:
 	if arg.has("testar"): _testar(); return
 	if arg.has("fisica"): _fisica(); return
 	if arg.has("danos"): _danos(); return
-	if arg.has("alcance"): _alcance(); return
+	if arg.has("caos"): add_child(load("res://src/teste_caos.gd").new()); return
+	if arg.has("alcance") or arg.has("rota"): add_child(load("res://src/teste_rota.gd").new()); return
 	if arg.has("fluidez"): _fluidez(); return
 	if arg.has("fase"):
 		if arg.has("poder"): Dados.jog.poder = arg.poder
@@ -55,8 +56,12 @@ func _ready() -> void:
 	if arg.has("mapa98"): add_child(load("res://src/teste_mapa98.gd").new())
 	if arg.has("maq"): add_child(load("res://src/teste_maq.gd").new())
 	if arg.has("vale"): add_child(load("res://src/teste_vale.gd").new())
+	if arg.has("chega"): add_child(load("res://src/teste_chega.gd").new())
 	if arg.has("andar"): add_child(load("res://src/teste_anda.gd").new())
+	if arg.has("acende"): add_child(load("res://src/teste_acende.gd").new())
+	if arg.has("pracafilme"): add_child(load("res://src/teste_praca.gd").new())
 	if arg.has("trailer"): add_child(load("res://src/teste_trailer.gd").new())
+	if arg.has("fluxo"): add_child(load("res://src/teste_fluxo.gd").new())
 	if arg.has("caso"): add_child(load("res://src/teste_98.gd").new())
 	if arg.has("uiteste"): add_child(load("res://src/teste_ui.gd").new())
 var filtro: ColorRect
@@ -98,8 +103,9 @@ func _titulo_direto(t: float) -> void: mostra("tela_titulo"); atual.t = t
 ## logo da RAFIUX e abertura: uma vez por sessão, ao abrir o jogo
 func _abertura() -> void:
 	if atual: atual.queue_free()
-	var a := Abertura.new(); atual = a; nome = "abertura"; telas.add_child(a); ctl.ativo = false
+	var a := Abertura.new(); atual = a; nome = "abertura"; ctl.ativo = false
 	if arg.has("em"): a.T = float(arg.em)
+	telas.add_child(a)
 	a.pronto.connect(func(): if a.get_meta("inteira"): Conquistas.maior("abertura", 1); _titulo_direto(a.titulo.t) else: _troca_espera(mostra.bind("tela_titulo")))
 func mostra(n: String) -> void:
 	if atual: atual.queue_free()
@@ -195,13 +201,13 @@ func _acabou(como: String, s: bool, m: int) -> void:
 			_troca_espera(_inicia.bind(fase) if robo else _continua)
 		else: jogo.renasce(); jogo.guarda()
 	else:
-		var nova: bool = not Dados.jog.feitas.has(fase); var ch: String = "pos_" + str(jogo.f.info.get("chefe", ""))
-		Dados.jog.onde = fase; novas = Dados.conclui(fase, s, m); Conquistas.confere(Dados.jog)
+		var nova: bool = jogo.get_meta("nova", not Dados.jog.feitas.has(fase)); var ch: String = "pos_" + str(jogo.f.info.get("chefe", ""))
+		Dados.jog.onde = fase; novas = jogo.get_meta("novas", []) + Dados.conclui(fase, s, m); Conquistas.confere(Dados.jog)
 		if fase.ends_with("-10") and jogo.danos == 0 and jogo.mortes == 0: Conquistas.maior("limpo", 1)
 		if fase == "9-10": pos_final = false; _so_cena("final", "creditos")
 		elif fase == "10-8": pos_final = true; _so_cena("final_v", "creditos")
 		elif nova and fase.ends_with("-10") and Cena.tem(ch): _so_cena(ch, "viagem:" + fase.split("-")[0])
-		else: _troca(func(): _fecha_jogo(); mostra("mapa"))
+		else: _troca_espera(func(): _fecha_jogo(); mostra("mapa"))
 ## vidas zeradas: tela de continue e, se desistir, game over
 func _continua() -> void:
 	_fecha_jogo()
@@ -212,17 +218,24 @@ func _depois(dep: String) -> void:
 	_tira_cena()
 	if dep.begins_with("viagem:"): _viagem(int(dep.substr(7)))
 	else: mostra(dep)
-func _so_cena(id: String, dep: String) -> void: _troca(func(): _tira_cena(); _fecha_jogo(); nome = "cena"; _cena(id, func(): _troca(_depois.bind(dep))))
+func _so_cena(id: String, dep: String) -> void: _troca_espera(func(): _tira_cena(); _fecha_jogo(); nome = "cena"; _cena(id, func(): _troca(_depois.bind(dep))))
 func _fecha_jogo() -> void: if jogo: jogo.queue_free(); jogo = null; ctl.ativo = false
 func _pausa(sim: bool) -> void:
-	if jogo == null or trocando or filmezinho: return
+	if jogo == null or trocando or filmezinho or sim and jogo.estado == "venceu": return # a comemoração não pausa: sair no meio perderia a vitória
 	Som.abaixa(.35 if sim else 1.0); jogo.pausado = sim; ctl.ativo = not sim; if pausa: pausa.queue_free(); pausa = null
 	if sim: pausa = load("res://cenas/ui/pausa.tscn").instantiate(); pausa.fase = fase; pausa.escolheu.connect(_op_pausa); telas.add_child(pausa); Som.toca("clique")
+## sair da pausa caído não livra da vida perdida
+func _vida_devida() -> void:
+	if jogo == null or jogo.estado != "morto" or fase == "tutorial": return
+	jogo.cor = Loja.coracoes(); Dados.jog.vidas -= 1
+	if Dados.jog.vidas <= 0: Dados.jog.vidas = 5; Dados.jog.moedas = int(Dados.jog.moedas) / 2; jogo.marco = -1
 func _op_pausa(o: String) -> void:
+	if jogo == null: return
+	if o in ["recomecar", "mapa", "sair"]: _vida_devida()
 	match o:
 		"continuar": _pausa(false)
 		"recomecar" when fase == "tutorial": _pausa(false); Dados.nova(Dados.vaga); _troca(_inicia.bind(fase))
-		"recomecar": _pausa(false); Dados.jog.marco = {}; Dados.jog.poder = ""; _troca(_inicia.bind(fase))
+		"recomecar": _pausa(false); jogo.pausado = true; Dados.jog.marco = {}; Dados.jog.poder = ""; _troca(_inicia.bind(fase))
 		"opcoes": _pausa(false); jogo.pausado = true; ctl.ativo = false; de_pausa = true; mostra("opcoes")
 		"mapa" when fase == "tutorial": _pausa(false); _fim_tuto()
 		"mapa": Dados.jog.marco = {}; Dados.jog.onde = fase; Dados.jog.poder = jogo.poder_salvo(); Dados.salva(); _pausa(false); jogo.pausado = true; ctl.ativo = false; _troca(func(): _fecha_jogo(); mostra("mapa"))
@@ -230,7 +243,10 @@ func _op_pausa(o: String) -> void:
 func _notification(o: int) -> void:
 	match o:
 		NOTIFICATION_WM_CLOSE_REQUEST: _salva_sai(); get_tree().quit()
-		NOTIFICATION_APPLICATION_PAUSED: _salva_sai(); if jogo and pausa == null and not de_pausa: _pausa(true)
+		NOTIFICATION_APPLICATION_FOCUS_OUT: if ctl: ctl.solta()
+		NOTIFICATION_APPLICATION_PAUSED:
+			_salva_sai(); ctl.solta()
+			if jogo and pausa == null and not de_pausa: _pausa(true)
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			if jogo and not de_pausa and filmezinho == null: _pausa(pausa == null)
 			elif nome == "tela_titulo": get_tree().quit()
@@ -240,7 +256,11 @@ func _input(e: InputEvent) -> void:
 	if jogo and fase == "tutorial" and pausa == null and not de_pausa and not trocando and jogo.estado == "joga":
 		var sim: bool = e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_T or e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_BACK or (e is InputEventScreenTouch or e is InputEventMouseButton and e.button_index == 1) and e.pressed and jogo._bt_tuto().grow(6).has_point(e.position)
 		if sim: get_viewport().set_input_as_handled(); Som.toca("confirma"); _fim_tuto()
-func _salva_sai() -> void: if jogo and jogo.estado == "joga" and Dados.vaga >= 0: jogo.guarda()
+func _salva_sai() -> void:
+	if jogo == null or Dados.vaga < 0: return
+	if jogo.estado == "joga": jogo.guarda()
+	elif jogo.estado == "venceu" and fase != "tutorial" and not jogo.has_meta("nova"): # fechou o jogo comemorando: a vitória já conta
+		jogo.set_meta("nova", not Dados.jog.feitas.has(fase)); Dados.jog.onde = fase; jogo.set_meta("novas", Dados.conclui(fase, jogo.seg, jogo.pego))
 func _physics_process(_d: float) -> void:
 	q += 1; ctl.tela = get_viewport().get_visible_rect().size
 	if jogo:
@@ -257,7 +277,7 @@ func _physics_process(_d: float) -> void:
 	if arg.has("foto") and q == int(arg.get("n", "60")): await foto(arg.foto); get_tree().quit()
 func foto(n: String) -> void: await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png(n)
 ## testes automáticos: --testar id1,id2 [--sem N]
-var _dbg := 0
+
 func _testar() -> void:
 	set_physics_process(false); var ids: PackedStringArray = arg.testar.split(","); var ok := 0
 	for id in ids:
@@ -272,71 +292,6 @@ func _testar() -> void:
 		print("%s %s seg=%d mortes=%d danos=%d x=%d/%d abertos=%d ms=%d %s" % [id, "OK" if pas else "PRESA", n / 60, g.mortes, g.danos, g.r.x / 48, g.f.larg, g.abertos, Time.get_ticks_msec() - t0, " ".join(hist)]); g.free()
 	print("RESULTADO %d/%d" % [ok, ids.size()]); get_tree().quit()
 
-## verifica, com a física de verdade, tudo o que o Ricky alcança na fase: saída, joias, moedas, chave, retornos e plataformas
-func _alcance() -> void:
-	set_physics_process(false); var ruins := 0
-	for id in arg.alcance.split(","):
-		var t0 := Time.get_ticks_msec(); var f := Fase.abre(id); var visto := {}; var pos := [["", f.inicio]]; var formas := {"": true}; var fila2 := pos.duplicate(); var falta := {}
-		for p in f.plats.duplicate():
-			if p.k == "Q": continue
-			for s in [-1.0, -.5, .5, 1.0]: var n: Dictionary = p.duplicate(); n.x += s * 100 if p.k == "M" else 0.0; n.y += s * 90 if p.k == "V" else 0.0; f.plats.append(n)
-		for p in f.plats: p.vx = 0.0; p.vy = 0.0; p.k = "I"
-		for i in f.t.size(): if f.t[i] in [Fase.PISCA_A, Fase.PISCA_B, Fase.PISCA_X]: f.t[i] = Fase.PLAT # os dois tipos ficam de pé em algum momento
-		for m in f.moedas: falta["moeda %d,%d" % [m % f.larg, m / f.larg]] = Rect2((m % f.larg) * 48 - 14, (m / f.larg) * 48 - 10, 76, 72)
-		for jj in f.joias: falta["JOIA%d %d,%d" % [jj.n + 1, jj.x / 48, jj.y / 48]] = Rect2(jj.x - 32, jj.y - 46, 64, 92)
-		if f.chave.x < 1e8: falta["CHAVE"] = Rect2(f.chave.x - 34, f.chave.y - 50, 68, 100)
-		if f.segredo.x < 1e8: falta["PORTAL"] = Rect2(f.segredo.x - 30, f.segredo.y - 70, 60, 80)
-		for i in f.bandeiras.size(): falta["RETORNO%d" % i] = Rect2(f.bandeiras[i].x - 40, f.bandeiras[i].y - 200, 80, 230)
-		if f.saida.x < 1e8 and not f.info.has("chefe"): falta["SAIDA"] = Rect2(f.saida.x - 26, f.saida.y - 260, 52, 300)
-		if f.info.has("arena"): var ax := float(str(f.info.arena).split(" ")[0]) * 48; falta["ARENA"] = Rect2(ax + 150, -999, 200, 3000)
-		var plat := {}
-		for y in f.alt: for x in f.larg: if f.em(x, y) == Fase.PLAT and f.em(x - 1, y) != Fase.PLAT: var w := 1; while f.em(x + w, y) == Fase.PLAT: w += 1
-		var mapas := {}
-		while not fila2.is_empty():
-			var no: Array = fila2.pop_back(); var pd: String = no[0]
-			if not mapas.has(pd):
-				var c := f.copia_leve(); var hb: Array = Fase.regras.habilidades.get(pd, [])
-				for i in c.t.size(): if f.requer.has(c.t[i]) and f.requer[c.t[i]].any(func(h): return hb.has(h)): c.t[i] = 0 if not c.t[i] in [Fase.AGUA, Fase.LAVA] else (Fase.PLAT if i >= c.larg and not c.t[i - c.larg] in [Fase.PLAT, Fase.AGUA, Fase.LAVA] else c.t[i])
-				for i in c.t.size(): if c.t[i] == Fase.CHAO_F or c.t[i] == Fase.FALSA: c.t[i] = 0 # toda forma sabe dar a bundada
-				if hb.has("eletrico"): for i in c.t.size(): if c.t[i] == Fase.PORTA: c.t[i] = 0
-				mapas[pd] = c
-			var mp: Fase = mapas[pd]; var cx := floori(no[1].x / 48); var cy := floori((no[1].y - 4) / 48)
-			var man := []
-			for d in [-1, 1]:
-				var corre := 1; for k in range(1, 9): if mp.duro_em(no[1].x - d * k * 48, no[1].y + 6) and not mp.duro_em(no[1].x - d * k * 48, no[1].y - 40): corre = k + 1
-				else: break
-				man.append([d, 195.0, 0, false]); for s in [5, 13, 99]: man.append([d, 195.0, s, false])
-				if corre >= 3: man.append([d, 350.0, 0, true]); for s in [6, 99]: man.append([d, 350.0, s, true])
-				if corre >= 9: man.append([d, 455.0, 99, true])
-				man.append([d, 0.0, 99, false])
-			man.append([0, 0.0, 99, false]); man.append([0, 0.0, -1, false]); man.append([0, 0.0, -2, false])
-			for m in man:
-				var r := Ricky.new(); r.x = no[1].x; r.y = no[1].y; r.poder = pd; r.dir = m[0] if m[0] != 0 else 1; r.vx = m[0] * m[1]; r.chao = true; r.sim = true; r.coiote = 6; if m[1] > 400: r.embalo = 80
-				for p in mp.plats: if absf(p.x - r.x) < 50 and absf(p.y - r.y) < 2: r.plat = p; break
-				var no_ar := false; var mola := 0
-				for k in 170:
-					var sobe: bool = m[2] == -1; var c := {"d": m[0] if m[1] > 0 or k > 12 else 0, "p": k < m[2] or mola > 0, "c": m[3], "b": m[2] == -2, "u": sobe}
-					if r.molhado: c.p = k % 24 < 12 and not m[2] in [-2, 5, 6, 0] or m[2] == 0 and k % 60 < 12
-					if pd == "nuvem" or pd == "ninja": if no_ar and r.vy > 60 and r.pulos == 0: c.p = k % 2 == 0
-					if pd == "capa" and r.voo > 0: c.p = true
-					if r.borda > 0: c.p = false; c.u = true; c.b = false; c.d = 0 # pendurado na beirada: sobe
-					r.passo(c, mp)
-					if r.esp_dano or r.y > f.alt * 48 + 60 or r.y < -500: break
-					if mp.em(floori(r.x / 48), floori((r.y - 14) / 48)) == Fase.LAVA: break
-					if mola > 0: mola -= 1
-					for ml in f.molas: if r.vy >= 0 and absf(r.x - ml.x) < 34 and r.y > ml.y - 34 and r.y < ml.y + 12: r.y = ml.y - 36; r.vy = -1330; r.chao = false; r.plat = null; mola = 45
-					var co := Rect2(r.x - 4, r.y - r.h, 8, r.h)
-					if k % 2 == 0: for q2 in falta.keys(): if falta[q2].intersects(co): falta.erase(q2)
-					for pp in f.peds: if absf(r.x - pp.x) < 34 and absf(r.y - pp.y) < 70 and not formas.has(pp.k): formas[pp.k] = true; fila2.append([pp.k, Vector2(pp.x, pp.y)])
-					if not r.chao: no_ar = true
-					if r.chao or r.escada or (r.molhado and k % 12 == 0):
-						var ch := "%s %d %d" % [pd, floori(r.x / 48), floori(r.y / 24)]
-						if not visto.has(ch): visto[ch] = true; fila2.append([pd, Vector2(r.x, r.y)])
-						elif no_ar and k > 6 and not r.molhado and not r.escada and mola == 0: break
-		var moe := falta.keys().filter(func(k): return k.begins_with("moeda")); var gra := falta.keys().filter(func(k): return not k.begins_with("moeda")); ruins += 1 if not gra.is_empty() or moe.size() > 0 else 0
-		if arg.has("ver"): print("VISTO ", ";".join(visto.keys()))
-		print("ALCANCE %s %s moedas_fora=%d nos=%d ms=%d %s | %s" % [id, "OK" if gra.is_empty() else "FALTA", moe.size(), visto.size(), Time.get_ticks_msec() - t0, " ".join(gra), " ".join(moe if arg.has("tudo") else moe.slice(0, 12))])
-	print("ALCANCE ruins=%d" % ruins); get_tree().quit()
 ## mede pulo e corrida no motor real
 func _fisica() -> void:
 	set_physics_process(false); var N := {"d": 0, "p": false, "c": false, "b": false, "u": false}

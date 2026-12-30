@@ -145,7 +145,8 @@ func move_plats(q: int) -> void:
 				if p.cai > 34: p.vy = minf(p.vy + 26, 700); p.y += p.vy / 60.0
 				if p.cai > 260: p.cai = 0; p.vy = 0; p.y = p.y0
 		else:
-			var n := plat_em(p, q); p.vx = n.x - p.x; p.vy = n.y - p.y; p.x = n.x; p.y = n.y
+			var n := plat_em(p, q); p.vx = n.x - p.x; p.vy = n.y - p.y; if absf(p.vx) > 12 or absf(p.vy) > 12: p.vx = 0.0; p.vy = 0.0 # o relógio pulou (renasceu): não é velocidade
+			p.x = n.x; p.y = n.y
 ## corpo simples (inimigos, itens): anda com gravidade e devolve se bateu em parede
 func anda(e, dt: float) -> bool:
 	var bateu := false; var nx: float = e.x + e.vx * dt; var l: float = nx + signf(e.vx) * e.w * .5

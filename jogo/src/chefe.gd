@@ -24,7 +24,29 @@ const NOVO := {"trollzito": 4, "moneycoach": 13, "climatico": 4, "teorico": 8, "
 const ESPECIAIS := ["berro", "teclado", "mordida", "chuva", "tempestade", "vento", "coluna", "vazio", "roda", "vulcao", "enxame", "laser", "invoca", "choro", "birra", "muda"]
 const INVOCA := {"botnet": "drone", "rainha": "moranguinho", "abelha": "abelha"}
 var id := ""; var nome := ""; var titulo := ""; var falas := []; var mini := false; var x := 0.0; var y := 0.0; var vx := 0.0; var vy := 0.0; var w := 80.0; var h := 80.0; var dir := -1; var hp := 6; var maxhp := 6
-var chao := false; var rampa := false; var t := 0; var et := 0; var golpe := "entra"; var ig := 0; var rot := []; var tk := ""; var inv := 0; var morre := 0; var ataca := 0; var alfa := 1.0; var fere := true; var esc := 1.0; var y0 := 0.0; var fogo := 0; var qm := ["", 0]; var giro_m := 0.0; var xf := 0.0; var yf := 0.0; var som_fim := false; var cor_luz := Color(1, .6, .5); var fa := 0; var alvos := []; var ng := 0; var luta := []; var batia := true
+var chao := false; var rampa := false; var t := 0; var et := 0; var golpe := "entra"; var ig := 0; var rot := []; var tk := ""; var inv := 0; var morre := 0; var ataca := 0; var alfa := 1.0; var fere := true; var esc := 1.0; var y0 := 0.0; var fogo := 0; var qm := ["", 0]; var giro_m := 0.0; var xf := 0.0; var cor_luz := Color(1, .6, .5); var fa := 0; var alvos := []; var ng := 0; var luta := []; var espera := 0; var batia := true
+## o que cada chefe está fazendo quando o Ricky chega: [jeito, falas soltas]
+const FAZ := {
+	"trollzito": ["anda", ["kkkkk", "ENVIAR!!!", "mais um print..."]], "moneycoach": ["conta", ["1 pix... 2 pix...", "3 pix... perdi a conta!", "Tudo meu!"]],
+	"climatico": ["ceu", ["Hoje chove...", "...ou faz sol?", "Errei de novo!"]], "teorico": ["anda", ["Tudo está ligado...", "Eles estão ouvindo!", "Eu sabia!"]],
+	"ragegamer": ["bate", ["LAG!!!", "Esse controle tá ruim!", "DE NOVO?!"]], "guruzinha": ["chora", ["Buááá!", "Ninguém curtiu...", "Snif..."]],
+	"haterzinho": ["bate", ["nota 0", "flopou", "dislike!"]], "botnet": ["conta", ["atualizando... 86%", "atualizando... 87%", "erro 404"]],
+	"rainha": ["danca", ["Gravando!", "Mais uma dancinha!", "Marca as amigas!"]], "tiktreta": ["danca", ["999.998 views...", "999.999 views...", "Rola a tela..."]]}
+func ocupado() -> bool: return golpe in ["ocupa", "nota", "pose"]
+func _ocupa(j) -> void:
+	var f: Fase = j.f; inv = 2; fere = false; var c: Array = FAZ.get(id, ["dorme", ["Zzz..."]]); var u := et % 260
+	match c[0]:
+		"anda": # vai e volta, para e pensa
+			if u < 90: dir = 1; vx = 52.0 if x < xf + 80 else 0.0
+			elif u > 130 and u < 220: dir = -1; vx = -52.0 if x > xf - 60 else 0.0
+			else: vx = 0
+		"danca": vx = sin(et * .05) * 60.0; dir = 1 if sin(et * .05) > 0 else -1; if chao and et % 60 == 0: vy = -230.0
+		"bate": dir = 1; vx = 0; if u % 65 == 30: j.treme = maxi(j.treme, 2); j.poeira(x + 20, y)
+		_: dir = 1; vx = 0
+	if id == "moneycoach" and et % 34 == 0 and Dados.meta.has("moeda"): j.fx.append({"k": "ef", "n": "moeda", "x": x + 26, "y": y - h * .7, "vx": 12.0, "vy": -190.0, "t": 0, "d": 30, "e": .8, "dr": 1, "r": 0, "c": Color.WHITE})
+	if c[0] == "chora" and et % 9 == 0: j.faisca(x + 8, y - h * .72, Color(.45, .8, 1), 1, 120)
+	if absf(j.r.x - x) < 130 and absf(j.r.y - y) < 120: espera = 999 # encostou: percebe na hora
+	f.anda(self, Ricky.DT)
 static func novo(k: String, px: float, py: float, m: bool) -> Chefe:
 	var c := Chefe.new(); c.id = k; c.mini = m; c.x = px; c.y = py; c.y0 = py
 	if m:
@@ -47,9 +69,18 @@ func passo(j) -> void:
 	if ataca > 0: ataca -= 1
 	if morre > 0: vx = 0; Morte.passo_chefe(j, self)
 	if morre > 0: return
-	if not luta.is_empty() and et == 3 and ng % 2 == 1 and not golpe in ["entra", "muda", "tonto", "anda", "vencida"]: j.fala(luta[(ng / 2 + fa * 2) % luta.size()], nome, id)
+	if not luta.is_empty() and et == 3 and ng % 2 == 1 and not golpe in ["ocupa", "nota", "pose", "entra", "muda", "tonto", "anda", "vencida"]: j.fala(luta[(ng / 2 + fa * 2) % luta.size()], nome, id)
 	if not golpe in ["voo", "rasante", "penas"]: vy = minf(vy + 40, 780)
 	match golpe:
+		"ocupa": _ocupa(j)
+		"nota": # percebe o Ricky: para, leva um susto e vira
+			inv = 2; fere = false; vx = 0; f.anda(self, Ricky.DT)
+			if et == 12: dir = fr; vy = -330; j.som("ab_susto")
+		"pose": # toma posição e mostra a força antes de lutar
+			inv = 2; dir = fr; vx = 0; f.anda(self, Ricky.DT)
+			if et == 6 and not falas.is_empty() and not j.conversou: j.fala(falas[0], nome, id)
+			if et == 24: j.treme = 12; j.som("chefe_dano"); j.faisca(x, y - h * .5, cor_luz, 22, 380); for k in 6: j.poeira(x - 50 + k * 20, y)
+			if et > (66 if mini or j.conversou else 140): fere = true; golpe = rot[0][0]; et = 0; ig = 0
 		"entra":
 			dir = fr; f.anda(self, Ricky.DT)
 			if et == 6 and not falas.is_empty() and not j.conversou: j.fala(falas[0], nome, id)
@@ -329,10 +360,14 @@ func quadro() -> Array:
 	if id == "tiktreta": p = "tt%d" % (fa + 1); return [p + ("_ataca" if ataca > 0 and morre == 0 else "_anda"), (t / (5 if ataca > 0 else 7)) % 8]
 	if NOVO.has(id) and not mini: return _quadro_novo()
 	if morre > 0 or golpe == "vencida": return [p + "_morto", 0]
+	if golpe == "pose" and et < 46 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (et / 6) % Dados.meta[p + "_ataca"].q.size()]
+	if golpe == "ocupa" and mini: return [p + "_anda", 0]
 	if ataca > 0 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (t / (6 if golpe != "giro" else 3)) % Dados.meta[p + "_ataca"].q.size()]
 	return [p + "_anda", (t / (6 if absf(vx) > 20 else 11)) % Dados.meta[p + "_anda"].q.size()]
 ## prepara, acerta no quadro certo e volta; no especial entra na pose e fica em laço até acabar
 func _quadro_novo() -> Array:
+	if golpe == "pose": return [id + "_especial", clampi(et * 17 / 30, 0, 16)] if et < 46 else [id + "_anda", 0]
+	if golpe == "ocupa" and FAZ.get(id, [""])[0] in ["bate", "conta"]: var nq: int = Dados.meta[id + "_ataca"].q.size(); var uq := et % 65; return [id + "_ataca", clampi(uq * NOVO[id] / 30, 0, nq - 1)] if uq < 44 and FAZ[id][0] == "bate" else [id + "_anda", (t / 9) % 16]
 	if golpe in ESPECIAIS or (golpe == "salto" and ataca > 0):
 		var e0 := et if golpe != "muda" else et * 2; return [id + "_especial", mini(16, e0 * 17 / 38)] if e0 < 38 else [id + "_esp_l", (e0 - 38) / 4 % 16]
 	if ataca > 0 or (golpe in ["murro", "canhao", "guarda", "bote", "socao", "dislike", "pernada", "leque", "lencos", "teleg"] and et < 60):

@@ -3,7 +3,6 @@ extends Node
 var meta := {}; var folha := {}; var ceus := {}; var tex := {}; var fonte: Font; var jog := {}; var vaga := -1; var teste := false
 var aj := {"musica": .7, "efeitos": .8, "toque": 1.0, "opaco": .55, "auto": false, "tela": false, "tremor": true, "visual": true, "pad": 0, "filtro": 1, "xbrz": false}
 const MUNDOS := [["Colinas Verdes", "colinas", "guardiao", "cogumelo"], ["Deserto Dourado", "deserto", "escorpiao_rei", "escaravelho"], ["Reino Congelado", "gelo", "dragao", "pinguim"], ["Floresta Assombrada", "sombra", "fantasma_rei", "lanterna"], ["Reino Vulcânico", "lava", "touro", "caranguejo"], ["Ilhas Celestiais", "ceu", "tempestade", "abelha"], ["Reino dos Cristais", "cristal", "golem", "quartzo"], ["Fortaleza Mecânica", "metal", "imperador", "vigia"], ["Estúdio das Trevas", "final", "soberano", "cavaleiro"], ["Neon TikCity", "cyber", "tiktreta", "cbtanque"]]
-const NFASES := 14
 const ABRE := {1: [2], 2: [3, 14], 3: [4], 14: [], 4: [5], 5: [6], 6: [7], 7: [8], 8: [9], 9: [10], 10: [], 11: [6], 12: [13, 9], 13: []}
 const SECRETO := {4: 11, 7: 12}
 const TIPO := {1: "fase", 2: "fase", 3: "caverna", 4: "fase", 5: "forte", 6: "fase", 7: "casa", 8: "fase", 9: "ar", 10: "castelo", 11: "secreta", 12: "secreta", 13: "bonus", 14: "fase"}
@@ -11,14 +10,13 @@ const TIPO := {1: "fase", 2: "fase", 3: "caverna", 4: "fase", 5: "forte", 6: "fa
 const TIPO10 := {1: "fase", 2: "fase", 3: "fase", 4: "fase", 5: "fase", 6: "fase", 7: "fase", 8: "castelo"}
 func tipos(m: int) -> Dictionary: return TIPO if m < 10 else TIPO10
 func viz_abre(m: int) -> Dictionary: return ABRE if m < 10 else {1: [2], 2: [3], 3: [4], 4: [5], 5: [6], 6: [7], 7: [8]}
-func viz_sec(m: int) -> Dictionary: return SECRETO if m < 10 else {}
 func secretas(m: int) -> Array: return SECRETO.keys() if m < 10 else [1, 2, 3, 4, 5, 6, 7]
 func _ready() -> void:
 	meta = JSON.parse_string(FileAccess.get_file_as_string("res://arte/sprites.json")); ceus = JSON.parse_string(FileAccess.get_file_as_string("res://arte/ceus.json"))
 	falas = JSON.parse_string(FileAccess.get_file_as_string("res://fases/falas.json"))
 	teste = OS.get_cmdline_user_args().has("--robo")
-	if DisplayServer.get_name() != "headless":
-		for g in ["heroi", "inimigos", "chefes", "cenario", "itens", "novos", "efeitos"]: folha[g] = load("res://arte/%s.png" % g)
+	if DisplayServer.get_name() != "headless" or OS.get_cmdline_user_args().has("--fluxo"):
+		for g in ["heroi", "inimigos", "cenario", "itens", "novos", "efeitos"]: folha[g] = load("res://arte/%s.png" % g)
 	fonte = load("res://arte/fonte.ttf"); _le_aj(); nova(-1, false)
 var fundos := {}
 var falas := {}
@@ -91,7 +89,7 @@ func salva() -> bool: return true if teste or vaga < 0 else Salvos.grava(vaga, j
 func _le_aj() -> void:
 	if FileAccess.file_exists("user://ajustes.json"):
 		var d = JSON.parse_string(FileAccess.get_file_as_string("user://ajustes.json"))
-		if d is Dictionary: for k in d: aj[k] = d[k]
+		if d is Dictionary: for k in d: if aj.has(k) and (typeof(aj[k]) == typeof(d[k]) or typeof(aj[k]) in [TYPE_INT, TYPE_FLOAT] and typeof(d[k]) in [TYPE_INT, TYPE_FLOAT]): aj[k] = d[k]
 	aplica()
 func salva_aj() -> void: var a := FileAccess.open("user://ajustes.json", FileAccess.WRITE); a.store_string(JSON.stringify(aj)); a.close(); aplica()
 func aplica() -> void:

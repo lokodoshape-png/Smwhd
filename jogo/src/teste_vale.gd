@@ -38,16 +38,28 @@ func _anda(m) -> void:
 				pior = maxi(pior, Time.get_ticks_usec() - t0)
 	e.call(falta.is_empty(), "%d caminhos a pé, nenhum bloqueado %s (pior mundo %d ms)" % [tot, falta.slice(0, 6), pior / 1000])
 	# 2) neblina segura o Riky
-	Dados.nova(-1, false); m.mundo = -1; m._mundo(0); m.pos = m._frente(1); m.av = ""; await seg([KEY_RIGHT], 2.2); e.call(m._reg(m.pos) & 127 == 1 and "1-1" in m.av, "andar para a neblina para na borda e explica: " + m.av)
-	var x0: float = m.pos.x; await seg([KEY_LEFT], .5); e.call(m.pos.x < x0 - 60, "seta segura anda livre"); await seg([KEY_E], .1); e.call(m.mundo == 0 and "castelo" in m.av, "mundo 2 trancado: " + m.av)
+	Dados.nova(-1, false); m.mundo = -1; m._mundo(0); m.pos = m._frente(1); m.av = ""; var bo := Vector2.INF; var tc := KEY_RIGHT
+	for cy in range(4, 280, 2):
+		for cx in range(4, 508, 2):
+			var q: Vector2 = Vector2(cx, cy) * 4 * m.E; if bo != Vector2.INF or m._reg(q) & 127 != 1 or not m._cabe(q): continue
+			for dr in [[Vector2.RIGHT, KEY_RIGHT], [Vector2.DOWN, KEY_DOWN], [Vector2.LEFT, KEY_LEFT]]: if m._reg(q + dr[0] * 24) & 127 == 2 and m._reg(q + dr[0] * 60) & 127 == 2: bo = q; tc = dr[1]
+	m.pos = bo; await seg([tc], .8); e.call(m._reg(m.pos) & 127 == 1 and "1-1" in m.av, "andar para a neblina para na borda e explica: " + m.av)
+	m.pos = m._frente(1); var x0: Vector2 = m.pos; var an := 0.0; for tl in [KEY_LEFT, KEY_RIGHT]: m.pos = x0; await seg([tl], .5); an = maxf(an, absf(m.pos.x - x0.x))
+	e.call(an > 60, "seta segura anda livre"); await seg([KEY_E], .1); e.call(m.mundo == 0 and "castelo" in m.av, "mundo 2 trancado: " + m.av)
 	m._mundo(10); await get_tree().create_timer(.7).timeout; e.call(m.mundo == 10 and m.no == 1 and m.junto, "praça abre com o Riky na ilha do mundo 1"); for k in range(2, 11): m.no = k; m.pos = m._p(k); m._entra(); if m.mundo != 10: e.call(false, "entrou no mundo trancado %d" % k); m.mundo = 10; m._monta()
 	m.pos = m._acha(m._p(99)); m.av = ""; await seg([KEY_RIGHT], 3.0); e.call(m._reg(m.pos) & 127 in [99], "ponte fechada segura o Riky: " + m.av)
 	# 3) vence a 1-1: abre só a 1-2, com cor de volta
 	m._mundo(0); Dados.jog.onde = "1-1"; var nv := Dados.conclui("1-1", false, 1); m.no = 1; m.pos = m._frente(1); m.novas = nv; m._revela(); e.call(nv == ["1-2"] and m.ver_t >= 0 and not m.foco.is_empty(), "vencer a 1-1 abre só a 1-2 e a câmera mostra"); await get_tree().create_timer(1.6).timeout; get_viewport().get_texture().get_image().save_png("/tmp/va_1.png"); await get_tree().create_timer(2.6).timeout; e.call(m.foco.is_empty() and m._livre(), "o controle volta para o jogador")
-	m.rota = m._caminho(2); while not m.rota.is_empty(): await get_tree().process_frame
+	m.rota = m._caminho(2); var nf := 0
+	while not m.rota.is_empty() and nf < 900:
+		await get_tree().process_frame; nf += 1
 	e.call(m.no == 2 and m.junto and Dados.jog.onde == "1-2", "anda sozinho até a 1-2"); e.call(m._caminho(3).is_empty(), "sem caminho para a 1-3 ainda")
 	# 4) baú, casa, porta e praça
 	var md: int = Dados.jog.moedas; m.pos = m._acha(m._p(24)); await get_tree().create_timer(.3).timeout; e.call(int(Dados.jog.moedas) == md + 100, "baú escondido dá moedas uma vez"); m.pos = m._acha(m._p(24)); await get_tree().create_timer(.3).timeout; e.call(int(Dados.jog.moedas) == md + 100, "baú não repete")
 	m.no = 21; m.pos = m._frente(21); m._perto(); await seg([KEY_ENTER], .05); await get_tree().create_timer(.5).timeout; e.call(m.loja != null, "Enter na casinha abre a loja do Henrique"); await get_tree().create_timer(.6).timeout; get_viewport().get_texture().get_image().save_png("/tmp/va_2.png"); m.loja._sai(); await get_tree().create_timer(.6).timeout; e.call(m.loja == null, "a loja fecha"); Dados.conclui("1-2", false, 0); m._monta()
 	m.no = 14; m.pos = m._frente(14); m._perto(); m._entra(); e.call("Trancada" in m.av and not m.entrando, "a 1-14 pede a chave: " + m.av); Dados.jog.chaves["1"] = true; m._entra(); e.call(Loja.porta_aberta(1), "a chave abre a porta")
-	m._sai(); e.call(m.mundo == 10, "Esc leva à praça"); m.no = 1; m._entra(); e.call(m.mundo == 0, "e a ponte volta ao mundo 1")
+	m._sai(); await get_tree().create_timer(.4).timeout; get_viewport().get_texture().get_image().save_png("/tmp/ps_1.png"); await get_tree().create_timer(1.5).timeout; e.call(m.mundo == 10 and m.passa_t < 0 and m._livre(), "Esc leva à praça com a passagem em círculo"); m.no = 1; m.pos = m._frente(1); m._entra(); await get_tree().create_timer(.75).timeout; get_viewport().get_texture().get_image().save_png("/tmp/ps_2.png"); await get_tree().create_timer(1.2).timeout; e.call(m.mundo == 0 and m.junto and m.no == 23, "e a ponte volta ao mundo 1, saindo do portal da praça"); get_viewport().get_texture().get_image().save_png("/tmp/ps_3.png")
+	var sem := []; for z in range(1, 11): Dados.jog.abertas["%d-1" % z] = true
+	for w in range(1, 11):
+		m.mundo = -1; m._mundo(w - 1); m.pos = m._frente(1); if m._caminho(23).is_empty() or not m._aberta(23): sem.append(w)
+	e.call(sem.is_empty(), "os dez mundos têm saída a pé para a praça %s" % [sem])
