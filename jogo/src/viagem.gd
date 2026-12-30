@@ -48,7 +48,7 @@ func _draw() -> void:
 	Dados.sp(self, "v_" + v, q, x, pe, 1, 1.0, Color.WHITE, rot)
 	# Ricky: corre, pula e entra
 	if t < T_PULA:
-		var rx := lerpf(-60, x - 170, t / T_PULA); Dados.sp(self, "ricky_corre", int(t * 13) % 8, rx, gy + 2, 1)
+		var rx := lerpf(-60, x - 170, t / T_PULA); Dados.sp(self, "ricky_corre", int(t * 13) % Dados.meta.ricky_corre.q.size(), rx, gy + 2, 1)
 	elif t < T_PULA + .6:
 		var u := (t - T_PULA) / .6; Dados.sp(self, "ricky_pula" if u < .55 else "ricky_cai", 0, lerpf(x - 170, x, u), lerpf(gy, pe, u) - sin(u * PI) * 150, 1, 1.0, Color.WHITE, 0.0)
 	elif v != "foguete": Dados.sp(self, "ricky_festa" if (t > T_TITULO or t < T_PARTE + .5) else "ricky_parado", int(t * 3) % 2 if (t > T_TITULO or t < T_PARTE + .5) else int(t * 5) % 6, x, pe, 1, 1.0, Color.WHITE, rot)

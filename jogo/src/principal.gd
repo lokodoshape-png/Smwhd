@@ -59,6 +59,7 @@ func _ready() -> void:
 	if arg.has("provateste"): add_child(load("res://src/teste_prova.gd").new())
 	if arg.has("chefeteste"): add_child(load("res://src/teste_chefe.gd").new())
 	if arg.has("rikyteste"): add_child(load("res://src/teste_riky.gd").new())
+	if arg.has("saltoteste"): add_child(load("res://src/teste_salto.gd").new())
 	if arg.has("cenas"): add_child(load("res://src/teste_cena.gd").new())
 	if arg.has("nadoteste"): add_child(load("res://src/teste_nado.gd").new())
 	if arg.has("cqteste"): add_child(load("res://src/teste_cq.gd").new())

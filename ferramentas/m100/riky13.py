@@ -68,6 +68,8 @@ if __name__=='__main__':
         O=np.zeros((Y+lin+2,LW,4),np.uint8)
         for x,y,Z in CC: O[y:y+Z.shape[0],x:x+Z.shape[1]]=Z
         fo='riky13_'+b; cv2.imwrite(A+fo+'.png',O); print(O.shape)
+        ORD={'ricky':(1,5,0,2,3),'capa':(0,7,2,4,3),'ninja':(7,5,4,2,3),'gelo':(7,5,0,2,3),'eletrico':(2,6,0,3,4),'gigante':(6,5,0,2,3),'mineiro':(2,0,6,3)} # a corrida que veio repetia o apoio: chega, apoia, empurra, voa, voa
+        if b in ORD and len(res.get('corre',[]))==8: res['corre']=[res['corre'][i] for i in ORD[b]]
         for nome,Q in res.items():
             J[f'r13_{b}_{nome}']={'folha':fo,'k':KU,'q':Q}
             if b=='ricky': J['r13_mini_'+nome]={'folha':fo,'k':KU*.56,'q':Q}

@@ -144,8 +144,8 @@ func passo(c: Dictionary, f: Fase) -> void:
 		elif chao or absf(vx) < ANDA: embalo = maxi(0, embalo - 2)
 		# salto
 		if quer_pulo > 0 and (chao or coiote > 0): _pula()
-		elif pp and poder == "ninja" and pulos < 1 and not chao: pulos += 1; vy = -PULO * .90; _ev(["som", "asa"]); _ev(["salto2"])
-		elif pp and poder == "nuvem" and nuv and not chao: nuv = false; pulos += 1; vy = -PULO * .90; _ev(["nuvem"]); _ev(["som", "asa"]); _ev(["salto2"])
+		elif pp and poder == "ninja" and pulos < 1 and not chao: pulos += 1; vy = -PULO * .90; salto_n = 2; _ev(["som", "asa"]); _ev(["salto2"])
+		elif pp and poder == "nuvem" and nuv and not chao: nuv = false; pulos += 1; vy = -PULO * .90; salto_n = 2; _ev(["nuvem"]); _ev(["som", "asa"]); _ev(["salto2"])
 		elif pp and triplo and tri < 1 and not chao and coiote == 0 and poder != "capa" and bunda == 0: tri += 1; vy = -PULO * .96; giro_t = 24; _ev(["som", "voo"]); _ev(["salto2"]) # terceiro pulo, comprado na loja
 		if voo == Voo.SUBINDO:
 			voo_t -= 1; vy = -540.0

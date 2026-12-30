@@ -174,6 +174,12 @@ var sub_rot := 0.0; var turbo_f := 0.0; var turbo_q := -999
 ## água empurrada pelo propulsor do Submarino: sai do bocal e cresce com a velocidade
 ## o desenho deitado é maior que o corpo: perto de parede, teto ou chão ele se ajeita em vez de entrar no bloco
 var nd := "boia"; var nd_t := 0; var nd_q := -1; var nd_v := 0.0; var nado_f := 0.0; var nd_o := Vector2.ZERO
+## pulo duplo em três tempos: impulso com o braço no alto, corpo fechado girando, corpo aberto para cair. Volta: [pose, quadro, giro, altura do centro]
+func _cambalhota(u: float) -> Array:
+	if u < .14: return ["pula", 1, .0, .0]
+	if u > .84: return ["cai", 0, .0, .0]
+	var v := smoothstep(.0, 1.0, (u - .14) / .70); var voltas := 2.0 if r.poder in ["ninja", "eletrico"] else 1.0
+	return ["salto2", 0, TAU * voltas * v, 40.0 if r.poder != "mini" else 16.0]
 func _encaixa(n: String, i: int, x: float, y: float, d: int, e: float, rot: float) -> Vector2:
 	var m: Dictionary = Dados.meta[n]; var u: Array = m.q[i % m.q.size()]; var k := float(m.k) * e; var c := Vector2(x, y) + (Vector2(u[2] * .5 - u[4], u[3] * .5 - u[5]) * k * Vector2(d, 1)).rotated(rot)
 	var fk := .49 if n.begins_with("r13_") else .44
@@ -1265,7 +1271,7 @@ func _des_ricky2() -> void:
 	elif r.bunda > 0: n = _pose("salto2" if r.bunda < 12 else "bunda"); i = 1; rot = d * TAU * r.bunda / 11.0 if r.bunda < 12 else 0.0; py -= 40.0 if r.bunda < 12 else 0.0
 	elif r.bunda_ok > 4: n = _pose("bunda"); i = 1; sy = .86
 	elif r.parede != 0: n = _pose("parede"); i = 0; d = r.parede
-	elif not r.chao and r.salto_n == 2 and r.vy < 100 and r.vy > -760: n = _pose("salto2"); i = 0; rot = d * q * .42; py -= 40 if r.poder != "mini" else 16
+	elif not r.chao and r.salto_n == 2 and r.vy < 100 and r.vy > -760: var c2 := _cambalhota(clampf((r.vy + 760.0) / 860.0, 0, 1)); n = _pose(c2[0]); i = c2[1]; rot = d * c2[2]; py -= c2[3]
 	elif not r.chao:
 		if r.vy < 0: n = _pose("pula"); i = 0 if r.vy < -620 else (1 if r.vy < -260 else 2); i = mini(i, Dados.meta[n].q.size() - 1)
 		elif r.poder == "capa" and r.vy > 40: n = "capa_heroi"; i = q / 5; rot = clampf(r.vx * .00022, -.09, .09) # cai de pé, com a capa esvoaçando
@@ -1273,7 +1279,7 @@ func _des_ricky2() -> void:
 		if r.poder == "capa" and r.vy > 0 and r.vy <= 175: n = "capa_voa"; i = q / 6
 	elif amassa > 2 and a < 90 and _nova("pousa") != "": n = _nova("pousa"); i = 0 if amassa > 5 else 1 # amortece a queda
 	elif r.derrapa > 0: n = _pose("anda"); i = 1; rot = -d * .16; d = -d
-	elif a > 230: n = _pose("corre"); i = (int(r.passos / 20) if not n.begins_with("r13_") else int(r.passos / (27.0 if r.poder != "mini" else 15.0))) if not n.begins_with("x_") else _ciclo(n, 190.0); rot = d * .05 if n[0] != "x" and not n.begins_with("r13_") else 0.0
+	elif a > 230: n = _pose("corre"); i = (int(r.passos / 20) if not n.begins_with("r13_") else int(r.passos / ((128.0 if r.poder != "mini" else 72.0) / Dados.meta[n].q.size()))) if not n.begins_with("x_") else _ciclo(n, 190.0); rot = d * .05 if n[0] != "x" and not n.begins_with("r13_") else 0.0
 	elif a > 14: n = _pose("anda"); i = int(r.passos / (14.0 if r.poder != "mini" else 8.0)) if not n.begins_with("x_") else _ciclo(n, 128.0 if r.poder != "mineiro" else 170.0)
 	if pose_teste != "": n = _pose(pose_teste)
 	if rev > 0 and rev < 112 and entra == 0:
@@ -1299,7 +1305,7 @@ func _des_ricky2() -> void:
 	var ic_ := 0.0
 	if r.na_rampa and r.chao and estado == "joga" and r.bunda == 0 and r.ras == 0: ic_ = .34 if f.em(floori(r.x / 48), floori((r.y - 1) / 48)) == Fase.RAMPA_E or f.em(floori(r.x / 48), floori((r.y + 2) / 48)) == Fase.RAMPA_E else -.34
 	incl = lerpf(incl, ic_, .22); if absf(incl) > .01: rot += incl; py += absf(incl) * 13.0
-	if r.giro_t > 0 and r.poder != "rickanjo": n = _pose("salto2"); i = 0; rot = d * TAU * (24 - r.giro_t) / 24.0; py -= 40 if r.poder != "mini" else 16
+	if r.giro_t > 0 and r.poder != "rickanjo": var c3 := _cambalhota((24 - r.giro_t) / 24.0); n = _pose(c3[0]); i = c3[1]; rot = d * c3[2]; py -= c3[3]
 	if r.poder == "capa" and estado == "joga" and not r.escada and r.borda == 0 and r.giro_t == 0: _capa(n, i, py, d, e, rot, sy)
 	else:
 		if r.molhado and r.poder == "submarino" and Dados.meta.get(n, {}).has("bico"): _turbo(n, i, Vector2(r.x + px_, py), _giro_n(), rot)
