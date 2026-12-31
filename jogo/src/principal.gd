@@ -60,6 +60,7 @@ func _ready() -> void:
 	if arg.has("chefeteste"): add_child(load("res://src/teste_chefe.gd").new())
 	if arg.has("rikyteste"): add_child(load("res://src/teste_riky.gd").new())
 	if arg.has("saltoteste"): add_child(load("res://src/teste_salto.gd").new())
+	if arg.has("beirateste"): add_child(load("res://src/teste_beira.gd").new())
 	if arg.has("cenas"): add_child(load("res://src/teste_cena.gd").new())
 	if arg.has("nadoteste"): add_child(load("res://src/teste_nado.gd").new())
 	if arg.has("cqteste"): add_child(load("res://src/teste_cq.gd").new())
@@ -76,10 +77,13 @@ func _ready() -> void:
 	if arg.has("reto"): add_child(load("res://src/teste_reto.gd").new())
 	if arg.has("olha"): add_child(load("res://src/teste_olha.gd").new())
 	if arg.has("gente"): add_child(load("res://src/teste_gente.gd").new())
+	if arg.has("retrato"): add_child(load("res://src/teste_foto.gd").new())
+	if arg.has("papo"): add_child(load("res://src/teste_papo.gd").new())
 	if arg.has("pracafilme"): add_child(load("res://src/teste_praca.gd").new())
 	if arg.has("trailer"): add_child(load("res://src/teste_trailer.gd").new())
 	if arg.has("fluxo"): add_child(load("res://src/teste_fluxo.gd").new())
 	if arg.has("caso"): add_child(load("res://src/teste_98.gd").new())
+	if arg.has("escadateste"): add_child(load("res://src/teste_escada.gd").new())
 	if arg.has("uiteste"): add_child(load("res://src/teste_ui.gd").new())
 var filtro: ColorRect
 func _process(_d: float) -> void:

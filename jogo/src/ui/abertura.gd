@@ -50,19 +50,36 @@ func _frente() -> void: # por cima do filme e do título
 	else:
 		for l in LEG: if T >= l[0] and T < l[1]: Dados.txt(ci, Vector2(W * .5, H - 30), l[2], Dados.cabe(l[2], 25, W - 60), Color(Color("ffeb73") if l[3] else Color.WHITE, minf(1, minf(T - l[0], l[1] - T) * 6)), 1, 9)
 		if T > 1 and T < 5: Dados.txt(ci, Vector2(W - 24, H - 20), "Toque duas vezes para pular" if DisplayServer.is_touchscreen_available() else "START ou ENTER para pular", 14, Color(1, 1, 1, .55 * minf(1, minf(T - 1, 5 - T))), 2, 4)
+static func _ac(v: float) -> float: return fposmod(sin(v * 12.9898) * 43758.5453, 1.0)
 ## o Rafiux desce, pisca para a câmera e as letras batem uma por batida
 func _rafiux(W: float, H: float, u: float, dur: float) -> void:
-	var c := Vector2(W * .5, H * .36); draw_rect(Rect2(0, 0, W, H), Color("0d0820")); var ac := clampf(u - .7, 0, 1)
-	for k in 14: var y := H * .62 + pow(k / 13.0, 2.2) * H * .4; draw_line(Vector2(0, y), Vector2(W, y), Color(.62, .25, 1, .34 * ac), 2)
-	for k in range(-14, 15): draw_line(Vector2(W * .5 + k * 34, H * .62), Vector2(W * .5 + (k + fposmod(u * .25, 1.0) * 0) * 190, H), Color(.62, .25, 1, .26 * ac), 2)
+	var hz := H * .625; var c := Vector2(W * .5, H * .36); draw_rect(Rect2(0, 0, W, H), Color("0d0820")); var ac := clampf(u - .7, 0, 1); var px := H / 270.0
+	for k in 12: draw_rect(Rect2(0, hz * k / 12, W, hz / 12 + 1), Color("0d0820").lerp(Color("4a1466"), pow(k / 11.0, 2.0) * ac)) # céu em faixas
+	for k in 70: var ex := _ac(k * 3.1) * W; var ey := _ac(k * 7.7 + 2) * hz * .8; draw_rect(Rect2((Vector2(ex, ey) / px).floor() * px, Vector2(px, px) * (2 if k % 9 == 0 else 1)), Color(1, .92, 1, (.35 + .5 * absf(sin(u * 2 + k))) * ac))
+	# sol listrado, em pixels grandes, que sobe do horizonte
+	var sr := H * .31; var sy := hz - H * .20 + (1 - ac) * (1 - ac) * H * .5; var ps := px * 2; var y0 := sy - sr
+	while y0 < minf(sy + sr, hz):
+		var v := (y0 - sy + sr) / (2 * sr); var lx := sqrt(maxf(0, sr * sr - pow(y0 + ps * .5 - sy, 2))); lx = roundf(lx / ps) * ps
+		var falha := v > .42 and fposmod((y0 - sy) / ps - u * 2.2, 5.0) < (v - .38) * 4.6
+		if not falha: draw_rect(Rect2(W * .5 - lx, y0, lx * 2, minf(ps, hz - y0) + .5), Color("ffd45e").lerp(Color("ff3d8b"), clampf(v * 1.35, 0, 1)) * Color(1, 1, 1, ac * (.82 + .18 * _bat())))
+		y0 += ps
+	for k in 26: var bh := (.05 + .10 * _ac(k * 5.3)) * H; var bw := W / 26.0; if absf(k - 12.5) > 5.5: draw_rect(Rect2(k * bw, hz - bh * ac, bw + 1, bh * ac), Color("1a0b34")); for j in 5: if _ac(k * 13 + j) > .4: draw_rect(Rect2(k * bw + (.2 + .5 * _ac(k + j * 3.0)) * bw, hz - bh * ac + (j + 1) * 5 * px, 2 * px, 2 * px), Color([Color("ff7a1a"), Color("30e0ff"), Color("ffd45e")][(k + j) % 3], .8 * ac))
+	draw_rect(Rect2(0, hz, W, H - hz), Color("120729"))
+	for k in 14: var y := hz + pow((k + fposmod(u * .9, 1.0)) / 14.0, 2.2) * (H - hz); draw_line(Vector2(0, y), Vector2(W, y), Color(.72, .3, 1, .42 * ac), 2)
+	for k in range(-14, 15): draw_line(Vector2(W * .5 + k * 34, hz), Vector2(W * .5 + k * 190, H), Color(.72, .3, 1, .30 * ac), 2)
 	for k in 40: var v := fposmod(u * .10 * (1 + k % 3) + k * .137, 1.0); draw_rect(Rect2(fposmod(k * 131.7, W), H * (1 - v), 3, 3), Color([Color("ff7a1a"), Color("30e0ff"), Color("b050ff")][k % 3], .6 * sin(v * PI) * ac))
-	var m := Dados.textura("ui/raf_pisca" if u > 3.7 and u < 4.75 else "ui/raf_rosto"); var e := minf(1, u / .76); var s := H * .56 * (1 + pow(1 - e, 3) * 2.4) * (1 + _bat() * .03 * ac); var r := Rect2(c - Vector2(s, s) * .5, Vector2(s, s))
-	if u > .72: for z in 5: draw_circle(c, s * (.42 + z * .10) + _bat() * 14, Color(.55, .25, 1, .07))
+	# o Rafiux levanta por trás do horizonte: aba baixa, olha, tira a cartola, cumprimenta, põe de volta, aponta e cruza os braços
+	var m := Dados.textura("ui/raf_novo"); var n := 0; var desde := 0.0
+	for z in [[1.0, 1], [1.45, 2], [1.96, 3], [2.16, 4], [2.96, 3], [3.10, 5], [3.42, 2], [3.76, 6], [4.96, 7]]: if u >= z[0]: n = z[1]; desde = z[0]
+	var sobe := 1 - pow(1 - clampf((u - .15) / .6, 0, 1), 3); var pop := exp(-(u - desde) * 11) * sin((u - desde) * 26) * .045 if desde > 0 else 0.0; var ek0 := H * .60 / 416.0
+	var tam := Vector2(400 * (1 - pop), 416 * (1 + pop + sin(u * 2.6) * .006)) * ek0; var r := Rect2(W * .5 - tam.x * .5, hz - tam.y * sobe, tam.x, tam.y); var vis := sobe
 	if u < 1.0 or u > dur - .7: # falha de sinal: fatias deslocadas
 		var fo := (1 - u) if u < 1 else (u - dur + .7) * 1.4
-		for z in 12: var dx := sin(z * 7.7 + int(u * 30) * 3.1) * 90 * fo; draw_texture_rect_region(m, Rect2(r.position + Vector2(dx, s * z / 12), Vector2(s, s / 12 + .5)), Rect2(0, m.get_height() * z / 12.0, m.get_width(), m.get_height() / 12.0), Color(1, 1, 1, e))
-	else: draw_texture_rect(m, r, false)
+		for z in 16: if (z + 1) / 16.0 <= vis + .001: var dx := sin(z * 7.7 + int(u * 30) * 3.1) * 90 * fo; draw_texture_rect_region(m, Rect2(r.position + Vector2(dx, tam.y * z / 16), Vector2(tam.x, tam.y / 16 + .5)), Rect2(n * 400, z * 26, 400, 26))
+	else: draw_texture_rect_region(m, r, Rect2(n * 400, 0, 400, 416))
+	draw_rect(Rect2(0, hz - 1, W, 3), Color(1, .55, .9, .9 * ac))
 	if u > .7 and u < 1.0: draw_circle(c, (u - .7) * 1500, Color(1, 1, 1, .5 * (1 - (u - .7) / .3)))
+	if u > 3.76 and u < 4.3: var v := (u - 3.76) / .54; for k in 4: var an := k * PI / 2 + .3; var o := Vector2(W * .5 - tam.x * .02, hz - tam.y * .66); draw_line(o + Vector2(cos(an), sin(an)) * 14 * px * v, o + Vector2(cos(an), sin(an)) * 24 * px * v, Color(1, 1, .8, 1 - v), 2 * px) # brilho da piscada
 	var L := Dados.textura("ui/raf_letras"); var lh := L.get_height(); var lw := L.get_width() / 6.0; var ek := H * .27 / lh; var lar: Array = [.58, .62, .55, .30, .60, .62]; var tot := 0.0; for z in lar: tot += z * lw * ek * .86
 	var x := W * .5 - tot * .5
 	for z in 6:

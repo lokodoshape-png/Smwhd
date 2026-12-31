@@ -1220,7 +1220,7 @@ func _des_ricky2() -> void:
 		var gg := 1.0 if r.poder == "gigante" else 0.0; _uma("golpe", 5, pk, func(): Morte.solta(self, "px_bate", r.x + d * (62 + gg * 6), r.y - (40 if gg == 0 else 10), 20, .9 + gg * .7, d * .01); faisca(r.x + d * (60 + gg * 6), r.y - (38 if gg == 0 else 12), Color(1, .9, .6), 6 + int(gg) * 4); treme = maxi(treme, 5 + int(gg) * 3))
 	elif r.giro > 0 and r.poder == "ninja":
 		var pk := 16 - r.giro; n = "ninja_p_golpe"; i = [0, 0, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 6, 6][clampi(pk, 0, 16)] if _nova("golpe") == "" else [1, 2, 3, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 7, 7][clampi(pk, 0, 16)]; n = _nova("golpe") if _nova("golpe") != "" else n; _uma("golpe", 3, pk, func(): Morte.solta(self, "px_corte", r.x + d * 84, r.y - 34, 20, .8, d * .01))
-	elif r.escada: n = "ricky_escada"; n = _pose("escada"); i = int(r.anim * (3.4 if n.begins_with("x_") else (1.7 if n.begins_with("r13_") else .40)))
+	elif r.escada: n = "ricky_escada"; n = _pose("escada"); i = int(r.anim * (3.4 if n.begins_with("x_") else (.62 if n.begins_with("r13_") else .40)))
 	elif r.molhado:
 		var sub: bool = r.poder == "submarino"; var pf: String = "ricky" if r.poder in ["", "nuvem", "mini"] else r.poder; e = .5 if r.poder == "mini" else 1.0; var nw := _nova("sobe_n") != "" and _nova("nada") != ""
 		if nw: pf = "r13_" + ("ricky" if r.poder == "" else r.poder); e = 1.0
@@ -1244,13 +1244,17 @@ func _des_ricky2() -> void:
 			sub_rot = lerpf(sub_rot, alvo, .16); rot = sub_rot * nd_d; var cz := Vector2(0, piv * e); var dz := cz - cz.rotated(rot); px_ = dz.x; py = r.y + dz.y - (2 if piv < -30 else 0) + (sin(q * .06) * 3 if vel <= 70 else 0.0)
 			var enc := _encaixa(n, i, r.x + px_, py, d, e, rot); nd_o = Vector2(lerpf(nd_o.x, enc.x, .8 if absf(enc.x) > absf(nd_o.x) else .25), lerpf(nd_o.y, enc.y, .4)); px_ += nd_o.x; py += nd_o.y
 		if q % 46 == 0 and not mudo: for z in 3: fx.append({"k": "bolha", "x": r.x + d * (26 + z * 4), "y": r.y - 44 - z * 5, "vx": rng.randf_range(-8, 14), "vy": -58.0 - z * 12, "t": -z * 4, "d": 58, "r": z, "c": Color.WHITE})
-	elif r.esp_a > 0: n = _pose("especial"); i = 0 if r.esp_a > 6 else 1
+	elif r.esp_a > 0:
+		n = _nova("transf") if _nova("transf") != "" else (_nova("festa") if _nova("festa") != "" else _pose("especial")); i = (1 if r.esp_a > 20 else 2) if n.ends_with("transf") else (0 if r.esp_a > 6 else 1)
 	elif r.lanca > 5: # o disparo empurra o corpo e estoura na mão
 		var pk := (24 if r.poder == "eletrico" else (18 if r.poder == "submarino" else 14)) - r.lanca; n = _pose("lanca") if r.poder != "submarino" else "submarino_p_tiro"; i = 0 if r.poder != "submarino" else (1 if pk < 6 else 2); px_ = -d * 5.0 * maxf(0, 1 - pk / 8.0); rot = -d * .06 * maxf(0, 1 - pk / 8.0)
+		if _nova("golpe") == "" and _nova("lanca") != "": n = _nova("lanca"); i = [0, 1, 1, 2, 2, 2, 2, 3, 3][clampi(pk / (2 if r.poder == "eletrico" else 1), 0, 8)]
 		if _nova("golpe") != "": n = _nova("golpe"); i = [3, 4, 5, 5, 5, 5, 6, 6, 7][clampi(pk / (2 if r.poder == "eletrico" else 1), 0, 8)]
 		if r.poder != "rickanjo": _uma("golpe", 1, pk, func(): Morte.solta(self, {"cabeludo": "px_brasa", "gelo": "px_bate", "eletrico": "px_choque", "submarino": "px_agua"}.get(r.poder, "px_poof"), r.x + d * (46 if r.poder != "submarino" else 76), r.y - (34 if r.poder != "submarino" else 42), 18, .7, d * .01))
 	elif r.agachado and (r.ras > 0 or r.desliza) and _nova("desliza") != "": n = _nova("desliza"); i = 0 if r.ras > 7 or r.desliza else 1
 	elif r.agachado: n = _pose("agacha"); i = (1 if a <= 20 else 2 + int(r.passos / 24) % 2) if n.begins_with("r13_") else 1 + (int(r.passos / 22) % 2 if a > 20 else 0)
+	elif r.tonto > 0: # três voltas seguidas: cambaleia com estrelas na cabeça
+		n = _pose("dano"); i = 1 if n.begins_with("r13_") else 0; rot = sin(q * .16) * .09; for z in (0 if n.begins_with("r13_") else 3): var ae := q * .11 + z * TAU / 3; Dados.ic(self, "estrela", Vector2(r.x + cos(ae) * 24, r.y - 84 + sin(ae) * 7), 15)
 	elif r.inv > 92: n = _pose("dano"); i = 0 if r.inv > 106 or not n.begins_with("r13_") else 1
 	elif r.impulso > 0 and r.poder == "capa": n = "capa_impulso"; i = clampi((28 - r.impulso) * 8 / 28, 0, 7); py = r.y
 	elif r.voo > 0:
@@ -1264,7 +1268,7 @@ func _des_ricky2() -> void:
 		var ep := .5 if r.poder == "mini" else 1.0; var qp := 5 if r.sobe_b < 7 else 4; var mao := Vector2(r.x + r.borda_l * (r.w * .5 + 7 * ep), r.y - r.h + 2); var gp := 0.0
 		if r.borda > 0:
 			var tb := r.borda; gp = r.borda_l * (sin(tb * .07) * .07 + sin(minf(tb, 60) * .22) * .30 * exp(-tb * .045)); qp = 3 if tb < 16 or tb % 300 > 262 else [0, 1, 0, 2][(tb / 22) % 4]
-		if _nova("pendura") != "": Dados.sp(self, _nova("pendura"), qp, mao.x, mao.y, r.borda_l, 1.0, Color.WHITE if not r.racha else Color(1, .8, .75), gp); return
+		if _nova("pendura") != "": Dados.sp(self, _nova("pendura"), qp, mao.x, mao.y, r.borda_l * (1 if Dados.meta[_nova("pendura")].get("certo") else -1), 1.0, Color.WHITE if not r.racha else Color(1, .8, .75), gp); return
 		if r.poder in ["", "nuvem", "mini"]: Dados.sp(self, "ricky_pendura", qp, mao.x, mao.y, r.borda_l, ep, Color.WHITE, gp); return
 		if r.poder == "rickanjo": Cena.asas(self, Vector2(r.x, r.y), r.borda_l, 1.0, q / 60.0, false)
 		Dados.sp(self, r.poder + "_pendura", [0, 0, 1, 2, 0, 0][qp], mao.x, mao.y, r.borda_l, 1.0, Color.WHITE if not r.racha else Color(1, .8, .75), gp); return
@@ -1295,7 +1299,7 @@ func _des_ricky2() -> void:
 	if joga:
 		n = "ricky_joga"; i = [0, 0, 1, 0, 1, 2, 2, 0, 3, 3, 1, 2][(q / 34) % 12]; e = .5 if r.poder == "mini" else 1.0; py = r.y + 2 + (1.5 if (q / 9) % 2 == 0 else 0.0)
 		if _nova("joga") != "": n = _nova("joga"); e = 1.0; i = [0, 0, 1, 1, 2, 3, 2, 3, 0, 4, 4, 0, 1, 5, 6, 6, 5, 7][(q / 26) % 18]
-	if r.giro > 0 and r.poder == "capa" and r.voo == 0: n = "capa_giro" if _nova("golpe") == "" else _nova("golpe"); i = clampi((20 - r.giro) * 8 / 20, 0, 7); rot = 0.0; py = r.y + 2
+	if r.giro > 0 and r.poder == "capa" and r.voo == 0: n = _nova("giro") if _nova("giro") != "" else ("capa_giro" if _nova("golpe") == "" else _nova("golpe")); var gq: int = Dados.meta[n].q.size(); i = clampi((Ricky.GIRO - r.giro) * gq / Ricky.GIRO, 0, gq - 1); rot = 0.0; py = r.y + 2
 	if r.poder == "gigante" and r.forma_t < 180 and q % 8 < 4: rot += .05
 	if r.estrela > 0: draw_circle(Vector2(r.x, r.y - 34), 46 + sin(q * .3) * 5, Color(1, .85, .2, .35))
 	if r.chao: sy = 1.0 - clampf(amassa, 0, 6) * .02

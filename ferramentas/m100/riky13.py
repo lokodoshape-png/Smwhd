@@ -34,27 +34,43 @@ P={'parado':(1,0,range(8),'pe'),'anda':(1,1,range(8),'mc'),'corre':(1,2,range(8)
 # transformações: tudo em duas folhas. A: 3 parado + embaixo / andar / correr / pulo. B: golpe da forma / nado / nado para cima / dano, queda, festa, beirada, parede
 PF={'parado':(1,0,(0,1,2,1),'pe'),'agacha':(1,0,(3,3,4,5),'mc'),'desliza':(1,0,(6,6),'mc'),'bunda':(1,0,(7,7),'mc'),'anda':(1,1,range(8),'mc'),'corre':(1,2,range(8),'mc'),'pula':(1,3,(1,2,3),'ar'),'cai':(1,3,(4,5,6),'ar'),'pousa':(1,3,(7,0),'pe'),'salto2':(1,3,(3,3),'bola'),
  'golpe':(2,0,range(8),'pe'),'nada':(2,1,range(8),'agua'),'sobe_n':(2,2,range(8),'agua'),'dano':(2,3,(0,1),'mc'),'morte':(2,3,(0,1,2,2,3,3),'mc'),'festa':(2,3,(4,5),'mc'),'pendura':(2,3,(6,)*6,'mao'),'parede':(2,3,(7,),'mc')}
+# formas pelo Gemini com as poses do Riky como guia (guia13.py): gm-<forma>-A/B/C
+PG={'parado':(1,0,(0,1,2,1),'pe'),'agacha':(1,0,(3,3,4,5),'mc'),'desliza':(1,0,(6,6),'mc'),'bunda':(1,0,(7,7),'mc'),'anda':(1,1,range(8),'mc'),'corre':(1,2,range(5),'mc'),'salto2':(1,2,(5,5),'bola'),'parede':(1,2,(6,),'mc'),
+ 'pula':(1,3,(1,2,3),'ar'),'cai':(1,3,(4,5,6),'ar'),'pousa':(1,3,(7,0),'pe'),'nada':(2,0,range(8),'agua'),'sobe_n':(2,1,range(8),'agua'),'desce_n':(2,2,range(8),'agua'),'dano':(2,3,(0,1),'mc'),'morte':(2,3,range(6),'mc'),'festa':(2,3,(6,7),'mc'),
+ 'combo':(3,0,range(8),'pe'),'escada':(3,1,range(8),'mc'),'pendura':(3,1,(4,5,6,4,7,7),'mao'),'lanca':(3,2,range(4),'pe'),'transf':(3,2,range(4,8),'pe'),'fala':(3,3,range(8),'pe')}
+GM={'nuvem','submarino','blindado','cabeludo','rickanjo','mineiro'}
+def le_gm(b,f):
+    p=D+f'gm-{b}-{"ABC"[f-1]}.jpeg'
+    return cv2.resize(cv2.imread(p),(1536,1024),interpolation=cv2.INTER_CUBIC) if f<4 and os.path.exists(p) else None
 if __name__=='__main__':
     J=json.load(open(A+'sprites.json')); V=[]
     for b in sys.argv[1:]:
         S={}
-        for f in(1,2,3,4):
+        for f in(1,2,3) if b in GM else ():
+            I=le_gm(b,f)
+            if I is not None: print(b,'gemini',f); S[f]=celas(I)
+        if b=='mineiro' and os.path.exists(D+'riky-mineiro-2.png'): S[5]=celas(T.le(D+'riky-mineiro-2.png')); PG['golpe']=(5,0,range(8),'pe')
+        elif b=='blindado': PG['golpe']=(3,0,(0,0,2,2,2,3,1,7),'pe')
+        else: PG.pop('golpe',None)
+        for f in(1,2,3,4) if b not in GM else ():
             p=D+f'riky-{b}-{f}.png'
             if os.path.exists(p): print(b,f); S[f]=celas(T.le(p))
         ref=np.median([q[3] for _,q in S[1][0][:8 if b=='ricky' else 3]]); esc=BASE*ALT.get(b,1)/ref/KU; CC=[]; X=Y=2; lin=0; LW=2048; cache={}; res={}
-        for nome,(f,r,qs,an) in (P if b=='ricky' else PF).items():
+        for nome,(f,r,qs,an) in (P if b=='ricky' else (PG if b in GM else PF)).items():
+            if nome=='pendura' and b in GM and 3 not in S: f,r,qs=1,2,(7,)*6
             if f not in S: continue
             chao=max(q[1]+q[3] for _,q in S[f][r]); Q=[]
             for i in (qs if not (b=='gigante' and nome=='cai') else (5,5,6)):
                 Z,q=S[f][r][i]
                 if nome=='escada' and i>3: Z,q=S[f][r][i-4]; Z=Z[:,::-1].copy(); q=np.array([Z.shape[1]-q[0]-q[2],*q[1:]]) # a outra metade do ciclo é o espelho: troca de mão e de perna
-                if nome=='salto2' or b=='gigante' and nome=='cai': Z=Z.copy(); fora=np.ones(Z.shape[:2],bool); fora[q[1]:q[1]+q[3],q[0]:q[0]+q[2]]=False; Z[fora,3]=0
+                if nome=='salto2' or b in GM and nome=='corre' or b=='gigante' and nome=='cai': Z=Z.copy(); fora=np.ones(Z.shape[:2],bool); fora[q[1]:q[1]+q[3],q[0]:q[0]+q[2]]=False; Z[fora,3]=0
                 ys,xs=np.nonzero(Z[...,3]); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1; a=Z[...,3]>0; co=np.zeros_like(a); co[q[1]:q[1]+q[3],q[0]:q[0]+q[2]]=a[q[1]:q[1]+q[3],q[0]:q[0]+q[2]]
-                if (f,r,i) not in cache:
+                ck=(f,r,i,nome=='escada')
+                if ck not in cache:
                     G=T.pixel(Z[y0:y1,x0:x1],max(6,(y1-y0)*esc),36,True); h,w=G.shape[:2]
                     if X+w+2>LW: X=2; Y+=lin+2; lin=0
-                    cache[(f,r,i)]=(X,Y,w,h); CC.append((X,Y,G)); X+=w+2; lin=max(lin,h)
-                gx,gy,w,h=cache[(f,r,i)]; k=h/(y1-y0); py=q[1]+q[3]; mc=np.nonzero(co)[1].mean()
+                    cache[ck]=(X,Y,w,h); CC.append((X,Y,G)); X+=w+2; lin=max(lin,h)
+                gx,gy,w,h=cache[ck]; k=h/(y1-y0); py=q[1]+q[3]; mc=np.nonzero(co)[1].mean()
                 if an=='pe': t=int(q[1]+q[3]*.9); fx=np.nonzero(co[t:q[1]+q[3]])[1]; cx=(fx.min()+fx.max())/2; cx=mc if chao-py>14 else cx; py=chao if chao-py>14 else py
                 else: cx=mc
                 if an=='mc' and chao-py>10: py=chao
@@ -69,7 +85,9 @@ if __name__=='__main__':
         for x,y,Z in CC: O[y:y+Z.shape[0],x:x+Z.shape[1]]=Z
         fo='riky13_'+b; cv2.imwrite(A+fo+'.png',O); print(O.shape)
         ORD={'ricky':(1,5,0,2,3),'capa':(0,7,2,4,3),'ninja':(7,5,4,2,3),'gelo':(7,5,0,2,3),'eletrico':(2,6,0,3,4),'gigante':(6,5,0,2,3),'mineiro':(2,0,6,3)} # a corrida que veio repetia o apoio: chega, apoia, empurra, voa, voa
-        if b in ORD and len(res.get('corre',[]))==8: res['corre']=[res['corre'][i] for i in ORD[b]]
+        if b in ORD and b not in GM and len(res.get('corre',[]))==8: res['corre']=[res['corre'][i] for i in ORD[b]]
+        if b=='mineiro' and b not in GM and 'nada' in res: res['nada']=[res['nada'][i] for i in(1,2,3,3,4,5,6,0)]; res['sobe_n']=[res['sobe_n'][i] for i in(2,3,3,4,5,5,0,1)] # folha do Gemini: os quadros vieram fora de ordem
+        for k_ in [k_ for k_ in J if k_.startswith(f'r13_{b}_') and k_!='r13_capa_giro' and k_[len(b)+5:] not in res]: del J[k_] # folha refeita: nada pode apontar para o desenho antigo
         for nome,Q in res.items():
             J[f'r13_{b}_{nome}']={'folha':fo,'k':KU,'q':Q}
             if b=='ricky': J['r13_mini_'+nome]={'folha':fo,'k':KU*.56,'q':Q}

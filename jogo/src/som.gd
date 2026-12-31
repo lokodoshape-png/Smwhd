@@ -16,11 +16,11 @@ func _st(n: String):
 	return cache[n]
 var fv: AudioStreamPlayer; var falando := 0.0
 ## voz dos chefes: um arquivo por fala (som/voz/<chefe>_<código do texto>.ogg). Devolve a duração, ou 0 se essa fala não tem voz
-func voz(id: String, s: String) -> float:
+func voz(id: String, s: String, tom := 1.0) -> float:
 	cala(); if mudo or Dados.aj.efeitos <= 0: return 0.0
 	var c := "res://som/voz/%s_%d.ogg" % [id, s.hash()]; if not ResourceLoader.exists(c): return 0.0
 	if fv == null: fv = _novo("Voz")
-	fv.stream = load(c); fv.volume_db = linear_to_db(clampf(Dados.aj.efeitos * 1.25, .01, 1.2)); fv.play(); falando = fv.stream.get_length(); return falando
+	fv.stream = load(c); fv.pitch_scale = tom; fv.volume_db = linear_to_db(clampf(Dados.aj.efeitos * 1.25, .01, 1.2)); fv.play(); falando = fv.stream.get_length() / tom; return falando
 ## quanto a voz está soando agora (0 a 1): abre a boca de quem fala
 func boca() -> float:
 	if falando <= 0 or fv == null or not fv.playing: return 0.0

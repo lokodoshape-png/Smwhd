@@ -7,12 +7,12 @@ const G_SEGURA := 1780.0; const G_SOLTA := 3500.0; const QUEDA := 660.0
 const PULO := 768.0; const PULO_VEL := .19; const EMBALO := 68   # quadros correndo até disparar
 const DT := 1.0 / 60.0
 ## movimentos especiais: segundo salto seguido (mais alto), bundada, pulo na parede e beirada
-const SALTO2 := 1.16; const JANELA := 9; const BUNDADA := 900.0; const PAREDE_V := Vector2(330, 700); const ESCORREGA := 150.0
+const SALTO2 := 1.16; const GIRO := 24; const JANELA := 9; const BUNDADA := 900.0; const PAREDE_V := Vector2(330, 700); const ESCORREGA := 150.0
 enum Voo { NADA, SUBINDO, PLANANDO, MERGULHO, PUXADA }
 var x := 0.0; var y := 0.0; var vx := 0.0; var vy := 0.0; var w := 28.0; var h := 76.0
 var dir := 1; var chao := false; var na_rampa := false; var plat = null; var coiote := 0; var quer_pulo := 0
 var agachado := false; var escada := false; var embalo := 0; var voo := 0; var voo_t := 0; var pulos := 0
-var poder := ""; var estrela := 0; var inv := 0; var giro := 0; var lanca := 0; var soco := 0; var desliza := false; var derrapa := 0; var passos := 0.0; var impulso := 0
+var poder := ""; var estrela := 0; var inv := 0; var giro := 0; var voltas := 0; var tonto := 0; var lanca := 0; var soco := 0; var desliza := false; var derrapa := 0; var passos := 0.0; var impulso := 0
 var ar := 1500; var molhado := false; var forma_t := 0; var antes := ""; var racha := false; var corta := 0; var ap := false; var aa := false; var anim := 0.0; var morto := 0; var bunda := 0; var bunda_ok := 0; var afunda := 0.0; var calor := 0.0; var solo := 0; # solo: chão especial do mundo sob o pé
 var borda := 0; var borda_l := 0; var parede := 0; var trava := 0; var seq := 0; var no_chao := 99; var salto_n := 0; var bx := false; var amassa_ := 0; var solta_ := 0; var eventos := []; var sim := false; var esp_dano := false; var empurra := 0.0
 
@@ -37,6 +37,13 @@ func passo(c: Dictionary, f: Fase) -> void:
 	if inv > 0: inv -= 1
 	if estrela > 0: estrela -= 1
 	if giro > 0: giro -= 1
+	if tonto > 0: tonto -= 1; d = 0; pp = false; pa = false; if not chao or molhado: tonto = 0
+	# capa: um toque dá uma volta de 360 graus. Segurando parado, são três voltas seguidas e ele fica tonto. Quem segura para correr não gira de novo
+	if poder == "capa" and voltas > 0 and giro == 0:
+		if c.c and d == 0 and chao and voltas < 3: voltas += 1; giro = GIRO; _ev(["som", "asa"])
+		else:
+			if voltas == 3 and chao: tonto = 58; vx = 0; _ev(["tonto"])
+			voltas = 0
 	if lanca > 0: lanca -= 1
 	if esp_t > 0: esp_t = maxi(0, esp_t - (2 if Loja.tem("grito") and not sim else 1))
 	if esp_a > 0: esp_a -= 1
@@ -285,7 +292,7 @@ func _acao() -> void:
 		"submarino":
 			if lanca == 0: lanca = 18; _ev(["fogo", poder])
 		"capa":
-			if giro == 0 and voo == 0: giro = 20; _ev(["som", "asa"])
+			if giro == 0 and voo == 0 and tonto == 0: giro = GIRO; voltas = 1; _ev(["som", "asa"])
 		"ninja":
 			if giro == 0: giro = 16; corta = 0 if chao else 8; if chao: vx = dir * maxf(absf(vx), 430.0)
 			_ev(["som", "corte"])

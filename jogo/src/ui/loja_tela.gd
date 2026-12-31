@@ -1,18 +1,26 @@
 class_name LojaTela extends Control
 ## Loja do mapa: o personagem fala, o jogador navega entre as compras, a conversa e as dicas. Teclado, controle e toque.
 signal fechou
-var mundo := 1; var quem := "henrique"; var t := 0.0; var fala := ""; var ft := 0.0; var sel := 0; var it := []; var g := {}; var saindo := 0.0; var kd := 0; var kp := 0; var pula := 0.0; var custo := []
+var mundo := 1; var quem := "henrique"; var t := 0.0; var fala := ""; var ft := 0.0; var sel := 0; var it := []; var g := {}; var saindo := 0.0; var kd := 0; var kp := 0; var pula := 0.0; var custo := []; var com_voz := false
 const BT := [["papo", "CONVERSAR"], ["dica", "DICA"], ["sair", "SAIR"]]
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); focus_mode = FOCUS_ALL; mouse_filter = MOUSE_FILTER_STOP; texture_filter = TEXTURE_FILTER_NEAREST; quem = Loja.ONDE[mundo - 1]; g = Loja.GENTE[quem]; it = Loja.itens(mundo); kd = int(Time.get_ticks_msec() / 1000.0) % 7
 	var vi: Dictionary = Dados.jog.visitas; var n := int(vi.get(str(mundo), 0)); vi[str(mundo)] = n + 1; _fala(g.oi[n % g.oi.size()]); Som.musica("loja"); Som.toca("item"); grab_focus.call_deferred()
-func _fala(s: String) -> void: fala = s; ft = 0.0
+func _fala(s: String) -> void: fala = s; ft = 0.0; com_voz = Som.voz(quem, s) > 0.0; Som.abaixa(.4 if com_voz else 1.0)
+func _exit_tree() -> void: Som.cala(); Som.abaixa(1.0)
 func _total() -> int: return it.size() + BT.size()
 func _process(d: float) -> void:
 	var a := int(ft * 40); t += d; ft += d; pula = maxf(0, pula - d); if saindo > 0: saindo += d; if saindo > .22: set_process(false); fechou.emit()
-	if int(ft * 40) != a and ft * 40 < fala.length() and int(ft * 40) % 3 == 0: Som.toca("clique", {"henrique": 1.0, "najita": 1.25, "rafaela": 1.35, "osni": .7, "gabriel": .95, "bee": 1.7, "evelin": 1.45, "rafiux": .85}[quem])
+	if com_voz and ft > Som.falando + .2: com_voz = false; Som.abaixa(1.0)
+	if not com_voz and int(ft * 40) != a and ft * 40 < fala.length() and int(ft * 40) % 3 == 0: Som.toca("clique", {"najita": 1.25, "rafaela": 1.35, "osni": .7, "gabriel": .95, "evelin": 1.45, "rafiux": .85}.get(quem, 1.0))
 	for c in custo.duplicate(): c.t += d; if c.t > 1.1: custo.erase(c)
 	queue_redraw()
+## a Kyra tem boca, piscada e sorriso próprios: fala com os quadros de boca aberta e descansa nos outros
+func _quadro(n: int, fala_on: bool) -> int:
+	if quem != "kyra": return int(t * (11 if fala_on else 6)) % n
+	if ft < 1.1 and not fala_on: return 4
+	if fala_on: return [1, 2, 1, 6, 2, 1, 4, 2][int(t * 9) % 8]
+	return 3 if fposmod(t, 3.4) < .16 else (5 if fposmod(t, 9.0) > 7.6 else 0)
 func _abre() -> float: return clampf(t / .22, 0, 1) if saindo <= 0 else 1.0 - clampf(saindo / .2, 0, 1)
 # ---- áreas
 func _cx() -> Rect2: var L := minf(size.x - 40, 900.0); var H := minf(size.y - 24, 500.0); return Rect2(size.x * .5 - L * .5, size.y * .5 - H * .5, L, H)
@@ -51,7 +59,7 @@ func _ok() -> void:
 	var i: Array = it[sel]; var m := Loja.compra(i)
 	match m:
 		"": Som.toca("poder"); Som.toca("vida"); _fala(g.vendeu[kp % g.vendeu.size()]); kp += 1; pula = .55; custo.append({"t": 0.0, "s": "-%d" % int(i[4]), "k": i[3]})
-		"ja": Som.toca("bloco"); _fala("Esse você já levou! Eu vendo uma vez só por mundo, é regra da casa.")
+		"ja": Som.toca("bloco"); _fala(g.get("ja", "Esse você já levou! Eu vendo uma vez só por mundo, é regra da casa."))
 		"moedas": Som.toca("bloco"); _fala("Faltam %d moedas de live. Volta lá e pega, eu espero sentado." % (int(i[4]) - int(Dados.jog.moedas)))
 		"joias": Som.toca("bloco"); _fala("Faltam %d joias. Fiado só amanhã. E amanhã eu falo a mesma coisa." % (int(i[4]) - Loja.joias()))
 func _draw() -> void:
@@ -61,16 +69,17 @@ func _draw() -> void:
 	var p := Rect2(c.position + Vector2(20, 20), Vector2(228, c.size.y - 40)); draw_style_box(Estilo.arte("caixa", 14), p); var cp := Vector2(p.get_center().x, p.end.y - 122)
 	for i in 12: var an := i * TAU / 12 + t * .25; draw_colored_polygon(PackedVector2Array([cp + Vector2(0, -110), cp + Vector2(0, -110) + Vector2(cos(an - .12), sin(an - .12)) * 112, cp + Vector2(0, -110) + Vector2(cos(an + .12), sin(an + .12)) * 112]), Color(cor, .13))
 	draw_set_transform(size * .5 * (1 - e) + cp * e, 0, Vector2(e, e * .28)); draw_circle(Vector2.ZERO, 70, Color(0, 0, 0, .4)); draw_set_transform(size * .5 * (1 - e), 0, Vector2(e, e))
-	var fala_on: bool = ft * 40 < fala.length(); var py := -absf(sin(pula * 14)) * 18 * (1 if pula > 0 else 0) - (absf(sin(t * 11)) * 3 if fala_on else 0.0); var alt := minf(1.0, (p.size.y - 110) / 200.0) * 1.34
-	var mt: Dictionary = Dados.meta["npg_" + quem]; var q: Array = mt.q[int(t * (11 if fala_on else 6)) % mt.q.size()]; var k: float = 1.5 * alt; draw_texture_rect_region(Dados.fo("n98"), Rect2(cp + Vector2(-q[4] * k, -q[5] * k + py), Vector2(q[2], q[3]) * k), Rect2(q[0], q[1], q[2], q[3]))
+	var fala_on: bool = Som.boca() > .12 if com_voz else ft * 40 < fala.length(); var py := -absf(sin(pula * 14)) * 18 * (1 if pula > 0 else 0) - (absf(sin(t * 11)) * 3 if fala_on else 0.0); var alt := minf(1.0, (p.size.y - 110) / 200.0) * 1.34
+	var mt: Dictionary = Dados.meta["npg_" + quem]; var q: Array = mt.q[_quadro(mt.q.size(), fala_on)]; var k: float = float(mt.k) * alt; draw_texture_rect_region(Dados.fo(mt.folha), Rect2(cp + Vector2(-q[4] * k, -q[5] * k + py), Vector2(q[2], q[3]) * k), Rect2(q[0], q[1], q[2], q[3]))
 	var nt := Dados.cabe(g.nome, 21, p.size.x - 20); Dados.txt(self, Vector2(p.get_center().x, p.end.y - 46), g.nome, nt, cor.lightened(.35), 1, 5); Dados.txt(self, Vector2(p.get_center().x, p.end.y - 22), g.sub, Dados.cabe(g.sub, 14, p.size.x - 22), Color("ecd6b4"), 1, 3)
 	# balão da fala
 	var x0 := c.position.x + 262; var w := c.end.x - x0 - 22; var b := Rect2(x0, c.position.y + 22, w, 84); draw_rect(b.grow(3), Color("1a1030")); draw_rect(b, Color("fff8ea")); draw_rect(Rect2(b.position, Vector2(b.size.x, 4)), cor)
 	for i in 4: draw_rect(Rect2(b.position.x - 4 - i * 4, b.position.y + 36 + i * 3, 5, 20 - i * 5), Color("1a1030")); draw_rect(Rect2(b.position.x - 1 - i * 4, b.position.y + 39 + i * 3, 5, 14 - i * 5), Color("fff8ea")) if i < 3 else null
 	var tm := 19; var ls: Array = Dados.quebra(fala, tm, w - 36)
 	while ls.size() > 3 and tm > 13: tm -= 1; ls = Dados.quebra(fala, tm, w - 36)
-	var res := int(ft * 40); var y0 := b.get_center().y - (ls.size() - 1) * (tm + 5) * .5 + tm * .36
-	for l in ls: draw_string(Dados.fonte, Vector2(b.position.x + 18, y0), String(l).substr(0, maxi(0, res)), HORIZONTAL_ALIGNMENT_LEFT, -1, tm, Color("2a1a48")); res -= String(l).length() + 1; y0 += tm + 5
+	var ult := Vector2.ZERO; var res := int(ft * 40); var y0 := b.get_center().y - (ls.size() - 1) * (tm + 5) * .5 + tm * .36
+	for l in ls: draw_string(Dados.fonte, Vector2(b.position.x + 18, y0), String(l).substr(0, maxi(0, res)), HORIZONTAL_ALIGNMENT_LEFT, -1, tm, Color("2a1a48")); res -= String(l).length() + 1; y0 += tm + 5; ult = Vector2(b.position.x + 18 + Dados.fonte.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, tm).x + 16, y0 - tm - 5 - tm * .36)
+	if g.get("trevo", false) and res >= -1: Dados.ic(self, "kyra_trevo", ult if ult.x < b.end.x - 12 else Vector2(b.end.x - 14, b.end.y - 13), 22 + 2 * sin(t * 5))
 	# carteira
 	var yy := c.position.y + 130.0; Dados.txt(self, Vector2(x0 + 2, yy + 6), "LOJINHA DO MUNDO %d" % mundo, 16, Color("ffe27a"), 0, 4); var x := c.end.x - 24
 	for z in [["gema_a", str(Loja.joias())], ["ui_moeda", str(int(Dados.jog.moedas))]]: var lt := Dados.fonte.get_string_size(z[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x; Dados.txt(self, Vector2(x - lt, yy + 7), z[1], 19, Color.WHITE, 0, 5); Dados.ic(self, z[0], Vector2(x - lt - 15, yy), 20); x -= lt + 42
