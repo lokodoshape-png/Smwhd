@@ -16,7 +16,7 @@ func _praca() -> bool: return mundo == PRACA
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT); focus_mode = FOCUS_ALL; texture_filter = TEXTURE_FILTER_NEAREST; var o: String = Dados.jog.onde; toque = DisplayServer.is_touchscreen_available(); dir_on = toque or OS.get_cmdline_user_args().has("--toque")
 	if "-" in o: mundo = int(o.split("-")[0]) - 1; no = int(o.split("-")[1])
-	if pela_praca: no = mundo + 1; mundo = PRACA # quem entra no jogo começa na praça, em frente ao portal do mundo em que parou
+	if pela_praca: no = mundo + 1; mundo = PRACA # quem entra no jogo começa no meio da praça
 	for f in JSON.parse_string(FileAccess.get_file_as_string("res://fases/matriz.json")): info[f.id] = f
 	dados = JSON.parse_string(FileAccess.get_file_as_string("res://fases/vales.json")); _mede()
 	chao = TextureRect.new(); chao.show_behind_parent = true; chao.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; chao.texture_filter = TEXTURE_FILTER_NEAREST; nevoa = ColorRect.new()
@@ -24,7 +24,7 @@ func _ready() -> void:
 	luz = ColorRect.new(); luz.set_anchors_preset(PRESET_FULL_RECT); luz.mouse_filter = MOUSE_FILTER_IGNORE; var s := ShaderMaterial.new(); s.shader = load("res://efeitos/tela.gdshader"); luz.material = s; s.set_shader_parameter("foco", 0.0); s.set_shader_parameter("vinheta", .30); s.set_shader_parameter("brilho", .24); add_child(luz); luz.visible = Dados.aj.visual
 	nuvens = Control.new(); nuvens.set_anchors_preset(PRESET_FULL_RECT); nuvens.mouse_filter = MOUSE_FILTER_IGNORE; nuvens.texture_filter = TEXTURE_FILTER_NEAREST; var sn := ShaderMaterial.new(); sn.shader = load("res://efeitos/nuvens.gdshader"); nuvens.material = sn; add_child(nuvens); move_child(nuvens, nevoa.get_index() + 1); nuvens.draw.connect(_nuvens)
 	vulto = Control.new(); vulto.set_anchors_preset(PRESET_FULL_RECT); vulto.mouse_filter = MOUSE_FILTER_IGNORE; vulto.texture_filter = TEXTURE_FILTER_NEAREST; var sv := ShaderMaterial.new(); sv.shader = load("res://efeitos/vulto.gdshader"); vulto.material = sv; add_child(vulto); vulto.draw.connect(_des_vulto)
-	texto = Control.new(); texto.set_anchors_preset(PRESET_FULL_RECT); texto.mouse_filter = MOUSE_FILTER_IGNORE; add_child(texto); texto.draw.connect(_texto); _monta(); pos = _frente(no)
+	texto = Control.new(); texto.set_anchors_preset(PRESET_FULL_RECT); texto.mouse_filter = MOUSE_FILTER_IGNORE; add_child(texto); texto.draw.connect(_texto); _monta(); pos = _frente(no); if pela_praca: pos = _acha(_p(99) + Vector2(0, 34 * U)); olha = Vector2.DOWN; vista = "frente"
 	if no == 1 and mundo > 0 and not _praca() and not Dados.jog.feitas.has(_id(1)): pos = _frente(23); sai_t = .55 # chegou de viagem: sai andando do portal da praça
 	cam = _alvo(); camy = _alvoy(); grab_focus.call_deferred(); _revela()
 	if not maquete_vista and novas.is_empty() and OS.get_cmdline_user_args().is_empty(): maquete_vista = true; maq = Maquete.new(); add_child(maq); maq.fim.connect(func(): maq.queue_free(); maq = null; grab_focus()) # a mesa da live: o mapa é uma maquete dela
@@ -125,8 +125,14 @@ func _figura(fecha: Array, triste: Array) -> ImageTexture:
 	var b := PackedByteArray(); b.resize(128 * 72 * 3); var ab := {}
 	for i in 128 * 72:
 		var k := nn[i]
-		if not ab.has(k): ab[k] = [0 if _aberta(k) and not k in fecha else 255, 255 if _feita(k) and not k in triste else 0]
+		if not ab.has(k): ab[k] = [0 if _aberta(k) and not k in fecha else 255, 255 if (_aberta(k) or _feita(k)) and not k in fecha else 0] # liberou, acende com a cor inteira
 		b[i * 3] = ab[k][0]; b[i * 3 + 1] = ab[k][1]
+		if b[i * 3] > 0 and _praca() and _limpa(Vector2(i % 128 + .5, i / 128 + .5) * 16 * E) < .5: b[i * 3] = 0 # sem véu branco na casa, na praça e nas pontes abertas
+	if not _praca(): for k in range(1, 15): # o chão em volta de um portal liberado acende inteiro, mesmo colado na beirada do pedaço
+		if not m.nos.has(str(k)) or not _aberta(k) or k in fecha: continue
+		var c0 := (_p(k) / E / 16.0).floor()
+		for y in range(maxi(0, int(c0.y) - 6), mini(72, int(c0.y) + 5)): for x in range(maxi(0, int(c0.x) - 6), mini(128, int(c0.x) + 7)):
+			if Vector2(x - c0.x, y - c0.y).length() < 6.0: b[(y * 128 + x) * 3] = 0; b[(y * 128 + x) * 3 + 1] = 255
 	var im := Image.create_from_data(128, 72, false, Image.FORMAT_RGB8, b); im.resize(36, 20, Image.INTERPOLATE_TRILINEAR); im.resize(128, 72, Image.INTERPOLATE_CUBIC); campo = [campo[1], im] if campo.size() > 1 else [im, im]; return ImageTexture.create_from_image(im)
 # ---- neblina: nuvens de verdade, em fileiras que andam cada uma no seu passo e só existem na praça, em cima dos mundos fechados
 var nuvens: Control; var campo := []
@@ -173,7 +179,10 @@ func _limpa(p: Vector2) -> float:
 	a = minf(a, smoothstep(1.0, 1.30, ((q - Vector2(978, 612)) / Vector2(410, 236)).length())) # disco
 	a = minf(a, smoothstep(1.0, 1.30, ((q - Vector2(978, 420)) / Vector2(200, 130)).length())) # torre
 	a = minf(a, smoothstep(1.0, 1.35, ((q - Vector2(210, 620)) / Vector2(235, 165)).length())) # casa
-	return minf(a, smoothstep(62.0, 100.0, q.distance_to(Geometry2D.get_closest_point_to_segment(q, Vector2(300, 612), Vector2(700, 612)))))
+	for w in range(1, 11): # mundo aberto: a ilha e a ponte dele ficam sem nuvem nenhuma
+		if not _mundo_aberto(w): continue
+		var n := _p(w) / E; a = minf(a, smoothstep(1.0, 1.25, ((q - n - Vector2(0, 20)) / Vector2(300, 250)).length())); a = minf(a, smoothstep(170.0, 225.0, (q - Vector2(0, 45)).distance_to(Geometry2D.get_closest_point_to_segment(q - Vector2(0, 45), n, Vector2(978, 612)))))
+	return minf(a, smoothstep(165.0, 220.0, (q - Vector2(0, 45)).distance_to(Geometry2D.get_closest_point_to_segment(q - Vector2(0, 45), Vector2(210, 612), Vector2(700, 612)))))
 func _nuvens() -> void:
 	if campo.is_empty(): return
 	var tx := Dados.textura("mapa/nuvens14"); var o := Vector2(cam, camy); var K := smoothstep(.55, 2.3, ver_t) if ver_t >= 0 else 1.0; var e := 2.0 * U; var cl := raios.map(_clarao)
@@ -188,7 +197,7 @@ func _nuvens() -> void:
 				var a := _acaso(i * 7.31 + r * 1.93 + cd * 3.3); var b := _acaso(i * 2.17 + r * 9.1 + cd * 1.7); var p := Vector2(i * passo + anda + (a - .5) * passo * .4, r * alt + (b - .5) * alt * .6)
 				var f1 := _fechado(p, 1); var f0 := _fechado(p, 0) if K < 1.0 else f1; var f := lerpf(f0, f1, K); var al := smoothstep(.72, .98, f) * .50 if cd == 0 else smoothstep(.40, .62, f) * .80
 				if al < .03: continue
-				var abre := maxf(0, f0 - f1) * K; var perto := (p - pos).length(); al *= .30 + .70 * smoothstep(50 * U, 130 * U, perto) # abre espaço em volta do Riky
+				var abre := maxf(0, f0 - f1) * K; var perto := (p - pos).length(); al *= .05 + .95 * smoothstep(150 * U, 330 * U, perto) # abre espaço em volta do Riky
 				for g in livres: al *= .06 + .94 * smoothstep(74 * U, 138 * U, ((p - g) * Vector2(.8, 1)).length())
 				if K >= 1.0 or cd == 1: al *= _limpa(p)
 				if al < .03: continue

@@ -587,6 +587,24 @@ func _soco() -> void:
 	for c in cel:
 		if f.em(c[0], c[1]) in [Fase.TIJOLO, Fase.CAIXA, Fase.CAIXA_P, Fase.PEDRA]: bate(c[0], c[1], 2)
 		else: for h in hb: reage(c[0], c[1], h)
+## parede ligada: o desenho continua de um bloco para o outro e muda com o mundo (raiz, cipó, gelo, brasa, nuvem, cristal, cano, espinho, fio)
+const PAREDE_M := {"colinas": 0, "deserto": 1, "gelo": 2, "sombra": 3, "floresta": 3, "lava": 4, "ceu": 5, "cristal": 6, "metal": 7, "final": 8, "cyber": 9}
+func _liga(b: Array, p: Vector2) -> void:
+	var c: int = b[0]; var x: int = b[1]; var y: int = b[2]; var i: int = 10 if c == Fase.GELO else PAREDE_M.get(tema, 0); var e := Color(.05, .03, .09); var l := Color(1, 1, 1, .30)
+	draw_texture_rect_region(Dados.textura("paredes17"), Rect2(p, Vector2(48, 48)), Rect2(i % 4 * 256 + posmod(x, 8) * 32, i / 4 * 256 + posmod(y, 8) * 32, 32, 32))
+	var es := f.em(x - 1, y) != c; var di := f.em(x + 1, y) != c; var ci := f.em(x, y - 1) != c; var ba := f.em(x, y + 1) != c
+	if ci: draw_rect(Rect2(p.x, p.y + 3, 48, 3), l); draw_rect(Rect2(p, Vector2(48, 3)), e)
+	if es: draw_rect(Rect2(p.x + 3, p.y + (3 if ci else 0), 1.5, 45 if ci else 48), l); draw_rect(Rect2(p, Vector2(3, 48)), e)
+	if di: draw_rect(Rect2(p.x + 39, p.y, 6, 48), Color(0, 0, 0, .22)); draw_rect(Rect2(p.x + 45, p.y, 3, 48), e)
+	if ba: draw_rect(Rect2(p.x, p.y + 39, 48, 6), Color(0, 0, 0, .28)); draw_rect(Rect2(p.x, p.y + 45, 48, 3), e)
+## o giro da capa corta o que prende os blocos (abre o grupo inteiro) e quebra tijolos e caixas
+func _capa_abre() -> void:
+	var cy := floori((r.y - 8) / 48)
+	for d in [34, 58]:
+		for k in 2:
+			var x := floori((r.x + r.dir * d) / 48); var c := f.em(x, cy - k)
+			if c in [Fase.MATO, Fase.GELO, Fase.FRAGIL] and f.requer.has(c): reage(x, cy - k, f.requer[c][0])
+			elif c in [Fase.TIJOLO, Fase.CAIXA, Fase.CAIXA_P]: bate(x, cy - k, 1)
 func reage(x: int, y: int, hab: String) -> bool:
 	var c := f.em(x, y); var ab := f.reage(x, y, hab)
 	if ab.is_empty(): return false
@@ -662,6 +680,7 @@ func _coleta(cx: int, cy: int) -> void:
 		f.poe(cx, cy, 0); som("porta"); treme = 8; abertos += 1
 		for k in f.t.size(): if f.t[k] == Fase.PORTAO and absi(k % f.larg - cx) < 26: f.t[k] = 0; caco(k % f.larg * 48 + 24, k / f.larg * 48 + 24, Color(.6, .65, .75))
 	if r.giro > 0 and r.poder in ["ninja", "capa"]: for k in 2: for h in r.habil(): reage(floori((r.x + r.dir * 34) / 48), cy - k, h) # lâmina e capa cortam o mato seco
+	if r.giro > 0 and r.poder == "capa": _capa_abre()
 	if r.poder == "gigante" and absf(r.vx) > 60: for k in 3: reage(floori((r.x + r.dir * 34) / 48), cy - k, "gigante"); bate(floori((r.x + r.dir * 34) / 48), cy - k, 0)
 	for i in range(gelos.size() - 1, -1, -1):
 		var gl: Dictionary = gelos[i]; gl.cai += 1; if gl.cai > 420: f.plats.erase(gl); gelos.remove_at(i); _estala_gelo(gl)
@@ -1115,8 +1134,8 @@ func _terreno(o: Vector2) -> void:
 			Fase.ESPINHO: _tema("esp_", (b[1] * 7 + b[2]) % 3, p + Vector2(0, 7), Vector2(48, 42))
 			Fase.ESCADA: pass
 			Fase.LAVA: pass
-			Fase.GELO: Dados.ic(self, "gelo_esp", p + Vector2(24, 24), 48.5)
-			Fase.MATO: Dados.ic(self, "mato", p + Vector2(24, 24), 49)
+			Fase.GELO: _liga(b, p)
+			Fase.MATO: _liga(b, p)
 			Fase.PORTA: Dados.ic(self, "porta_el", p + Vector2(24, 24), 48.5, Color(1, 1, 1).lerp(Color(1.3, 1.3, .9), sin(q * .15) * .5 + .5))
 			Fase.TERMINAL: Dados.ic(self, "terminal", p + Vector2(24, 24), 48.5)
 			Fase.RACHADA: Dados.ic(self, "rachada", p + Vector2(24, 24), 48.5)
