@@ -4,7 +4,7 @@ var p; var ok := 0; var tot := 0
 func diz(a: bool, t: String) -> void: tot += 1; ok += 1 if a else 0; print("ATQ ", "ok   " if a else "FALHA ", t)
 func _ready() -> void:
 	p = get_parent(); p.set_physics_process(false); await get_tree().create_timer(.2).timeout; var n := 0; var dono := {}
-	var L := [["cacto", "2-1", 260], ["escorpiao", "2-1", 260], ["escorpiao", "2-1", 80], ["mumia", "2-1", 230], ["pinguim", "3-1", 260], ["boneco", "3-1", 260], ["raio", "3-1", 60], ["polvo", "3-1", 200], ["esqueleto", "4-1", 260], ["olho", "4-1", 240], ["coruja", "4-1", 240], ["planta", "6-1", 240], ["caranguejo", "5-1", 200], ["vulcao", "5-1", 180], ["brasa", "5-1", 150], ["tatu", "7-1", 200], ["patrulha", "8-1", 260], ["torre", "8-1", 260], ["drone", "8-1", 40], ["geodo", "7-1", 80], ["bateria", "8-1", 60], ["lesma", "4-1", 90], ["cavaleiro", "9-1", 130], ["lobo", "3-1", 150], ["garcom", "9-1", 240], ["sorvete", "9-1", 240]]
+	var L := [["cogumelo", "1-1", 180], ["cacto", "2-1", 260], ["escorpiao", "2-1", 260], ["escorpiao", "2-1", 80], ["mumia", "2-1", 230], ["pinguim", "3-1", 260], ["boneco", "3-1", 260], ["raio", "3-1", 60], ["polvo", "3-1", 200], ["esqueleto", "4-1", 260], ["olho", "4-1", 240], ["coruja", "4-1", 240], ["planta", "6-1", 240], ["caranguejo", "5-1", 200], ["vulcao", "5-1", 180], ["brasa", "5-1", 150], ["tatu", "7-1", 200], ["patrulha", "8-1", 260], ["torre", "8-1", 260], ["drone", "8-1", 40], ["geodo", "7-1", 80], ["bateria", "8-1", 60], ["lesma", "4-1", 90], ["cavaleiro", "9-1", 130], ["lobo", "3-1", 150], ["garcom", "9-1", 240], ["sorvete", "9-1", 240]]
 	for z in L:
 		Dados.nova(-1, false); if p.jogo: p.jogo.queue_free()
 		p._inicia(z[1]); await get_tree().process_frame; var j: Jogo = p.jogo; j.titulo = 0; j.licoes = []; j.inim = []; j.novos = []; j.f.canhoes = []; j.f.jatos = []; j.f.plats = []; j.f.moedas = {}; j.set_physics_process(false); j.set_process(false)
@@ -23,7 +23,7 @@ func _ready() -> void:
 			if j.causa in ["soco de pedra", "choque"]: tipos[j.causa] = true; j.causa = ""
 			if e.fam in ["lesma", "cavaleiro", "lobo"] and e.quadro()[0].ends_with("_ataca") and e.quadro()[1] in [5, 6]: tipos["golpe de " + e.fam] = true
 			if j.causa == "ferrao": tipos["ferroada"] = true; j.causa = ""
-			if not foto and (not j.tiros.is_empty() and j.tiros[0].t > (9 if j.tiros[0].k != "t_sopro" else 14) or tipos.size() > 0 and j.tiros.is_empty()):
+			if not foto and (not j.tiros.is_empty() and j.tiros[0].t > (46 if j.tiros[0].k == "t_esporo" else 9 if j.tiros[0].k != "t_sopro" else 14) or tipos.size() > 0 and j.tiros.is_empty()):
 				foto = true; j.cam = Vector2(clampf(e.x - z[2] * .5 - j.tela.x * .5, 0, j.f.larg * 48 - j.tela.x), clampf(yy * 48.0 - j.tela.y * .7, 0, j.f.alt * 48 - j.tela.y - 48)); j.cam_a = j.cam; j.queue_redraw()
 				for k in 2: await get_tree().process_frame
 				await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("/tmp/cn_%02d.png" % n); n += 1

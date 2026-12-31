@@ -109,7 +109,7 @@ func _figura(fecha: Array, triste: Array) -> ImageTexture:
 	var im := Image.create_from_data(128, 72, false, Image.FORMAT_RGB8, b); im.resize(36, 20, Image.INTERPOLATE_TRILINEAR); im.resize(128, 72, Image.INTERPOLATE_CUBIC); campo = [campo[1], im] if campo.size() > 1 else [im, im]; return ImageTexture.create_from_image(im)
 # ---- neblina: nuvens de verdade, em fileiras que andam cada uma no seu passo e só existem na praça, em cima dos mundos fechados
 var nuvens: Control; var campo := []
-const NUV := [[0, 0, 150, 62], [152, 0, 170, 66], [0, 68, 130, 60], [132, 68, 188, 64], [0, 134, 118, 52], [120, 134, 96, 44], [218, 134, 74, 36], [294, 134, 56, 28]]
+const NUV_W := 200; const NUV_H := 104 # nuvens14: 6 nuvens com 8 quadros cada, e a última fileira é a nuvem se desfazendo
 func _fechado(p: Vector2, i: int) -> float: # 0 livre, 1 trancado
 	var q := p / E / 16.0 - Vector2(.5, .5); var im: Image = campo[i]; var x := clampi(int(floorf(q.x)), 0, 126); var y := clampi(int(floorf(q.y)), 0, 70); var f := Vector2(clampf(q.x - x, 0, 1), clampf(q.y - y, 0, 1))
 	return lerpf(lerpf(im.get_pixel(x, y).r, im.get_pixel(x + 1, y).r, f.x), lerpf(im.get_pixel(x, y + 1).r, im.get_pixel(x + 1, y + 1).r, f.x), f.y)
@@ -155,7 +155,7 @@ func _limpa(p: Vector2) -> float:
 	return minf(a, smoothstep(62.0, 100.0, q.distance_to(Geometry2D.get_closest_point_to_segment(q, Vector2(300, 612), Vector2(700, 612)))))
 func _nuvens() -> void:
 	if campo.is_empty(): return
-	var tx := Dados.textura("mapa/nuvens"); var o := Vector2(cam, camy); var K := smoothstep(.55, 2.3, ver_t) if ver_t >= 0 else 1.0; var e := 2.0 * U; var cl := raios.map(_clarao)
+	var tx := Dados.textura("mapa/nuvens14"); var o := Vector2(cam, camy); var K := smoothstep(.55, 2.3, ver_t) if ver_t >= 0 else 1.0; var e := 2.0 * U; var cl := raios.map(_clarao)
 	nuvens.draw_set_transform_matrix(Bm); var livres := []
 	for k in (range(1, 24) if not _praca() else []): if k != 21 and k != 22 and k < 15 and _aberta(k): var g := _p(k) + Vector2(0, -44 * U); if Rect2(o, size).grow(200 * U).has_point(g): livres.append(g) # nenhuma nuvem tampa portal aberto
 	for cd in 2:
@@ -171,10 +171,12 @@ func _nuvens() -> void:
 				for g in livres: al *= .06 + .94 * smoothstep(74 * U, 138 * U, ((p - g) * Vector2(.8, 1)).length())
 				if K >= 1.0 or cd == 1: al *= _limpa(p)
 				if al < .03: continue
-				var n: Array = NUV[(int(a * 97) % 5) if f > .86 else 4 + int(a * 97) % 4]; var tam := Vector2(n[2], n[3]) * e; var luzr := 0.0
+				var qual := (int(a * 97) % 4) if f > .86 else 2 + int(a * 97) % 4; var tam := Vector2(NUV_W, NUV_H) * e * (1.22 + b * .3); var luzr := 0.0
+				var qd := int(t * (4.2 + a * 1.6) + b * 8) % 8 # cada nuvem borbulha no seu passo
+				if abre > .06: qual = 6; qd = mini(7, int((abre - .06) * 9)) # abrindo: vira fiapos e some
 				if cd == 1: p += Vector2(vento + sin(t * .11 + b * TAU) * 12 * U, sin(t * .23 + a * TAU) * 3 * U)
 				for z in raios.size(): luzr = maxf(luzr, cl[z] * (1.0 - smoothstep(40 * U, 300 * U, (p - raios[z].p).length())))
-				nuvens.draw_texture_rect_region(tx, Rect2(p - Vector2(tam.x * .5, tam.y * .75 + abre * 46 * U), Vector2(tam.x * (1 if b > .5 else -1), tam.y)), Rect2(n[0], n[1], n[2], n[3]), Color(1, luzr, 0, al))
+				nuvens.draw_texture_rect_region(tx, Rect2(p - Vector2(tam.x * .5, tam.y * .75 + abre * 46 * U), Vector2(tam.x * (1 if b > .5 else -1), tam.y)), Rect2(qd * NUV_W, qual * NUV_H, NUV_W, NUV_H), Color(1, luzr, 0, al))
 	for k in 90: # chuva fina debaixo das nuvens
 			var v := 1.0 + k % 3 * .3; var x := o.x + fposmod(k * 137.3 - t * 70 * v, size.x + 60) - 30; var y := o.y + fposmod(k * 71.9 + t * 430 * v, size.y + 40) - 20
 			if _fechado(Vector2(x, y), 1) > .6: for j in 4: nuvens.draw_rect(Rect2((Vector2(x - j * 1.0 * U, y + j * 4 * U) / (2 * U)).round() * 2 * U, Vector2(2, 4) * U), Color(.45, 0, 1, .30 * (1.0 - j * .15)))
@@ -765,6 +767,7 @@ func _nasce() -> void:
 		for w0 in z.ps:
 			if w0[0] == "v": z.p = Vector2(w0[1], w0[2]) * U / .84; z.z = float(w0[4]) * U; break
 		z.gem = vivos.filter(func(y): return y.n == z.n).size(); vivos.append(z); var f: float = float(o[5]); while f > 0: _rotina(z, .1); f -= .1 # começa em outro ponto da rotina
+	for k in 12: _desencosta(1.0 / 30) # ninguém já nasce encostado
 ## o pé do morador inteiro em chão de verdade e já liberado
 func _chao_vivo(p: Vector2) -> bool:
 	for o in [Vector2.ZERO, Vector2(-13, 0), Vector2(13, 0), Vector2(0, 8), Vector2(0, -6)]: if not _pisa(p + o * U): return false
@@ -815,7 +818,24 @@ func _vive(d: float) -> void:
 		if z.z < 12 * U and not pt: # cada um no seu espaço: dois moradores não ficam no mesmo lugar
 			for c in _corpos(): # contorna monumento, portal e enfeite
 				var q: Vector2 = (z.a + z.p - c[0]) / (c[1] + Vector2(8, 5) * U); var l := q.length(); if l < 1.0: var n: Vector2 = c[0] + (q / l if l > .01 else Vector2.DOWN) * (c[1] + Vector2(8, 5) * U) * 1.01 - z.a; if _chao_vivo(z.a + n): z.p = z.p.move_toward(n, 60 * U * d)
-			for y in vivos: if y != z and y.z < 12 * U: var q: Vector2 = (z.a + z.p - y.a - y.p) * Vector2(1, 1.5); if q.length() < 46 * U: var n: Vector2 = z.p + (q.normalized() if q.length() > .1 else Vector2.RIGHT) * 46 * U * d; if _chao_vivo(z.a + n): z.p = n
+			for y in vivos: if y != z and y.z < 12 * U: var q: Vector2 = (z.a + z.p - y.a - y.p) * Vector2(1, 1.5); if q.length() < 54 * U: var n: Vector2 = z.p + (q.normalized() if q.length() > .1 else Vector2.RIGHT) * 74 * U * d; if _chao_vivo(z.a + n): z.p = n
+	_desencosta(d)
+## último passo do quadro: ninguém termina encostado em outro morador nem dentro de monumento. Tenta para longe e, se for beirada, escorrega de lado
+func _desencosta(d: float) -> void:
+	for z in vivos:
+		if z.z > 26 * U or _parado(z.a + z.p): continue
+		for c in _corpos():
+			var q: Vector2 = (z.a + z.p - c[0]) / c[1]; if q.length() >= .96: continue
+			_afasta(z, q.normalized() * c[1] if q.length() > .01 else Vector2.DOWN * c[1], 210 * U * d, func(f: Vector2) -> float: return ((f - c[0]) / c[1]).length())
+		for y in vivos:
+			if is_same(y, z) or y.z > 26 * U: continue
+			var q: Vector2 = (z.a + z.p - y.a - y.p) * Vector2(1, 1.5); if q.length() >= 40 * U: continue
+			_afasta(z, q if q.length() > .1 else Vector2.RIGHT, 170 * U * d, func(f: Vector2) -> float: return ((f - y.a - y.p) * Vector2(1, 1.5)).length())
+func _afasta(z: Dictionary, para: Vector2, passo: float, longe: Callable) -> void:
+	var antes: float = longe.call(z.a + z.p)
+	for g in [0.0, .6, -.6, 1.2, -1.2]:
+		var n: Vector2 = z.p + para.normalized().rotated(g) * passo
+		if _chao_vivo(z.a + n) and longe.call(z.a + n) > antes: z.p = n; return
 # ---- conversa: chegou perto, o morador para e conta uma história do lugar, com voz. A cada visita, a próxima frase; dica de segredo sem entregar tudo
 static var papos := {}; static var papo_n := {}; var quem_fala := {}; var papo := ""; var papo_t := 0.0; var papo_d := 0.0
 func _conversa(d: float) -> void:

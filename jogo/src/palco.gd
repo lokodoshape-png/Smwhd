@@ -56,7 +56,7 @@ func _brilho(o: Vector2, dx: float, fy: float, e: float, aw: float) -> void:
 		var w := (3 + i % 4 * 2) * u * e; j.draw_rect(Rect2(o.x + x - w * .5, fy + roundf(a[1] + fposmod(i * 17.3, a[3])) * e, w, e), Color(1, 1, 1, .55 * u))
 # ---- terreno
 func chao(x: int, y: int, p: Vector2, c: Color) -> void: poe("meio", p, reg("meio", posmod(x, n) * 32, 32, 6, 32), c)
-func corpo(x: int, y: int, p: Vector2, c: Color) -> void: poe("corpo", p, reg("corpo", posmod(x, 3) * 32, 32, posmod(y, 2) * 32, 32), c)
+func corpo(x: int, y: int, p: Vector2, c: Color) -> void: poe("corpo", p, reg("corpo", posmod(x, int(m.corpo[2]) / 32) * 32, 32, posmod(y, int(m.corpo[3]) / 32) * 32, 32), c)
 func lado(esq: bool, topo: bool, y: int, p: Vector2, c: Color) -> void:
 	if topo: poe("", p + Vector2(-12, -9), reg("esq", 0, 24), c) if esq else poe("", p + Vector2(24, -9), reg("dir", 16, 24), c)
 	else: poe("", p + Vector2(0 if esq else 33, 0), reg("le" if esq else "ld", 0, 10, posmod(y, 2) * 32, 32), c)
@@ -70,7 +70,7 @@ func plat(x: int, y: int, p: Vector2) -> void:
 	elif b: poe("", p + Vector2(0, -9), reg("pd", 18, 38, 0, h))
 	else: poe("", p + Vector2(0, -9), reg("pm", posmod(x, 3) * 32, 32, 0, h))
 func rampa(p: Vector2, a: float, b: float, x: int, y: int) -> void:
-	var t := tx.get_size(); var r := reg("corpo", posmod(x, 3) * 32, 32, posmod(y, 2) * 32, 32); var u := func(q: Vector2): return (r.position + q * 2) / t
+	var t := tx.get_size(); var r := reg("corpo", posmod(x, int(m.corpo[2]) / 32) * 32, 32, posmod(y, int(m.corpo[3]) / 32) * 32, 32); var u := func(q: Vector2): return (r.position + q * 2) / t
 	var ps := [Vector2(0, a), Vector2(48, b), Vector2(48 if a > 0 else 0, 48)]; j.draw_polygon(PackedVector2Array(ps.map(func(q): return p + q)), PackedColorArray([Color.WHITE]), PackedVector2Array(ps.map(u)), tx)
 	var g := reg("meio", posmod(x, n) * 32, 32, 0, 22); var u0 := g.position / t; var u1 := g.end / t; j.draw_polygon(PackedVector2Array([p + Vector2(0, a - 9), p + Vector2(48, b - 9), p + Vector2(48, b + 24), p + Vector2(0, a + 24)]), PackedColorArray([Color.WHITE]), PackedVector2Array([u0, Vector2(u1.x, u0.y), u1, Vector2(u0.x, u1.y)]), tx)
 # ---- enfeites: escolhidos uma vez, em conjuntos, só onde a peça inteira tem chão e espaço
@@ -135,6 +135,6 @@ static func piso(ci: CanvasItem, mu: int, x0: float, x1: float, y: float, y1: fl
 	var a := json[str(mu)] as Dictionary; var tt := Dados.textura("mundo_%d" % mu); var nn := int(a.meio[2]) / 32; var x := x0; var i := 0; var b := 48.0 * k
 	while x < x1:
 		var yy := y + b; var l := 0
-		while yy < y1: ci.draw_texture_rect_region(tt, Rect2(x, yy, b, b), Rect2((a.corpo[0] + i % 3 * 32) * 3, (a.corpo[1] + l % 2 * 32) * 3, 96, 96), c.darkened(minf(.7, .06 + l * .14))); yy += b; l += 1
+		while yy < y1: ci.draw_texture_rect_region(tt, Rect2(x, yy, b, b), Rect2((a.corpo[0] + i % (int(a.corpo[2]) / 32) * 32) * 3, (a.corpo[1] + l % (int(a.corpo[3]) / 32) * 32) * 3, 96, 96), c.darkened(minf(.7, .06 + l * .14))); yy += b; l += 1
 		ci.draw_texture_rect_region(tt, Rect2(x, y, b, b), Rect2((a.meio[0] + i % nn * 32) * 3, (a.meio[1] + 6) * 3, 96, 96), c)
 		var v := sin(t * 2.1 + i * .55) * .30 + sin(t * 5.4 + i * 1.7) * .10; ci.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-v, 1), Vector2(x, y))); ci.draw_texture_rect_region(tt, Rect2(0, -9 * k, b, 13.5 * k), Rect2((a.meio[0] + i % nn * 32) * 3, a.meio[1] * 3, 96, 27), c); ci.draw_set_transform(Vector2.ZERO); x += b; i += 1

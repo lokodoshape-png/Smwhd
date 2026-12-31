@@ -100,7 +100,8 @@ func _so_o_que_tem() -> void:
 	tot = {"formas": d.formas.size(), "chefes": d.chefes.size(), "inimigos": d.inimigos.size()}
 	d.formas = d.formas.filter(func(z): return z.id == "ricky" or pegou.has(z.id) or z.id == "rickanjo" and feitas.has("9-10"))
 	d.heroi = d.heroi.filter(func(z): return z.id == "ricky") + d.formas.filter(func(z): return z.id != "ricky")
-	d.chefes = d.chefes.filter(func(z): return feitas.has("%d-10" % {"trollzito": 1, "moneycoach": 2, "climatico": 3, "teorico": 4, "ragegamer": 5, "guruzinha": 6, "haterzinho": 7, "botnet": 8, "rainha": 9, "rainhaf": 9}.get(z.id, 9)))
+	d.chefes = d.chefes.filter(func(z): return feitas.has("10-8") if z.id == "tiktreta" else feitas.has("%d-10" % {"trollzito": 1, "moneycoach": 2, "climatico": 3, "teorico": 4, "ragegamer": 5, "guruzinha": 6, "haterzinho": 7, "botnet": 8, "rainha": 9, "rainhaf": 9}.get(z.id, 9)))
+	d.arte = d.arte.filter(func(z): return not z.has("fase") or feitas.has(z.fase))
 	d.inimigos = d.inimigos.filter(func(z): return z.fases.any(func(q): return feitas.has(q)))
 	for k in CH.size(): if d[CH[k]].is_empty(): d[CH[k]] = [{"id": "", "vazio": true}]
 	for k in CH.size(): it[k] = clampi(it[k], 0, d[CH[k]].size() - 1)
@@ -112,7 +113,7 @@ func _monta_listas() -> void:
 	for k in ["ricky", "cabeludo", "capa", "eletrico", "gelo", "blindado", "ninja", "submarino", "mineiro", "mini", "nuvem", "gigante", "rickanjo"]:
 		var nn: Array = Jogo.NOMES.get(k, ["Riky", "Pula, corre, se pendura e dá bundada"] if k == "ricky" else ["Rikanjo", "Voa livre e atira penas de luz"]); d.formas.append({"id": k, "nome": nn[0], "texto": nn[1] + "."})
 	var on := {}; var fs_ := {}
-	for w in 9:
+	for w in 10:
 		for n in 14:
 			var a := FileAccess.open("res://fases/%d-%d.txt" % [w + 1, n + 1], FileAccess.READ); if a == null: continue
 			while not a.eof_reached():
@@ -121,7 +122,8 @@ func _monta_listas() -> void:
 				if l.begins_with("inimigo="): on[l.substr(8).get_slice(" ", 0)][w] = 1; var g0 := l.substr(8).get_slice(" ", 0); if not fs_.has(g0): fs_[g0] = []
 				if l.begins_with("inimigo="): fs_[l.substr(8).get_slice(" ", 0)].append("%d-%d" % [w + 1, n + 1])
 	for f in Inimigo.TAB.keys() + Inimigo2.TAB.keys(): var t0: Array = Inimigo.TAB[f] if Inimigo.TAB.has(f) else Inimigo2.TAB[f]; var ws: Array = on.get(f, {}).keys(); ws.sort(); d.inimigos.append({"id": f, "nome": t0[5], "tab": t0, "fases": fs_.get(f, []), "mundos": ws, "voa": f in Inimigo.VOA or f in Inimigo2.VOA})
-	d.inimigos.sort_custom(func(a, b): return (a.mundos[0] if a.mundos.size() else 9) < (b.mundos[0] if b.mundos.size() else 9))
+	d.inimigos = d.inimigos.filter(func(z): return not z.fases.is_empty()) # bicho que não está em fase nenhuma não entra na conta
+	d.inimigos.sort_custom(func(a, b): return (a.mundos[0] if a.mundos.size() else 10) < (b.mundos[0] if b.mundos.size() else 10))
 ## vitrine: o mundo do personagem com cachoeiras, chão e capim ao vento
 func _vitrine(r: Rect2, mu: int, cor: Color) -> float:
 	draw_rect(r.grow(4), cor); var b := r.size.x / ceilf(r.size.x / 44.0); var y := r.end.y - b; Palco.paisagem(self, "%d_a" % mu, r, t, Color(1, 1, .999), sin(t * .15) * 60); Palco.piso(self, mu, r.position.x, r.end.x - 2, y, r.end.y - 1, b / 48.0, t)
@@ -155,8 +157,8 @@ func _inim(c: Rect2, x: Dictionary) -> void:
 	if x.mundos.size(): Dados.txt(self, Vector2(X, yy + 8), "Aparece " + ("no mundo " if x.mundos.size() == 1 else "nos mundos ") + ", ".join(x.mundos.map(func(w): return str(w + 1))), 16, Color("ffe08a"), 0, 4)
 	Dados.txt(self, Vector2(c.end.x - 24, c.end.y - 22), "%d / %d" % [it[aba] + 1, _l().size()], 15, Color("e8d2ad"), 2, 4)
 func _card(c: Rect2, x: Dictionary, ab: bool) -> void:
-	var lp := c.size.x * .44; var r := Rect2(c.position + Vector2(18, 18), Vector2(lp, c.size.y - 36)); var cor := Color(Cena.COR.get(x.id, "ffd23a")); var mu: int = {"trollzito": 1, "moneycoach": 2, "climatico": 3, "teorico": 4, "ragegamer": 5, "guruzinha": 6, "haterzinho": 7, "botnet": 8, "rainha": 9, "rainhaf": 9, "rickanjo": 9}.get(x.id, 1); var y := _vitrine(r, mu, cor)
-	var b: String = x.id if x.id != "rainha" else ["rainha", "rainha2", "rainha3"][int(t / 7.0) % 3]; var es := 1.75 if x.id in ["ricky", "rickanjo"] else (1.45 if x.id != "rainhaf" else 1.25); var tt := fposmod(t, 7.0); var pe := Vector2(r.get_center().x, y + 4); var fase_ := 0 if tt < 2.6 else (1 if tt < 5.0 else 2); var n: String = b + ["_anda", "_fala", "_ataca"][fase_]; var dr := 1; var nov: bool = Chefe.NOVO.has(x.id); var t9 := fposmod(t, 11.0 if feitas.has("%d-10" % mu) else 7.0) # a derrota só aparece para quem já venceu este chefe
+	var lp := c.size.x * .44; var r := Rect2(c.position + Vector2(18, 18), Vector2(lp, c.size.y - 36)); var cor := Color(Cena.COR.get(x.id, "ffd23a")); var mu: int = {"trollzito": 1, "moneycoach": 2, "climatico": 3, "teorico": 4, "ragegamer": 5, "guruzinha": 6, "haterzinho": 7, "botnet": 8, "rainha": 9, "rainhaf": 9, "rickanjo": 9, "tiktreta": 10}.get(x.id, 1); var y := _vitrine(r, mu, cor)
+	var b: String = "tt%d" % (int(t / 7.0) % 5 + 1) if x.id == "tiktreta" else (x.id if x.id != "rainha" else ["rainha", "rainha2", "rainha3"][int(t / 7.0) % 3]); var es := 1.75 if x.id in ["ricky", "rickanjo"] else (1.45 if x.id != "rainhaf" else 1.25); var tt := fposmod(t, 7.0); var pe := Vector2(r.get_center().x, y + 4); var fase_ := 0 if tt < 2.6 else (1 if tt < 5.0 else 2); var n: String = b + ["_anda", "_fala" if x.id != "tiktreta" else "_golpe2", "_ataca"][fase_]; var dr := 1; var nov: bool = Chefe.NOVO.has(x.id); var t9 := fposmod(t, 11.0 if feitas.has("%d-10" % mu) else 7.0) # a derrota só aparece para quem já venceu este chefe
 	if nov: fase_ = 0 if t9 < 2.6 else (2 if t9 < 4.6 else (3 if t9 < 7.0 else 4)); n = b + ["_anda", "", "_ataca", "_especial" if t9 < 5.3 else "_esp_l", "_cai" if t9 < 9.2 else "_caido"][fase_]; tt = t9 if t9 < 2.6 else (5.0 + (t9 - 2.6) if t9 < 4.6 else 5.0); es = 1.25
 	var gk := int((tt - 5.0) * 12) % 20; var soca: bool = x.id == "ricky" and fase_ == 2 # direita, esquerda e gancho, como na fase
 	if x.id == "rickanjo" and fase_ == 2: n = b + "_especial"
@@ -168,8 +170,8 @@ func _card(c: Rect2, x: Dictionary, ab: bool) -> void:
 	if not ab: Dados.sp(self, b + "_anda", 0, pe.x, pe.y, 1, es, Color(.04, .02, .10)); Dados.txt(self, r.get_center() - Vector2(0, 20), "?", 90, Color.WHITE, 1, 10)
 	else:
 		if x.id == "rickanjo": Cena.asas(self, pe, dr, es, t, true)
-		var nq: int = Dados.meta[n].q.size(); var fi := int(t * 9) % nq if fase_ < 2 else mini(nq - 1, int((tt - 5.0) * 8))
-		if nov: fi = int(t * 13) % nq if fase_ == 0 or n.ends_with("_esp_l") else (mini(nq - 1, int((t9 - 2.6) * 11)) if fase_ == 2 else (mini(nq - 1, int((t9 - 4.6) * 24)) if fase_ == 3 else (mini(nq - 1, int((t9 - 7.0) * 12)) if t9 < 9.2 else int(t * 9) % nq)))
+		var nq: int = Dados.meta[n].q.size(); var fi := int(t * (9 if x.id == "ricky" else 7)) % nq if fase_ < 2 else mini(nq - 1, int((tt - 5.0) * (8 if x.id == "ricky" else 6)))
+		if nov: fi = int(t * 7) % nq if fase_ == 0 or n.ends_with("_esp_l") else (mini(nq - 1, int((t9 - 2.6) * 7)) if fase_ == 2 else (mini(nq - 1, int((t9 - 4.6) * 8)) if fase_ == 3 else (mini(nq - 1, int((t9 - 7.0) * 7)) if t9 < 9.2 else int(t * 6) % nq)))
 		if soca: fi = gk
 		Dados.sp(self, n, fi, pe.x, pe.y, dr, es)
 		if soca and gk in [2, 3]: Dados.sp(self, "px_bate" if n != "x_gancho" else "px_crit", (gk - 2) * 4 + 2, pe.x + 62 * es * .8, pe.y - (52 if n != "x_gancho" else 74) * es, 1, 1.1)
@@ -186,7 +188,7 @@ func _card(c: Rect2, x: Dictionary, ab: bool) -> void:
 func _cap(c: Rect2, x: Dictionary, ab: bool) -> void:
 	var r := Rect2(c.position + Vector2(18, 18), Vector2(c.size.x * .5 - 10, c.size.y - 36)); var tf := Dados.fundo(Palco.nome(x.fundo)); draw_rect(r.grow(4), Estilo.OURO if ab else Color(.4, .4, .6)); var k := maxf(r.size.x / tf.get_width(), r.size.y / tf.get_height()); var s := r.size / k; draw_texture_rect_region(tf, r, Rect2((tf.get_size() - s) * Vector2(.5, .5), s), Color.WHITE if ab else Color(.12, .10, .22))
 	if ab:
-		var q: String = x.id.trim_prefix("pos_"); var ci: Array = {"abertura": ["quarto", "rainha", "portal", "queda"], "virada": ["viral", "chao", "anjo"], "liquidificador": ["tomada"], "final": ["sacada", "festa", "jantar"]}.get(q, [])
+		var q: String = x.id.trim_prefix("pos_"); var ci: Array = {"abertura": ["quarto", "rainha", "portal", "queda"], "virada": ["viral", "chao", "anjo"], "liquidificador": ["tomada"], "final": ["sacada", "festa", "jantar"], "final_v": ["cidade", "mesa", "jantar"], "gancho": ["festa"]}.get(q, [])
 		if ci.size(): Cena.cine(self, ci[int(t / 3.2) % ci.size()], t, r, false, 0.0, 1.0)
 		else:
 			var mu := int(str(x.fundo)[0]); var y := _vitrine(r, mu, Estilo.OURO); var quem := int(t / 2.4) % 2; var bb: String = q if Dados.meta.has(q + "_fala") else "trollzito"

@@ -31,7 +31,7 @@ inimigo=cbcao 39 9
 inimigo=cbtanque 22 9
 inimigo=cbcaveira 56 54
 inimigo=cbdrone 88 51
-inimigo=cbdrone 7 14
+inimigo=cbdrone 6 12
 inimigo=cbcao 32 47
 ---
 .............................................................................................

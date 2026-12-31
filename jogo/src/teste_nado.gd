@@ -4,7 +4,7 @@ func _ready() -> void:
 	var p := get_parent(); var j: Jogo = p.jogo; await get_tree().create_timer(.3).timeout; p.set_physics_process(false); j.licoes = []; j.titulo = 0; var n := 0
 	var L := 40; j.f.t = PackedByteArray(); j.f.larg = L; j.f.alt = 0
 	for z in [j.f.moedas, j.f.joias, j.f.bandeiras, j.f.molas, j.f.plats, j.f.jatos, j.f.peds, j.f.canhoes, j.f.rodas, j.inim, j.fila, j.f.oc]: z.clear()
-	j.f.saida = Vector2(1e9, 0); j.f.segredo = Vector2(1e9, 0); j.f.chave = Vector2(1e9, 0); j.f.info.agua = "1"
+	j.f.piscas.clear(); j.f.saida = Vector2(1e9, 0); j.f.segredo = Vector2(1e9, 0); j.f.chave = Vector2(1e9, 0); j.f.info.agua = "1"
 	for y in 20: j.f._linha("#" + ("." if y < 2 else "w").repeat(L - 2) + "#" if y < 18 else "#".repeat(L))
 	var k := func(d := 0, u := false, b := false, pu := false, c := false) -> Dictionary: return {"d": d, "p": pu, "c": c, "b": b, "u": u, "r": c}
 	for fm in str(p.arg.nadoteste).split(","):

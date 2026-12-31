@@ -342,7 +342,7 @@ func _move_y(f: Fase) -> void:
 		if r < INF and y >= r - folga: y = r; _pousa(foi); na_rampa = true; return
 		na_rampa = false; var cy := floori(y / 48); var topo := cy * 48.0
 		if y0 <= topo + 1.0 or (foi and y0 <= topo + 18):
-			var lp := maxf(10.0, w * .5 - 4) # o pé acompanha a largura do corpo: o Gigante não afunda na lateral do bloco
+			var lp := minf(maxf(10.0, w * .5 - 4), w * .5 - 2) # nunca passa da largura: o Mini encostado na parede não fica em pé na emenda dela; o pé acompanha a largura do corpo: o Gigante não afunda na lateral do bloco
 			for s in [0.0, -lp, lp]:
 				var c := f.em(floori((x + s) / 48), cy)
 				if _du(f, floori((x + s) / 48), cy) or c == Fase.PLAT or (c == Fase.ESCADA and f.em(floori((x + s) / 48), cy - 1) != Fase.ESCADA): y = topo; _pousa(foi); return

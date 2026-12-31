@@ -21,6 +21,7 @@ func _ready() -> void:
 	if arg.has("fisica"): _fisica(); return
 	if arg.has("danos"): _danos(); return
 	if arg.has("caos"): add_child(load("res://src/teste_caos.gd").new()); return
+	if arg.has("desceteste"): add_child(load("res://src/teste_desce.gd").new()); return
 	if arg.has("corpos"): add_child(load("res://src/teste_fisica.gd").new()); return
 	if arg.has("alcance") or arg.has("rota"): add_child(load("res://src/teste_rota.gd").new()); return
 	if arg.has("fluidez"): _fluidez(); return
@@ -56,7 +57,9 @@ func _ready() -> void:
 	if arg.has("todos"): for z in ["ui/mapa", "teste_cena", "teste_solo", "teste_ataque", "teste_nado"]: if load("res://src/%s.gd" % z) == null: print("RUIM ", z)
 	if arg.has("ataqueteste"): add_child(load("res://src/teste_ataque.gd").new())
 	if arg.has("soloteste"): add_child(load("res://src/teste_solo.gd").new())
+	if arg.has("retcred"): add_child(load("res://src/teste_cred.gd").new())
 	if arg.has("provateste"): add_child(load("res://src/teste_prova.gd").new())
+	if arg.has("galteste"): add_child(load("res://src/teste_gal.gd").new())
 	if arg.has("chefeteste"): add_child(load("res://src/teste_chefe.gd").new())
 	if arg.has("rikyteste"): add_child(load("res://src/teste_riky.gd").new())
 	if arg.has("saltoteste"): add_child(load("res://src/teste_salto.gd").new())

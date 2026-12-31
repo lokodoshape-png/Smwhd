@@ -23,7 +23,7 @@
   ],
   [
    "live",
-   7
+   60
   ],
   [
    "cine",
@@ -55,7 +55,7 @@
   [
    "fala",
    "ricky",
-   "Salve, salve, família! Mais uma live aqui no TikTreta, com sete pessoas assistindo!"
+   "Salve, salve, família! Mais uma live aqui no TikTreta, com sessenta pessoas assistindo!"
   ],
   [
    "fala",
@@ -1320,12 +1320,12 @@
   [
    "fala",
    "botnet",
-   "CORRETO. PÚBLICO REAL DETECTADO: 7."
+   "CORRETO. PÚBLICO REAL DETECTADO: 60."
   ],
   [
    "fala",
    "ricky",
-   "...Sete."
+   "...Sessenta."
   ],
   [
    "fala",
@@ -1389,12 +1389,12 @@
   [
    "fala",
    "ricky",
-   "E os sete?"
+   "E os sessenta?"
   ],
   [
    "fala",
    "botnet",
-   "OS SETE NUNCA SAÍRAM."
+   "OS SESSENTA NUNCA SAÍRAM."
   ],
   [
    "anim",
@@ -1572,7 +1572,7 @@
   [
    "fala",
    "rainhaf",
-   "Sabe a diferença entre nós dois? Eu tenho PATROCÍNIO. Você tem... sete pessoas."
+   "Sabe a diferença entre nós dois? Eu tenho PATROCÍNIO. Você tem... sessenta pessoas."
   ],
   [
    "anim",
@@ -1799,7 +1799,7 @@
   ],
   [
    "live",
-   7
+   60
   ],
   [
    "pix",
@@ -1951,7 +1951,7 @@
   [
    "fala",
    "rickanjo",
-   "Eu só precisei de sete."
+   "Eu só precisei de sessenta."
   ],
   [
    "fala",
@@ -2002,7 +2002,7 @@
   ],
   [
    "live",
-   1000016
+   1000070
   ],
   [
    "apaga",
@@ -2298,7 +2298,7 @@
   ],
   [
    "live",
-   16
+   70
   ],
   [
    "ator",
@@ -2505,12 +2505,12 @@
   [
    "fala",
    "teorico",
-   "Alguém reparou que são dezesseis pessoas assistindo? Sete mais nove. COINCIDÊNCIA?"
+   "Alguém reparou que são setenta pessoas assistindo? Sessenta, mais nove, mais o Riky. COINCIDÊNCIA?"
   ],
   [
    "fala",
    "narra",
-   "A live voltou. Não era um milhão de pessoas. Eram dezesseis."
+   "A live voltou. Não era um milhão de pessoas. Eram setenta."
   ],
   [
    "fala",
@@ -2677,9 +2677,38 @@
    0.7
   ],
   [
+   "limpa"
+  ],
+  [
+   "cine",
+   "cidade"
+  ],
+  [
+   "apaga",
+   0,
+   0.5
+  ],
+  [
+   "espera",
+   2.6
+  ],
+  [
    "fala",
    "narra",
    "A cidade apagou os letreiros, um por um. E, pela primeira vez, deu para ver as estrelas."
+  ],
+  [
+   "espera",
+   0.8
+  ],
+  [
+   "apaga",
+   1,
+   0.5
+  ],
+  [
+   "espera",
+   0.3
   ],
   [
    "limpa"
@@ -2691,7 +2720,7 @@
   ],
   [
    "cine",
-   "festa"
+   "mesa"
   ],
   [
    "musica",
@@ -2699,7 +2728,7 @@
   ],
   [
    "live",
-   17
+   71
   ],
   [
    "apaga",

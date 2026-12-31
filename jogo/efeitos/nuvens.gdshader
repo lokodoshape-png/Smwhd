@@ -8,7 +8,7 @@ void fragment() {
 	vec4 c = texture(TEXTURE, UV); vec3 raio = mix(clara, vec3(0.86, 0.93, 1.0), 0.65);
 	if (m.b > 0.5) { COLOR = vec4(mix(mix(clara, vec3(0.35, 0.62, 1.0), 0.7), vec3(1.0), m.r), m.a); }
 	else {
-		vec3 cor = mix(escura * 0.95, mix(escura, clara, 0.62), pow(smoothstep(0.1, 1.0, c.r), 1.25)); float corpo = mix(0.80, 0.94, c.r);
+		vec3 cor = mix(escura * 0.78, mix(escura, clara, 0.66), pow(smoothstep(0.1, 0.95, c.r), 1.1)); float corpo = mix(0.90, 0.97, c.r);
 		if (c.r < 0.1) { cor = escura * 0.55; corpo = 1.0; }
 		cor = mix(cor, mix(raio, vec3(1.0), c.r * 0.7), m.g * (0.18 + 0.72 * c.r) * step(0.1, c.r));
 		COLOR = vec4(cor, c.a * m.a * corpo);

@@ -359,18 +359,18 @@ func leva(j, de: String, n := 1) -> bool:
 	elif golpe != "voo": golpe = "tonto"; et = 36
 	return true
 func anima() -> void:
-	rel += 1.0 / 7.0 if id == "tiktreta" else (clampf(absf(vx) / 420.0, .17, .5) * Dados.meta[id + "_anda"].q.size() / 16.0 if NOVO.has(id) and not mini else clampf(absf(vx) / 500.0, .09, .34))
+	rel += 1.0 / 9.0 if id == "tiktreta" else (clampf(absf(vx) / 640.0, .13, .33) * Dados.meta[id + "_anda"].q.size() / 16.0 if NOVO.has(id) and not mini else clampf(absf(vx) / 900.0, .07, .17))
 func quadro() -> Array:
 	var p := id + ("G" if mini and Dados.meta.has(id + "G_anda") else ""); if id == "rainha": p = ["rainha", "rainha2", "rainha3"][fa]
 	if id == "tiktreta":
 		p = "tt%d" % (fa + 1); var g2: bool = golpe in ["teclado", "presentes", "enxame", "clones", "penas", "voo", "vazio", "espiral", "grade", "cortina", "cruzado"] and Dados.meta.has(p + "_golpe2") # mãos à obra: cada tipo de golpe tem a sua coreografia
-		if ataca > 0 and atp > 3 and morre == 0: return [p + ("_golpe2" if g2 else "_ataca"), at1 / 5 if at1 < 40 else 5 + (at1 / 7) % 3]
+		if ataca > 0 and atp > 3 and morre == 0: return [p + ("_golpe2" if g2 else "_ataca"), mini(7, at1 / 6) if at1 < 48 else 5 + (at1 / 10) % 3]
 		return [p + "_anda", int(rel) % 8]
 	if NOVO.has(id) and not mini: return _quadro_novo()
 	if morre > 0 or golpe == "vencida": return [p + "_morto", 0]
 	if golpe == "pose" and et < 46 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (et / 6) % Dados.meta[p + "_ataca"].q.size()]
 	if golpe == "ocupa" and mini: return [p + "_anda", 0]
-	if ataca > 0 and atp > 3 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (at1 / (6 if golpe != "giro" else 3)) % Dados.meta[p + "_ataca"].q.size()]
+	if ataca > 0 and atp > 3 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (at1 / (8 if golpe != "giro" else 5)) % Dados.meta[p + "_ataca"].q.size()]
 	return [p + "_anda", int(rel) % Dados.meta[p + "_anda"].q.size()]
 ## prepara, acerta no quadro certo e volta; no especial entra na pose e fica em laço até acabar
 ## quadro da pancada: nas folhas novas, de 8 desenhos, é sempre o sexto
@@ -380,7 +380,7 @@ func _quadro_novo() -> Array:
 	if golpe == "pose": return [id + "_especial", clampi(et * ne / 30, 0, ne - 1)] if et < 46 else [id + "_anda", 0]
 	if golpe == "ocupa" and FAZ.get(id, [""])[0] in ["bate", "conta"]: var nq: int = Dados.meta[id + "_ataca"].q.size(); var uq := et % 65; return [id + "_ataca", clampi(uq * _bate() / 30, 0, nq - 1)] if uq < 44 and FAZ[id][0] == "bate" else [id + "_anda", int(rel) % na]
 	if golpe in ESPECIAIS or (golpe == "salto" and ataca > 0):
-		var e0 := et if golpe != "muda" else et * 2; return [id + "_especial", mini(ne - 1, e0 * ne / 38)] if e0 < 38 else [id + "_esp_l", (e0 - 38) / (4 if nl > 8 else 7) % nl]
+		var e0 := et if golpe != "muda" else et * 2; return [id + "_especial", mini(ne - 1, e0 * ne / 38)] if e0 < 38 else [id + "_esp_l", (e0 - 38) / (5 if nl > 8 else 10) % nl]
 	if ataca > 0 and atp > 3 or (golpe in ["murro", "canhao", "guarda", "bote", "socao", "dislike", "pernada", "leque", "lencos", "teleg"] and et < 60):
 		var n: int = Dados.meta[id + "_ataca"].q.size(); var im: int = _bate(); var u := et
 		if golpe == "investida": return [id + "_anda", int(rel) % Dados.meta[id + "_anda"].q.size()]

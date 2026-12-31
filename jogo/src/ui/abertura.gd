@@ -48,7 +48,7 @@ func _frente() -> void: # por cima do filme e do título
 		if u < 3.4: for k in 40: var an := k * 2.399; var v := 260.0 + k * 53 % 330; var g := minf(1, u * 1.1); Dados.ic(ci, "estrela", c + Vector2(cos(an) * v * (1 - pow(1 - g, 3)) * 1.25, sin(an) * v * (1 - pow(1 - g, 3)) * .8 + 120 * u * u), (30 - k % 4 * 5) * clampf(1.25 - u * .38, 0, 1), Color(1, 1, 1, clampf(3.2 - u, 0, 1)))
 	if toque > 0: Dados.txt(ci, Vector2(W * .5, H - 26), "Toque de novo para pular", 20, Color(1, 1, 1, minf(1, toque)), 1, 8)
 	else:
-		for l in LEG: if T >= l[0] and T < l[1]: Dados.txt(ci, Vector2(W * .5, H - 30), l[2], Dados.cabe(l[2], 25, W - 60), Color(Color("ffeb73") if l[3] else Color.WHITE, minf(1, minf(T - l[0], l[1] - T) * 6)), 1, 9)
+		for l in LEG: if T >= l[0] and T < l[1] and T < TIT: Dados.txt(ci, Vector2(W * .5, H - 30), l[2], Dados.cabe(l[2], 25, W - 60), Color(Color("ffeb73") if l[3] else Color.WHITE, minf(1, minf(T - l[0], l[1] - T) * 6)), 1, 9)
 		if T > 1 and T < 5: Dados.txt(ci, Vector2(W - 24, H - 20), "Toque duas vezes para pular" if DisplayServer.is_touchscreen_available() else "START ou ENTER para pular", 14, Color(1, 1, 1, .55 * minf(1, minf(T - 1, 5 - T))), 2, 4)
 static func _ac(v: float) -> float: return fposmod(sin(v * 12.9898) * 43758.5453, 1.0)
 ## o Rafiux desce, pisca para a câmera e as letras batem uma por batida

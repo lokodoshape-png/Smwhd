@@ -23,6 +23,18 @@ func _prox() -> void:
 func _fecha() -> void:
 	if acabou: return
 	acabou = true; fim.emit()
+## cena em vídeo (filmes/fin_X.ogv): passa uma vez e depois fica respirando em fin_X_l.ogv até a conversa acabar
+var fita: VideoStreamPlayer; var fita2: VideoStreamPlayer
+func _filme(n: String) -> void:
+	for f in [fita, fita2]: if f != null: f.queue_free()
+	fita = null; fita2 = null; if n == "" or DisplayServer.get_name() == "headless" or not ResourceLoader.exists("res://filmes/fin_%s.ogv" % n): return
+	fita2 = _fita("res://filmes/fin_%s_l.ogv" % n, true); fita = _fita("res://filmes/fin_%s.ogv" % n, false); fita2.play(); fita2.paused = true; fita.play()
+	fita.finished.connect(func(): if is_instance_valid(fita2): fita2.paused = false; fita2.stream_position = 0.0; if is_instance_valid(fita): fita.visible = false)
+func _fita(c: String, volta: bool) -> VideoStreamPlayer:
+	var v := VideoStreamPlayer.new(); v.stream = load(c); v.expand = true; v.loop = volta; v.volume_db = -80; v.mouse_filter = MOUSE_FILTER_IGNORE; v.show_behind_parent = true; v.texture_filter = TEXTURE_FILTER_LINEAR; add_child(v); return v
+func _ajeita_fita() -> void:
+	var e := maxf(size.x / 1024.0, size.y / 576.0); var s := Vector2(1024, 576) * e * (1.0 + minf(.05, cin.get("t", 0.0) * .004)); var tr := Vector2(sin(t * 91) * 7, cos(t * 77) * 6) * minf(1, treme * 2) if treme > 0 and Dados.aj.tremor else Vector2.ZERO
+	for f in [fita, fita2]: if f != null: f.size = s; f.position = (size - s) * .5 + tr
 func _anima(o: Dictionary, k: String, v: float, d: float, curva := 0) -> void:
 	for z in an.duplicate(): if is_same(z.o, o) and z.k == k: an.erase(z)
 	if d <= 0: o[k] = v
@@ -31,8 +43,8 @@ func _anima(o: Dictionary, k: String, v: float, d: float, curva := 0) -> void:
 func _roda(p: Array) -> bool:
 	match p[0]:
 		"fundo": bg = p[1]; solo = p[2]
-		"cine": cin = {"n": p[1], "t": 0.0, "uma": p.size() > 2}
-		"fimcine": cin = {}
+		"cine": cin = {"n": p[1], "t": 0.0, "uma": p.size() > 2}; _filme(p[1])
+		"fimcine": cin = {}; _filme("")
 		"gancho": gan = Gancho.new(); gan.set_anchors_and_offsets_preset(PRESET_FULL_RECT); gan.show_behind_parent = true; add_child(gan); esp = float(p[1]); return true
 		"musica":
 			if p[1] == "": Som.para(1.2)
@@ -68,7 +80,7 @@ func _roda(p: Array) -> bool:
 var gan: Gancho = null
 var self_d := {"preto": 0.0, "esc": 0.0}
 func _process(d: float) -> void:
-	t += d; ft += d; if cin.has("t"): cin.t += d
+	t += d; ft += d; if cin.has("t"): cin.t += d; if fita != null: _ajeita_fita()
 	clarao = maxf(0, clarao - d * 1.7); treme = maxf(0, treme - d)
 	if tit.has("t"):
 		tit.t += d
@@ -138,6 +150,7 @@ static func cine(ci: CanvasItem, n: String, tp: float, r: Rect2, uma := false, f
 	var qd := Vector2(tx.get_width() / 4, tx.get_height() / 3); var q := mini(int(tp * 7), 11) if uma else int(tp * 8) % 12; var k := minf(qd.x / r.size.x, qd.y / r.size.y) / zoom; var s := r.size * k; var o := ((qd - s) * Vector2(.5 + foco * .5, .5)).round() if zoom == 1.0 else (qd - s) * Vector2(.5 + foco * .5, .5)
 	ci.draw_texture_rect_region(tx, r, Rect2(Vector2(q % 4 * qd.x, q / 4 * qd.y) + o, s).grow(-.02))
 func _palco(W: float, H: float, tr: Vector2) -> void:
+	if fita != null: return
 	if cin.has("n"): cine(self, cin.n, cin.t, Rect2(Vector2(-14, -12) + tr, Vector2(W + 28, H + 24)), cin.uma, 0.0, 1.0 + minf(.08, cin.t * .006)); return
 	var gy := _chao(H); draw_rect(Rect2(0, 0, W, H), Color(.05, .03, .12))
 	if bg != "":

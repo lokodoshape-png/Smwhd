@@ -3,11 +3,11 @@
   {
    "id": "ricky",
    "nome": "Riky",
-   "titulo": "O streamer de sete pessoas",
+   "titulo": "O streamer de sessenta pessoas",
    "mundo": "Herói",
    "bordao": "Vocês queriam conteúdo? ENTÃO TOMA CONTEÚDO!",
-   "texto": "Abriu a live com um óculos torto, uma cadeira emprestada e um sonho. Sete pessoas assistiam. Uma era a mãe. Aí o número pulou para um milhão, e ninguém ali tinha vindo por carinho.",
-   "golpes": "Direita, esquerda e gancho. Pulo, corrida e dez formas",
+   "texto": "Abriu a live com um óculos torto, uma cadeira emprestada e um sonho. Sessenta pessoas assistiam. Uma era a mãe. Aí o número pulou para um milhão, e ninguém ali tinha vindo por carinho.",
+   "golpes": "Direita, esquerda e gancho. Pulo, corrida e onze formas",
    "fraqueza": "Notificação às três da manhã",
    "vida": 3
   },
@@ -123,6 +123,17 @@
    "segredo": 1
   },
   {
+   "id": "tiktreta",
+   "nome": "Senhor TikTreta",
+   "titulo": "A versão paga",
+   "mundo": "Mundo 10",
+   "bordao": "Eu escolho quem sobe, quem some e quem dança no meio da rua!",
+   "texto": "É o algoritmo em pessoa. Mandou a Feiticeira na frente como teste gratuito. Fez o mundo inteiro deslizar o dedo, e ninguém nunca lhe deu boa noite.",
+   "golpes": "Cinco formas, cada uma com os seus golpes",
+   "fraqueza": "Alguém desejar boa noite",
+   "vida": 10
+  },
+  {
    "id": "rickanjo",
    "nome": "Rikanjo",
    "titulo": "Patrocinado por todo mundo",
@@ -140,7 +151,7 @@
    "id": "abertura",
    "nome": "1. Ao vivo",
    "fundo": "7_1",
-   "texto": "Sete pessoas, uma live e um milhão de gritos. Como o Riky caiu dentro do próprio aplicativo.",
+   "texto": "Sessenta pessoas, uma live e um milhão de gritos. Como o Riky caiu dentro do próprio aplicativo.",
    "livre": 1
   },
   {
@@ -194,7 +205,7 @@
   },
   {
    "id": "pos_botnet",
-   "nome": "9. Público real: 7",
+   "nome": "9. Público real: 60",
    "fundo": "8_9",
    "texto": "O relatório que muda tudo.",
    "fase": "8-10"
@@ -215,7 +226,7 @@
   },
   {
    "id": "final",
-   "nome": "12. Dezesseis pessoas",
+   "nome": "12. Setenta pessoas",
    "fundo": "1_1",
    "texto": "A live voltou. E desta vez todo mundo ficou até o final.",
    "fase": "9-10"
@@ -226,18 +237,37 @@
    "fundo": "1_1",
    "texto": "Todo mundo rindo na festa. Só que alguém estava olhando de cima do galho.",
    "fase": "9-10"
+  },
+  {
+   "id": "final_v",
+   "nome": "Final verdadeiro",
+   "fundo": "10_b",
+   "texto": "A cidade apagou os letreiros, e a mesa ficou cheia.",
+   "fase": "10-8"
   }
  ],
  "arte": [
   {
    "id": "a_primeiros",
-   "nome": "Cenas da história",
-   "texto": "Seis quadros pintados do começo da aventura, todos animados no jogo."
+   "nome": "Cenas da abertura",
+   "texto": "Seis momentos do começo da aventura."
+  },
+  {
+   "id": "a_finais",
+   "nome": "Cenas dos finais",
+   "texto": "Da tomada ao jantar com a mãe: as seis cenas filmadas dos dois finais.",
+   "fase": "9-10"
   },
   {
    "id": "a_chefes",
    "nome": "Folha de animação dos chefes",
-   "texto": "Os oito chefes e as quatro formas da Feiticeira: parados, falando, atacando e derrotados."
+   "texto": "Os oito chefes e as quatro formas da Feiticeira em ação."
+  },
+  {
+   "id": "a_tiktreta",
+   "nome": "As cinco formas do TikTreta",
+   "texto": "O dono de Neon TikCity não desiste na primeira.",
+   "fase": "10-8"
   },
   {
    "id": "a_rostos",
@@ -245,24 +275,29 @@
    "texto": "Os rostos que aparecem nas conversas."
   },
   {
+   "id": "a_lojas",
+   "nome": "Os lojistas",
+   "texto": "Quem cuida das lojas espalhadas pelos mundos."
+  },
+  {
    "id": "a_formas",
    "nome": "As formas do Riky",
-   "texto": "Doze formas: andar, correr, pular, agachar, bater, golpe especial, festa e derrota."
+   "texto": "As treze formas: andar, correr, pular, agachar, bater, golpe especial e festa."
   },
   {
    "id": "a_mundos",
-   "nome": "Os nove mundos",
-   "texto": "A paisagem principal de cada reino."
+   "nome": "Os dez mundos",
+   "texto": "A paisagem de cada reino, das Colinas a Neon TikCity."
   },
   {
    "id": "a_mapa",
    "nome": "O mapa das Colinas",
-   "texto": "O caminho do primeiro mundo."
+   "texto": "O vale do primeiro mundo, visto de cima."
   },
   {
    "id": "a_atlas",
-   "nome": "Os setenta inimigos",
-   "texto": "Todos os bichos, máquinas e encrencas que aparecem nas fases."
+   "nome": "Todos os inimigos",
+   "texto": "Os bichos, máquinas e encrencas de cada mundo."
   }
  ]
 }

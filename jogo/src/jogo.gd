@@ -755,9 +755,10 @@ func _tiros() -> void:
 			elif t.has("quica") or t.has("volta") or t.has("guia"): pass
 			elif t.g > 0 and t.t > 12 and f.duro_em(t.x, t.y): fim = true
 			elif t.t > 6 and f.duro_em(t.x, t.y) and t.k != "lamina": fim = true
-			if estado == "joga" and absf(t.x - r.x) < t.get("lw", 24.0) and t.y > r.y - r.h - 2 and t.y - hh < r.y - 4:
+			if t.k == "t_esporo" and (t.t < 10 or t.t > t.v * .72): pass # nascendo ou já se desfazendo, não machuca
+			elif estado == "joga" and absf(t.x - r.x) < t.get("lw", 24.0) and t.y > r.y - r.h - 2 and t.y - hh < r.y - 4:
 				if (r.giro > 0 or r.soco > 6) and t.k != "t_poca": fim = true; som("bloco")
-				else: machuca("tiro " + t.k); if not t.k in ["onda", "grito", "xinga", "t_poca"]: fim = true
+				else: machuca("tiro " + t.k); if not t.k in ["onda", "grito", "xinga", "t_poca", "t_esporo"]: fim = true
 			if fim: _fim_tiro(t); faisca(t.x, t.y - 8, Color(.9, .9, 1), 4)
 		if fim and i < tiros.size(): tiros.remove_at(i)
 ## projéteis especiais: bumerangue, teleguiado e o que quica
@@ -765,6 +766,7 @@ func _guia(t: Dictionary) -> void:
 	if t.has("volta"): t.vx -= t.volta * signf(t.vx if t.t < 5 else t.get("s0", t.vx)); t.s0 = t.get("s0", signf(t.vx))
 	if t.has("guia") and t.t < 90:
 		var d := Vector2(r.x - t.x, r.y - 36 - t.y).normalized() * 175.0; t.vx = move_toward(t.vx, d.x, t.guia); t.vy = move_toward(t.vy, d.y, t.guia)
+	if t.has("bal"): t.vx *= .972; t.vy = lerpf(t.vy, -9.0, .05); t.x += sin(t.t * .075 + t.bal) * .5 # nuvem de esporos: perde força e fica pairando
 	if t.has("quica"):
 		if t.vy > 0 and f.duro_em(t.x, t.y + 6): t.vy = -430.0; t.y -= 6; som("bloco")
 		if lutando and (t.x < arena.x + 20 and t.vx < 0 or t.x > arena.y - 20 and t.vx > 0): t.vx = -t.vx
@@ -1149,6 +1151,7 @@ func _des_tiro(t: Dictionary) -> void:
 	if t.k.begins_with("t_"): # munição própria de cada inimigo
 		var gi_: float = Vector2(absf(t.vx), t.vy * (1.0 if t.vx >= 0 else 1.0)).angle() if t.k in ["t_espinho", "t_peixe", "t_sopro", "t_pena", "t_magma"] and t.vx != 0 else 0.0; var dr_ := 1 if t.vx >= 0 else -1; var es_: float = 1.0; var al_ := 1.0; var ty_: float = t.y
 		if t.k == "t_sopro": es_ = .55 + t.t * .03; al_ = 1.0 - maxf(0, t.t - 18) / 10.0
+		if t.k == "t_esporo": var ue := clampf(t.t / float(t.v), 0, .999); Dados.sp(self, "t_esporo", [0, 1, 2, 3, 4, 3, 4, 3, 5, 6, 7][int(ue * 11)], t.x, ty_, 1 if t.bal < 3 else -1, 1.0 + sin(t.t * .11 + t.bal) * .05, Color(.66, .92, .5, .95 if ue < .7 else .95 - (ue - .7) * 1.6)); return
 		if t.k == "t_poca": es_ = minf(1.0, .3 + t.t * .08); al_ = clampf((t.v - t.t) / 24.0, 0, 1); ty_ += 1
 		if t.k in ["t_magma", "t_laser", "t_sopro", "t_rocha", "t_raio", "t_olhar"]: brilha.append([Vector2(t.x, t.y), {"t_raio": Color(.6, .85, 1), "t_olhar": Color(.8, .4, 1), "t_laser": Color(1, .3, .3)}.get(t.k, Color(1, .6, .2)), 70.0, .4])
 		if t.k in ["t_magma", "t_rocha"] and q % 5 == 0 and not pausado: faisca(t.x, t.y, Color("ff9a30"), 1, 40)

@@ -51,9 +51,15 @@ func passo(j) -> void:
 	if not voa and fam != "aranha": vy = minf(vy + 2400 / 60.0, 780)
 	match ia:
 		"cogumelo", "moranguinho":
-			if chao and et > 80 and ad < 260: vy = -620; et = 0; dir = frente; j.som("bloco")
-			if chao: _patrulha(j, 62 * vv)
-			else: vx = dir * 120.0; if f.anda(self, Ricky.DT): dir = -dir
+			if fam == "cogumelo" and ataca > 0: # agacha, estufa o chapéu e solta a nuvem de esporos
+				vx = 0; f.anda(self, Ricky.DT)
+				if ataca == 14:
+					j.som("ch_murcha", 1.35); j.faisca(x, y - 40, Color("8ee06a"), 12, 120); for s in 3: var a := -PI * (.16 + s * .34); j.tiro("t_esporo", x + cos(a) * 16, y - 44, cos(a) * 158.0, sin(a) * 120.0, 0, 134).bal = s * 2.1
+			elif fam == "cogumelo" and chao and t % (130 if g else 170) == 110 and ad < 300 and ad > 40 and absf(dy) < 130: ataca = 38; et = 0; dir = frente; vx = 0
+			else:
+				if chao and et > 80 and ad < 260: vy = -620; et = 0; dir = frente; j.som("bloco")
+				if chao: _patrulha(j, 62 * vv)
+				else: vx = dir * 120.0; if f.anda(self, Ricky.DT): dir = -dir
 		"besouro":
 			if est == 0:
 				_patrulha(j, 48 * vv)

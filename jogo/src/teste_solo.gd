@@ -4,7 +4,7 @@ var p; var ok := 0; var tot := 0
 func diz(a: bool, t: String) -> void: tot += 1; ok += 1 if a else 0; print("SOLO ", "ok   " if a else "FALHA ", t)
 func _ready() -> void:
 	p = get_parent(); p.set_physics_process(false); await get_tree().create_timer(.2).timeout; var n := 0
-	for z in [["1-14", 60, 17], ["2-2", 255, 15], ["3-2", 97, 25], ["4-10", 19, 41], ["5-14", 220, 17], ["6-1", 168, 20], ["7-14", 299, 18], ["8-10", 69, 40], ["9-12", 0, 0], ["10-1", 0, 0]]:
+	for z in [["1-14", 60, 17], ["2-2", 255, 15], ["3-2", 97, 25], ["4-10", 19, 41], ["5-14", 220, 17], ["6-1", 168, 20], ["7-3", 114, 23], ["8-10", 69, 40], ["9-7", 19, 27], ["10-1", 0, 0]]:
 		Dados.nova(-1, false); if p.jogo: p.jogo.queue_free()
 		p._inicia(z[0]); await get_tree().process_frame; var j: Jogo = p.jogo; j.titulo = 0; j.licoes = []; j.inim = []; j.f.canhoes = []; j.set_physics_process(false); j.set_process(false); var m := int(z[0].split("-")[0])
 		if z[1] == 0:
