@@ -114,7 +114,8 @@ func passo(j) -> bool:
 				for i in vistos(j): bate = bate or absf(i.x - b.x) < 24 + i.w * .5 and absf(i.y - i.h * .5 - b.y) < 20 + i.h * .5
 				if bate or perto(j, b.x, b.y, 12) or b.t > 110: explode(j, b.x, b.y); L.remove_at(k)
 		"capa":
-			r.vy = move_toward(r.vy, -290.0 if j.ctl.p or j.ctl.u else (300.0 if j.ctl.b else 60.0), 60); r.pulos = 0; r.voo = 0; if j.ctl.d != 0: r.vx = move_toward(r.vx, j.ctl.d * 360.0, 40)
+			r.vy = move_toward(r.vy, -290.0 if j.ctl.p or j.ctl.u else (300.0 if j.ctl.b else 60.0), 60); r.pulos = 0; r.voo = 0; if r.y < maxf(130, j.cam.y + 112): r.vy = maxf(r.vy, 40.0) # o furacão não sai pelo alto da tela
+			if j.ctl.d != 0: r.vx = move_toward(r.vx, j.ctl.d * 360.0, 40)
 			apaga_tiros(j, r.x, r.y - 50, 100)
 			for iy in range(-4, 3): for ix in range(-4, 5):
 				var cx := floori(r.x / 48) + ix; var km: int = (floori(r.y / 48) + iy) * j.f.larg + cx
