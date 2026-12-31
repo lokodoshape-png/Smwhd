@@ -1,6 +1,6 @@
 extends Node
 ## Cena principal: troca de telas, campanha em andamento e opções de teste por linha de comando.
-var jogo: Jogo = null; var ctl: Toque; var cam: CanvasLayer; var telas: Control; var atual: Control = null; var nome := ""; var janela: Control = null; var pausa: Control = null; var veu: ColorRect; var fase := ""; var q := 0; var arg := {}; var robo: Robo = null; var trocando := false; var modo := "abrir"; var de_pausa := false; var do_mapa := false; var novas := []
+var jogo: Jogo = null; var ctl: Toque; var cam: CanvasLayer; var telas: Control; var atual: Control = null; var nome := ""; var janela: Control = null; var pausa: Control = null; var veu: ColorRect; var fase := ""; var q := 0; var arg := {}; var robo: Robo = null; var trocando := false; var modo := "abrir"; var de_pausa := false; var do_mapa := false; var praca := false; var novas := []
 func _ready() -> void:
 	if OS.has_feature("windows"):
 		var im: Image = load("res://arte/icone.png").get_image(); if im.is_compressed(): im.decompress()
@@ -53,6 +53,7 @@ func _ready() -> void:
 	if arg.has("aba"): (func(): atual.aba = int(arg.aba); atual.it[int(arg.aba)] = int(arg.get("item", "0")); atual.t = float(arg.get("tempo", "0"))).call_deferred()
 	if arg.has("clipe"): add_child(load("res://src/teste_clipe.gd").new())
 	if arg.has("movteste"): add_child(load("res://src/teste_mov.gd").new())
+	if arg.has("conclui"): add_child(load("res://src/teste_conclui.gd").new())
 	if arg.has("superteste"): add_child(load("res://src/teste_super.gd").new())
 	if arg.has("poderteste"): add_child(load("res://src/teste_poder.gd").new())
 	if arg.has("todos"): for z in ["ui/mapa", "teste_cena", "teste_solo", "teste_ataque", "teste_nado"]: if load("res://src/%s.gd" % z) == null: print("RUIM ", z)
@@ -67,6 +68,17 @@ func _ready() -> void:
 	if arg.has("saltoteste"): add_child(load("res://src/teste_salto.gd").new())
 	if arg.has("beirateste"): add_child(load("res://src/teste_beira.gd").new())
 	if arg.has("cenas"): add_child(load("res://src/teste_cena.gd").new())
+	if arg.has("novoteste"): add_child(load("res://src/teste_novo.gd").new())
+	if arg.has("sempreteste"): add_child(load("res://src/teste_sempre.gd").new())
+	if arg.has("trevateste"): add_child(load("res://src/teste_treva.gd").new())
+	if arg.has("ventoteste"): add_child(load("res://src/teste_vento.gd").new())
+	if arg.has("nuvemteste"): add_child(load("res://src/teste_nuvem.gd").new())
+	if arg.has("capateste"): add_child(load("res://src/teste_capa.gd").new())
+	if arg.has("velhoteste"): add_child(load("res://src/teste_velho.gd").new())
+	if arg.has("mapasteste"): add_child(load("res://src/teste_mapas.gd").new())
+	if arg.has("corpoteste"): add_child(load("res://src/teste_corpo.gd").new())
+	if arg.has("vozesteste"): add_child(load("res://src/teste_vozes.gd").new())
+	if arg.has("baixoteste"): add_child(load("res://src/teste_baixo.gd").new())
 	if arg.has("nadoteste"): add_child(load("res://src/teste_nado.gd").new())
 	if arg.has("cqteste"): add_child(load("res://src/teste_cq.gd").new())
 	if arg.has("abreteste"): add_child(load("res://src/teste_abre.gd").new())
@@ -145,7 +157,7 @@ func mostra(n: String) -> void:
 		"tela_titulo": atual.pronto.connect(vai.bind("menu_principal"))
 		"menu_principal": atual.escolheu.connect(_menu)
 		"selecionar_save": atual.modo = modo; atual.sel = maxi(0, Salvos.recente()) if modo == "abrir" else _vazio(); atual.voltar.connect(vai.bind("menu_principal")); atual.criar.connect(_criar); atual.jogar.connect(_jogar); atual.confirmar.connect(_confirma)
-		"mapa": atual.novas = novas; novas = []; atual.jogar.connect(func(id): _troca_espera(_inicia.bind(id))); atual.voltar.connect(func(): Dados.salva(); vai("menu_principal")); atual.menu.connect(func(): do_mapa = true; vai("opcoes"))
+		"mapa": atual.novas = novas; novas = []; atual.pela_praca = praca; praca = false; atual.jogar.connect(func(id): _troca_espera(_inicia.bind(id))); atual.voltar.connect(func(): Dados.salva(); vai("menu_principal")); atual.menu.connect(func(): do_mapa = true; praca = atual._praca(); vai("opcoes"))
 		"galeria": atual.voltar.connect(vai.bind("menu_principal")); atual.ver.connect(func(id): _troca(func(): atual.queue_free(); atual = null; nome = "cena"; _cena(id, func(): _troca(func(): _tira_cena(); mostra("galeria")))))
 		"conquistas": atual.voltar.connect(vai.bind("menu_principal"))
 		"opcoes", "creditos": atual.voltar.connect(_volta_opcoes)
@@ -199,7 +211,7 @@ func _jogar(v: int) -> void:
 	if Dados.continua(v):
 		Conquistas.confere(Dados.jog)
 		if Dados.jog.marco.get("fase", "") == Dados.jog.onde: _troca(_inicia.bind(Dados.jog.onde)) # estava no meio de uma fase
-		else: vai("mapa")
+		else: praca = true; vai("mapa")
 	else: Som.toca("bloco"); if atual.has_method("diz"): atual.diz("Não consegui abrir este arquivo.")
 # ---- partida
 func _inicia(id: String) -> void:
@@ -219,7 +231,7 @@ func _pad2(id: int, ligou: bool) -> void:
 ## fim do tutorial (vencido ou pulado): o arquivo volta limpo e a campanha começa no mapa
 func _fim_tuto() -> void:
 	if trocando or jogo == null or fase != "tutorial": return
-	Som.cala(); jogo.pausado = true; ctl.ativo = false; _troca(func(): _fecha_jogo(); Dados.nova(Dados.vaga); mostra("mapa"))
+	Som.cala(); jogo.pausado = true; ctl.ativo = false; _troca(func(): _fecha_jogo(); Dados.nova(Dados.vaga); praca = true; mostra("mapa"))
 func _acabou(como: String, s: bool, m: int) -> void:
 	if fase == "tutorial":
 		if como == "morreu": jogo.renasce()
@@ -297,7 +309,7 @@ func _physics_process(_d: float) -> void:
 	if jogo:
 		if robo: robo.passo()
 		else: jogo.ctl = ctl.le() if ctl.ativo and not trocando else Robo.N.duplicate(); jogo.trocar = jogo.trocar or ctl.trocou
-		ctl.tem_s = jogo.r.rasteira; ctl.pode_s = jogo.r.pode_ras(); ctl.ult = jogo.ctl; ctl.trocou = false
+		ctl.tem_s = jogo.r.rasteira; ctl.tem_e = jogo.r.poder != "rickanjo"; ctl.pode_e = jogo.r.esp_t == 0 and not jogo.r.esp_fim; ctl.pode_s = jogo.r.pode_ras(); ctl.ult = jogo.ctl; ctl.trocou = false
 		if ctl.pausou: ctl.pausou = false; _pausa(true)
 	ctl.queue_redraw()
 	if arg.has("sequencia"): # n0,passo,qtd: recortes em volta do Ricky para conferir a animação

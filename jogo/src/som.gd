@@ -29,7 +29,9 @@ func boca() -> float:
 func ponto_voz() -> float: return maxf(0, fv.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency()) if fv and fv.playing else -1.0
 func cala() -> void: falando = 0.0; if fv and fv.playing: fv.stop()
 ## o mesmo efeito não toca duas vezes no mesmo instante (evita estouro quando vários inimigos caem juntos)
+const BAIXOS := {"tr_passo_m": .28, "tr_passo_g": .5, "tr_escada": .32, "tr_raspa": .3, "tr_flutua": .35, "tr_asas": .5, "tr_quica": .4, "tr_golpe": .75, "tr_plana": .7, "tr_desliza": .7, "pula": .55, "voo": .75, "fogo": .7}
 func toca(n: String, tom := 1.0, vol := 1.0) -> void:
+	vol *= BAIXOS.get(n, 1.0)
 	if mudo or Dados.aj.efeitos <= 0: return
 	var s = _st(n); var ag := Time.get_ticks_msec()
 	if s == null or ag - int(ultimo.get(n, -99)) < 28: return

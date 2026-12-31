@@ -2,8 +2,8 @@ class_name Controle extends RefCounted
 ## Sabe com o que o jogador está jogando (teclado, toque ou controle) e desenha o ícone certo do botão.
 ## Modelos: Xbox, PlayStation e Nintendo, reconhecidos pelo nome do aparelho ou escolhidos nas opções.
 static var uso := ""; static var nome := ""
-const TECLA := {"ok": "Enter", "voltar": "Esc", "pular": "Espaço", "acao": "X", "troca": "C", "pausa": "Esc", "excluir": "Del", "copiar": "C", "dir": "+", "mundos": "Q/E", "segredos": "X", "colecao": "C", "start": "Enter", "opcoes": "O"}
-const BOTAO := {"ok": "A", "voltar": "B", "pular": "A", "acao": "X", "troca": "Y", "pausa": "S", "excluir": "Y", "copiar": "X", "dir": "D", "mundos": "LR", "segredos": "X", "colecao": "Y", "start": "S", "opcoes": "S"}
+const TECLA := {"ok": "Enter", "voltar": "Esc", "pular": "Espaço", "acao": "X", "troca": "C", "especial": "V", "pausa": "Esc", "excluir": "Del", "copiar": "C", "dir": "+", "mundos": "Q/E", "segredos": "X", "colecao": "C", "start": "Enter", "opcoes": "O"}
+const BOTAO := {"ok": "A", "voltar": "B", "pular": "A", "acao": "X", "troca": "Y", "especial": "RB", "pausa": "S", "excluir": "Y", "copiar": "X", "dir": "D", "mundos": "LR", "segredos": "X", "colecao": "Y", "start": "S", "opcoes": "S"}
 static func ouve(e: InputEvent) -> void:
 	if (e is InputEventJoypadButton or e is InputEventJoypadMotion) and not e.device in Toque.pads: return
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > .5): uso = "pad"; nome = Input.get_joy_name(e.device)
@@ -38,6 +38,8 @@ static func icone(ci: CanvasItem, a: String, p: Vector2, r := 13.0) -> float:
 		for s in 2:
 			var q := p + Vector2((s * 2 - 1) * r * 1.2, 0); ci.draw_style_box(Estilo.caixa(fundo, Color(.75, .78, .9), 2, 6), Rect2(q - Vector2(r * 1.08, r * .8), Vector2(r * 2.16, r * 1.6))); Dados.txt(ci, q + Vector2(0, r * .36), ([["LB", "RB"], ["L1", "R1"], ["L", "R"]][["xbox", "ps", "nintendo"].find(m)])[s], int(r * 1.0), Color.WHITE, 1, 0)
 		return w
+	if b == "RB":
+		ci.draw_style_box(Estilo.caixa(fundo, Color(.75, .78, .9), 2, 6), Rect2(p - Vector2(r * 1.08, r * .8), Vector2(r * 2.16, r * 1.6))); Dados.txt(ci, p + Vector2(0, r * .36), {"xbox": "RB", "ps": "R1", "nintendo": "R"}[m], int(r), Color.WHITE, 1, 0); return w
 	ci.draw_circle(p + Vector2(0, r * .12), r + 1.5, Color(0, 0, .05, .55)); ci.draw_circle(p, r, Color(.88, .89, .95)); ci.draw_circle(p, r - 1.6, fundo)
 	if b == "D":
 		for v in [Vector2(r * .34, r * .78), Vector2(r * .78, r * .34)]: ci.draw_rect(Rect2(p - v, v * 2), Color(.88, .89, .95))

@@ -1,12 +1,12 @@
 class_name Abertura extends Control
 ## Logo da RAFIUX, filme de abertura (filmes/intro.ogv, só com cenas do próprio jogo) e a entrada do título, tudo no relógio da trilha original "pixel".
 ## A música é a dos menus e segue tocando depois; os efeitos vão à parte (som/intro_fx.ogg) para seguir o volume de efeitos. A voz do Riky (som/intro_voz.ogg) segue o volume da voz.
-## Pula na hora com Start, Enter, Esc, espaço ou qualquer botão do controle; na tela, com dois toques.
+## Pula na hora com Start, Enter, Esc, espaço ou qualquer botão do controle; na tela, com um toque.
 signal pronto
 const FILME := 5.9; const TIT := 49.56; const FIM := 54.6
 ## legendas: [entra, sai, texto, é o Riky?]
 var LEG: Array = JSON.parse_string(FileAccess.get_file_as_string("res://fases/abertura.json"))
-var T := 0.0; var saiu := false; var W := 960.0; var H := 540.0; var titulo: Control; var frente: Control; var filme: VideoStreamPlayer; var voz: AudioStreamPlayer; var fala: AudioStreamPlayer; var toque := 0.0; var rodou := false
+var T := 0.0; var saiu := false; var W := 960.0; var H := 540.0; var titulo: Control; var frente: Control; var filme: VideoStreamPlayer; var voz: AudioStreamPlayer; var fala: AudioStreamPlayer; var rodou := false
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; texture_filter = TEXTURE_FILTER_NEAREST; clip_contents = true
 	Som.musica("pixel", .05); Som.abaixa(1.0); if T > 0 and Som.mus.stream: Som.mus.play(T)
@@ -17,7 +17,7 @@ func _exit_tree() -> void: Som.abaixa(1.0)
 # ---- relógio e pulo
 func _process(d: float) -> void:
 	if saiu: return
-	T += d; toque = maxf(0, toque - d); W = size.x; H = size.y
+	T += d; W = size.x; H = size.y
 	if not Som.mudo and Som.mus.playing and Som.atual == "pixel": var p: float = Som.mus.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency(); if absf(p - T) > .05: T = p if absf(p - T) > .5 else lerpf(T, p, .25)
 	if T >= FILME and T < TIT and not rodou: rodou = true; filme.visible = true; filme.play(); if T > FILME + .3: filme.stream_position = T - FILME
 	var e := maxf(W / 16.0, H / 9.0); filme.size = Vector2(16, 9) * e; filme.position = (Vector2(W, H) - filme.size) * .5 # cobre a tela inteira em qualquer formato
@@ -35,8 +35,7 @@ func _input(e: InputEvent) -> void:
 	if titulo: # o título já está na tela: qualquer aperto vale como START e vai direto ao menu
 		if e is InputEventJoypadButton and e.pressed or toc: get_viewport().set_input_as_handled(); titulo.aperta()
 		return
-	if ja or toc and toque > 0 and toque < 2.75: get_viewport().set_input_as_handled(); Som.toca("confirma"); _sai()
-	elif toc: toque = 3.0; get_viewport().set_input_as_handled()
+	if ja or toc and T > .8: get_viewport().set_input_as_handled(); Som.toca("confirma"); _sai() # um toque só
 # ---- desenho
 func _bat() -> float: return pow(1.0 - fposmod(T - .36, .4) / .4, 2.5)
 func _draw() -> void:
@@ -49,10 +48,9 @@ func _frente() -> void: # por cima do filme e do título
 		var u := T - TIT; if u < .7: ci.draw_rect(Rect2(0, 0, W, H), Color(1, .98, .9, clampf(1 - u / .7, 0, 1)))
 		var c := Vector2(W * .5, 300); for a in 3: var z := (u - a * .16) / .9; if z > 0 and z < 1: ci.draw_arc(c, 80 + z * W * .6, 0, TAU, 80, Color(1, .92, .5, .8 * (1 - z)), 26 * (1 - z) + 1)
 		if u < 3.4: for k in 40: var an := k * 2.399; var v := 260.0 + k * 53 % 330; var g := minf(1, u * 1.1); Dados.ic(ci, "estrela", c + Vector2(cos(an) * v * (1 - pow(1 - g, 3)) * 1.25, sin(an) * v * (1 - pow(1 - g, 3)) * .8 + 120 * u * u), (30 - k % 4 * 5) * clampf(1.25 - u * .38, 0, 1), Color(1, 1, 1, clampf(3.2 - u, 0, 1)))
-	if toque > 0: Dados.txt(ci, Vector2(W * .5, H - 26), "Toque de novo para pular", 20, Color(1, 1, 1, minf(1, toque)), 1, 8)
-	else:
+	if T < TIT:
 		for l in LEG: if T >= l[0] and T < l[1] and T < TIT: Dados.txt(ci, Vector2(W * .5, H - 30), l[2], Dados.cabe(l[2], 25, W - 60), Color(Color("ffeb73") if l[3] else Color.WHITE, minf(1, minf(T - l[0], l[1] - T) * 6)), 1, 9)
-		if T > 1 and T < 5: Dados.txt(ci, Vector2(W - 24, H - 20), "Toque duas vezes para pular" if DisplayServer.is_touchscreen_available() else "START ou ENTER para pular", 14, Color(1, 1, 1, .55 * minf(1, minf(T - 1, 5 - T))), 2, 4)
+		if T > 1 and T < 5: Dados.txt(ci, Vector2(W - 24, H - 20), "Toque para pular" if DisplayServer.is_touchscreen_available() else "START ou ENTER para pular", 14, Color(1, 1, 1, .55 * minf(1, minf(T - 1, 5 - T))), 2, 4)
 static func _ac(v: float) -> float: return fposmod(sin(v * 12.9898) * 43758.5453, 1.0)
 ## o Rafiux desce, pisca para a câmera e as letras batem uma por batida
 func _rafiux(W: float, H: float, u: float, dur: float) -> void:

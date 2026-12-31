@@ -45,9 +45,11 @@ func textura(n: String) -> Texture2D:
 var px := 0.0
 ## desenha um sprite com o pivô nos pés
 var roupa := "" # "nv_" enquanto o Ricky Nuvem é desenhado: troca cada pose pela versão com roupa de nuvem
+var grava := false; var visto_sp := {}; var visto_som := {} # só nos testes: anota cada desenho usado
 func sp(ci: CanvasItem, nome: String, i: int, x: float, y: float, dir := 1.0, esc := 1.0, cor := Color.WHITE, rot := 0.0, sy := 1.0) -> void:
 	if roupa != "" and meta.has(roupa + nome): nome = roupa + nome
 	if not meta.has(nome) or folha.is_empty(): return
+	if grava: visto_sp[nome] = true
 	var m: Dictionary = meta[nome]; var q: Array = m.q[i % m.q.size()]
 	if px > 0: x = roundf(x * px) / px; y = roundf(y * px) / px
 	ci.draw_set_transform(Vector2(x, y), rot, Vector2(float(m.k) * esc * dir, float(m.k) * esc * sy)); ci.draw_texture_rect_region(fo(m.folha), Rect2(-q[4], -q[5], q[2], q[3]), Rect2(q[0], q[1], q[2], q[3]), cor); ci.draw_set_transform(Vector2.ZERO)

@@ -11,10 +11,12 @@ static var maquete_vista := false
 const ABRE := 1.75 # quanto o vale é maior que os portais e o Riky: é o respiro entre uma fase e outra
 var E := 1.47; var U := .84; var mundo := 0; var no := 1; var pos := Vector2.ZERO; var vel := Vector2.ZERO; var rota := []; var linha := []; var t := 0.0; var novas := []; var info := {}; var dados := {}; var m := {}; var dir := 1; var entrando := false; var cam := 0.0; var camy := 0.0; var solta := 0.0; var troca_t := 0.0; var av := ""; var av_t := 0.0; var texto: Control; var luz: ColorRect; var painel := ""; var zoom := 0.0; var preso := 0.0; var toque := false
 var junto := true; var chao: TextureRect; var nevoa: ColorRect; var gr := PackedByteArray(); var nn := PackedByteArray(); var rot: AStarGrid2D = null; var rot_k := ""; var ver_t := -1.0; var foco: Array = []; var foco_t := 0.0; var corrida := 0.0; var avisou := 0.0; var po := []; var dedo := Vector2.INF; var dedo_t := 0.0; var dedo_d := 0.0; var anda_q := false; var maq: Maquete = null; var bau_t := 0.0; var brotou := {}; var olha := Vector2.DOWN; var vista := "frente"; var fase_p := 0.0; var vr := 0.0; var pegadas := []; var derrapa := 0.0; static var rk := {}; static var rk_tex := {}
+var pela_praca := false
 func _praca() -> bool: return mundo == PRACA
 func _ready() -> void:
 	set_anchors_preset(PRESET_FULL_RECT); focus_mode = FOCUS_ALL; texture_filter = TEXTURE_FILTER_NEAREST; var o: String = Dados.jog.onde; toque = DisplayServer.is_touchscreen_available(); dir_on = toque or OS.get_cmdline_user_args().has("--toque")
 	if "-" in o: mundo = int(o.split("-")[0]) - 1; no = int(o.split("-")[1])
+	if pela_praca: no = mundo + 1; mundo = PRACA # quem entra no jogo começa na praça, em frente ao portal do mundo em que parou
 	for f in JSON.parse_string(FileAccess.get_file_as_string("res://fases/matriz.json")): info[f.id] = f
 	dados = JSON.parse_string(FileAccess.get_file_as_string("res://fases/vales.json")); _mede()
 	chao = TextureRect.new(); chao.show_behind_parent = true; chao.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; chao.texture_filter = TEXTURE_FILTER_NEAREST; nevoa = ColorRect.new()
@@ -23,15 +25,26 @@ func _ready() -> void:
 	nuvens = Control.new(); nuvens.set_anchors_preset(PRESET_FULL_RECT); nuvens.mouse_filter = MOUSE_FILTER_IGNORE; nuvens.texture_filter = TEXTURE_FILTER_NEAREST; var sn := ShaderMaterial.new(); sn.shader = load("res://efeitos/nuvens.gdshader"); nuvens.material = sn; add_child(nuvens); move_child(nuvens, nevoa.get_index() + 1); nuvens.draw.connect(_nuvens)
 	vulto = Control.new(); vulto.set_anchors_preset(PRESET_FULL_RECT); vulto.mouse_filter = MOUSE_FILTER_IGNORE; vulto.texture_filter = TEXTURE_FILTER_NEAREST; var sv := ShaderMaterial.new(); sv.shader = load("res://efeitos/vulto.gdshader"); vulto.material = sv; add_child(vulto); vulto.draw.connect(_des_vulto)
 	texto = Control.new(); texto.set_anchors_preset(PRESET_FULL_RECT); texto.mouse_filter = MOUSE_FILTER_IGNORE; add_child(texto); texto.draw.connect(_texto); _monta(); pos = _frente(no)
-	if no == 1 and mundo > 0 and not Dados.jog.feitas.has(_id(1)): pos = _frente(23); sai_t = .55 # chegou de viagem: sai andando do portal da praça
+	if no == 1 and mundo > 0 and not _praca() and not Dados.jog.feitas.has(_id(1)): pos = _frente(23); sai_t = .55 # chegou de viagem: sai andando do portal da praça
 	cam = _alvo(); camy = _alvoy(); grab_focus.call_deferred(); _revela()
 	if not maquete_vista and novas.is_empty() and OS.get_cmdline_user_args().is_empty(): maquete_vista = true; maq = Maquete.new(); add_child(maq); maq.fim.connect(func(): maq.queue_free(); maq = null; grab_focus()) # a mesa da live: o mapa é uma maquete dela
 func _mede() -> void: var W := size.x if size.x > 10 else get_viewport_rect().size.x; var H := size.y if size.y > 10 else get_viewport_rect().size.y; U = maxf(maxf(W / 2048.0, H / 1152.0), .84); E = U * ABRE
 func _monta() -> void:
-	Estilo.w = 1 if _praca() else mundo + 1; m = dados[str(mundo + 1)]; Som.musica("mapa"); gr = _abre_z("vale_%d_g" % (mundo + 1), LG * AG); nn = _abre_z("vale_%d_n" % (mundo + 1), 128 * 72); rot = null; rot_k = ""; chao.texture = Dados.fundo("vale_%d" % (mundo + 1)); vel = Vector2.ZERO; vr = 0.0; pegadas.clear(); mexe.clear(); achou.clear(); perto_mon.clear(); _nasce(); po.clear(); foco = []; brotou.clear()
+	Estilo.w = 1 if _praca() else mundo + 1; m = dados[str(mundo + 1)]; Som.musica("mapa"); gr = _abre_z("vale_%d_g" % (mundo + 1), LG * AG); nn = _abre_z("vale_%d_n" % (mundo + 1), 128 * 72); _corredor(); rot = null; rot_k = ""; chao.texture = Dados.fundo("vale_%d" % (mundo + 1)); vel = Vector2.ZERO; vr = 0.0; pegadas.clear(); mexe.clear(); achou.clear(); perto_mon.clear(); _nasce(); po.clear(); foco = []; brotou.clear()
 	var cl: Array = Luz.T["ceu" if _praca() else Dados.MUNDOS[mundo][1]]; var s: ShaderMaterial = luz.material; s.set_shader_parameter("clara", Vector3(cl[1].r, cl[1].g, cl[1].b)); s.set_shader_parameter("escura", Vector3(cl[2].r, cl[2].g, cl[2].b) * .7)
 	chao.material.set_shader_parameter("tom", TRISTE[mundo]); var nv: Array = NEVOA[mundo]; for c in [nevoa, nuvens]: c.material.set_shader_parameter("escura", Vector3(nv[0].r, nv[0].g, nv[0].b)); c.material.set_shader_parameter("clara", Vector3(nv[1].r, nv[1].g, nv[1].b))
 	_vida()
+## o caminho da fase 1 até o portal da praça nunca fecha: o chão em volta dele pertence à fase 1, que está sempre acesa
+var corredor := []
+func _corredor() -> void:
+	corredor = m.get("praca", []).map(func(c): return Vector2(c[0], c[1])); corpos_k = ""
+	for i in corredor.size():
+		var c: Vector2 = corredor[i] / 4.0; var r := 15 if i > corredor.size() - 3 else 9
+		for y in range(maxi(0, int(c.y) - r), mini(AG, int(c.y) + r + 1)): for x in range(maxi(0, int(c.x) - r), mini(LG, int(c.x) + r + 1)):
+			var di := Vector2(x, y).distance_to(c); if di <= r and gr[y * LG + x] & 127 > 0 or di <= 4.5: # nunca mais estreito que dois passos
+				gr[y * LG + x] = gr[y * LG + x] & 128 | 1
+		var q: Vector2 = (corredor[i] / 16.0).floor(); var rn := 3 if r > 9 else 2
+		for y in range(maxi(0, int(q.y) - rn), mini(72, int(q.y) + rn + 1)): for x in range(maxi(0, int(q.x) - rn), mini(128, int(q.x) + rn + 1)): if nn[y * 128 + x] > 0: nn[y * 128 + x] = 1
 func _abre_z(n: String, tam: int) -> PackedByteArray: return FileAccess.get_file_as_bytes("res://fundos/%s.fundo" % n).decompress(tam, FileAccess.COMPRESSION_DEFLATE)
 # ---- fases, regiões e liberação
 func _p(n: int) -> Vector2: var a: Array = m.nos.get(str(n), m.nos["1"]); return Vector2(a[0] * E, a[1] * E)
@@ -77,8 +90,16 @@ func _corpos() -> Array:
 		var rx := clampf(float(Dados.meta[n].q[0][2]) * .17, 14, 32); corpos.append([Vector2(a[1], a[2]) * E + Vector2(0, -5 * U), Vector2(rx, rx * .42) * U])
 	for o in m.get("mon", []): var mt: Dictionary = _mon(o[0]); var rx := minf(float(mt.l) * MK * .44, 74); corpos.append([Vector2(o[1], o[2]) * E + Vector2(0, -2 * U), Vector2(rx, clampf(rx * .34, 9, 22)) * U / .84])
 	for q in m.get("mat", []): if int(q[3]) == 1: var rx := clampf(float(Dados.meta[q[0]].q[int(q[4])][2]) * .15, 9, 20); corpos.append([Vector2(q[1], q[2]) * E + Vector2(0, -3 * U), Vector2(rx, rx * .42) * U])
-	corpos = corpos.filter(func(c): # em passagem estreita a base não fecha o caminho
-		for a in 16: if _reg(c[0] + Vector2.RIGHT.rotated(a * TAU / 16) * (c[1] + Vector2(18, 16) * U)) & 127 == 0: return false
+	corpos = corpos.filter(func(c): # em passagem estreita a base não fecha o caminho, e nada fica no meio do caminho da praça
+		for z in corredor: if ((z * E - c[0]) / (c[1] + Vector2(20, 14) * U)).length() < 1.0 and c[0].distance_to(_p(1)) > 30 * U and c[0].distance_to(_p(23)) > 30 * U: return false
+		for esc in [1.0, .8, .62, .46]: # encostado numa beirada o corpo continua inteiro; só encolhe quando taparia uma passagem dos dois lados
+			var muda := 0; var ant := -1; var livre_ := 0
+			for a in 25:
+				var ok := 1 if _reg(c[0] + Vector2.RIGHT.rotated(a * TAU / 24) * (c[1] * esc + Vector2(18, 16) * U)) & 127 else 0
+				if ant >= 0 and ok != ant: muda += 1
+				ant = ok; livre_ += ok
+			if muda <= 2: c[1] *= esc; return true
+		c[1] *= .4
 		return true)
 	return corpos
 func _bate(p: Vector2, folga := 1.0) -> bool:
@@ -87,7 +108,7 @@ func _bate(p: Vector2, folga := 1.0) -> bool:
 func _cabe(p: Vector2) -> bool: return _pisa(p) and not _bate(p)
 ## encostou numa base: o corpo escorrega em volta dela
 func _empurra(a: Vector2) -> void:
-	for c in _corpos() + vivos.filter(func(z): return z.z < 14 * U and tampa < 1.2).map(func(z): return [z.a + z.p + Vector2(0, -2 * U), Vector2(17, 9) * U]):
+	for c in _corpos() + vivos.filter(func(z): return z.z < 72 * U and tampa < 1.2).map(func(z): return [z.a + z.p + Vector2(0, -2 * U), Vector2(17, 9) * U]):
 		var q: Vector2 = (pos - c[0]) / c[1]; var l := q.length()
 		if l >= 1.0: continue
 		var fora: Vector2 = c[0] + (q / l if l > .01 else Vector2.DOWN) * 1.01 * c[1]
@@ -214,10 +235,10 @@ func _process(d: float) -> void:
 		ver_t += d; var k := smoothstep(.55, 2.3, ver_t)
 		for c in [chao, nevoa]: c.material.set_shader_parameter("k", k)
 		if ver_t > .55 and ver_t - d <= .55: Som.toca("segredo")
-		if ver_t > 2.4: ver_t = -1.0
+		if ver_t > 3.6: ver_t = -1.0
 	if not foco.is_empty():
 		foco_t += d
-		if foco_t > (2.4 if foco.size() == 1 else 1.7): foco.pop_front(); foco_t = 0.0
+		if foco_t > (3.7 if foco.size() == 1 else 2.0): foco.pop_front(); foco_t = 0.0
 	_tempestade(d); _passagem(d); _move(d)
 	if solta <= 0: var v := 3.4 if not foco.is_empty() else 6.0; cam = lerpf(cam, _alvo(), 1 - exp(-v * d)); camy = lerpf(camy, _alvoy(), 1 - exp(-v * d))
 	for c in [chao, nevoa]: c.material.set_shader_parameter("t", t)
@@ -560,6 +581,7 @@ func _draw() -> void:
 	if _praca(): var an := Vector2(980, 368.7) * E; for i in 3: var u := fposmod(t * .45 + i / 3.0, 1.0); draw_arc(an, 26 + u * 150, 0, TAU, 40, Color(.65, .95, 1, .5 * (1 - u)), 4 - u * 2) # a antena transmite para todos os mundos
 	_marcas(B)
 	if ver_t > .5 and not muda.is_empty(): _faiscas(ve)
+	_trevas(ve, B, false)
 	var li := [] # tudo na ordem de quem está mais perto da tela
 	for k in _nos(): if not _some(k): var p := _p(k); if ve.has_point(p): li.append([p.y - 6 * U, "no", k])
 	for a in m.enf: if Dados.jog.feitas.has(_id(int(a[3]))) and not (int(a[3]) == no and ver_t >= 0 and ver_t < .9): var p := Vector2(a[1], a[2]) * E; if ve.has_point(p): li.append([p.y, "enf", a])
@@ -595,7 +617,7 @@ func _draw() -> void:
 			"mon": _monumento(x[2], B)
 			"vivo": _vivo(x[2], B)
 	t = agora; gelado = false
-	draw_set_transform_matrix(B); _brasas(ve); _achados(B); _vida_mapa(B); _rumo(B); draw_set_transform(Vector2.ZERO); _balao(B)
+	draw_set_transform_matrix(B); _trevas(ve, B, true); draw_set_transform_matrix(B); _brasas(ve); _achados(B); _vida_mapa(B); _rumo(B); draw_set_transform(Vector2.ZERO); _balao(B)
 var gelado := false
 var _rkq := {}
 func _riky_sombra(B: Transform2D) -> void:
@@ -672,6 +694,33 @@ func _dono(p: Vector2) -> int:
 	var x := clampi(int(p.x / E / 16), 0, 127); var y := clampi(int(p.y / E / 16), 0, 71); return nn[y * 128 + x] if nn.size() > 0 else 0
 ## parte trancada: tudo parado no tempo, como estátua no escuro
 func _parado(p: Vector2) -> bool: var r := 0 if _praca() else _dono(p); return r > 0 and not _aberta(r)
+## a maldição da Feiticeira: fumaça viva na divisa, espinhos e olhos lá dentro. Quando a luz chega, a fumaça racha e se desfaz e o espinho vira flor
+var trevas := []; var trevas_k := ""
+const PT := 46.0 # distância entre os pontos, na medida da pintura
+func _monta_trevas() -> void:
+	var ch := "%d_%d_%s" % [mundo, Dados.jog.abertas.size(), ver_t >= 0]; if ch == trevas_k: return
+	trevas_k = ch; trevas = []; if _praca(): return
+	var esc := func(q: Vector2) -> bool: var r := _dono(q * E); return r > 0 and (not _aberta(r) or ver_t >= 0 and int(muda.get(r, 1)) == 0)
+	for gy in int(1152 / PT) + 1: for gx in int(2048 / PT) + 1:
+		var a := _acaso(gx * 7.3 + gy * 31.7); var b := _acaso(gx * 19.1 + gy * 5.9); var q := Vector2((gx + .5 + (a - .5) * .5) * PT, (gy + .5 + (b - .5) * .5) * PT)
+		if not esc.call(q): continue
+		var beira := false; for z in 8: if not esc.call(q + Vector2.RIGHT.rotated(z * TAU / 8) * 44) and _dono((q + Vector2.RIGHT.rotated(z * TAU / 8) * 44) * E) > 0: beira = true; break
+		var k := "tv_fumo" if beira else ("tv_espinho" if a < .30 else ("tv_olhos" if a > .925 else "")); if k != "": trevas.append([k, q, a, b, _dono(q * E), beira])
+func _trevas(ve: Rect2, B: Transform2D, cima: bool) -> void:
+	_monta_trevas(); var og := _p(no)
+	for z in trevas:
+		var fumo: bool = z[0] == "tv_fumo"; if fumo != cima and z[0] != "tv_olhos" or z[0] == "tv_olhos" and not cima: continue
+		var p: Vector2 = z[1] * E; if not ve.has_point(p): continue
+		var a: float = z[2]; var b: float = z[3]; var u := -1.0; if ver_t >= 0 and muda.has(z[4]): u = (ver_t - .45 - p.distance_to(og) / (900 * U)) / (.75 if fumo else 1.6)
+		var es: float = (.80 + .35 * b) * (1.75 if fumo else 1.0); var n: String = z[0]; var i := 0; var cor := Color(.72, .66, .80, .94) if fumo else Color.WHITE; if u >= 1.0 and fumo: continue
+		if n == "tv_olhos": # abre, espia para os lados, pisca e some
+			if u > 0: continue
+			var w := fposmod(t * .16 + b * 9.0, 1.0); if w > .42: continue
+			i = [0, 1, 2, 3, 3, 4, 4, 3, 5, 5, 3, 7, 3, 6, 1, 0][mini(15, int(w / .42 * 16))]; es *= .8
+		elif u > 0: n = "tv_fumo_x" if fumo else "tv_flor"; i = mini(7, int(u * 8)); cor = Color.WHITE; cor.a = 1.0 if ver_t < 3.1 else clampf((3.6 - ver_t) * 2, 0, 1); draw_set_transform_matrix(B); if u < .7: _brilha(p, 34 * U, Color(1, .85, .4), .10 * sin(u / .7 * PI))
+		else: i = int(t * (4.0 if fumo else 3.2) + a * 40) % 8; if fumo: p += Vector2(sin(t * .5 + a * TAU) * 7, sin(t * .37 + b * TAU) * 4) * U
+		var mt: Dictionary = Dados.meta[n]; var q: Array = mt.q[i]; var k: float = float(mt.k) * es * U * .62; draw_set_transform_matrix(B * Transform2D(0, Vector2(1 if b > .5 else -1, 1), 0, p)); draw_texture_rect_region(Dados.fo(mt.folha), Rect2(-Vector2(q[4], q[5]) * k, Vector2(q[2], q[3]) * k), Rect2(q[0], q[1], q[2], q[3]), cor)
+	draw_set_transform_matrix(B)
 ## brasas vermelhas que sobem devagar da escuridão
 func _brasas(ve: Rect2) -> void:
 	if _praca(): return

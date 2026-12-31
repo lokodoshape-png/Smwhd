@@ -22,6 +22,6 @@ func _draw() -> void:
 	for i in 9: var v := fposmod(t * .4 + i * .11, 1.0); var an := i * 2.4 + t; draw_rect(Rect2((ALVO + Vector2(cos(an) * 170, sin(an) * 60 - v * 130)).snapped(Vector2(3, 3)), Vector2(6, 6)), Color(1, .95, .6, sin(v * PI) * al))
 	draw_set_transform(Vector2.ZERO)
 	if t > 1.35 and t < 3.1: # o Riky encolhe e pula para dentro da maquete
-		var k := clampf((t - 1.35) / 1.15, 0, 1); var q := (Vector2(1180, 760).lerp(ALVO + Vector2(0, 40), k) - Vector2(0, sin(k * PI) * 330)) * e + o; Dados.sp(self, "ricky_pula" if k < 1 else "ricky_festa", int(t * 10), q.x, q.y, -1, lerpf(2.1, .5, k) * e / b, Color(1, 1, 1, al), -k * TAU if k < 1 else 0.0)
+		var k := clampf((t - 1.35) / 1.15, 0, 1); var q := (Vector2(1180, 760).lerp(ALVO + Vector2(0, 40), k) - Vector2(0, sin(k * PI) * 330)) * e + o; Dados.sp(self, "r13_ricky_pula" if k < 1 else "r13_ricky_festa", int(t * 10), q.x, q.y, -1, lerpf(2.1, .5, k) * e / b, Color(1, 1, 1, al), -k * TAU if k < 1 else 0.0)
 	if t < 2.6: var s := minf(1, t * 3) * minf(1, (2.6 - t) * 4); Dados.txt(self, Vector2(W * .5, H - 46), "Cabe um mundo inteiro na mesa da live", 26, Color(1, .93, .65, s), 1, 8)
 	var f := smoothstep(3.1, 3.75, t) * al; if f > 0: draw_rect(Rect2(0, 0, W, H), Color(1, 1, 1, f))

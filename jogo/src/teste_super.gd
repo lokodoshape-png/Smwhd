@@ -16,7 +16,7 @@ func solta(g: Jogo, n: int, d := 0, pu := false) -> void:
 	for i in n: g.ctl = {"d": d, "p": pu, "c": false, "b": false, "u": false}; g.passo()
 func usa(g: Jogo) -> bool:
 	for i in 10: g.ctl = {"d": 0, "p": false, "c": false, "b": true, "u": false}; g.passo()
-	g.ctl = {"d": 0, "p": false, "c": true, "b": true, "u": false}; g.passo(); return g.sup != null
+	g.ctl = {"d": 0, "p": false, "c": false, "b": false, "u": false, "e": true}; g.passo(); return g.sup != null
 func bicho(g: Jogo, fam: String, dx: float, dy := 0.0) -> Inimigo: var i := Inimigo.novo(fam, g.r.x + dx, CH + dy); g.inim.append(i); return i
 func _ready() -> void:
 	await get_tree().process_frame

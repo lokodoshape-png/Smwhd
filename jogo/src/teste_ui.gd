@@ -71,13 +71,15 @@ func _avanca(b: int, pod: String, vid: int, moe: int, tmp: float) -> void:
 	var p: Vector2 = g.f.bandeiras[b]; g.r.x = p.x; g.r.y = p.y; g.r.vx = 0; g.inim.clear(); e(g.transf > 0 or not Dados.meta.has(pod + "_transf"), "transformação pausa a ação"); await w(1.1); e(g.marco == b and Salvos.le(Dados.vaga).marco.i == b, "ponto de retorno %d salva sozinho" % (b + 1))
 ## no mapa: bloqueios, painéis, opções e volta
 func _mapa() -> void:
-	var m = pr.atual; await fot("11_mapa"); e(m.mundo == 0 and m.no == 1, "mapa novo começa na 1-1"); e(m._caminho(2).is_empty() and not m._aberta(2), "fase bloqueada não deixa passar")
+	var m = pr.atual; e(m._praca(), "jogo novo entra pela praça dos mundos"); m._mundo(0); await w(1.2); await fot("11_mapa"); e(m.mundo == 0 and m.no == 1, "mapa novo começa na 1-1"); e(m._caminho(2).is_empty() and not m._aberta(2), "fase bloqueada não deixa passar")
 	await tecla(KEY_E); e(m.mundo == 0 and m.av_t > 0, "mundo 2 bloqueado avisa e não abre"); await tecla(KEY_X); e(m.painel == "seg", "X mostra os segredos"); await fot("12_segredos"); await tecla(KEY_ESCAPE); e(m.painel == "" and pr.nome == "mapa", "ESC fecha só o painel"); await pad(JOY_BUTTON_Y); e(m.painel == "col", "Y mostra as joias"); await pad(JOY_BUTTON_B)
 	await pad(JOY_BUTTON_START); await w(); e(pr.nome == "opcoes", "START no mapa abre as opções"); await tecla(KEY_ESCAPE); await w(); e(pr.nome == "mapa", "fechar as opções volta ao mapa")
 	Dados.jog.abertas["2-1"] = true; m = pr.atual; await toca(m, m._r("c1").get_center()); await w(1.6); e(m.mundo == 1 and Dados.jog.onde == "2-1", "tocar no cartão abre o mundo 2 liberado"); await toca(m, m._r("esq").get_center()); await w(1.6); e(m.mundo == 0, "seta da tela volta ao mundo 1"); Dados.jog.abertas.erase("2-1")
 func _vai(n: int) -> void:
 	for k in range(2, n + 1): Dados.jog.abertas["1-%d" % k] = true
-	var m = pr.atual; m._vida(); await w(.2)
+	var m = pr.atual
+	if m._praca(): m._mundo(0); await w(1.2)
+	m._vida(); await w(.2)
 	if n == 4: # o direcional da tela leva o Riky, e a câmera vai junto
 		var p0: Vector2 = m.pos; var fx: Transform2D = get_viewport().get_final_transform(); var lon := 0.0
 		var melhor := Vector2.RIGHT; var bom := 0 # o dedo vai para o lado que tem chão livre a partir da 1-1
