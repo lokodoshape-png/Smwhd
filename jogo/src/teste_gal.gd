@@ -15,6 +15,12 @@ func _ready() -> void:
 				if x.mundos.is_empty(): ruim = x.id + " sem mundo"
 			elif a == 4 and g._tx(x.id) == null: ruim = "imagem " + x.id
 			if ruim != "": falhas += 1; print("GAL FALHA ", ruim)
+			if a in [0, 1, 3]:
+				Dados.grava = true
+				for z in 12: g.t = z * .8; g.queue_redraw(); await get_tree().process_frame
+				Dados.grava = false
 			g.troca = 0; g.t = 3.8 if i % 2 else 1.0
 			if a != 3 or i % 9 == 0: await get_tree().create_timer(.12).timeout; await RenderingServer.frame_post_draw; get_viewport().get_texture().get_image().save_png("/tmp/gal_%02d_%d_%s.png" % [k, a, x.id]); k += 1
+	for n in Dados.visto_sp:
+		if Dados.meta[n].folha in ["heroi", "novos", "nuvem", "nado", "nado13", "nadosub", "pendura", "efeitos", "inimigos", "chefes", "n98"] and not n.begins_with("fx_"): print("GAL VELHO ", n, " ", Dados.meta[n].folha)
 	print("GAL itens=", tot, " falhas=", falhas); get_tree().quit()

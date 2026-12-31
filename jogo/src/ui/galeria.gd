@@ -134,11 +134,12 @@ func _legenda(r: Rect2, s: String) -> void: var w := Dados.fonte.get_string_size
 func _forma(c: Rect2, x: Dictionary) -> void:
 	var r := Rect2(c.position + Vector2(18, 18), Vector2(c.size.x * .52, c.size.y - 36)); var cor: Color = Jogo.COR_F.get(x.id, Color("ffc526")); var mu: int = {"ricky": 1, "cabeludo": 1, "capa": 6, "eletrico": 8, "gelo": 3, "blindado": 5, "ninja": 4, "submarino": 7, "mineiro": 7, "mini": 2, "nuvem": 6, "gigante": 9, "rickanjo": 9}[x.id]; var y := _vitrine(r, mu, cor)
 	var F := [["parado", "PARADO", 1.6], ["corre", "CORRENDO", 2.0], ["pula", "PULANDO", 1.1], ["bunda", "BUNDADA", 1.0], ["especial", "GOLPE ESPECIAL", 1.3], ["morte", "CAIU!", 1.6]]; var tt := fposmod(t, 8.6); var k := 0; while tt > F[k][2]: tt -= F[k][2]; k += 1
-	var a: String = F[k][0]; var u: float = tt / F[k][2]; var es := 2.1 if x.id != "gigante" else 1.75; var px := r.get_center().x; var py := y + 3; var n: String = x.id + "_" + a; var q := int(t * (12 if a == "corre" else 6)); var ro := 0.0
-	if a == "pula": py -= sin(u * PI) * 120; n = x.id + ("_pula" if u < .5 else "_cai"); q = 0
+	var a: String = F[k][0]; var u: float = tt / F[k][2]; var es := 2.1 if x.id != "gigante" else 1.75; var px := r.get_center().x; var py := y + 3; var pf: String = "r13_" + x.id + "_"; var n: String = pf + a; var q := int(t * (12 if a == "corre" else 6)); var ro := 0.0
+	if a == "parado": q = [0, 0, 0, 1, 1, 0, 0, 2][int(t * 3) % 8]
+	if a == "pula": py -= sin(u * PI) * 120; n = pf + ("pula" if u < .5 else "cai"); q = int(fposmod(u, .5) * 2 * Dados.meta[n].q.size())
 	elif a == "bunda": q = 1 if u < .62 else 2; py -= maxf(0, 1 - u / .62) * 150
-	elif a == "especial": q = 0 if u < .8 else 1
-	elif a == "morte": q = mini(5, int(tt * 7))
+	elif a == "especial": n = pf + "transf"; q = [1, 2, 2, 3][mini(3, int(u * 4))]
+	elif a == "morte": q = mini(Dados.meta[n].q.size() - 1, int(tt * 7))
 	if a == "especial": var f: String = Jogo.ESP.get(x.id if x.id != "ricky" else "", "fx_luz"); if u < .7: Dados.sp(self, f, int(u / .7 * int(Dados.meta[f].q.size())), px + 92, y + 4 - (0 if f in ["fx_gelo", "fx_terra", "fx_boom", "fx_agua"] else 90), 1, 1.7)
 	_sombra(Vector2(px, y + 4), 44 * es * .6)
 	if x.id == "rickanjo" and a != "morte": Cena.asas(self, Vector2(px, py), 1, es, t, true)
@@ -163,19 +164,18 @@ func _card(c: Rect2, x: Dictionary, ab: bool) -> void:
 	if nov: fase_ = 0 if t9 < 2.6 else (2 if t9 < 4.6 else (3 if t9 < 7.0 else 4)); n = b + ["_anda", "", "_ataca", "_especial" if t9 < 5.3 else "_esp_l", "_cai" if t9 < 9.2 else "_caido"][fase_]; tt = t9 if t9 < 2.6 else (5.0 + (t9 - 2.6) if t9 < 4.6 else 5.0); es = 1.25
 	var gk := int((tt - 5.0) * 12) % 20; var soca: bool = x.id == "ricky" and fase_ == 2 # direita, esquerda e gancho, como na fase
 	if x.id == "rickanjo" and fase_ == 2: n = b + "_especial"
-	if soca: n = "x_soco_dir" if gk < 5 else ("x_soco_esq" if gk < 9 else "x_gancho"); gk = gk if gk < 5 else (gk - 5 if gk < 9 else mini(6, gk - 9))
-	elif x.id == "ricky" and fase_ == 0: n = "x_ricky_anda"
+	if x.id in ["ricky", "rickanjo"]: n = "r13_%s_%s" % [x.id, ["anda", "fala", "combo" if soca else "lanca"][fase_]]
 	if fase_ == 0: pe.x += sin(tt / 2.6 * TAU) * r.size.x * .20; dr = 1 if cos(tt / 2.6 * TAU) > 0 else -1
 	if fase_ == 2: pe.x -= 50
 	_sombra(pe, 46 * es)
-	if not ab: Dados.sp(self, b + "_anda", 0, pe.x, pe.y, 1, es, Color(.04, .02, .10)); Dados.txt(self, r.get_center() - Vector2(0, 20), "?", 90, Color.WHITE, 1, 10)
+	if not ab: Dados.sp(self, ("r13_" + b if b in ["ricky", "rickanjo"] else b) + "_anda", 0, pe.x, pe.y, 1, es, Color(.04, .02, .10)); Dados.txt(self, r.get_center() - Vector2(0, 20), "?", 90, Color.WHITE, 1, 10)
 	else:
 		if x.id == "rickanjo": Cena.asas(self, pe, dr, es, t, true)
 		var nq: int = Dados.meta[n].q.size(); var fi := int(t * (9 if x.id == "ricky" else 7)) % nq if fase_ < 2 else mini(nq - 1, int((tt - 5.0) * (8 if x.id == "ricky" else 6)))
 		if nov: fi = int(t * 7) % nq if fase_ == 0 or n.ends_with("_esp_l") else (mini(nq - 1, int((t9 - 2.6) * 7)) if fase_ == 2 else (mini(nq - 1, int((t9 - 4.6) * 8)) if fase_ == 3 else (mini(nq - 1, int((t9 - 7.0) * 7)) if t9 < 9.2 else int(t * 6) % nq)))
-		if soca: fi = gk
+		if soca: fi = gk * nq / 20
 		Dados.sp(self, n, fi, pe.x, pe.y, dr, es)
-		if soca and gk in [2, 3]: Dados.sp(self, "px_bate" if n != "x_gancho" else "px_crit", (gk - 2) * 4 + 2, pe.x + 62 * es * .8, pe.y - (52 if n != "x_gancho" else 74) * es, 1, 1.1)
+		if soca and gk in [4, 10, 16]: Dados.sp(self, "px_bate" if gk < 16 else "px_crit", 4, pe.x + 62 * es * .8, pe.y - (52 if gk < 16 else 74) * es, 1, 1.1)
 		if x.id == "rickanjo": Cena.aureola(self, pe + Vector2(2, -90 * es), es, t)
 		if fase_ == 2 and tt > 5.4 and not soca:
 			var tk: String = Chefe.TAB[x.id][6] if Chefe.TAB.has(x.id) else ("pena" if x.id == "rickanjo" else "grito"); var v := tt - 5.4
@@ -193,7 +193,7 @@ func _cap(c: Rect2, x: Dictionary, ab: bool) -> void:
 		if ci.size(): Cena.cine(self, ci[int(t / 3.2) % ci.size()], t, r, false, 0.0, 1.0)
 		else:
 			var mu := int(str(x.fundo)[0]); var y := _vitrine(r, mu, Estilo.OURO); var quem := int(t / 2.4) % 2; var bb: String = q if Dados.meta.has(q + "_fala") else "trollzito"
-			for z in 2: var nn: String = ["ricky", bb][z]; var px: float = r.position.x + r.size.x * [.27, .70][z]; _sombra(Vector2(px, y + 4), 50); Dados.sp(self, nn + "_fala", int(t * 9) % 8 if quem == z else 0, px, y + 4, [1, -1][z], 1.35 if z == 0 else 1.2)
+			for z in 2: var nn: String = ["r13_ricky", bb][z]; var px: float = r.position.x + r.size.x * [.27, .70][z]; _sombra(Vector2(px, y + 4), 50); Dados.sp(self, nn + "_fala", int(t * 9) % Dados.meta[nn + "_fala"].q.size() if quem == z else 0, px, y + 4, [1, -1][z], 1.35 if z == 0 else 1.2)
 	else: Dados.txt(self, r.get_center() + Vector2(0, 26), "?", 90, Color(.6, .6, .85), 1, 10)
 	var X := r.end.x + 28; var lw := c.end.x - X - 22; var y2 := _par(x.nome if ab else "???", Vector2(X, c.position.y + 56), lw, 30, Color("ffe08a")); _par(x.texto if ab else "Este capítulo abre quando você vencer o castelo " + str(x.get("fase", "")) + ".", Vector2(X, y2 + 8), lw, 19, Color.WHITE)
 	if ab: var b := _r("ver"); _bt(b, "      ASSISTIR", true, 20); Estilo._icone(self, "i_play", b.position + Vector2(44, 27), 24)
