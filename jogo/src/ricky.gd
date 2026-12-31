@@ -45,7 +45,8 @@ func passo(c: Dictionary, f: Fase) -> void:
 			if voltas == 3 and chao: tonto = 58; vx = 0; _ev(["tonto"])
 			voltas = 0
 	if lanca > 0: lanca -= 1
-	if esp_t > 0: esp_t = maxi(0, esp_t - (2 if Loja.tem("grito") and not sim else 1))
+	if poder == "mineiro": var cv := f.em(floori(x / 48), floori((y + 8) / 48)); cavavel = cv in [Fase.TERRA, Fase.RACHADA]
+	if esp_t > 0 and not esp_fim: esp_t = maxi(0, esp_t - (2 if Loja.tem("grito") and not sim else 1))
 	if esp_a > 0: esp_a -= 1
 	if soco > 0: soco -= 1
 	if sobe_b > 0: sobe_b -= 1
@@ -272,10 +273,10 @@ func _voa(d: int, c: Dictionary, _f: Fase) -> void:
 	vx = dir * v
 	if c.b or v < 90: voo = 0
 
-## golpe especial de cada forma: baixo + ação, com os pés no chão; recarrega em 5 segundos
+## golpe especial de cada forma: baixo + ação, com os pés no chão; recarrega em 1 minuto e só pode ser usado duas vezes por fase
 var triplo := false; var rasteira := false; var sx := false; var tri := 0; var giro_t := 0; var ras := 0; var ras_c := 0; var pouso := false; var pulmao := 1; # melhorias da loja
 var passo_n := 0; var nuv := true; var corr := false # correndo: botão de ação segurado ou direcional de toque empurrado até a borda
-var esp_t := 0; var esp_a := 0
+var esp_t := 0; var esp_a := 0; var esp_fim := false; var cavavel := false # esp_fim: já usou os dois desta fase; cavavel: o mineiro está em cima de terra que ele cava
 var sobe_b := 0; var socos := 0; var socos_t := 0; var fila_s := false # sequência do Ricky normal: direita, esquerda e gancho de direita
 const DUR_S := [0, 13, 13, 22]
 func _soca() -> void:
@@ -284,7 +285,7 @@ func _soca() -> void:
 	if chao and absf(vx) < 110: vx = dir * [0, 90.0, 90.0, 150.0][socos]; trava = maxi(trava, soco - 5) # correndo, soca sem perder o embalo
 	_ev(["socos", socos])
 func _acao() -> void:
-	if agachado and chao and esp_t == 0 and poder != "rickanjo": esp_t = 300; esp_a = 30; vx = 0; trava = maxi(trava, 12); _ev(["especial", poder]); if poder != "mineiro": return
+	if agachado and chao and esp_t == 0 and not esp_fim and poder != "rickanjo" and not (poder == "mineiro" and cavavel): esp_t = Super.RECARGA; esp_a = 30; vx = 0; trava = maxi(trava, 12); _ev(["especial", poder]); return
 	match poder:
 		"", "nuvem", "mini": if not molhado: _soca()
 		"cabeludo", "gelo", "eletrico":

@@ -3,7 +3,10 @@ class_name Continua extends Control
 signal volta; signal mapa; signal menu
 var t := 0.0; var falta := 10.99; var fim := false; var bts := []; var fase := ""; var muda := 0.0
 func _ready() -> void:
-	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; texture_filter = TEXTURE_FILTER_NEAREST; _filme("continua"); _monta([["CONTINUAR", "i_play", _sim], ["DESISTIR", "i_x", _nao]])
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; texture_filter = TEXTURE_FILTER_NEAREST; _filme("continua"); _monta([["CONTINUAR", "i_play", _sim], ["DESISTIR", "i_x", _nao]]); _diz("Opa... tá tudo rodando aqui. Me dá uma mão, chat? Bora mais uma!")
+var fala := ""
+func _diz(s: String) -> void: fala = s; Som.voz("ricky", s)
+func _exit_tree() -> void: Som.cala()
 ## o vídeo passa uma vez e depois fica indo e voltando nos últimos segundos
 var fita: VideoStreamPlayer; var volta_f: VideoStreamPlayer
 func _filme(n: String) -> void:
@@ -31,6 +34,8 @@ func _sim() -> void: Som.toca("vida"); volta.emit()
 func _nao() -> void:
 	if fim: return
 	fim = true; muda = 1.0; _filme("fim"); t = 0; Som.toca("perde"); Som.musica("noite")
+	get_tree().create_timer(1.1).timeout.connect(func(): if is_inside_tree(): _diz("É... a live caiu. Mas você ficou, né, gatinho?"))
+	fala = ""
 	_monta([["TENTAR DE NOVO", "i_play", _sim], ["IR PARA O MAPA", "ui_mapa", func(): Som.toca("item"); mapa.emit()], ["MENU PRINCIPAL", "i_x", func(): Som.toca("bloco"); menu.emit()]])
 func _process(d: float) -> void:
 	t += d; muda = maxf(0, muda - d * 1.6); _lugar(); _ajeita()
@@ -53,4 +58,7 @@ func _draw() -> void:
 		draw_arc(c + Vector2(0, 14), 62, -PI / 2, -PI / 2 + TAU, 48, Color(0, 0, 0, .5), 13, true); draw_arc(c + Vector2(0, 14), 62, -PI / 2, -PI / 2 + TAU * clampf(falta / 10.99, .001, 1), 48, cor, 8, true)
 		draw_set_transform(c + Vector2(0, 14), 0, Vector2(pul, pul)); Dados.txt(self, Vector2(0, 24), str(n), 66, cor, 1, 12); draw_set_transform(Vector2.ZERO)
 		Dados.txt(self, Vector2(c.x, H * .56), "Você volta com 5 vidas no começo da %s." % fase, 16, Color("e8d2ad"), 1, 5)
+	if fala != "" and (not fim or t > 1.1):
+		var lf := Dados.fonte.get_string_size("“" + fala + "”", HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x; var cx := maxf(W * (.30 if not fim else .5), lf * .5 + 26) # a frase inteira cabe na tela
+		Dados.txt(self, Vector2(cx, H - (34 if not fim else 104)), "“" + fala + "”", 19, Color(1, .95, .8, clampf((t - (1.1 if fim else .0)) * 3, 0, 1)), 1, 7)
 	if muda > 0: draw_rect(Rect2(0, 0, W, H), Color(0, 0, 0, muda))

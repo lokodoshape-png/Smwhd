@@ -53,6 +53,7 @@ func _ready() -> void:
 	if arg.has("aba"): (func(): atual.aba = int(arg.aba); atual.it[int(arg.aba)] = int(arg.get("item", "0")); atual.t = float(arg.get("tempo", "0"))).call_deferred()
 	if arg.has("clipe"): add_child(load("res://src/teste_clipe.gd").new())
 	if arg.has("movteste"): add_child(load("res://src/teste_mov.gd").new())
+	if arg.has("superteste"): add_child(load("res://src/teste_super.gd").new())
 	if arg.has("poderteste"): add_child(load("res://src/teste_poder.gd").new())
 	if arg.has("todos"): for z in ["ui/mapa", "teste_cena", "teste_solo", "teste_ataque", "teste_nado"]: if load("res://src/%s.gd" % z) == null: print("RUIM ", z)
 	if arg.has("ataqueteste"): add_child(load("res://src/teste_ataque.gd").new())

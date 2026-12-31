@@ -10,7 +10,7 @@ static func tipo(j, de: String) -> String:
 		"soco": return "pedra" if p in ["blindado", "mineiro"] else ("esmaga" if p == "gigante" else "soco")
 		"fogo": return {"gelo": "gelo", "submarino": "bolha", "rickanjo": "luz", "eletrico": "raio"}.get(p, "fogo")
 		"capa": return "luz" if j.r.estrela > 0 else {"capa": "vento", "ninja": "corte", "gigante": "esmaga"}.get(p, "soco")
-		"especial": return {"cabeludo": "fogo", "gelo": "gelo", "eletrico": "raio", "submarino": "bolha", "ninja": "corte", "capa": "vento", "mineiro": "pedra", "blindado": "pedra", "gigante": "esmaga", "rickanjo": "luz"}.get(p, "vento")
+		"especial": return {"": "soco", "mini": "soco", "nuvem": "luz", "cabeludo": "fogo", "gelo": "gelo", "eletrico": "raio", "submarino": "bolha", "ninja": "corte", "capa": "vento", "mineiro": "pedra", "blindado": "pedra", "gigante": "esmaga", "rickanjo": "luz"}.get(p, "vento")
 	return "soco"
 const ICE := 9 # quadro em que o bloco de gelo se parte
 static func h(n: int) -> float: return fposmod(sin(n * 12.9898 + 4.1) * 43758.5453, 1.0)

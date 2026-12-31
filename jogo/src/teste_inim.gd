@@ -71,8 +71,8 @@ func _ready() -> void:
 	# golpe especial
 	for p in Jogo.ESP:
 		if p == "nuvem": continue
-		i = novo("cogumelo", 110, 0, p); g.r.inv = 0; if p in ["gigante"]: g.r.forma_t = 900
+		i = novo("cogumelo", 110, 0, p); g.r.inv = 0; g.r.esp_fim = false; g.esp_usos = 0; g.sup = null; if p in ["gigante"]: g.r.forma_t = 900
 		g.ctl.b = true; for k in 4: g.passo()
-		g.ctl.c = true; g.passo(); g.ctl.c = false; for k in 3: g.passo()
+		g.ctl.c = true; g.passo(); g.ctl.c = false; for k in 330: g.cor = 5; g.passo(); if i.morre > 0 or i.gelo > 0 or i.some: break
 		e((i.morre > 0 or i.gelo > 0 or i.some) and g.r.esp_t > 200, "especial de %s acerta e entra em recarga" % (p if p != "" else "ricky"))
 	print("INIM ok=%d falhas=%d" % [ok, ruim]); get_tree().quit()

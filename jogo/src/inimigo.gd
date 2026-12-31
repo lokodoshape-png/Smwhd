@@ -16,11 +16,12 @@ const TAB := {
 ## robôs da cidade secreta: cada um pensa como um inimigo conhecido, com corpo próprio
 const IA := {"cbdrone": "drone", "cbrato": "lobo", "cbtv": "patrulha", "cbcao": "escorpiao", "cbninja": "cavaleiro", "cbcaveira": "olho", "cbtanque": "quartzo", "cbbomba": "cogumelo"}
 var ia := ""; var at0 := 0; var at1 := 0
+const FIXO := ["torre", "cacto", "rochedo", "aranha", "peixe", "pipa", "aguaviva", "mimico", "arbusto", "vulcao", "toupeira", "impressora"]
 const VOA := ["abelha", "morcego", "lanterna", "corvo", "peixe", "aranha", "olho", "morcristal", "drone", "raio", "vigia", "areia", "morangovoa"]
 var alvo_x := 0.0; var alvo_y := 0.0
 var fam := ""; var x := 0.0; var y := 0.0; var x0 := 0.0; var y0 := 0.0; var vx := 0.0; var vy := 0.0; var w := 40.0; var h := 32.0
 var dir := -1; var hp := 1; var t := 0; var est := 0; var et := 0; var chao := false; var rampa := false; var g := false; var esc := 1.0
-var pisa := true; var fogo := true; var fere := true; var inv := 0; var morre := 0; var ataca := 0; var some := false; var giro := 0.0; var voa := false; var alfa := 1.0; var gelo := 0; var tom := Color.WHITE; var roubo := 0; var como := ""; var qm := ["", 0]; var lado := 1; var fim := false
+var pisa := true; var fogo := true; var fere := true; var inv := 0; var morre := 0; var ataca := 0; var some := false; var giro := 0.0; var voa := false; var alfa := 1.0; var gelo := 0; var recuo := 0.0; var tom := Color.WHITE; var roubo := 0; var como := ""; var qm := ["", 0]; var lado := 1; var fim := false
 
 static func novo(fa: String, px: float, py: float, gr := false) -> Inimigo:
 	var e := Inimigo.new(); var d: Array = TAB[fa] if TAB.has(fa) else Inimigo2.TAB[fa]; e.fam = fa; e.ia = IA.get(fa, fa); e.x = px; e.y = py; e.x0 = px; e.y0 = py; e.g = gr; e.esc = 1.0
@@ -47,6 +48,10 @@ func passo(j) -> void:
 		morre += 1; vy += 40; y += vy / 60.0; x += vx / 60.0; giro += .12 if voa else 0.0
 		if morre > (40 if voa else 26): some = true
 		return
+	if recuo != 0: # levou e não caiu: é empurrado, para na parede e na beirada
+		var nr := recuo * Ricky.DT; var pr := x + nr + signf(nr) * w * .5
+		if f.duro_em(pr, y - 8 - (12 if rampa else 0)) or f.duro_em(pr, y - h + 4) or not voa and f.chao(x + nr, y - 4, 2) == INF: recuo = 0.0
+		else: x += nr; recuo = move_toward(recuo, 0, 26)
 	var vv := 1.2 if g else 1.0; var frente: int = 1 if dx > 0 else -1
 	if not voa and fam != "aranha": vy = minf(vy + 2400 / 60.0, 780)
 	match ia:
@@ -343,7 +348,8 @@ func leva(j, de: String, n := 1) -> bool:
 	if fam == "peixe" and de == "pisao" and est == 1: vy = 0
 	hp -= n; inv = 14
 	if fam == "mimico" and est == 0: _est(1); fere = true
-	if hp > 0: j.som("acerta"); return true
+	if hp > 0: j.som("acerta"); if not fam in FIXO: recuo = (1.0 if x >= j.r.x else -1.0) * (330.0 if n > 1 else 220.0) * (.55 if w > 60 else 1.0)
+	if hp > 0: return true
 	if fam == "slime" and esc >= 1.0 and de != "queda":
 		for s in [-1, 1]: var b := Inimigo.novo("slime", x + s * 14, y - 6); b.esc = .62; b.w *= .62; b.h *= .62; b.vy = -380; b.dir = s; b.inv = 24; j.novos.append(b)
 	if j is Jogo: j._cq("inimigos")

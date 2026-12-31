@@ -146,7 +146,8 @@ func _forma(c: Rect2, x: Dictionary) -> void:
 	if a == "bunda" and u > .62: Dados.sp(self, "fx_terra", mini(7, int((u - .62) / .38 * 8)), px, y + 4, 1, 1.5)
 	_legenda(r, F[k][1]); var X := r.end.x + 26; var lw := c.end.x - X - 20; Dados.txt(self, Vector2(X, c.position.y + 60), x.nome, 32, cor.lightened(.3), 0, 8); var yy := _par(x.texto, Vector2(X, c.position.y + 98), lw, 19, Color.WHITE)
 	if Jogo.ITEM.has(x.id): Dados.ic(self, Jogo.ITEM[x.id], Vector2(X + 34, yy + 34), 56); Dados.txt(self, Vector2(X + 76, yy + 42), "Item da transformação", 16, Color("ffe08a"), 0, 4); yy += 78
-	yy += 14; Dados.txt(self, Vector2(X, yy), "Golpe especial", 16, cor.lightened(.3), 0, 4); _par("Segure BAIXO e aperte AÇÃO no chão. Recarrega em 5 segundos.", Vector2(X, yy + 24), lw, 16, Color(.92, .94, 1))
+	yy += 14; var se: Dictionary = Super.TAB.get(x.id if x.id != "ricky" else "", {}); if se.is_empty(): return
+	Dados.txt(self, Vector2(X, yy), "Especial: " + se.nome, 18, cor.lightened(.3), 0, 4); Dados.txt(self, Vector2(X, yy + 20), se.papel, 14, Color("ffe08a"), 0, 3); _par(se.txt + " Segure BAIXO e aperte AÇÃO. São 2 por fase.", Vector2(X, yy + 44), lw, 15, Color(.92, .94, 1))
 func _inim(c: Rect2, x: Dictionary) -> void:
 	var r := Rect2(c.position + Vector2(18, 18), Vector2(c.size.x * .52, c.size.y - 36)); var mu: int = (x.mundos[0] if x.mundos.size() else 0) + 1; var cor := Color(Palco.FOLHA[mu][0]).lightened(.15); var y := _vitrine(r, mu, cor); var tt := fposmod(t, 5.2); var at := tt > 3.6; var es := 2.6 if x.tab[1] < 50 else 2.1
 	var px := r.get_center().x + (sin(tt / 3.6 * TAU) * r.size.x * .24 if not at else 0.0); var di := 1 if at or cos(tt / 3.6 * TAU) > 0 else -1; var py := y + 3 - ((80 + sin(t * 3) * 14) if x.voa else 0.0); var n: String = x.id + ("_ataca" if at else "_anda"); _sombra(Vector2(px, y + 4), x.tab[0] * es * .5)

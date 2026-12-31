@@ -40,7 +40,7 @@ func _painel_licao(h: Node2D, W: float) -> void:
 	if not dois or u < 1: return
 	if tq: Dados.txt(h, Vector2(W * .5 + 18, y + 60), l.tq, 16, Color.WHITE, 1, 4)
 	else: Controle.linha(h, Vector2(W * .5 + 18, y + 55), l.k, 15, 1, 11.0)
-const ENSINA := {"1-2": "Golpe especial: segure BAIXO e aperte AÇÃO!", "1-3": "No ar, aperte BAIXO para dar a bundada!", "1-4": "Pule de novo assim que cair: o segundo pulo vai mais alto!", "1-5": "Encoste na parede e pule para subir por ela!", "1-6": "Errou o pulo? O Riky se segura na beirada. Aperte PULAR para subir!"}
+const ENSINA := {"1-2": "Especial: segure BAIXO e aperte AÇÃO! São só 2 por fase.", "1-3": "No ar, aperte BAIXO para dar a bundada!", "1-4": "Pule de novo assim que cair: o segundo pulo vai mais alto!", "1-5": "Encoste na parede e pule para subir por ela!", "1-6": "Errou o pulo? O Riky se segura na beirada. Aperte PULAR para subir!"}
 var aprende := 0
 func guarda() -> void:
 	if f.id == "tutorial": return # o tutorial não mexe no save
@@ -221,19 +221,9 @@ const ESP := {"": "fx_grito", "nuvem": "fx_grito", "cabeludo": "fx_boom", "gelo"
 ## golpe especial: acerta quem estiver perto e apaga os tiros ao redor
 func _cq_combo() -> void: if not mudo: Conquistas.maior("combo", combo)
 func _cq(c: String) -> void: if not mudo: Conquistas.soma(c)
+var sup: Super = null; var esp_usos := 0
 func _especial(p: String) -> void:
-	_cq("especiais")
-	var n: String = ESP.get(p, "fx_grito"); var chao_: bool = n in ["fx_gelo", "fx_terra", "fx_boom", "fx_agua"]; var y0 := r.y + (4 if chao_ else -40); treme = 8; brilha_esp = 24
-	som({"fx_grito": "acerta", "fx_boom": "fogo", "fx_gelo": "gelo", "fx_raio": "raio", "fx_corte": "corte", "fx_terra": "impacto", "fx_agua": "agua", "fx_luz": "vida"}[n]); fx.append({"k": "anel", "x": r.x, "y": r.y - 36, "vx": 0.0, "vy": 0.0, "t": 0, "d": 20, "r": 130, "c": COR_F.get(p, Color(1, .85, .3))})
-	if chao_: for s in [-1, 0, 1]: efeito(n, r.x + s * 88, y0, 1.35 if s == 0 else 1.0, 1 if s >= 0 else -1, 28 + absi(s) * 6)
-	elif n in ["fx_grito", "fx_corte"]: for s in [-1, 1]: efeito(n, r.x + s * 74, y0, 1.3 if s == r.dir else .9, s, 28)
-	else: efeito(n, r.x, y0, 2.0, 1, 30)
-	for i in inim:
-		if i.morre > 0 or absf(i.x - r.x) > 165 + i.w * .5 or i.y < r.y - 150 or i.y - i.h > r.y + 40: continue
-		if p == "gelo" and i.gelo == 0 and i.fam != "chama": i.gelo = 300
-		else: i.leva(self, "especial", 1 if not p in ["gigante", "blindado"] else 2)
-	for t in range(tiros.size() - 1, -1, -1): if not tiros[t].meu and Vector2(tiros[t].x - r.x, tiros[t].y - r.y + 40).length() < 170: _fim_tiro(tiros[t]); tiros.remove_at(t)
-	if chefe and chefe.morre == 0 and absf(chefe.x - r.x) < 140 + chefe.w * .5 and absf(chefe.y - r.y) < 130: chefe.leva(self, "especial")
+	esp_usos += 1; r.esp_fim = esp_usos >= Super.USOS; sup = Super.novo(self, p if Super.TAB.has(p) else "")
 var brilha_esp := 0
 func _fim_tiro(t: Dictionary) -> void:
 	if t.k in ["fogo", "bola_gelo", "bola_raio"]: # estouro próprio, com fumacinha e fagulhas
@@ -367,6 +357,8 @@ func passo() -> void:
 	if estado == "venceu":
 		r.estrela = 0; r.agachado = false; if et < 70 or not r.chao: r.passo({"d": 0, "p": false, "c": false, "b": false, "u": false}, f); r.eventos.clear()
 		if et in [6, 60]: confete(r.x, r.y - 70)
+		if et in [10, 34, 58] and not mudo: Morte.solta(self, "px_festa", r.x + [-130, 120, 0][(et - 10) / 24], r.y - [150, 190, 230][(et - 10) / 24], 44)
+		if et == 40 and chefe == null and not mudo: Som.voz("ricky", VIVA[(int(Dados.jog.moedas) + f.id.hash()) % 3])
 		if et % 14 == 0 and et < 150: faisca(r.x + rng.randf_range(-90, 90), r.y - rng.randf_range(70, 150), Color(CONF[rng.randi() % 6]), 4, 90)
 		if et in [84, 99, 114] and (pego >> ((et - 84) / 15)) & 1: som("joia")
 		if et == 215: Dados.jog.coracoes = maxi(cor, 1); Dados.jog.poder = poder_salvo(); acabou.emit("venceu", seg, pego)
@@ -378,6 +370,7 @@ func passo() -> void:
 	if congela_t > 0:
 		congela_t -= 1; return
 	r.empurra = sopro() * 14.0 if not r.molhado else 0.0
+	if sup != null and sup.parado(): ctl = {"d": 0, "p": false, "c": false, "b": false, "u": false}
 	if f.bate_pisca(q): som("clique"); _desprende() # o bloco pode ter nascido em volta dele
 	f.move_plats(q); r.passo(ctl, f); _eventos(); _canhoes(); _ameaca(); _surpresas()
 	if lutando: r.x = clampf(r.x, arena.x + 18, arena.y - 18)
@@ -393,7 +386,11 @@ func passo() -> void:
 	_perigos()
 	if not mudo: _tensao()
 	if not chuva_m.is_empty(): _chuva_moedas()
-	_coleta(cx, cy); _inimigos(); _tiros(); _itens(); _chefe()
+	_coleta(cx, cy)
+	if sup != null and sup.para_tempo(): _itens()
+	else:
+		_inimigos(); _tiros(); _itens(); if sup == null or not sup.prende_chefe(): _chefe()
+	if sup != null: if estado != "joga" or rev > 0 or liq != 0 or sup.passo(self): sup = null
 	var al := _alvo(); cam = Vector2(lerpf(cam.x, al.x, .16), lerpf(cam.y, al.y, .12)); cam.x = clampf(cam.x, 0, maxf(0, f.larg * 48 - tela.x))
 
 ## ficou parado? o Ricky tira o videogame do bolso e joga até você voltar
@@ -554,9 +551,18 @@ func veste(k: String, guarda := true) -> void:
 	else: r.forma_t = 0
 	if r.poder != k: transf = 34
 	r.poder = k; r.racha = false; r.voo = 0; som("poder"); efeito("fx_luz", r.x, r.y - 38, 1.4); faisca(r.x, r.y - 34, COR_F.get(k, Color(1, .9, .4)), 26, 320); fx.append({"k": "anel", "x": r.x, "y": r.y - 34, "vx": 0.0, "vy": 0.0, "t": 0, "d": 26, "r": 70, "c": COR_F.get(k, Color(1, .9, .4))}); if novo and licoes.is_empty(): diz("Nova forma: %s! %s." % [NOMES[k][0], NOMES[k][1]])
+	_grita(k, novo)
 const COR_F := {"rickanjo": Color(1, .88, .45), "cabeludo": Color(1, .5, .1), "capa": Color(1, .2, .25), "eletrico": Color(1, .9, .2), "gelo": Color(.5, .85, 1), "blindado": Color(.65, .65, .72), "ninja": Color(.75, .35, 1), "submarino": Color(.2, .9, .85), "mineiro": Color(1, .7, .15), "mini": Color(.4, .95, .4), "gigante": Color(.7, .4, 1), "nuvem": Color(.95, .97, 1)}
 const ITEM := {"cabeludo": "tonico", "capa": "capa_item", "eletrico": "raio_item", "gelo": "floco", "blindado": "armadura", "ninja": "bandana", "submarino": "barbatana", "mineiro": "picareta", "mini": "frasco_mini", "gigante": "halter", "nuvem": "nuvem_item"}
 func diz(s: String) -> void: aviso = s; aviso_t = 200
+## o Riky comemora em voz alta: na primeira vez de cada poder na fase, sem atropelar outra fala
+const GRITO := {"cabeludo": "Agora esquentou, chat!", "capa": "Olha a capa do pai!", "eletrico": "Tô ligado no duzentos e vinte!", "gelo": "Brrr! Vou gelar geral!", "blindado": "Hater nenhum me arranha!", "ninja": "Modo ninja... ninguém viu nada.", "submarino": "Bora mergulhar, família!", "mineiro": "Sai da frente que eu vou quebrar tudo!", "mini": "Ué, o mundo cresceu ou eu encolhi?", "gigante": "Agora é tamanho família!", "nuvem": "Tô nas nuvens, literalmente!"}
+const VIVA := ["É isso aí, família!", "Jogou demais! Clipa isso, chat!", "Fase limpa! Deixa o like aí!"]
+var gritou := {}
+func _grita(k: String, novo: bool) -> void:
+	if mudo or not licoes.is_empty() or gritou.has(k) or not GRITO.has(k) or dito_t > 0 or Som.falando > 0: return
+	gritou[k] = true; Som.voz("ricky", GRITO[k])
+	if not novo: diz(GRITO[k])
 func _coleta(cx: int, cy: int) -> void:
 	for dy in [0, -1]:
 		var k: int = (cy + dy) * f.larg + cx
@@ -839,9 +845,10 @@ func _cena() -> void:
 	for p in f.plats: if p.x > o.x - 100 and p.x < o.x + tela.x + 100: _des_plat(p)
 	for p in f.peds:
 		_base(p.x, p.y, 58); Dados.sp(self, "pedestal", 0, p.x, p.y + 6); _finca(p.x, p.y, 58)
-		if p.t == 0: draw_circle(Vector2(p.x, p.y - 44), 26 + sin(q * .1) * 3, Color(COR_F[p.k], .28)); Dados.sp(self, ITEM[p.k], (q / 8) % 4, p.x, p.y - 24 + sin(q * .08) * 3, 1, .8)
-	for j in f.joias: if not (pego >> j.n) & 1: Dados.ic(self, ["gema_v", "gema_a", "gema_l"][j.n], Vector2(j.x, j.y + sin(q * .06 + j.n) * 4), 34)
-	for t in itens: Dados.sp(self, ITEM.get(t.k, t.k), (q / 8) % 4, t.x, t.y - 2 + sin(q * .1) * 2, 1, .85)
+		if p.t == 0: draw_circle(Vector2(p.x, p.y - 44), 26 + sin(q * .1) * 3, Color(COR_F[p.k], .28)); Dados.sp(self, ITEM[p.k], q / 8, p.x, p.y - 24 + sin(q * .08) * 3, 1, .8)
+	for j in f.joias: if not (pego >> j.n) & 1: Dados.ic(self, ["gema_v", "gema_a", "gema_l"][j.n], Vector2(j.x, j.y + sin(q * .06 + j.n) * 4), 34, Color.WHITE, (q / 7 + j.n * 3) % (Dados.meta.gema_a.q.size() as int))
+	for t in itens: Dados.sp(self, ITEM.get(t.k, t.k), q / 7, t.x, t.y - 2 + sin(q * .1) * 2, 1, .85)
+	if sup != null: sup.atras(self, o)
 	_avisos(o)
 	for e in inim: if e.morre == 0 and e.alfa > .4: _sombra(e.x, e.y, e.w)
 	if chefe and chefe.morre == 0: _sombra(chefe.x, chefe.y, chefe.w * chefe.alfa)
@@ -854,8 +861,9 @@ func _cena() -> void:
 	for c in capins: if not fincado.has(Vector2i(c[1] / 48.0)): palco.capim(c[0], c[1])
 	if na_quina: _des_ricky()
 	_agua(o); _sala(o, 1)
-	for m in chuva_m + ima: Dados.ic(self, "moeda", Vector2(m[0], m[1]), 34, Color.WHITE, (q / 6) % 6)
+	for m in chuva_m + ima: Dados.ic(self, "moeda", Vector2(m[0], m[1]), 34, Color.WHITE, (q / 5) % 8)
 	_des_ameaca(o)
+	if sup != null and sup.p != "eletrico": sup.frente(self, o)
 	for p in fx:
 		var a: float = 1.0 - float(p.t) / p.d
 		if p.k == "po": Dados.sp(self, "brilho", mini(5, int((1.0 - a) * 6) + int(p.get("s", 0))), p.x, p.y, 1, 1.0 if p.r > 3.4 else .667, Color(p.c, 1.0).lightened(.12))
@@ -881,6 +889,7 @@ func _avisos(o: Vector2) -> void:
 		if e == 2:
 			brilha.append([Vector2(jt.x, jt.y - 70), cj, 170.0, .7])
 			var kj: int = (q + jt.f) % 180 - 125; var nj: String = "jato_" + {"gelo": "gelo", "ceu": "gelo", "colinas": "gelo", "floresta": "gelo", "cristal": "roxo", "final": "roxo", "sombra": "verde"}.get(tema, "fogo"); Dados.sp(self, nj, q / 3, jt.x, jt.y - 5, 1 if (jt.f / 7) % 2 == 0 else -1, 1.0, Color.WHITE, 0.0, minf(1, minf((kj + 2) / 9.0, (56 - kj) / 9.0))); if q % 7 == 0 and not pausado: faisca(jt.x, jt.y - 90, cj, 1, 90)
+	if sup != null and sup.p == "eletrico": sup.frente(self, o)
 	for m in marcas:
 		if m.t < 0 or m.t > 58: continue
 		var k: float = m.t / 62.0; var c := Color(1, .25, .3, .25 + .3 * absf(sin(m.t * .3))); draw_set_transform(Vector2(m.x, m.y - 2), 0, Vector2(1, .28)); draw_circle(Vector2.ZERO, 12 + 18 * k, c); draw_set_transform(Vector2.ZERO)
@@ -1024,7 +1033,7 @@ func _terreno(o: Vector2) -> void:
 			draw_texture_rect_region(Dados.fo("tema13"), Rect2(p + Vector2(0, 0 if top else 0), Vector2(48.3, 48.3)), Rect2(ql[0] + rx, ql[1] + ry, 32, 32), Color.WHITE if top else Color.WHITE.lerp(Color(.62, .58, .66), clampf(_fundo_liq(b[1], b[2]) / 5.0, 0, 1)))
 	for k in f.moedas:
 		var x: int = k % f.larg; var y: int = k / f.larg
-		if x >= x0 and x <= x1 and y >= y0 and y <= y1: Dados.ic(self, "moeda", Vector2(x * 48 + 24, y * 48 + 24 + sin(q * .06 + x * .7) * 2), 34, Color.WHITE, (q / 6 + x) % 6)
+		if x >= x0 and x <= x1 and y >= y0 and y <= y1: Dados.ic(self, "moeda", Vector2(x * 48 + 24, y * 48 + 24 + sin(q * .06 + x * .7) * 2), 34, Color.WHITE, (q / 5 + x) % 8)
 ## arte do mundo atual para um obstáculo
 func _tema(n: String, i: int, p: Vector2, t: Vector2, c := Color.WHITE) -> void: var qt: Array = Dados.meta[n + str(palco.w)].q[i]; draw_texture_rect_region(Dados.fo("tema13"), Rect2(p, t), Rect2(qt[0], qt[1], qt[2], qt[3]), c)
 ## chão natural do mundo (1 a 7) ou o que corre de verdade (8 a 10)
@@ -1171,6 +1180,7 @@ func _des_tiro(t: Dictionary) -> void:
 ## quadro da forma atual; se a forma não tiver aquela pose, usa a do Ricky normal
 ## folha nova da forma atual, desenhada pose por pose ("" quando a forma ainda não tem)
 func _nova(a: String) -> String:
+	if sup != null and sup.p == "cabeludo" and Dados.meta.has("r13_tocha_" + a): return "r13_tocha_" + a
 	var n: String = "r13_" + ("ricky" if r.poder == "" else r.poder) + "_" + a; return n if Dados.meta.has(n) else ""
 func _pose(a: String) -> String:
 	var nv := _nova(a); if nv != "": return nv
@@ -1193,6 +1203,9 @@ func _des_ricky() -> void:
 func _des_ricky1() -> void:
 	Dados.roupa = "nv_" if r.poder == "nuvem" else ""; _des_ricky2(); Dados.roupa = ""
 func _des_ricky2() -> void:
+	if sup != null and estado == "joga":
+		if sup.some(): return
+		var ps: Array = sup.pose(); if ps.size() and Dados.meta.has(ps[0]): Dados.sp(self, ps[0], ps[1], r.x, r.y + 2 + sup.pulo(), r.dir); return
 	if r.inv % 8 > 4 and estado == "joga" and transf == 0 and rev == 0 or estado == "venceu" and seg: return
 	var a := absf(r.vx); var n := _pose("parado"); var i := q / 11; if _nova("parado") != "": i = [0, 0, 1, 1, 2, 2, 3, 4, 4, 0, 1, 1, 2, 2, 3, 0, 0, 1, 5, 5, 5, 6, 7, 7][(q / 9) % 24]
 	var rot := 0.0; var d := r.dir; var py := r.y + 2 + mole; var e := 1.0; var sy := 1.0; var px_ := 0.0
@@ -1369,7 +1382,7 @@ func _medidor(h: Node2D, c: Vector2, v: float, co: Color, ic := "") -> void:
 ## barra do golpe especial: 12 gomos. Ao usar, eles estouram da direita para a esquerda; depois enchem um a um e, cheia, um brilho corre por ela
 var esp_n := 12; var esp_f := 0
 func _esp_barra(h: Node2D, p: Vector2) -> void:
-	var usa := 300 - r.esp_t if r.esp_t > 270 else -1; var cheio := r.esp_t == 0; var n := int((1.0 - r.esp_t / 300.0) * 12.0); if usa >= 0: n = maxi(0, 12 - usa / 2)
+	var usa := Super.RECARGA - r.esp_t if r.esp_t > Super.RECARGA - 30 else -1; var cheio := r.esp_t == 0 and not r.esp_fim; var n := int((1.0 - float(r.esp_t) / Super.RECARGA) * 12.0); if usa >= 0: n = maxi(0, 12 - usa / 2)
 	if n > esp_n and usa < 0: esp_f = 8
 	esp_n = n; if esp_f > 0: esp_f -= 1
 	if usa >= 0 and usa < 24: p += Vector2(sin(usa * 2.9), cos(usa * 2.3)) * 2.2
@@ -1381,6 +1394,8 @@ func _esp_barra(h: Node2D, p: Vector2) -> void:
 		if qd >= 0: Dados.sp(h, "esp_s", qd, x, p.y + 4.5)
 		if usa >= 0 and i >= n and i < n + 3: Dados.sp(h, "brilho", clampi((i - n) * 2 + 1, 0, 5), x + 4, p.y + 10 - (i - n) * 5, 1, 1.0, Color("ffb03a"))
 	var kr := 1.0 + (.22 * absf(sin(q * .10)) if cheio else 0.0) + (.6 * (1 - usa / 24.0) if usa >= 0 and usa < 24 else 0.0); Dados.sp(h, "esp_r", 2 if usa >= 0 and usa < 24 or cheio and (q / 10) % 6 == 0 else (1 if cheio else 0), p.x + 7, p.y + 10, 1, kr)
+	for z in Super.USOS: h.draw_circle(Vector2(p.x + 122 + z * 13, p.y + 11), 5.5, Color(.08, .05, .12)); h.draw_circle(Vector2(p.x + 122 + z * 13, p.y + 11), 3.8, Color("ffd23a") if z < Super.USOS - esp_usos else Color(.32, .28, .38))
+	if r.esp_fim and usa < 0: Dados.txt(h, Vector2(p.x + 66, p.y + 34), "USADO", 12, Color(.75, .7, .8), 1, 3)
 	if cheio: Dados.txt(h, Vector2(p.x + 66, p.y + 34), "PRONTO!", 12, Color(1, .93, .55, .6 + .4 * sin(q * .12)), 1, 3)
 func _hud() -> void:
 	if filme: return

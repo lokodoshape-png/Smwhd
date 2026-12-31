@@ -27,9 +27,17 @@ func _fecha() -> void:
 var fita: VideoStreamPlayer; var fita2: VideoStreamPlayer
 func _filme(n: String) -> void:
 	for f in [fita, fita2]: if f != null: f.queue_free()
+	falada = false
 	fita = null; fita2 = null; if n == "" or DisplayServer.get_name() == "headless" or not ResourceLoader.exists("res://filmes/fin_%s.ogv" % n): return
 	fita2 = _fita("res://filmes/fin_%s_l.ogv" % n, true); fita = _fita("res://filmes/fin_%s.ogv" % n, false); fita2.play(); fita2.paused = true; fita.play()
 	fita.finished.connect(func(): if is_instance_valid(fita2): fita2.paused = false; fita2.stream_position = 0.0; if is_instance_valid(fita): fita.visible = false)
+## fala filmada: filmes/fl_<número da voz>.ogv tem o personagem falando aquela frase, com a boca no tempo da voz. No fim o quadro fica parado de boca fechada
+var falada := false; var solta := false; var velhas := []
+func _filme_fala(q: String, s: String) -> void:
+	var c := "res://filmes/fl_%s_%d.ogv" % [q, s.hash()]; if DisplayServer.get_name() == "headless" or not ResourceLoader.exists(c): return
+	for f in [fita, fita2]: if f != null: velhas.append(f) # a anterior fica no fundo até a nova mostrar o primeiro quadro
+	if not falada: solta = cin.is_empty()
+	fita2 = null; fita = _fita(c, false); fita.play(); falada = true; cin = {"n": cin.get("n", "quarto"), "t": 0.0, "uma": false}
 func _fita(c: String, volta: bool) -> VideoStreamPlayer:
 	var v := VideoStreamPlayer.new(); v.stream = load(c); v.expand = true; v.loop = volta; v.volume_db = -80; v.mouse_filter = MOUSE_FILTER_IGNORE; v.show_behind_parent = true; v.texture_filter = TEXTURE_FILTER_LINEAR; add_child(v); return v
 func _ajeita_fita() -> void:
@@ -41,6 +49,7 @@ func _anima(o: Dictionary, k: String, v: float, d: float, curva := 0) -> void:
 	else: an.append({"o": o, "k": k, "a": float(o[k]), "b": v, "t": 0.0, "d": d, "c": curva})
 ## devolve true quando a cena precisa esperar
 func _roda(p: Array) -> bool:
+	if falada and solta and p[0] != "fala": _filme(""); cin = {} # a cena não era filme: depois da fala volta para os atores
 	match p[0]:
 		"fundo": bg = p[1]; solo = p[2]
 		"cine": cin = {"n": p[1], "t": 0.0, "uma": p.size() > 2}; _filme(p[1])
@@ -75,12 +84,16 @@ func _roda(p: Array) -> bool:
 		"espera": esp = float(p[1]); return true
 		"titulo": tit = {"a": p[1], "b": str(p[2]).replace("{joias}", str(Dados.total_joias())).replace("{total}", str(Salvos.lista().size() * 3)).replace("{faltam}", str(maxi(0, Salvos.lista().size() * 3 - Dados.total_joias()))), "t": 0.0, "d": float(p[3])}; esp = float(p[3]); return true
 		"pix": pix = {"v": p[1], "n": p[2], "m": p[3], "t": 0.0, "d": float(p[4])}; chat.append(["PIX de " + str(p[2]), t]); Som.toca("pix"); esp = float(p[4]); return true
-		"fala": fal = {"q": p[1], "s": p[2], "v": Som.voz(p[1], p[2])}; ft = 0.0; esp = INF; return true
+		"fala": _filme_fala(p[1], p[2]); fal = {"q": p[1], "s": p[2], "v": Som.voz(p[1], p[2])}; ft = 0.0; esp = INF; return true
 	return false
 var gan: Gancho = null
 var self_d := {"preto": 0.0, "esc": 0.0}
 func _process(d: float) -> void:
 	t += d; ft += d; if cin.has("t"): cin.t += d; if fita != null: _ajeita_fita()
+	if not velhas.is_empty() and (fita == null or fita.stream_position > .08):
+		for f in velhas: if is_instance_valid(f): f.queue_free()
+		velhas.clear()
+	if falada and is_instance_valid(fita) and not fita.paused and ft > float(fal.get("v", 0.0)) + .2: fita.paused = true
 	clarao = maxf(0, clarao - d * 1.7); treme = maxf(0, treme - d)
 	if tit.has("t"):
 		tit.t += d

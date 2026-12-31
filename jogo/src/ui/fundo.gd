@@ -29,7 +29,7 @@ func _draw() -> void:
 		var ch: float = H - 13; var v: Array = VISTA[mundo]; var fam: String = v[3] if v.size() > 3 else "cogumelo"; var vai := W + 700; var x := fposmod(t * 150, vai * 2); var ida := x < vai; var px := (x - 350) if ida else (vai * 2 - x - 350); var dr := 1 if ida else -1
 		var ra: Array = Dados.meta["ricky_corre" if Dados.meta.has("ricky_corre") else "ricky_anda"].q; Dados.sp(self, "ricky_corre" if Dados.meta.has("ricky_corre") else "ricky_anda", int(t * 14) % ra.size(), px, ch, dr, 1.0)
 		for k in 3: var fa := fam + "_anda"; Dados.sp(self, fa, int(t * 10 + k * 3) % (Dados.meta[fa].q.size() as int), px - dr * (150 + k * 80), ch - absf(sin(t * 7 + k)) * (10 if not fam in Inimigo.VOA else 40), dr, 1.0)
-		for k in 5: Dados.ic(self, "moeda", Vector2(px + dr * (110 + k * 46), ch - 34 + sin(t * 3 + k) * 5), 32, Color(1, 1, 1, clampf(1.0 - k * .16, 0, 1)), int(t * 10 + k) % 6)
+		for k in 5: Dados.ic(self, "moeda", Vector2(px + dr * (110 + k * 46), ch - 34 + sin(t * 3 + k) * 5), 32, Color(1, 1, 1, clampf(1.0 - k * .16, 0, 1)), int(t * 11 + k) % 8)
 	var cs: Array = Palco.FOLHA[n]
 	for i in 26:
 		var y := fposmod((t * (30 + i % 5 * 9)) * (-1.0 if n == 5 else 1.0) + i * 71, H + 40) - 20; var xx := fposmod(i * 173.0 + sin(t + i) * 34 - t * 26, W + 40) - 20; var an := t * (1.3 + i % 3 * .5) + i; var c := Color(cs[i % cs.size()])
