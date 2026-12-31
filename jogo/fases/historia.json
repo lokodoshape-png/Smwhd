@@ -15,13 +15,6 @@
    0
   ],
   [
-   "ator",
-   "ricky",
-   "ricky_parado",
-   -60,
-   1
-  ],
-  [
    "live",
    60
   ],
@@ -76,6 +69,14 @@
    "poder"
   ],
   [
+   "flash",
+   "ffe070"
+  ],
+  [
+   "cine",
+   "milhao"
+  ],
+  [
    "treme",
    0.5
   ],
@@ -96,23 +97,13 @@
    "user_8815: KKKKKKK"
   ],
   [
-   "anim",
-   "ricky",
-   "ricky_festa"
-  ],
-  [
    "espera",
-   0.9
+   1.1
   ],
   [
    "fala",
    "ricky",
-   "UM MILHÃO?! MÃE, SAI DA FRENTE DA CÂMERA!"
-  ],
-  [
-   "anim",
-   "ricky",
-   "ricky_parado"
+   "UM MILHÃO?! MÃE!"
   ],
   [
    "musica",
@@ -124,34 +115,31 @@
   ],
   [
    "cine",
-   "rainha"
-  ],
-  [
-   "treme",
-   0.8
+   "susto"
   ],
   [
    "som",
    "some"
   ],
   [
-   "ator",
-   "rainha",
-   "rainha3_anda",
-   260,
-   -1,
-   1.0,
-   150
-  ],
-  [
-   "cai",
-   "rainha",
-   0,
-   0.7
+   "treme",
+   0.8
   ],
   [
    "espera",
-   0.8
+   1.7
+  ],
+  [
+   "flash",
+   "ff4070"
+  ],
+  [
+   "cine",
+   "rainha"
+  ],
+  [
+   "espera",
+   0.9
   ],
   [
    "fala",
@@ -174,34 +162,21 @@
    "Anos em primeiro lugar! Vendi curso de como vender curso! Aí chega você, com um óculos torto e um sonho. Que falta de educação."
   ],
   [
-   "flash",
-   "ff4070"
-  ],
-  [
-   "fimcine"
-  ],
-  [
-   "anim",
-   "rainha",
-   "rainha3_ataca"
-  ],
-  [
    "fala",
    "rainha",
    "ENXAME! Podem comentar. E esqueçam a gramática."
   ],
   [
-   "anim",
-   "rainha",
-   "rainha3_anda"
+   "flash",
+   "ffffff"
   ],
   [
-   "ator",
-   "trollzito",
-   "trollzito_anda",
-   -430,
-   1,
-   0.9
+   "cine",
+   "enxame"
+  ],
+  [
+   "treme",
+   0.6
   ],
   [
    "som",
@@ -213,15 +188,7 @@
   ],
   [
    "espera",
-   0.28
-  ],
-  [
-   "ator",
-   "moneycoach",
-   "moneycoach_anda",
-   -368,
-   1,
-   0.9
+   0.36
   ],
   [
    "som",
@@ -233,15 +200,7 @@
   ],
   [
    "espera",
-   0.28
-  ],
-  [
-   "ator",
-   "climatico",
-   "climatico_anda",
-   -306,
-   1,
-   0.9
+   0.36
   ],
   [
    "som",
@@ -253,15 +212,7 @@
   ],
   [
    "espera",
-   0.28
-  ],
-  [
-   "ator",
-   "teorico",
-   "teorico_anda",
-   -244,
-   1,
-   0.9
+   0.36
   ],
   [
    "som",
@@ -273,15 +224,7 @@
   ],
   [
    "espera",
-   0.28
-  ],
-  [
-   "ator",
-   "ragegamer",
-   "ragegamer_anda",
-   330,
-   -1,
-   0.9
+   0.36
   ],
   [
    "som",
@@ -293,15 +236,7 @@
   ],
   [
    "espera",
-   0.28
-  ],
-  [
-   "ator",
-   "guruzinha",
-   "guruzinha_anda",
-   382,
-   -1,
-   0.9
+   0.36
   ],
   [
    "som",
@@ -313,15 +248,7 @@
   ],
   [
    "espera",
-   0.28
-  ],
-  [
-   "ator",
-   "haterzinho",
-   "haterzinho_anda",
-   434,
-   -1,
-   0.9
+   0.36
   ],
   [
    "som",
@@ -333,15 +260,7 @@
   ],
   [
    "espera",
-   0.28
-  ],
-  [
-   "ator",
-   "botnet",
-   "botnet_anda",
-   486,
-   -1,
-   0.9
+   0.36
   ],
   [
    "som",
@@ -353,17 +272,20 @@
   ],
   [
    "espera",
-   0.28
-  ],
-  [
-   "anim",
-   "ricky",
-   "ricky_dano"
+   0.36
   ],
   [
    "fala",
    "ricky",
    "Calma, gente... um de cada vez..."
+  ],
+  [
+   "flash",
+   "ff4070"
+  ],
+  [
+   "cine",
+   "rainha"
   ],
   [
    "fala",
@@ -376,8 +298,7 @@
   ],
   [
    "cine",
-   "portal",
-   1
+   "portal"
   ],
   [
    "som",
@@ -389,7 +310,19 @@
   ],
   [
    "espera",
-   1.7
+   3.2
+  ],
+  [
+   "som",
+   "voo"
+  ],
+  [
+   "treme",
+   1.6
+  ],
+  [
+   "espera",
+   3.6
   ],
   [
    "flash",
@@ -410,6 +343,10 @@
   [
    "musica",
    "colinas"
+  ],
+  [
+   "espera",
+   0.35
   ],
   [
    "cine",
@@ -438,36 +375,8 @@
    "ffffff"
   ],
   [
-   "fimcine"
-  ],
-  [
-   "fundo",
-   "1_1",
-   "colinas"
-  ],
-  [
-   "ator",
-   "ricky",
-   "ricky_cai",
-   -40,
-   1,
-   1.0,
-   420
-  ],
-  [
-   "apaga",
-   0,
-   0.3
-  ],
-  [
-   "cai",
-   "ricky",
-   0,
-   0.7
-  ],
-  [
-   "espera",
-   0.7
+   "cine",
+   "caiu"
   ],
   [
    "som",
@@ -478,18 +387,8 @@
    0.4
   ],
   [
-   "anim",
-   "ricky",
-   "ricky_agacha"
-  ],
-  [
    "espera",
-   0.7
-  ],
-  [
-   "anim",
-   "ricky",
-   "ricky_parado"
+   1.4
   ],
   [
    "fala",
@@ -507,13 +406,31 @@
    "Beleza. Vocês queriam conteúdo?"
   ],
   [
-   "anim",
+   "flash",
+   "ffffff"
+  ],
+  [
+   "fimcine"
+  ],
+  [
+   "fundo",
+   "1_1",
+   "colinas"
+  ],
+  [
+   "ator",
    "ricky",
-   "ricky_festa"
+   "ricky_festa",
+   -60,
+   1
   ],
   [
    "som",
    "poder"
+  ],
+  [
+   "espera",
+   0.3
   ],
   [
    "fala",
@@ -1519,7 +1436,7 @@
   ],
   [
    "espera",
-   1.7
+   3.4
   ],
   [
    "flash",
@@ -1881,7 +1798,7 @@
    "sobe",
    "ricky",
    120,
-   1.8
+   3.2
   ],
   [
    "anim",
@@ -1894,7 +1811,7 @@
   ],
   [
    "espera",
-   1.8
+   3.2
   ],
   [
    "flash",

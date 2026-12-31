@@ -3,7 +3,19 @@ class_name Continua extends Control
 signal volta; signal mapa; signal menu
 var t := 0.0; var falta := 10.99; var fim := false; var bts := []; var fase := ""; var muda := 0.0
 func _ready() -> void:
-	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; texture_filter = TEXTURE_FILTER_NEAREST; _monta([["CONTINUAR", "i_play", _sim], ["DESISTIR", "i_x", _nao]])
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT); mouse_filter = MOUSE_FILTER_STOP; texture_filter = TEXTURE_FILTER_NEAREST; _filme("continua"); _monta([["CONTINUAR", "i_play", _sim], ["DESISTIR", "i_x", _nao]])
+## o vídeo passa uma vez e depois fica indo e voltando nos últimos segundos
+var fita: VideoStreamPlayer; var volta_f: VideoStreamPlayer
+func _filme(n: String) -> void:
+	for f in [fita, volta_f]: if f != null: f.queue_free()
+	fita = null; volta_f = null; if DisplayServer.get_name() == "headless" or not ResourceLoader.exists("res://filmes/fin_%s.ogv" % n): return
+	volta_f = _fita(n + "_l", true); fita = _fita(n, false); volta_f.play(); volta_f.paused = true; fita.play()
+	fita.finished.connect(func(): if is_instance_valid(volta_f): volta_f.paused = false; volta_f.stream_position = 0.0; if is_instance_valid(fita): fita.visible = false)
+func _fita(n: String, lac: bool) -> VideoStreamPlayer:
+	var v := VideoStreamPlayer.new(); v.stream = load("res://filmes/fin_%s.ogv" % n); v.expand = true; v.loop = lac; v.volume_db = -80; v.mouse_filter = MOUSE_FILTER_IGNORE; v.show_behind_parent = true; v.texture_filter = TEXTURE_FILTER_LINEAR; add_child(v); return v
+func _ajeita() -> void: # no CONTINUE o Riky fica sempre inteiro à esquerda; no GAME OVER o centro manda
+	var e := maxf(size.x / 1024.0, size.y / 576.0); var s := Vector2(1024, 576) * e
+	for f in [fita, volta_f]: if f != null: f.size = s; f.position = Vector2((size.x - s.x) * (.5 if fim else 0.0), (size.y - s.y) * .5)
 func _monta(l: Array) -> void:
 	for b in bts: b.queue_free()
 	bts.clear()
@@ -18,10 +30,10 @@ func _lugar() -> void:
 func _sim() -> void: Som.toca("vida"); volta.emit()
 func _nao() -> void:
 	if fim: return
-	fim = true; muda = 1.0; t = 0; Som.toca("perde"); Som.musica("noite")
+	fim = true; muda = 1.0; _filme("fim"); t = 0; Som.toca("perde"); Som.musica("noite")
 	_monta([["TENTAR DE NOVO", "i_play", _sim], ["IR PARA O MAPA", "ui_mapa", func(): Som.toca("item"); mapa.emit()], ["MENU PRINCIPAL", "i_x", func(): Som.toca("bloco"); menu.emit()]])
 func _process(d: float) -> void:
-	t += d; muda = maxf(0, muda - d * 1.6); _lugar()
+	t += d; muda = maxf(0, muda - d * 1.6); _lugar(); _ajeita()
 	if not fim:
 		var a := int(falta); falta -= d
 		if int(falta) != a and falta > 0: Som.toca("clique", 1.0 if falta > 4 else 1.4)
@@ -33,7 +45,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		if fim: menu.emit()
 		else: _nao()
 func _draw() -> void:
-	var W := size.x; var H := size.y; draw_rect(Rect2(0, 0, W, H), Color(.03, .02, .08)); Cena.cine(self, "fim" if fim else "continua", t, Rect2(0, 0, W, H), false, 0.0 if fim else -1.0)
+	var W := size.x; var H := size.y; if fita == null: draw_rect(Rect2(0, 0, W, H), Color(.03, .02, .08)); Cena.cine(self, "fim" if fim else "continua", t, Rect2(0, 0, W, H), false, 0.0 if fim else -1.0)
 	if fim:
 		var y := H * .19 + sin(t * 1.6) * 3; draw_rect(Rect2(0, 0, W, H * .36), Color(.02, .03, .12, .35)); Dados.txt(self, Vector2(W * .5, y), "GAME OVER", 66, Color("ff5a6a"), 1, 14); Dados.txt(self, Vector2(W * .5, y + 40), "Live encerrada. O gato ficou até o final.", 20, Color("f0e2c8"), 1, 6)
 	else:

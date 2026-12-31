@@ -1135,8 +1135,7 @@ func _des_chefe() -> void:
 func _des_tiro(t: Dictionary) -> void:
 	if t.k == "jato": # gotas esticadas em pixel: miolo branco, corpo azul e espuma na ponta
 		var u: float = t.t / 26.0; var l := 34.0 + u * 14; var g := roundf((13.0 - u * 6.0) / 1.5) * 1.5; var s := signf(t.vx); var y0: float = roundf(t.y / 1.5) * 1.5; var x0: float = roundf(t.x / 1.5) * 1.5; var al := 1.0 - u * u
-		for z in 3: var gg: float = g * [1.0, .66, .30][z]; var ll: float = l * [1.0, .92, .74][z]; draw_rect(Rect2(x0 - (ll if s > 0 else 0.0), y0 - gg * .5, ll, gg), Color([Color("1c78d8"), Color("58c8ff"), Color.WHITE][z], al))
-		for z in 3: draw_rect(Rect2(x0 + s * (3 + z * 4) - 2, y0 + sin(t.t * 1.9 + z * 2.1) * g * .7 - 2, 4.5, 4.5), Color(.9, 1, 1, al * .9))
+		Dados.sp(self, "jato_ponta", (t.t / 3 + int(t.get("p", 0))) % 3, x0, y0, 1 if s > 0 else -1, .72 + u * .30, Color(1, 1, 1, al))
 		brilha.append([Vector2(t.x, t.y), Color(.4, .85, 1), 60.0, .25]); return
 	if t.k == "bomba_c": # bala de canhão com carinha
 		Dados.sp(self, "bola_%d" % palco.w, t.t / 4, t.x, t.y, 1 if t.vx >= 0 else -1); if q % 4 == 0 and not mudo and not pausado: fx.append({"k": "ef", "n": "puf", "x": t.x - signf(t.vx) * 20, "y": t.y + 12, "vx": 0.0, "vy": -14.0, "t": 0, "d": 18, "e": .55, "dr": 1, "r": 1, "c": Color.WHITE})
@@ -1156,7 +1155,7 @@ func _des_tiro(t: Dictionary) -> void:
 		if t.k in ["t_magma", "t_laser", "t_sopro", "t_rocha", "t_raio", "t_olhar"]: brilha.append([Vector2(t.x, t.y), {"t_raio": Color(.6, .85, 1), "t_olhar": Color(.8, .4, 1), "t_laser": Color(1, .3, .3)}.get(t.k, Color(1, .6, .2)), 70.0, .4])
 		if t.k in ["t_magma", "t_rocha"] and q % 5 == 0 and not pausado: faisca(t.x, t.y, Color("ff9a30"), 1, 40)
 		if t.k == "t_veneno" and q % 6 == 0 and not pausado: faisca(t.x, t.y, Color("9cf048"), 1, 30)
-		Dados.sp(self, t.k, (t.t / (3 if t.k != "t_poca" else 7)) % 6, t.x, ty_, dr_, es_, Color(1, 1, 1, al_), gi_ * dr_); return
+		Dados.sp(self, t.k, (t.t / (4 if t.k != "t_poca" else 7)) % (Dados.meta[t.k].q.size() as int), t.x, ty_, dr_, es_, Color(1, 1, 1, al_), gi_ * dr_); return
 	var n := Dados.meta[t.k].q.size() as int
 	if t.meu: brilha.append([Vector2(t.x, t.y), {"fogo": Color(1, .6, .15), "bola_gelo": Color(.5, .9, 1), "bola_raio": Color(1, .95, .4)}.get(t.k, Color(.6, .8, 1)), 90.0, .45])
 	if t.k in ["fogo", "bola_gelo", "bola_raio"]: # gira sem parar, estica no ar, amassa ao quicar e solta um rastro de chama
@@ -1188,6 +1187,7 @@ var incl := 0.0
 func _des_ricky() -> void:
 	mole = lerpf(mole, [0.0, 7.0, 6.0 + 34.0 * r.afunda, 0.0, 3.0, 0.0, 10.0, 0.0, 0.0, 0.0, 0.0][r.solo] if r.chao else 0.0, .25)
 	_des_ricky1()
+	if r.giro > 0 and r.poder == "capa" and r.voo == 0: var vg := float(Ricky.GIRO - r.giro) / Ricky.GIRO; Dados.sp(self, "vento_capa", (Ricky.GIRO - r.giro) / 2 % 8, r.x, r.y - 30, r.dir, .8 + vg * .3, Color(1, 1, 1, .9 if vg < .75 else (1 - vg) * 3.6))
 	if r.chao and mole > 1.0: # a lama, a areia e a nuvem passam na frente do pé
 		var cy := floori((r.y + 4) / 48); for cx in range(floori(r.x / 48) - 1, floori(r.x / 48) + 2): var c := f.em(cx, cy); if c in [Fase.ESTEIRA_D, Fase.ESTEIRA_E]: _piso_vivo(cx, cy, c, false)
 func _des_ricky1() -> void:
@@ -1253,7 +1253,7 @@ func _des_ricky2() -> void:
 		var pk := (24 if r.poder == "eletrico" else (18 if r.poder == "submarino" else 14)) - r.lanca; n = _pose("lanca") if r.poder != "submarino" else "submarino_p_tiro"; i = 0 if r.poder != "submarino" else (1 if pk < 6 else 2); px_ = -d * 5.0 * maxf(0, 1 - pk / 8.0); rot = -d * .06 * maxf(0, 1 - pk / 8.0)
 		if _nova("golpe") == "" and _nova("lanca") != "": n = _nova("lanca"); i = [0, 1, 1, 2, 2, 2, 2, 3, 3][clampi(pk / (2 if r.poder == "eletrico" else 1), 0, 8)]
 		if _nova("golpe") != "": n = _nova("golpe"); i = [3, 4, 5, 5, 5, 5, 6, 6, 7][clampi(pk / (2 if r.poder == "eletrico" else 1), 0, 8)]
-		if r.poder != "rickanjo": _uma("golpe", 1, pk, func(): Morte.solta(self, {"cabeludo": "px_brasa", "gelo": "px_bate", "eletrico": "px_choque", "submarino": "px_agua"}.get(r.poder, "px_poof"), r.x + d * (46 if r.poder != "submarino" else 76), r.y - (34 if r.poder != "submarino" else 42), 18, .7, d * .01))
+		if r.poder != "rickanjo": _uma("golpe", 1, pk, func(): Morte.solta(self, {"cabeludo": "sopro_fogo", "gelo": "px_flocos", "eletrico": "px_choque", "submarino": "px_agua"}.get(r.poder, "px_poof"), r.x + d * (46 if r.poder != "submarino" else 76), r.y - (34 if r.poder != "submarino" else 42), 18, .7, d * .01))
 	elif r.agachado and (r.ras > 0 or r.desliza) and _nova("desliza") != "": n = _nova("desliza"); i = 0 if r.ras > 7 or r.desliza else 1
 	elif r.agachado: n = _pose("agacha"); i = (1 if a <= 20 else 2 + int(r.passos / 24) % 2) if n.begins_with("r13_") else 1 + (int(r.passos / 22) % 2 if a > 20 else 0)
 	elif r.tonto > 0: # três voltas seguidas: cambaleia com estrelas na cabeça

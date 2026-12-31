@@ -56,6 +56,7 @@ func _ready() -> void:
 	if arg.has("poderteste"): add_child(load("res://src/teste_poder.gd").new())
 	if arg.has("todos"): for z in ["ui/mapa", "teste_cena", "teste_solo", "teste_ataque", "teste_nado"]: if load("res://src/%s.gd" % z) == null: print("RUIM ", z)
 	if arg.has("ataqueteste"): add_child(load("res://src/teste_ataque.gd").new())
+	if arg.has("efeitoteste"): add_child(load("res://src/teste_efeito.gd").new())
 	if arg.has("soloteste"): add_child(load("res://src/teste_solo.gd").new())
 	if arg.has("retcred"): add_child(load("res://src/teste_cred.gd").new())
 	if arg.has("provateste"): add_child(load("res://src/teste_prova.gd").new())
@@ -130,7 +131,12 @@ func _abertura() -> void:
 	var a := Abertura.new(); atual = a; nome = "abertura"; ctl.ativo = false
 	if arg.has("em"): a.T = float(arg.em)
 	telas.add_child(a)
-	a.pronto.connect(func(): if a.get_meta("inteira"): Conquistas.maior("abertura", 1); _titulo_direto(a.titulo.t) else: _troca_espera(mostra.bind("tela_titulo")))
+	a.pronto.connect(func(): _fim_abertura(a))
+func _fim_abertura(a: Abertura) -> void:
+	if a.get_meta("inteira"): Conquistas.maior("abertura", 1)
+	if a.has_meta("menu"): vai("menu_principal")
+	elif a.get_meta("inteira"): _titulo_direto(a.titulo.t)
+	else: _troca_espera(mostra.bind("tela_titulo"))
 func mostra(n: String) -> void:
 	if atual: atual.queue_free()
 	atual = load("res://cenas/ui/%s.tscn" % n).instantiate(); nome = n

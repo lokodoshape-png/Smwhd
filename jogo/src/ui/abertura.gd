@@ -21,10 +21,10 @@ func _process(d: float) -> void:
 	if not Som.mudo and Som.mus.playing and Som.atual == "pixel": var p: float = Som.mus.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency(); if absf(p - T) > .05: T = p if absf(p - T) > .5 else lerpf(T, p, .25)
 	if T >= FILME and T < TIT and not rodou: rodou = true; filme.visible = true; filme.play(); if T > FILME + .3: filme.stream_position = T - FILME
 	var e := maxf(W / 16.0, H / 9.0); filme.size = Vector2(16, 9) * e; filme.position = (Vector2(W, H) - filme.size) * .5 # cobre a tela inteira em qualquer formato
-	if T >= TIT and titulo == null: titulo = load("res://cenas/ui/tela_titulo.tscn").instantiate(); add_child(titulo); move_child(titulo, 1); titulo.set_process_input(false); titulo.get_node("Start").modulate.a = 0.0; titulo.abertura = true; filme.visible = false; filme.stop()
+	if T >= TIT and titulo == null: titulo = load("res://cenas/ui/tela_titulo.tscn").instantiate(); add_child(titulo); move_child(titulo, 1); titulo.set_process_input(false); titulo.get_node("Start").modulate.a = 0.0; titulo.abertura = true; titulo.pronto.connect(func(): set_meta("menu", true); _sai(true)); filme.visible = false; filme.stop()
 	Som.abaixa(.42 if LEG.any(func(l): return T >= l[0] - .15 and T < l[1] - .4) else 1.0) # a música abre espaço para a fala
 	queue_redraw(); frente.queue_redraw()
-	if T >= FIM: _sai(true)
+	if T >= FIM and not (titulo and titulo.foi): _sai(true)
 func _sai(inteira := false) -> void:
 	if saiu: return
 	saiu = true; set_meta("inteira", inteira); pronto.emit()
@@ -32,6 +32,9 @@ func _input(e: InputEvent) -> void:
 	if saiu or T < .3: return
 	var ja: bool = e is InputEventJoypadButton and e.pressed or e is InputEventKey and e.pressed and not e.echo and e.keycode in [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE, KEY_SPACE]
 	var toc: bool = (e is InputEventScreenTouch or e is InputEventMouseButton) and e.pressed and not e.is_echo() or e is InputEventKey and e.pressed and not e.echo
+	if titulo: # o título já está na tela: qualquer aperto vale como START e vai direto ao menu
+		if e is InputEventJoypadButton and e.pressed or toc: get_viewport().set_input_as_handled(); titulo.aperta()
+		return
 	if ja or toc and toque > 0 and toque < 2.75: get_viewport().set_input_as_handled(); Som.toca("confirma"); _sai()
 	elif toc: toque = 3.0; get_viewport().set_input_as_handled()
 # ---- desenho

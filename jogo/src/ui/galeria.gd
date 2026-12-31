@@ -139,11 +139,11 @@ func _forma(c: Rect2, x: Dictionary) -> void:
 	elif a == "bunda": q = 1 if u < .62 else 2; py -= maxf(0, 1 - u / .62) * 150
 	elif a == "especial": q = 0 if u < .8 else 1
 	elif a == "morte": q = mini(5, int(tt * 7))
-	if a == "especial": var f: String = Jogo.ESP.get(x.id if x.id != "ricky" else "", "fx_luz"); if u < .7: Dados.sp(self, f, mini(5, int(u / .7 * 6)), px + 92, y + 4 - (0 if f in ["fx_gelo", "fx_terra", "fx_boom", "fx_agua"] else 90), 1, 1.7)
+	if a == "especial": var f: String = Jogo.ESP.get(x.id if x.id != "ricky" else "", "fx_luz"); if u < .7: Dados.sp(self, f, int(u / .7 * int(Dados.meta[f].q.size())), px + 92, y + 4 - (0 if f in ["fx_gelo", "fx_terra", "fx_boom", "fx_agua"] else 90), 1, 1.7)
 	_sombra(Vector2(px, y + 4), 44 * es * .6)
 	if x.id == "rickanjo" and a != "morte": Cena.asas(self, Vector2(px, py), 1, es, t, true)
 	Dados.sp(self, n, q % Dados.meta[n].q.size(), px, py, 1, es, Color.WHITE, ro); if x.id == "rickanjo" and a != "morte": Cena.aureola(self, Vector2(px + 3, py - 90 * es), es, t)
-	if a == "bunda" and u > .62: Dados.sp(self, "fx_terra", mini(5, int((u - .62) / .38 * 6)), px, y + 4, 1, 1.5)
+	if a == "bunda" and u > .62: Dados.sp(self, "fx_terra", mini(7, int((u - .62) / .38 * 8)), px, y + 4, 1, 1.5)
 	_legenda(r, F[k][1]); var X := r.end.x + 26; var lw := c.end.x - X - 20; Dados.txt(self, Vector2(X, c.position.y + 60), x.nome, 32, cor.lightened(.3), 0, 8); var yy := _par(x.texto, Vector2(X, c.position.y + 98), lw, 19, Color.WHITE)
 	if Jogo.ITEM.has(x.id): Dados.ic(self, Jogo.ITEM[x.id], Vector2(X + 34, yy + 34), 56); Dados.txt(self, Vector2(X + 76, yy + 42), "Item da transformação", 16, Color("ffe08a"), 0, 4); yy += 78
 	yy += 14; Dados.txt(self, Vector2(X, yy), "Golpe especial", 16, cor.lightened(.3), 0, 4); _par("Segure BAIXO e aperte AÇÃO no chão. Recarrega em 5 segundos.", Vector2(X, yy + 24), lw, 16, Color(.92, .94, 1))
@@ -188,7 +188,7 @@ func _card(c: Rect2, x: Dictionary, ab: bool) -> void:
 func _cap(c: Rect2, x: Dictionary, ab: bool) -> void:
 	var r := Rect2(c.position + Vector2(18, 18), Vector2(c.size.x * .5 - 10, c.size.y - 36)); var tf := Dados.fundo(Palco.nome(x.fundo)); draw_rect(r.grow(4), Estilo.OURO if ab else Color(.4, .4, .6)); var k := maxf(r.size.x / tf.get_width(), r.size.y / tf.get_height()); var s := r.size / k; draw_texture_rect_region(tf, r, Rect2((tf.get_size() - s) * Vector2(.5, .5), s), Color.WHITE if ab else Color(.12, .10, .22))
 	if ab:
-		var q: String = x.id.trim_prefix("pos_"); var ci: Array = {"abertura": ["quarto", "rainha", "portal", "queda"], "virada": ["viral", "chao", "anjo"], "liquidificador": ["tomada"], "final": ["sacada", "festa", "jantar"], "final_v": ["cidade", "mesa", "jantar"], "gancho": ["festa"]}.get(q, [])
+		var q: String = x.id.trim_prefix("pos_"); var ci: Array = {"abertura": ["quarto", "milhao", "rainha", "enxame", "portal", "queda", "caiu"], "virada": ["viral", "chao", "anjo"], "liquidificador": ["tomada"], "final": ["sacada", "festa", "jantar"], "final_v": ["cidade", "mesa", "jantar"], "gancho": ["festa"]}.get(q, [])
 		if ci.size(): Cena.cine(self, ci[int(t / 3.2) % ci.size()], t, r, false, 0.0, 1.0)
 		else:
 			var mu := int(str(x.fundo)[0]); var y := _vitrine(r, mu, Estilo.OURO); var quem := int(t / 2.4) % 2; var bb: String = q if Dados.meta.has(q + "_fala") else "trollzito"

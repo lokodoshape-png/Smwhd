@@ -113,6 +113,10 @@ def cenas():
         V=Image.new('RGB',(1920,810))
         for i,t in enumerate(ts): V.paste(quadro(J+'filmes/fin_%s.ogv'%n,t).resize((480,270),Lz),(i%4*480,i//4*270))
         V.save(J+'fundos/cine_%s.fundo'%n,'WEBP',quality=86)
+    for n,a,d in(('quarto',.2,3.2),('milhao',.4,2.9),('rainha',0,1.6),('enxame',.2,3.4),('portal',1.,5.),('queda',0,2.2),('caiu',.1,3.5),('viral',.5,4.8),('chao',.1,3.5),('anjo',.3,5.),('continua',.1,3.5),('fim',.1,3.5)):
+        V=Image.new('RGB',(1920,810))
+        for i in range(12): V.paste(quadro(J+'filmes/fin_%s.ogv'%n,a+d*(i if i<7 else 12-i)/6).resize((480,270),Lz),(i%4*480,i//4*270))
+        V.save(J+'fundos/cine_%s.fundo'%n,'WEBP',quality=86)
 if __name__=='__main__':
     import sys
     for f in(sys.argv[1:] or ['atlas','formas','chefes','rostos','lojas','mundos','mapa','cenas']): globals()[f]()
