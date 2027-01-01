@@ -116,7 +116,7 @@ func _process(d: float) -> void:
 	if esp != INF:
 		esp -= d
 		if esp <= 0: _prox()
-	elif auto and fal.has("s") and ft > maxf(fal.s.length() * .04 + 1.3, float(fal.get("v", 0.0)) + .4): _prox()
+	elif fal.has("s") and ft > (float(fal.v) + .55 if float(fal.get("v", 0.0)) > 0 else fal.s.length() * .05 + 1.5): _prox() # a conversa anda sozinha: acabou a voz, meio segundo e vem a próxima (tocar ainda adianta)
 	elif fal.has("s") and float(fal.get("v", 0.0)) <= 0 and int(ft * 40) % 3 == 0 and ft * 42 < fal.s.length() and not Som.mudo: Som.toca("clique", {"trollzito": 1.3, "botnet": .6, "rainha": 1.5, "rainhaf": 1.1, "climatico": .7, "ricky": 1.0, "vitamina": 1.2}.get(fal.q, .9))
 	queue_redraw()
 func _avanca() -> void:
@@ -176,7 +176,7 @@ func _palco(W: float, H: float, tr: Vector2) -> void:
 func _gesto(k: String, a: Dictionary) -> Array:
 	if a.s == "vitamina": return ["vitamina", (int(ft * 6) % 2 if fal.get("q", "") == k and ft * 42 < fal.s.length() + 14 else (2 if id == "liquidificador" else 0))]
 	var b: String = a.s.get_slice("_", 0); var f := b + "_fala"
-	if id.begins_with("pos_") and Dados.meta.has(b + "_caido"): return [b + "_caido", int(ft * 11) % 8 if fal.get("q", "") == k and _soa() else int(t * 5.5) % (Dados.meta[b + "_caido"].q.size() as int)] # derrotado: de joelhos, ofegante
+	if id.begins_with("pos_") and Dados.meta.has(b + "_caido"): return [b + "_caido", int(ft * 5.5) % 8 if fal.get("q", "") == k and _soa() else int(t * 2.6) % (Dados.meta[b + "_caido"].q.size() as int)] # derrotado: de joelhos, ofegante
 	if not Dados.meta.has(f) or not (a.s.ends_with("_parado") or a.s.ends_with("_anda") or a.s == "rickanjo_cai"): return _quadro(a.s)
 	if an.any(func(z): return is_same(z.o, a) and z.k == "x"): return _quadro(b + "_anda")
 	if fal.get("q", "") == k and _soa(): return [f, int(ft * 9) % 8]

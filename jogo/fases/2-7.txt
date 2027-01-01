@@ -1,9 +1,10 @@
 tema=deserto
 caixas=33:19:cabeludo;10:9:ninja
+piso=t
 tipo=casa
 nome=Tumba das Portas Tortas
 fundo=2_5
-hora=noite
+hora=dia
 marcos=g_deserto_palmeira,g_deserto_coluna,g_deserto_templo
 poder=mineiro,mini
 id=2-7
@@ -18,6 +19,7 @@ inimigo=areia 12 18
 inimigo=mumia 11 12
 inimigo=toupeira 30 7
 inimigo=cacto 30 12
+interior=i_2
 ---
 #############################################################.......
 #############################################################.......

@@ -55,6 +55,7 @@ func _draw() -> void:
 	elif v != "foguete":
 		var n2 := "r13_ricky_parado"; var i2 := int(t * 7) % 8
 		if t < T_PULA + .85: n2 = "r13_ricky_pousa"; i2 = 0 if t < T_PULA + .72 else 1
+		elif v == "treno": n2 = "m18_senta"; i2 = 1 if t < T_PARTE + .9 or t > T_TITULO or fposmod(t, 2.6) > 1.7 else 0 # sentado no banco, rédea na mão
 		elif t < T_PARTE + .7 or t > T_TITULO: n2 = "r13_ricky_ceu"; i2 = int(t * 8) % 4
 		elif fposmod(t, 2.6) > 1.7: n2 = "r13_ricky_fala"; i2 = int(t * 8) % 8
 		Dados.sp(self, n2, i2, x, pe + (3.0 if n2.ends_with("pousa") else 0.0), 1, 1.0, Color.WHITE, rot)

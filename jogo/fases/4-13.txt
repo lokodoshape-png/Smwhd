@@ -8,6 +8,7 @@ marcos=g_sombra_arco,g_sombra_cipo,g_sombra_arvore
 poder=ninja,eletrico
 id=4-13
 estrutura=bônus
+flores=27:28
 ---
 .................................................
 .................................................

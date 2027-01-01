@@ -18,9 +18,9 @@ const TAB := {
 		["rasante", "penas", "voo", "cruzado"], # 3: o anjo do algoritmo
 		["esmaga", "grade", "espiral", "vazio", "clones"], # 4: o monstro do celular
 		["corte", "cortina", "esmaga", "grade", "espiral", "bombas", "cruzado"]], "nucleo", Color(1, .3, .9), []]}
-const MINI := {"cogumelo": ["Cogumelo Ancião", ["salto", "anda", "leque"], "tiro_verde"], "escaravelho": ["Escaravelho-Mor", ["investida", "anda", "arco"], "tiro_verde"], "pinguim": ["Marechal Pinguim", ["arco", "salto", "arco"], "neve"], "lanterna": ["Lanterna Maldita", ["voo", "leque", "some"], "tiro_roxo"], "caranguejo": ["Carapaça de Lava", ["investida", "arco", "onda"], "tiro_verm"], "abelha": ["Abelha-Rainha", ["voo", "invoca", "leque"], "tiro_verde"], "quartzo": ["Titã de Quartzo", ["onda", "salto", "anda"], "tiro_roxo"], "vigia": ["Vigia-Mestre", ["voo", "roda", "chuva"], "lamina"], "cavaleiro": ["Cavaleiro do Vazio", ["investida", "salto", "leque"], "tiro_roxo"]}
+const MINI := {"cogumelo": ["Cogumelo Ancião", ["esporos", "salto", "anda"], "t_caroco"], "escaravelho": ["Escaravelho-Mor", ["rola", "investida", "anda"], "t_rocha"], "pinguim": ["Marechal Pinguim", ["cardume", "salto", "rola"], "t_peixe"], "lanterna": ["Lanterna Maldita", ["voo", "fogos", "some"], "t_olhar"], "caranguejo": ["Carapaça de Lava", ["geiser", "investida", "pingo"], "t_magma"], "abelha": ["Abelha-Rainha", ["ferroes", "voo", "invoca"], "t_espinho"], "quartzo": ["Titã de Quartzo", ["cristais", "onda", "salto"], "t_caco"], "vigia": ["Vigia-Mestre", ["holofote", "voo", "penas_v"], "t_pena"], "cavaleiro": ["Cavaleiro do Vazio", ["espadas", "investida", "salto"], "t_osso"]}
 ## chefes com animação própria por golpe: quadro em que a pancada acerta
-const NOVO := {"trollzito": 4, "moneycoach": 13, "climatico": 4, "teorico": 8, "ragegamer": 7, "haterzinho": 6, "botnet": 12, "guruzinha": 3}
+const NOVO := {"trollzito": 7, "moneycoach": 6, "climatico": 5, "teorico": 6, "ragegamer": 5, "haterzinho": 6, "botnet": 7, "guruzinha": 5} # desenho em que o golpe acerta, na prancha de 12
 const ESPECIAIS := ["berro", "teclado", "mordida", "chuva", "tempestade", "vento", "coluna", "vazio", "roda", "vulcao", "enxame", "laser", "invoca", "choro", "birra", "muda"]
 const INVOCA := {"botnet": "drone", "rainha": "moranguinho", "abelha": "abelha"}
 var id := ""; var nome := ""; var titulo := ""; var falas := []; var mini := false; var x := 0.0; var y := 0.0; var vx := 0.0; var vy := 0.0; var w := 80.0; var h := 80.0; var dir := -1; var hp := 6; var maxhp := 6
@@ -33,9 +33,14 @@ const FAZ := {
 	"ragegamer": ["bate", ["LAG!!!", "Esse controle tá ruim!", "DE NOVO?!"]], "guruzinha": ["chora", ["Buááá!", "Ninguém curtiu...", "Snif..."]],
 	"haterzinho": ["bate", ["nota 0", "flopou", "dislike!"]], "botnet": ["conta", ["atualizando... 86%", "atualizando... 87%", "erro 404"]],
 	"rainha": ["danca", ["Gravando!", "Mais uma dancinha!", "Marca as amigas!"]], "tiktreta": ["danca", ["999.998 views...", "999.999 views...", "Rola a tela..."]]}
-func ocupado() -> bool: return golpe in ["ocupa", "nota", "pose"]
+var tron := {} # o trono em que ele espera o Riky
+func ocupado() -> bool: return golpe in ["ocupa", "nota", "pose", "quebra"]
 func _ocupa(j) -> void:
 	var f: Fase = j.f; inv = 2; fere = false; var c: Array = FAZ.get(id, ["dorme", ["Zzz..."]]); var u := et % 260
+	if Trono.tem(self):
+		if tron.is_empty(): f.anda(self, Ricky.DT); if chao or et > 20: y = f.chao(x, y - 60, 8) if f.chao(x, y - 60, 8) < INF else y; Trono.senta(self)
+		if absf(j.r.x - x) < 130 and absf(j.r.y - y) < 120: espera = 999
+		vx = 0; return
 	match c[0]:
 		"anda": # vai e volta, para e pensa
 			if u < 90: dir = 1; vx = 52.0 if x < xf + 80 else 0.0
@@ -68,7 +73,7 @@ func passo(j) -> void:
 	var r: Ricky = j.r; var f: Fase = j.f; var dx := r.x - x; var fr: int = 1 if dx > 0 else -1; t += 1; et += 1; var p := 1.0 + fa * (.16 if id != "tiktreta" else .09)
 	invm = maxi(invm, inv) if inv > 0 else 0
 	if inv > 0: inv -= 1
-	anima(); at1 = at1 + 1 if ataca > 0 else 0; atp = maxi(atp, ataca) if ataca > 0 else 0
+	anima(); _gesto(); at1 = at1 + 1 if ataca > 0 else 0; atp = maxi(atp, ataca) if ataca > 0 else 0
 	if ataca > 0: ataca -= 1
 	if morre > 0: vx = 0; Morte.passo_chefe(j, self)
 	if morre > 0: return
@@ -77,13 +82,25 @@ func passo(j) -> void:
 	match golpe:
 		"ocupa": _ocupa(j)
 		"nota": # percebe o Ricky: para, leva um susto e vira
-			inv = 2; fere = false; vx = 0; f.anda(self, Ricky.DT)
-			if et == 12: dir = fr; vy = -330; j.som("ab_susto")
+			inv = 2; fere = false; vx = 0
+			if Trono.sentado(self):
+				dir = -1
+				if et == 12: j.som("ab_susto")
+			else:
+				f.anda(self, Ricky.DT)
+				if et == 12: dir = fr; vy = -330; j.som("ab_susto")
 		"pose": # toma posição e mostra a força antes de lutar
-			inv = 2; dir = fr; vx = 0; f.anda(self, Ricky.DT)
+			inv = 2; dir = fr; vx = 0
+			if Trono.sentado(self): # fala sem levantar
+				dir = -1
+				if et == 6 and not falas.is_empty() and not j.conversou: j.fala(falas[0], nome, id)
+				if et > (24 if j.conversou else 120): golpe = "quebra"; et = 0
+				return
+			f.anda(self, Ricky.DT)
 			if et == 6 and not falas.is_empty() and not j.conversou: j.fala(falas[0], nome, id)
 			if et == 24: j.treme = 12; j.som("chefe_dano"); j.faisca(x, y - h * .5, cor_luz, 22, 380); for k in 6: j.poeira(x - 50 + k * 20, y)
 			if et > (66 if mini or j.conversou else 140): fere = true; golpe = rot[0][0]; et = 0; ig = 0
+		"quebra": Trono.quebra(self, j)
 		"entra":
 			dir = fr; f.anda(self, Ricky.DT)
 			if et == 6 and not falas.is_empty() and not j.conversou: j.fala(falas[0], nome, id)
@@ -105,12 +122,57 @@ func passo(j) -> void:
 			f.anda(self, Ricky.DT); if et % 6 == 0: j.faisca(x, y - 20, cor_luz, 3, 160)
 			if et > 140: golpe = "tonto"; et = 0; vx = 0
 		"vencida": f.anda(self, Ricky.DT)
-		"tonto": f.anda(self, Ricky.DT); if et > 70: _prox()
+		"tonto":
+			if OS.get_cmdline_user_args().has("--dbg") and et % 20 == 0: print("DBG ", id, et, " ", ig, rot[fa], " y", y, " y0 ", y0)
+			f.anda(self, Ricky.DT); if et > 70: _prox()
 		"salto":
 			if et == 24: vy = -930; chao = false; vx = clampf(dx * 1.05, -330, 330); dir = fr; ataca = 60
 			f.anda(self, Ricky.DT)
 			if et > 30 and chao: j.efeito("fx_terra", x, y + 4, 1.8); j.treme = 12; j.som("impacto"); vx = 0; for s in [-1, 1]: j.tiro("onda", x + s * w * .5, y, s * 230 * p, 0, 0, 70)
 			if et > 30 and chao: golpe = "tonto"; et = 20
+		# ---- golpes que só um subchefe tem
+		"esporos": # o Cogumelo estufa o chapéu e solta um anel de nuvens que sobem e descem devagar
+			vx = 0; f.anda(self, Ricky.DT); dir = fr; if et > 18: ataca = 2
+			if et in ([46] if fa == 0 else [46, 92]): j.som("cospe", .7); j.treme = 5; for k in 6: j.tiro("t_esporo", x + (k - 2.5) * 16, y - h * .8, (k - 2.5) * 74.0, -250.0 - (k % 2) * 60, 190.0, 170).bal = k
+			if et > 120: golpe = "tonto"; et = 30
+		"rola": # empurra uma bola que quica pelo chão: pule por cima
+			vx = 0; f.anda(self, Ricky.DT); dir = fr if et < 30 else dir; if et > 14: ataca = 2
+			if et in ([40] if fa == 0 else [40, 78]): j.som("impacto"); j.treme = 4; var b: Dictionary = j.tiro(tk if id == "escaravelho" else "t_neve", x + dir * w * .5, y - 20, dir * 250.0 * p, -120, 620, 190); b.quica = 1; b.lw = 20.0
+			if et > 130: golpe = "tonto"; et = 30
+		"cardume": # o Marechal chama peixes que pulam do gelo em fila, um depois do outro
+			vx = 0; f.anda(self, Ricky.DT); dir = fr; ataca = 2 if et > 16 else 0
+			if et == 20: j.som("ab_cristal" if fa == 0 else "gelo"); xf = x + dir * 70.0
+			if et >= 34 and et < 34 + 60 + fa * 24 and et % 12 == 0: var px := clampf(xf + dir * ((et - 34) / 12) * 74.0, j.arena.x + 20, j.arena.y - 20); j.tiro("t_peixe", px, y - 6, dir * 46.0, -560.0, 1050.0, 90); j.efeito("fx_gelo", px, y + 2, .6); j.som("agua", 1.3)
+			if et > 150: golpe = "tonto"; et = 30
+		"fogos": # chamas fantasmas saem em espiral
+			vx = 0; y = y0 + sin(et * .1) * 8; dir = fr; ataca = 2
+			if et > 24 and et < 104 and et % (9 if fa == 0 else 7) == 0: var an := et * .29; j.tiro("t_olhar", x, y - h * .5, cos(an) * 178.0 * p, sin(an) * 178.0 * p, 0, 150); j.som("cospe", 1.5)
+			if et > 130: golpe = "tonto"; et = 30
+		"geiser": # bate as pinças e a lava espirra do chão onde a marca apareceu
+			vx = 0; f.anda(self, Ricky.DT); dir = fr; ataca = 2
+			if et in ([24] if fa == 0 else [24, 84]):
+				j.treme = 6; j.som("impacto"); for k in 3 + fa: j.marcas.append({"x": clampf(r.x + (k - 1) * 112.0, j.arena.x + 24, j.arena.y - 24), "y": j.arena_y(), "t": -k * 9, "fx": "px_fogo"})
+			if et > 160: golpe = "tonto"; et = 30
+		"pingo": vx = 0; f.anda(self, Ricky.DT); dir = fr; if et > 16: ataca = 2; if et in [36, 60]: j.som("fogo"); for s in [-1, 1]: j.tiro("t_magma", x + s * w * .4, y - h * .7, s * (110.0 + et), -470, 900)
+		"ferroes": # paira e dispara três ferrões mirados, com pausa para desviar
+			if et < 30: y = move_toward(y, y0 - 170, 7)
+			dir = fr; ataca = 2; x = clampf(x + sin(et * .05) * 1.6, j.arena.x + w * .5, j.arena.y - w * .5)
+			if et in ([48, 72, 96] if fa == 0 else [44, 60, 76, 92, 108]): var an := atan2(r.y - 36 - (y - h * .4), r.x - x); j.tiro("t_espinho", x + cos(an) * 30, y - h * .4 + sin(an) * 20, cos(an) * 330.0 * p, sin(an) * 330.0 * p, 0, 130); j.som("cospe", 1.6)
+			if et > 120: y = move_toward(y, y0, 7); if y >= y0: golpe = "tonto"; et = 20
+		"cristais": # soca o chão e uma fila de cristais corre até você
+			vx = 0; f.anda(self, Ricky.DT); dir = fr if et < 26 else dir; ataca = 2
+			if et == 30: j.treme = 10; j.som("impacto"); xf = x + dir * (w * .5 + 20)
+			if et > 34 and et < 92 and et % (7 if fa == 0 else 5) == 0: var px := xf + dir * (et - 34) * 8.6; if px > j.arena.x + 10 and px < j.arena.y - 10: j.tiro("t_caco", px, y - 8, dir * 12.0, -400.0, 1150.0, 44).lw = 22.0; j.efeito("fx_terra", px, y + 3, .7); j.som("ab_cristal", 1.2)
+			if et > 130: golpe = "tonto"; et = 20
+		"holofote": # o olho acende e varre o chão com um feixe de tiros
+			dir = fr if et < 30 else dir; ataca = 2; y = y0 - minf(et, 30) * 3.0 if et < 120 else move_toward(y, y0, 6)
+			if et > 40 and et < 104 and et % 8 == 0: var an := lerpf(2.5, .64, (et - 40) / 64.0) if dir < 0 else lerpf(.64, 2.5, (et - 40) / 64.0); j.tiro("t_laser", x, y - h * .4, cos(an) * 340.0, sin(an) * 340.0, 0, 110); j.som("raio", 1.7)
+			if et > 140 and y >= y0 - 1: golpe = "tonto"; et = 20
+		"penas_v": dir = fr; ataca = 2; if et > 20 and et < 100 and et % 11 == 0: j.tiro("t_pena", clampf(r.x + randf_range(-170, 170), j.arena.x + 20, j.arena.y - 20), y0 - 400, 0, 210, 120); j.som("asa", 1.4)
+		"espadas": # lâminas giram para os dois lados e voltam para a mão dele
+			vx = 0; f.anda(self, Ricky.DT); dir = fr; if et > 14: ataca = 2
+			if et in ([38] if fa == 0 else [38, 80]): j.som("corte"); for s in [-1, 1]: j.tiro("lamina", x + s * w * .5, y - (26 if et == 38 else 66), s * 430.0, 0, 0, 150).volta = 7.4
+			if et > 150: golpe = "tonto"; et = 20
 		"onda": vx = 0; f.anda(self, Ricky.DT); dir = fr; if et > 24: ataca = 2; if et in [40, 74]: j.treme = 8; j.som("impacto"); j.tiro("onda", x + dir * w * .5, y, dir * 270 * p, 0, 0, 110)
 		"grito": # ondas de som baixas: pule uma a uma
 			vx = 0; f.anda(self, Ricky.DT); dir = fr; if et > 14: ataca = 2
@@ -359,31 +421,85 @@ func leva(j, de: String, n := 1) -> bool:
 	elif golpe != "voo": golpe = "tonto"; et = 36
 	return true
 func anima() -> void:
+	if (Dados.meta.get(id + "_anda", {}).has("ciclo") and not mini and id != "rainha") or (id in ["tiktreta", "rainha"] and _prancha() != ""): # boneco articulado: o passo acompanha o chão, então o pé não desliza
+		var mb: Dictionary = Dados.meta[_passo_b()]; rel += absf(vx) / 60.0 / float(mb.ciclo) * mb.q.size() if mb.has("ciclo") else mb.q.size() / 84.0; return
 	rel += 1.0 / 9.0 if id == "tiktreta" else (clampf(absf(vx) / 640.0, .13, .33) * Dados.meta[id + "_anda"].q.size() / 16.0 if NOVO.has(id) and not mini else clampf(absf(vx) / 900.0, .07, .17))
+## peso no corpo: recua para pegar impulso, projeta no impacto, volta amortecido. É uma mola, então nunca dá tranco entre um golpe e outro
+var g_rot := 0.0; var g_sy := 1.0; var gv_r := 0.0; var gv_s := 0.0
+const LEVES := ["climatico", "haterzinho"]
+func _gesto() -> void:
+	var ar := 0.0; var as_ := 1.0; var ativo: bool = ataca > 0 and atp > 3 or golpe in ["murro", "canhao", "guarda", "bote", "socao", "dislike", "pernada", "leque", "lencos", "teleg"] and et < 60
+	if golpe in ["ocupa", "nota", "pose", "quebra", "vencida", "entra"] or morre > 0: pass
+	elif golpe == "tonto": ar = sin(t * .09) * .07; as_ = .98
+	elif golpe in ESPECIAIS: # carrega encolhido, solta esticado, sustenta vibrando
+		if et < 24: ar = -.05; as_ = 1.0 - .07 * et / 24.0
+		elif et < 44: ar = .05; as_ = 1.06
+		else: ar = sin(t * .22) * .018; as_ = 1.0 + sin(t * .31) * .014
+	elif golpe == "investida": ar = -.09 if et < 42 else .13; as_ = .95 if et < 42 else .98
+	elif golpe == "salto": as_ = .92 if chao else clampf(1.0 + absf(vy) * .00016, 1.0, 1.10)
+	elif ativo:
+		var u := et if et <= 60 else 10 + (et - 60) * 3 / 2
+		if u < 26: ar = -.10 * smoothstep(0, 20, u); as_ = 1.0 - .05 * smoothstep(0, 20, u)
+		elif u < 44: ar = .15; as_ = 1.04
+		else: ar = .03
+	else: ar = clampf(absf(vx) * .0003, 0, .06)
+	if inv > 0 and invm - inv < 7: ar = -.16; as_ = .93 # apanhou
+	if id in LEVES: ar *= .7
+	if _prancha() != "": ar *= .35; as_ = 1.0 + (as_ - 1.0) * .4 # a prancha já tem o movimento; a mola só dá o peso
+	gv_r = (gv_r + (ar - g_rot) * .16) * .68; g_rot = clampf(g_rot + gv_r, -.24, .24); gv_s = (gv_s + (as_ - g_sy) * .18) * .66; g_sy = clampf(g_sy + gv_s, .86, 1.14)
+## boneco articulado: parado respira, devagar anda, na investida corre
+var pb := ""; var pb_t := 0
+func _passo_b() -> String:
+	var v := absf(vx); var b_ := "tt1" if id == "tiktreta" else id; var n := b_ + ("_corre" if v > 190 and Dados.meta.has(b_ + "_corre") else ("_parado" if v < 10 and Dados.meta.has(b_ + "_parado") else "_anda"))
+	if n != pb and (pb == "" or t - pb_t > 12 or t < pb_t): pb = n; pb_t = t # segura a pose um instante: não pisca entre parado e andando
+	return pb
+## chefe com prancha completa (todas as ações desenhadas com as peças dele). Devolve o nome da folha, ou vazio
+func _prancha() -> String:
+	if mini: return ""
+	if id == "tiktreta": return "tt1" if fa == 0 and Dados.meta.has("tt1_salta") else ""
+	if id == "rainha": return "rainha" if fa == 0 and Dados.meta.has("rainha_salta") else ""
+	return id if Dados.meta.has(id + "_salta") else ""
+## reações que valem para todos: apanhou, tonto e no ar
+func _reage(p: String) -> Array:
+	if morre > 0 or golpe in ["vencida", "ocupa", "nota", "pose", "quebra", "entra"]: return []
+	var lev := invm - inv
+	if inv > 0 and lev >= 0 and lev < 15: return [p + "_dano", lev / 5]
+	if golpe == "tonto": return [p + "_tonto", (t / 7) % 8]
+	if golpe == "salto" and id not in LEVES:
+		if chao: return [p + "_salta", 0 if et < 40 else 4]
+		return [p + "_salta", 1 if vy < -260 else (2 if vy < 120 else 3)]
+	return []
+func _anda_q() -> Array: var n := _passo_b(); return [n, int(rel) % Dados.meta[n].q.size()]
 func quadro() -> Array:
+	if Trono.sentado(self): return [id + "_senta", (t / 8) % 8]
+	if golpe == "quebra": return Trono.pose(self)
+	var pr := _prancha()
+	if pr != "": var re := _reage(pr); if not re.is_empty(): return re
 	var p := id + ("G" if mini and Dados.meta.has(id + "G_anda") else ""); if id == "rainha": p = ["rainha", "rainha2", "rainha3"][fa]
 	if id == "tiktreta":
 		p = "tt%d" % (fa + 1); var g2: bool = golpe in ["teclado", "presentes", "enxame", "clones", "penas", "voo", "vazio", "espiral", "grade", "cortina", "cruzado"] and Dados.meta.has(p + "_golpe2") # mãos à obra: cada tipo de golpe tem a sua coreografia
 		if ataca > 0 and atp > 3 and morre == 0: return [p + ("_golpe2" if g2 else "_ataca"), mini(7, at1 / 6) if at1 < 48 else 5 + (at1 / 10) % 3]
+		if pr != "": return _anda_q()
 		return [p + "_anda", int(rel) % 8]
 	if NOVO.has(id) and not mini: return _quadro_novo()
 	if morre > 0 or golpe == "vencida": return [p + "_morto", 0]
 	if golpe == "pose" and et < 46 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (et / 6) % Dados.meta[p + "_ataca"].q.size()]
 	if golpe == "ocupa" and mini: return [p + "_anda", 0]
 	if ataca > 0 and atp > 3 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (at1 / (8 if golpe != "giro" else 5)) % Dados.meta[p + "_ataca"].q.size()]
+	if p == id and not mini and Dados.meta.has(id + "_parado"): return _anda_q()
 	return [p + "_anda", int(rel) % Dados.meta[p + "_anda"].q.size()]
 ## prepara, acerta no quadro certo e volta; no especial entra na pose e fica em laço até acabar
 ## quadro da pancada: nas folhas novas, de 8 desenhos, é sempre o sexto
 func _bate() -> int: return 5 if Dados.meta[id + "_ataca"].q.size() == 8 else NOVO[id]
 func _quadro_novo() -> Array:
 	var ne: int = Dados.meta[id + "_especial"].q.size(); var nl: int = Dados.meta[id + "_esp_l"].q.size(); var na: int = Dados.meta[id + "_anda"].q.size()
-	if golpe == "pose": return [id + "_especial", clampi(et * ne / 30, 0, ne - 1)] if et < 46 else [id + "_anda", 0]
-	if golpe == "ocupa" and FAZ.get(id, [""])[0] in ["bate", "conta"]: var nq: int = Dados.meta[id + "_ataca"].q.size(); var uq := et % 65; return [id + "_ataca", clampi(uq * _bate() / 30, 0, nq - 1)] if uq < 44 and FAZ[id][0] == "bate" else [id + "_anda", int(rel) % na]
+	if golpe == "pose": return [id + "_especial", clampi(et * ne / 30, 0, ne - 1)] if et < 46 else _anda_q()
+	if golpe == "ocupa" and FAZ.get(id, [""])[0] in ["bate", "conta"]: var nq: int = Dados.meta[id + "_ataca"].q.size(); var uq := et % 65; return [id + "_ataca", clampi(uq * _bate() / 30, 0, nq - 1)] if uq < 44 and FAZ[id][0] == "bate" else _anda_q()
 	if golpe in ESPECIAIS or (golpe == "salto" and ataca > 0):
-		var e0 := et if golpe != "muda" else et * 2; return [id + "_especial", mini(ne - 1, e0 * ne / 38)] if e0 < 38 else [id + "_esp_l", (e0 - 38) / (5 if nl > 8 else 10) % nl]
+		var e0 := et if golpe != "muda" else et * 2; return [id + "_especial", mini(ne - 1, e0 * ne / 38)] if e0 < 38 else [id + "_esp_l", (e0 - 38) / (5 if nl > 8 else (6 if nl == 6 else 10)) % nl]
 	if ataca > 0 and atp > 3 or (golpe in ["murro", "canhao", "guarda", "bote", "socao", "dislike", "pernada", "leque", "lencos", "teleg"] and et < 60):
 		var n: int = Dados.meta[id + "_ataca"].q.size(); var im: int = _bate(); var u := et
-		if golpe == "investida": return [id + "_anda", int(rel) % Dados.meta[id + "_anda"].q.size()]
+		if golpe == "investida": return _anda_q()
 		if u > 60: u = 10 + (u - 60) * 3 / 2 # segunda pancada: recolhe e repete
 		return [id + "_ataca", clampi(u * im / 38 if u < 38 else im + (u - 38) * (n - 1 - im) / 22, 0, n - 1)]
-	return [id + "_anda", int(rel) % Dados.meta[id + "_anda"].q.size()]
+	return _anda_q()

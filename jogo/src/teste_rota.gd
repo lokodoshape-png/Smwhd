@@ -139,7 +139,7 @@ func explora(id: String, junto := "", de_ped := {}) -> Dictionary:
 					if pd == "capa" and r.voo > 0: c.p = true
 					if r.borda > 0: c.p = false; c.u = true; c.b = false; c.d = 0 # pendurado na beirada: sobe
 					r.passo(c, mp)
-					if r.esp_dano or r.y > f.alt * 48 + 60: mata[de] = true; break
+					if r.esp_dano or r.esp_lado != 0 or r.y > f.alt * 48 + 60: mata[de] = true; break
 					if r.y < -500: break
 					if not de_ped.is_empty() and (absf(r.x - de_ped.x) > 48 * 62 or absf(r.y - de_ped.y) > 48 * 45): break
 					if mp.em(floori(r.x / 48), floori((r.y - 14) / 48)) == Fase.LAVA: mata[de] = true; break

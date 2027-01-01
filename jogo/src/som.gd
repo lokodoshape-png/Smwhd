@@ -45,10 +45,14 @@ func _faixa(n: String) -> AudioStream:
 	var laco := not (n in ["vitoria", "vitoria_chefe", "suspense", "intro"] or n.begins_with("perdeu")); a.loop = laco
 	if not laco or not ResourceLoader.exists("res://som/%s_a.ogg" % c): return a
 	var b = load("res://som/%s_a.ogg" % c); b.loop = true; var s := AudioStreamSynchronized.new(); s.stream_count = 2; s.set_sync_stream(0, a); s.set_sync_stream(1, b); s.set_sync_stream_volume(1, -60); return s
+var onde_ := {} # de onde cada música de fase continua depois de um mergulho
 func musica(n: String, passa := -1.0) -> void:
 	if mudo or atual == n: return
+	var pos_ := 0.0; if mus.playing and (n == "sub_" + atual or atual == "sub_" + n): pos_ = mus.get_playback_position() # a versão de dentro d'água tem a mesma duração: segue no mesmo compasso
+	elif atual.begins_with("sub_"): pos_ = float(onde_.get(n, 0.0))
+	if n.begins_with("sub_") and mus.playing: onde_ = {atual: mus.get_playback_position()}
 	var seco := n in ["vitoria", "vitoria_chefe", "suspense", "intro"] or n.begins_with("perdeu"); atual = n; var s := _faixa(n); var x := velho; velho = mus; mus = x; mus.stop(); dur = passa if passa >= 0 else (.12 if seco else .9); troca = 0.0; tensao = 1.0 if n.begins_with("chefe") or n == "rickanjo" else 0.0; nivel = tensao * .5
-	if s: mus.stream = s; mus.volume_db = -60; mus.play()
+	if s: mus.stream = s; mus.volume_db = -60; mus.play(pos_)
 ## queda do Ricky: a vinheta usa o tom e os instrumentos da música que estava tocando
 func perde(t: String) -> void: var n := "perdeu_" + t; musica(n if ResourceLoader.exists("res://som/m_%s.ogg" % n) else "perdeu", .06)
 func para(t := .8) -> void:
@@ -66,4 +70,4 @@ func _process(d: float) -> void:
 	if s is AudioStreamSynchronized: s.set_sync_stream_volume(1, linear_to_db(maxf(.001, nivel)))
 	agua = move_toward(agua, 1.0 if na_agua else 0.0, d * 3); var i := AudioServer.get_bus_index("Musica"); var on := agua > .01
 	if AudioServer.is_bus_effect_enabled(i, 0) != on: AudioServer.set_bus_effect_enabled(i, 0, on)
-	if on and filtro: filtro.cutoff_hz = lerpf(16000, 700, agua)
+	if on and filtro: filtro.cutoff_hz = lerpf(16000, 3200 if atual.begins_with("sub_") else 900, agua)

@@ -1,6 +1,8 @@
 tema=colinas
 ped=capa,cabeludo,capa
 caixas=167:37:cabeludo
+interior=f_1
+piso=c1
 tipo=forte
 nome=Forte da Raiz Velha
 fundo=1_5
@@ -14,7 +16,7 @@ arena=204 228
 surpresa=156:40:apagao
 estrutura=castelo
 inimigo=cogumelo 18 39
-inimigo=maoleve 30 39
+inimigo=maoleve 38 41
 inimigo=arbusto 44 42
 inimigo=cogumelo 70 40
 inimigo=sapo 69 35

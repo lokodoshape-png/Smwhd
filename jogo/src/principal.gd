@@ -49,6 +49,12 @@ func _ready() -> void:
 		if arg.has("anda"): (func(): atual.rota = atual._caminho(int(arg.anda))).call_deferred()
 	if arg.has("fimteste"): add_child(load("res://src/teste_fim.gd").new())
 	if arg.has("entrateste"): add_child(load("res://src/teste_entra.gd").new())
+	if arg.has("f18teste"): add_child(load("res://src/teste_f18.gd").new())
+	if arg.has("presoteste"): add_child(load("res://src/teste_preso.gd").new())
+	if arg.has("fmapa"): add_child(load("res://src/teste_fmapa.gd").new())
+	if arg.has("trenoteste"): add_child(load("res://src/teste_treno.gd").new())
+	if arg.has("foto18"): add_child(load("res://src/teste_foto18.gd").new())
+	if arg.has("m18teste"): add_child(load("res://src/teste_m18.gd").new())
 	if arg.has("inimteste"): add_child(load("res://src/teste_inim.gd").new())
 	if arg.has("aba"): (func(): atual.aba = int(arg.aba); atual.it[int(arg.aba)] = int(arg.get("item", "0")); atual.t = float(arg.get("tempo", "0"))).call_deferred()
 	if arg.has("clipe"): add_child(load("res://src/teste_clipe.gd").new())
@@ -82,6 +88,7 @@ func _ready() -> void:
 	if arg.has("nevteste"): add_child(load("res://src/teste_nev.gd").new())
 	if arg.has("eloteste"): add_child(load("res://src/teste_elo.gd").new())
 	if arg.has("corteste"): add_child(load("res://src/teste_cor.gd").new())
+	if arg.has("falateste"): add_child(load("res://src/teste_fala.gd").new())
 	if arg.has("nadoteste"): add_child(load("res://src/teste_nado.gd").new())
 	if arg.has("cqteste"): add_child(load("res://src/teste_cq.gd").new())
 	if arg.has("abreteste"): add_child(load("res://src/teste_abre.gd").new())
@@ -95,6 +102,10 @@ func _ready() -> void:
 	if arg.has("andar"): add_child(load("res://src/teste_anda.gd").new())
 	if arg.has("acende"): add_child(load("res://src/teste_acende.gd").new())
 	if arg.has("reto"): add_child(load("res://src/teste_reto.gd").new())
+	if arg.has("checa"): _checa()
+	if arg.has("achacorpo"): add_child(load("res://src/teste_acha.gd").new())
+	if arg.has("morre"): add_child(load("res://src/teste_morre.gd").new())
+	if arg.has("sala"): add_child(load("res://src/teste_sala.gd").new())
 	if arg.has("olha"): add_child(load("res://src/teste_olha.gd").new())
 	if arg.has("gente"): add_child(load("res://src/teste_gente.gd").new())
 	if arg.has("retrato"): add_child(load("res://src/teste_foto.gd").new())
@@ -127,7 +138,7 @@ func _cena_jogo(id: String) -> void:
 	var g := jogo
 	if id.begins_with("pre_"):
 		if vistas.has(id) or robo: return
-		vistas[id] = true; g.pausado = true; g.conversou = true; _cena(id, func(): _tira_cena(); g.pausado = false; ctl.ativo = true)
+		vistas[id] = true; g.pausado = true; g.conversou = true; _cena(id, func(): _tira_cena(); ctl.ativo = true; if is_instance_valid(g): g.pausado = false)
 	else:
 		while trocando: await get_tree().process_frame
 		_troca(func(): g.pausado = true; _cena(id, func(): _troca(func(): _tira_cena(); _segue(g, id))))
@@ -160,7 +171,7 @@ func mostra(n: String) -> void:
 		"tela_titulo": atual.pronto.connect(vai.bind("menu_principal"))
 		"menu_principal": atual.escolheu.connect(_menu)
 		"selecionar_save": atual.modo = modo; atual.sel = maxi(0, Salvos.recente()) if modo == "abrir" else _vazio(); atual.voltar.connect(vai.bind("menu_principal")); atual.criar.connect(_criar); atual.jogar.connect(_jogar); atual.confirmar.connect(_confirma)
-		"mapa": atual.novas = novas; novas = []; atual.pela_praca = praca; praca = false; atual.jogar.connect(func(id): _troca_espera(_inicia.bind(id))); atual.voltar.connect(func(): Dados.salva(); vai("menu_principal")); atual.menu.connect(func(): do_mapa = true; praca = atual._praca(); vai("opcoes"))
+		"mapa": Dados.jog.dentro = ""; atual.novas = novas; novas = []; atual.pela_praca = praca; praca = false; atual.jogar.connect(func(id): _troca_espera(_inicia.bind(id))); atual.voltar.connect(func(): Dados.salva(); vai("menu_principal")); atual.menu.connect(func(): do_mapa = true; praca = atual._praca(); vai("opcoes"))
 		"galeria": atual.voltar.connect(vai.bind("menu_principal")); atual.ver.connect(func(id): _troca(func(): atual.queue_free(); atual = null; nome = "cena"; _cena(id, func(): _troca(func(): _tira_cena(); mostra("galeria")))))
 		"conquistas": atual.voltar.connect(vai.bind("menu_principal"))
 		"opcoes", "creditos": atual.voltar.connect(_volta_opcoes)
@@ -213,8 +224,8 @@ func _jogar(v: int) -> void:
 	if trocando: return
 	if Dados.continua(v):
 		Conquistas.confere(Dados.jog)
-		if Dados.jog.marco.get("fase", "") == Dados.jog.onde: _troca(_inicia.bind(Dados.jog.onde)) # estava no meio de uma fase
-		else: praca = true; vai("mapa")
+		if Dados.jog.marco.get("fase", "") == Dados.jog.onde or Dados.jog.get("dentro", "") == Dados.jog.onde and FileAccess.file_exists("res://fases/%s.txt" % Dados.jog.onde): _troca(_inicia.bind(Dados.jog.onde)) # estava no meio de uma fase
+		else: vai("mapa") # volta ao lugar do mapa em que parou
 	else: Som.toca("bloco"); if atual.has_method("diz"): atual.diz("Não consegui abrir este arquivo.")
 # ---- partida
 func _inicia(id: String) -> void:
@@ -303,6 +314,7 @@ func _input(e: InputEvent) -> void:
 		var sim: bool = e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_T or e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_BACK or (e is InputEventScreenTouch or e is InputEventMouseButton and e.button_index == 1) and e.pressed and jogo._bt_tuto().grow(6).has_point(e.position)
 		if sim: get_viewport().set_input_as_handled(); Som.toca("confirma"); _fim_tuto()
 func _salva_sai() -> void:
+	if nome == "mapa" and Dados.vaga >= 0: Dados.salva()
 	if jogo == null or Dados.vaga < 0: return
 	if jogo.estado == "joga": jogo.guarda()
 	elif jogo.estado == "venceu" and fase != "tutorial" and not jogo.has_meta("nova"): # fechou o jogo comemorando: a vitória já conta
@@ -397,3 +409,11 @@ func _fluidez() -> void:
 			var med: float = dif.reduce(func(a, b): return a + b) / dif.size(); var pior := 0.0; for d in dif: pior = maxf(pior, absf(d - med) / med)
 			print("FLUIDEZ %d Hz %s: passo medio %.2f, pior desvio %d%%" % [hz, modo, med, int(pior * 100)]); g.free()
 	get_tree().quit()
+
+## --checa 1: compila todos os scripts e diz quais falham
+func _checa() -> void:
+	var n := 0; var ruim := 0
+	for d in ["res://src/", "res://src/ui/"]:
+		for a in DirAccess.get_files_at(d):
+			if a.ends_with(".gd"): n += 1; var s = load(d + a); if s == null or not s.can_instantiate(): ruim += 1; print("RUIM ", d + a)
+	print("SCRIPTS ", n, " ruins ", ruim); get_tree().quit()

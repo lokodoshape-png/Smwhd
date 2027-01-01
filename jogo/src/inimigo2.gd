@@ -46,7 +46,7 @@ static func passo(e, j, r: Ricky, f: Fase, dx: float, dy: float, ad: float, vv: 
 		"sapo":
 			if e.chao:
 				e.vx = 0
-				if e.et > 62: e.vy = -560; e.vx = (fr if ad < 340 else e.dir) * 120.0; e.dir = 1 if e.vx > 0 else -1; e.et = 0; e.chao = false
+				if e.et > 62: e.dir = e.seguro(f, fr if ad < 340 else e.dir, 62.0); e.vy = -560; e.vx = e.dir * 120.0 * e.cabe; e.et = 0; e.chao = false
 			if f.anda(e, Ricky.DT): e.dir = -e.dir; e.vx = -e.vx
 			e.ataca = 0 if e.chao else 2
 		"ourico":
@@ -161,7 +161,7 @@ static func passo(e, j, r: Ricky, f: Fase, dx: float, dy: float, ad: float, vv: 
 		"abobora":
 			var ac: bool = e.t % 210 < 115; e.pisa = not ac; e.tom = Color.WHITE if ac else Color(.55, .5, .62); e.ataca = 2 if ac else 0
 			if e.chao:
-				e.vx = 0; if e.et > (44 if ac else 80): e.et = 0; e.vy = -470; e.dir = fr if ad < 360 else e.dir; e.vx = e.dir * (130.0 if ac else 70.0); e.chao = false
+				e.vx = 0; if e.et > (44 if ac else 80): e.et = 0; e.vy = -470; e.dir = e.seguro(f, fr if ad < 360 else e.dir, 56.0 if ac else 32.0); e.vx = e.dir * (130.0 if ac else 70.0) * e.cabe; e.chao = false
 			if f.anda(e, Ricky.DT): e.dir = -e.dir; e.vx = -e.vx
 		"vulcao":
 			_para(e, f); var c: int = e.t % 190; if c > 140: e.ataca = 2; if c % 6 == 0: j.faisca(e.x, e.y - 50, Color(1, .5, .1), 2, 90)

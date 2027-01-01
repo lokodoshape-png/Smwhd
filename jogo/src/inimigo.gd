@@ -26,11 +26,23 @@ var pisa := true; var fogo := true; var fere := true; var inv := 0; var morre :=
 static func novo(fa: String, px: float, py: float, gr := false) -> Inimigo:
 	var e := Inimigo.new(); var d: Array = TAB[fa] if TAB.has(fa) else Inimigo2.TAB[fa]; e.fam = fa; e.ia = IA.get(fa, fa); e.x = px; e.y = py; e.x0 = px; e.y0 = py; e.g = gr; e.esc = 1.0
 	var k := 1.25 if gr else 1.0
-	e.w = d[0] * k; e.h = d[1] * k; e.hp = d[2] + (1 if gr else 0); e.pisa = d[3]; e.fogo = d[4]; e.voa = e.ia in VOA or fa in Inimigo2.VOA; e.t = int(px) % 60; return e
+	e.w = d[0] * k; e.h = d[1] * k; e.hp = d[2] + (1 if gr else 0); e.pisa = d[3]; e.fogo = d[4]; e.voa = e.ia in VOA or fa in Inimigo2.VOA; e.t = int(px) % 60; e.lg = e.w * .5
+	var mt: Dictionary = Dados.meta.get(fa + "_anda", {})
+	if not e.voa and mt.has("q"): e.lg = clampf(mt.q[0][2] * mt.k * k * .46, e.w * .5, e.w * .5 + 14)
+	return e
 
 func fogo_ok() -> bool: return not (fam == "toupeira" and est == 0) and not (fam in ["polvo", "lobo", "pinguim"])
 func _est(n: int) -> void: est = n; et = 0
 func _beira(f: Fase) -> bool: return chao and f.chao(x + dir * (w * .5 + 6), y - 4, 2) == INF
+## para que lado o salto cai em chão firme; sem nenhum, pula no lugar (cabe = 0)
+var cabe := 1.0; var lg := 20.0 # lg: meia largura do desenho, para o braço não entrar na parede
+func seguro(f: Fase, d: int, a: float) -> int:
+	cabe = 1.0
+	for s in [d, -d]:
+		var v := true
+		for k in [a * .5, a, a + w * .5]: if f.chao(x + s * k, y - 60, 5) == INF: v = false
+		if v: return s
+	cabe = 0.0; return d
 func _patrulha(j, v: float) -> void:
 	if _beira(j.f) and not rampa: dir = -dir
 	vx = dir * v
@@ -133,7 +145,10 @@ func passo(j) -> void:
 					chao = false
 					j.som("quebra")
 					_est(2)
-			else: vx = dir * 60.0; f.anda(self, Ricky.DT); if chao and et > 90: _est(0)
+			elif est == 2: vx = dir * 60.0; f.anda(self, Ricky.DT); if chao and et > 90: _est(3); j.som("tr_broca")
+			else: # cava de volta
+				vx = 0; fere = et < 12; pisa = et < 12; f.anda(self, Ricky.DT); if et % 4 == 0: j.poeira(x + (et % 3 - 1) * 12, y, 1)
+				if et > 30: _est(0)
 		"caranguejo":
 			var c := t % 210
 			if c < 140: ataca = 0; pisa = true; _patrulha(j, 125 * vv)
@@ -193,10 +208,9 @@ func passo(j) -> void:
 				vx = 0
 				if t % 70 == 0:
 					vy = -520 if esc >= 1 else -640
-					vx = frente * 110.0
-					dir = frente
+					dir = seguro(f, frente, 52.0); vx = dir * 110.0 * cabe
 					chao = false
-			else: vx = dir * 110.0
+			else: vx = dir * 110.0 * cabe
 			if f.anda(self, Ricky.DT): dir = -dir
 			if chao: vx = 0
 		"escorpiao":
@@ -245,7 +259,10 @@ func passo(j) -> void:
 				dir = frente; vx = 0; f.anda(self, Ricky.DT); if et % 95 > 70: ataca = 2
 				if et % 95 == 94 and ad < 440: j.tiro("t_peixe", x, y - 50, clampf(dx * 1.0, -320, 320), -380, 900); j.som("cospe"); ataca = 20
 				if et > 280 and ad < 300: _est(1)
-			else: _patrulha(j, 290); giro = dir * 1.3; if et > 80: _est(0); giro = 0
+			else: # mergulha de barriga, escorrega freando e levanta
+				_patrulha(j, 300.0 * (minf(et / 10.0, 1.0) if et < 60 else maxf(0.0, 1.0 - (et - 60) / 34.0))); giro = dir * 1.38 * (smoothstep(0.0, 12.0, et) if et < 84 else 1.0 - smoothstep(84.0, 100.0, et))
+				if chao and absf(vx) > 90 and t % 5 == 0: j.poeira(x - dir * 22, y, 1)
+				if et > 100: _est(0); giro = 0
 		"brasa":
 			if ataca > 0:
 				vx = 0
@@ -385,6 +402,7 @@ func quadro() -> Array:
 	var p := fam + ("G" if g and Dados.meta.has(fam + "G_anda") else "")
 	if morre > 0 or (fam == "esqueleto" and est == 1): return [p + "_morto" if Dados.meta.has(p + "_morto") else p + "_anda", 0]
 	if fam == "toupeira" and est == 0: return ["", 0]
+	if fam == "pinguim" and est == 1: return [p + "_anda", 0]
 	if fam == "mimico" and est == 0: return [p + "_anda", 5 % Dados.meta[p + "_anda"].q.size()]
 	if ataca == 0 and _golpe() >= 0 and Dados.meta.get(p + "_ataca", {"q": []}).q.size() == 8: return [p + "_ataca", _golpe()]
 	if ataca > 0 and Dados.meta.has(p + "_ataca"):

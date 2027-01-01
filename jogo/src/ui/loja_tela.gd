@@ -17,9 +17,9 @@ func _process(d: float) -> void:
 	queue_redraw()
 ## a Kyra tem boca, piscada e sorriso próprios: fala com os quadros de boca aberta e descansa nos outros
 func _quadro(n: int, fala_on: bool) -> int:
-	if n < 8: return int(t * (11 if fala_on else 6)) % n
+	if n < 8: return int(t * (6.5 if fala_on else 2.6)) % n
 	if ft < 1.1 and not fala_on: return 4
-	if fala_on: return [1, 2, 1, 6, 2, 1, 4, 2][int(t * 9) % 8]
+	if fala_on: return [1, 2, 1, 6, 2, 1, 4, 2][int(t * 6.5) % 8]
 	return 3 if fposmod(t, 3.4) < .16 else (5 if fposmod(t, 9.0) > 7.6 else 0)
 func _abre() -> float: return clampf(t / .22, 0, 1) if saindo <= 0 else 1.0 - clampf(saindo / .2, 0, 1)
 # ---- áreas

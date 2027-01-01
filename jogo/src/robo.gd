@@ -25,7 +25,7 @@ func tenta(seg: Array, passos: int, rumo: int) -> float:
 	for s in seg:
 		for i in s[1]:
 			f.move_plats(j.q + k + 1); r.empurra = j.sopro() * 14.0; r.passo(s[0], f); k += 1
-			if r.esp_dano: return -4000.0 + k
+			if r.esp_dano or r.esp_lado != 0: return -4000.0 + k
 			if r.y > base: return -5000.0 + k
 			if f.em(floori(r.x / 48), floori((r.y - 14) / 48)) == Fase.LAVA: return -5000.0 + k
 			if j.lutando: r.x = clampf(r.x, j.arena.x + 18, j.arena.y - 18)

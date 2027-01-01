@@ -36,9 +36,45 @@ static func abre(nome: String) -> Fase:
 	if od == "vai": # serpentina: a ordem vem escrita no arquivo, como colunas,linhas
 		var ob := []; for z in f.info.bandeiras.split(";"): var u: PackedStringArray = z.split(","); ob.append(Vector2((float(u[0]) + .5) * T, (float(u[1]) + 1) * T))
 		f.bandeiras = ob
+	if f.info.has("lampadas"): # x:y:degraus (x,y x,y ...) — a lâmpada fica no chão e os degraus só existem depois do raio
+		for z in f.info.lampadas.split(";"):
+			var u: PackedStringArray = z.split(":"); var cs := []; for c in u[2].split(" "): var v: PackedStringArray = c.split(","); cs.append([int(v[0]), int(v[1])])
+			f.luzes.append({"x": int(u[0]), "y": int(u[1]), "c": cs}); f.t[int(u[1]) * f.larg + int(u[0])] = TERMINAL
+	if f.info.has("flores"): for z in f.info.flores.split(";"): var u: PackedStringArray = z.split(":"); f.flores.append({"x": (float(u[0]) + .5) * T, "y": (float(u[1]) + 1) * T, "t": 0})
+	f._assenta(); f._base()
 	f.grav = float(f.info.get("grav", "1")); f._salas(); f.gelo = f.info.has("gelo"); f.mundo = maxi(1, int(nome.split("-")[0])); f.sopro = float(f.info.get("vento", "0"))
 	return f
 
+## bandeira, pedestal, mola e jato sempre com os pés em chão de verdade: quem ficou no ar vai para o piso mais perto
+var movidos := []; var flores := []; var luzes := []
+func _assenta() -> void:
+	for i in bandeiras.size(): bandeiras[i] = _piso_perto(bandeiras[i], "bandeira")
+	for l in [peds, molas, jatos]:
+		for o in l: var n := _piso_perto(Vector2(o.x, o.y), "ped" if l == peds else ("mola" if l == molas else "jato")); o.x = n.x; o.y = n.y
+func _tem_piso(x: int, y: int) -> bool: var c := em(x, y); return duro(c) and not c in [TIJOLO, FRAGIL, PISCA_A, PISCA_X, MATO] or c == PLAT
+func _piso_perto(p: Vector2, n: String) -> Vector2:
+	var x := floori(p.x / T); var y := roundi(p.y / T)
+	if _tem_piso(x, y) or em(x, y) in [RAMPA_D, RAMPA_E] or em(x, y - 1) in [RAMPA_D, RAMPA_E] or plats.any(func(z): return absf(z.x0 - p.x) < 70 and absf(z.y0 - p.y) < 60): return p
+	var best := p; var nota := 1e9
+	for dx in range(-7, 8): for dy in range(-3, 7):
+		var a := x + dx; var b := y + dy
+		if a < 1 or a >= larg - 1 or b < 2 or b >= alt or not _tem_piso(a, b) or em(a, b - 1) != VAZIO or em(a, b - 2) != VAZIO: continue
+		if not (_tem_piso(a - 1, b) or _tem_piso(a + 1, b)) or em(a - 1, b - 1) == ESPINHO or em(a + 1, b - 1) == ESPINHO: continue
+		var v := absf(dx) * 1.0 + absf(dy) * .8
+		if v < nota: nota = v; best = Vector2((a + .5) * T, b * T)
+	movidos.append([n, x, y, floori(best.x / T), roundi(best.y / T)]); return best
+## a terra de baixo desce até a base do mapa: a câmera nunca mostra o fim cortado do terreno
+func _base() -> void:
+	if info.get("tipo", "") in ["ar", "chefe"] or info.get("tema", "") == "ceu": return
+	for x in larg:
+		var y := alt - 1
+		while y > 0 and not em(x, y) in [SOLIDO, LAVA]: y -= 1
+		if y >= alt - 1 or y < alt - 14: continue
+		var livre := true
+		for z in range(y + 1, alt): if em(x, z) != VAZIO or moedas.has(z * larg + x): livre = false
+		if not livre or plats.any(func(o): return absf(o.x0 - (x + .5) * T) < 100 and o.y0 > y * T): continue
+		if em(x, y) == SOLIDO and not (em(x - 1, y) in [SOLIDO, LAVA] or em(x + 1, y) in [SOLIDO, LAVA]): continue
+		for z in range(y + 1, alt): t[z * larg + x] = SOLIDO
 func _linha(s: String) -> void:
 	var y := alt; alt += 1
 	for x in larg:
@@ -173,7 +209,7 @@ func move_plats(q: int) -> void:
 			p.x = n.x; p.y = n.y
 ## corpo simples (inimigos, itens): anda com gravidade e devolve se bateu em parede
 func anda(e, dt: float) -> bool:
-	var bateu := false; var nx: float = e.x + e.vx * dt; var l: float = nx + signf(e.vx) * e.w * .5
+	var bateu := false; var nx: float = e.x + e.vx * dt; var hw: float = e.lg if e is Inimigo else e.w * .5; var l: float = nx + signf(e.vx) * hw
 	if e.vx != 0 and (duro_em(l, e.y - 8 - (12 if e.rampa else 0)) or duro_em(l, e.y - e.h + 4)): bateu = true
 	else: e.x = nx
 	var ny: float = e.y + e.vy * dt; e.rampa = false

@@ -7,14 +7,16 @@ const MOLE := {1: [0, 1, 5], 2: [0], 3: [0, 1], 4: [0, 1], 5: [0, 1], 6: [0, 1, 
 const LUZ := {10: {0: Color(.3, 1, .8), 1: Color(.6, .5, 1), 2: Color(.9, .4, 1), 3: Color(.3, .9, 1), 4: Color(1, .35, 1), 6: Color(1, .8, .4), 7: Color(1, .4, .9)}, 1: {6: Color(1, .75, .35)}, 2: {6: Color(1, .75, .35)}, 3: {5: Color(.4, .85, 1), 6: Color(1, .75, .35)}, 4: {0: Color(1, .7, .2), 5: Color(.75, .4, 1), 6: Color(1, .75, .35), 7: Color(1, .55, .15)}, 5: {2: Color(1, .4, .1), 5: Color(1, .3, .15), 6: Color(1, .55, .15), 7: Color(1, .5, .15)}, 6: {6: Color(1, .85, .5)}, 7: {0: Color(1, .45, .8), 1: Color(.35, .9, 1), 2: Color(.4, .9, .9), 5: Color(.3, .7, 1), 6: Color(.6, .7, 1), 7: Color(.8, .5, 1)}, 8: {0: Color(1, .55, .2), 5: Color(.45, .75, 1), 6: Color(1, .75, .4)}, 9: {6: Color(1, .75, .4)}}
 const FOLHA := {10: ["ff50d0", "50f0ff", "b080ff"], 1: ["7ad03a", "b8e860", "f0d060"], 2: ["f0d090", "e8b860"], 3: ["ffffff", "d8f0ff"], 4: ["9a50d0", "6ad0b0"], 5: ["ff9030", "ffd050"], 6: ["ffb0d0", "ffe0ec"], 7: ["f0a0ff", "90f0ff"], 8: ["ffb050", "c8d0d8"], 9: ["ff2a3a", "c01020", "ff8088"]}
 static var json := {}
-var j: Jogo; var w := 1; var m := {}; var tx: Texture2D; var bg := ""; var dec := []; var pronto := false; var n := 8; var quedas := []; 
+var j: Jogo; var w := 1; var m := {}; var tx: Texture2D; var bg := ""; var dec := []; var pronto := false; var n := 8; var quedas := []; var cast := false # dentro de castelo, forte ou casa: piso, parede e moveis proprios (arte/mundo_cN.png)
+
 static func novo(jg: Jogo) -> Palco:
 	var p := Palco.new(); p.j = jg
 	if json.is_empty(): json = JSON.parse_string(FileAccess.get_file_as_string("res://arte/mundos.json"))
 	var s: String = jg.f.id.split("-")[0]; p.w = clampi(int(s), 1, 10) if s.is_valid_int() else maxi(1, ["", "colinas", "deserto", "gelo", "sombra", "lava", "ceu", "cristal", "metal", "final", "cyber"].find(jg.tema))
-	p.m = json[str(p.w)]; p.n = int(p.m.meio[2]) / 32; p.bg = "%d_%s" % [p.w, "b" if jg.f.info.get("tipo", "") in ["caverna", "forte", "casa", "castelo"] or jg.f.info.has("escuro") else "a"]
-	if p.w == 10: p.bg = "10_" + jg.f.info.get("vista", "a")
-	if DisplayServer.get_name() != "headless": p.tx = Dados.textura("mundo_%d" % p.w)
+	var pk: String = jg.f.info.get("piso", str(p.w)); p.cast = pk != str(p.w); p.m = json[pk]; p.n = int(p.m.meio[2]) / 32; p.bg = "%d_%s" % [p.w, "b" if jg.f.info.get("tipo", "") in ["caverna", "forte", "casa", "castelo"] or jg.f.info.has("escuro") else "a"]
+	if jg.f.info.has("interior"): p.bg = jg.f.info.interior # por dentro do lugar que o nome da fase conta
+	if p.w == 10 and not jg.f.info.has("interior"): p.bg = "10_" + jg.f.info.get("vista", "a")
+	if DisplayServer.get_name() != "headless": p.tx = Dados.textura("mundo_" + pk)
 	return p
 func reg(k: String, sx := 0.0, sw := -1.0, sy := 0.0, sh := -1.0) -> Rect2: var a: Array = m[k]; return Rect2((a[0] + sx) * 3, (a[1] + sy) * 3, (sw if sw >= 0 else a[2] - sx) * 3, (sh if sh >= 0 else a[3] - sy) * 3)
 func poe(k: String, p: Vector2, r: Rect2, c := Color.WHITE) -> void: j.draw_texture_rect_region(tx, Rect2(p, r.size * .5), r, c)
@@ -32,6 +34,7 @@ func fundo(o: Vector2) -> void:
 	j.draw_texture_rect_region(tf, Rect2(o.x, fy, tl.x, ah), Rect2(dx / aw * tf.get_width(), 0, tl.x / aw * tf.get_width(), tf.get_height()))
 	for k in range(-1, 3): corre(j, bg, Vector2(o.x - fposmod(dx, aw * .5) + (k + (0 if dx < aw * .5 else 0)) * aw * .5, fy), e, posmod(k + (1 if dx >= aw * .5 else 0), 2) == 1, 512.0, j.q / 60.0, o.x, o.x + tl.x)
 	if AGUA.has(bg): _brilho(o, dx, fy, e, aw)
+	if LUME.has(bg): _lume(tf, o, dx, fy, e, aw)
 ## quedas d'água da pintura: 8 quadros com o brilho descendo
 static var qj := {}
 static func corre(ci: CanvasItem, k: String, p: Vector2, e: float, esp: bool, larg: float, t: float, x0: float, x1: float) -> void:
@@ -47,6 +50,18 @@ static func corre(ci: CanvasItem, k: String, p: Vector2, e: float, esp: bool, la
 		for n in 4: var u := fposmod(t * (.7 + n * .13) + n * .31 + a[0], 1.0); ci.draw_circle(Vector2(x + w * (.1 + .27 * n) + sin(t * 2 + n) * 2, p.y + (a[1] + a[3]) * e - u * 9), (2.5 + u * 4) * clampf(w / 40, .5, 1.6), Color(1, 1, 1, .20 * (1 - u)) if not k in ["5_a", "5_b", "8_a", "t5", "t8"] else Color(1, .7, .3, .22 * (1 - u)))
 ## superfície de lagos: riscos de luz que piscam [x, y, largura, altura] na pintura
 const AGUA := {"1_a": [246, 238, 130, 16], "3_a": [190, 205, 130, 40], "4_a": [150, 218, 210, 26], "7_a": [100, 198, 320, 32], "9_a": [250, 240, 150, 26], "1_b": [240, 228, 90, 40], "3_b": [240, 236, 110, 30], "2_a": [288, 214, 60, 10]}
+## fogo do fundo: cada coluna da própria pintura sobe e desce no seu tempo, presa pela base [x, y, largura, altura] na pintura de 540x270
+const LUME := {"f_5": [[40, 180, 462, 50]], "c_5": [[55, 184, 68, 28], [176, 180, 88, 32], [318, 182, 70, 30], [438, 182, 70, 30], [198, 52, 46, 38]], "f_1": [[31, 108, 16, 22], [115, 132, 11, 16], [185, 141, 9, 14], [339, 140, 8, 14], [413, 122, 11, 20], [488, 97, 14, 22]], "f_3": [[65, 125, 17, 30], [216, 140, 13, 20], [340, 130, 16, 26], [503, 124, 19, 29]], "c_7": [[37, 57, 11, 26], [91, 94, 9, 18], [130, 118, 7, 12], [345, 118, 7, 12], [390, 94, 8, 17], [470, 60, 12, 20]], "i_5": [[309, 184, 35, 28], [435, 88, 14, 24], [194, 150, 12, 24]], "i_3": [[117, 222, 64, 24]]}
+func _lume(tf: Texture2D, o: Vector2, dx: float, fy: float, e: float, aw: float) -> void:
+	var k := aw / 1080.0; var ky := e * 288.0 / 270.0; var kt := tf.get_width() / 1080.0; var t := j.q / 60.0 # a pintura é um pouco mais estreita na tela do que no arquivo
+	for lado_ in 2:
+		for a in LUME[bg]:
+			var n_ := maxi(2, int(a[2]) / 4)
+			for i in n_:
+				var ax: float = a[0] + i * 4.0; if lado_ == 1: ax = 1080 - ax - 4.0
+				var x := fposmod(ax * k - dx + 60.0, aw) - 60.0; if x > j.tela.x: continue
+				var u := absf(sin(t * (6.2 + (i * 7) % 5 * .7) + i * 2.1 + a[0])); var alt_: float = a[3] * ky * (1.0 + .20 * u)
+				j.draw_texture_rect_region(tf, Rect2(o.x + x, fy + (a[1] + a[3]) * ky - alt_, 4.0 * k + .6, alt_), Rect2(ax * kt, a[1] * kt, 4.0 * kt, a[3] * kt), Color(1 + .22 * u, 1 + .16 * u, 1 + .06 * u))
 func _brilho(o: Vector2, dx: float, fy: float, e: float, aw: float) -> void:
 	var a: Array = AGUA[bg]; var t := j.q / 60.0
 	for i in 26:
@@ -62,8 +77,20 @@ func lado(esq: bool, topo: bool, y: int, p: Vector2, c: Color) -> void:
 	else: poe("", p + Vector2(0 if esq else 33, 0), reg("le" if esq else "ld", 0, 10, posmod(y, 2) * 32, 32), c)
 ## pontas do capim, por cima dos personagens, inclinadas pelo vento
 func capim(x: int, p: Vector2) -> void:
+	if cast: return # dentro do castelo não há capim nem vento
 	var v := sin(j.q * .035 + x * .55) * .30 + sin(j.q * .09 + x * 1.7) * .10; j.draw_set_transform_matrix(Transform2D(Vector2(1, 0), Vector2(-v, 1), p)); j.draw_texture_rect_region(tx, Rect2(0, -9, 48, 13.5), reg("meio", posmod(x, n) * 32, 32, 0, 9)); j.draw_set_transform(Vector2.ZERO)
+## marca de plataforma por onde se sobe: por baixo ela é vazada, com escoras curtas, um filete claro em cima e uma seta que acende com o Riky embaixo
+func _fina(x: int, y: int, p: Vector2) -> void:
+	var a := x; while j.f.em(a - 1, y) == Fase.PLAT: a -= 1
+	var z := x; while j.f.em(z + 1, y) == Fase.PLAT: z += 1
+	if x != (a + z) / 2: return
+	var r = j.r; var cx := (a + z + 1) * 24.0; var dy: float = r.y - p.y; var alc := clampf(1.0 - absf(r.x - cx) / ((z - a + 1) * 24.0 + 60.0), 0, 1) if dy > 30 and dy < 260 else 0.0
+	if alc <= 0 or r.molhado: return
+	var bob := sin(j.q * .12) * 2.0; var c := Color(1, .97, .78, .75 * minf(1, alc * 2.0))
+	for k in 2:
+		var o := Vector2(cx, p.y + 42 + bob + k * 8); j.draw_colored_polygon(PackedVector2Array([o + Vector2(-9, 6), o + Vector2(0, -3), o + Vector2(9, 6), o + Vector2(6, 9), o + Vector2(0, 3), o + Vector2(-6, 9)]), Color(.1, .08, .14, c.a * .6) if k == 9 else c)
 func plat(x: int, y: int, p: Vector2) -> void:
+	_fina(x, y, p)
 	var a := j.f.em(x - 1, y) != Fase.PLAT; var b := j.f.em(x + 1, y) != Fase.PLAT; var h := 34.0
 	if a and b: poe("", p + Vector2(-9, -9), reg("pe", 0, 22, 0, h)); poe("", p + Vector2(24, -9), reg("pd", 34, 22, 0, h))
 	elif a: poe("", p + Vector2(-9, -9), reg("pe", 0, 38, 0, h))
@@ -96,7 +123,7 @@ func _arranja() -> void:
 					if not ok: continue
 					dec.append([i, c + lw * .5, y * 48.0 + 4, -1 if g.randf() < .5 and i != 6 else 1, g.randf() * 9.0]); k += tenta + 1; pos = true
 					# árvore ganha uma moita ao pé, para não ficar solta
-					if i in [0, 1] and g.randf() < .6: var b: Array = m.p5; if c + lw * .8 + b[2] * K < fim * 48 - 4 and evita.all(func(z): return absf(z.y - y * 48) > 150 or absf(z.x - c - lw * .8 - b[2] * .75) > b[2] * .75 + 40): dec.append([5, c + lw * .8 + b[2] * .75, y * 48.0 + 6, 1, g.randf() * 9.0]); lw += b[2] * 1.1
+					if not cast and i in [0, 1] and g.randf() < .6: var b: Array = m.p5; if c + lw * .8 + b[2] * K < fim * 48 - 4 and evita.all(func(z): return absf(z.y - y * 48) > 150 or absf(z.x - c - lw * .8 - b[2] * .75) > b[2] * .75 + 40): dec.append([5, c + lw * .8 + b[2] * .75, y * 48.0 + 6, 1, g.randf() * 9.0]); lw += b[2] * 1.1
 					c += lw + g.randf_range(40, 210); break
 				if not pos: c += 48; k += 1
 			x = fim
@@ -107,13 +134,28 @@ func enfeites(o: Vector2) -> void:
 	for d in dec:
 		if d[1] < o.x - 200 or d[1] > o.x + tl.x + 200 or d[2] < o.y - 20 or d[2] > o.y + tl.y + 260: continue
 		var r := reg("p%d" % d[0]); var s := r.size * .5; var v := 0.0
-		if d[0] in MOLE[w]: v = (sin(t * 1.1 + d[4]) * .022 + sin(t * 2.7 + d[4] * 2) * .009) * (1.0 if d[0] != 5 else 1.7)
+		if not cast and d[0] in MOLE[w]: v = (sin(t * 1.1 + d[4]) * .022 + sin(t * 2.7 + d[4] * 2) * .009) * (1.0 if d[0] != 5 else 1.7)
 		j.draw_set_transform_matrix(Transform2D(Vector2(d[3], 0), Vector2(v, 1), Vector2(d[1], d[2]))); j.draw_texture_rect_region(tx, Rect2(-s.x * .5, -s.y, s.x, s.y), r, Color(.90, .90, .95))
+		if cast: _movel(d, s, t); continue
 		if w == 1 and d[0] == 6: j.draw_set_transform(Vector2.ZERO); Dados.sp(j, "placa_ic", int(d[4] * 5.3), d[1] - s.x * .5 + 36, d[2] - s.y + 18.5) # desenho entalhado na plaquinha
 		if LUZ[w].has(d[0]): j.brilha.append([Vector2(d[1], d[2] - s.y * (.72 if d[0] == 6 else .45)), LUZ[w][d[0]], 150.0, .5])
 	j.draw_set_transform(Vector2.ZERO)
+## a chama do móvel é uma peça solta: estica, encolhe e pende para os lados, sempre presa no pavio
+func _movel(d: Array, s: Vector2, t: float) -> void:
+	var k := str(d[0]); var cl := Color(m.luz[0], m.luz[1], m.luz[2])
+	if m.fogo.has(k):
+		var r := reg("f" + k); var a: Array = m.fogo[k]; var f_ := r.size * .5; var tt := floorf(t * 11.0 + d[4] * 3.0); var sy := 1.0 + .13 * sin(tt * 1.9); var sx := 1.0 - .07 * sin(tt * 1.9); var v := .10 * sin(tt * 1.27 + d[4])
+		var px: float = (a[0] * 1.5 + f_.x * .5 - s.x * .5) * d[3]; j.draw_set_transform_matrix(Transform2D(Vector2(sx * d[3], 0), Vector2(v, sy), Vector2(d[1] + px, d[2] - s.y + a[1] * 1.5 + f_.y)))
+		j.draw_texture_rect_region(tx, Rect2(-f_.x * .5, -f_.y, f_.x, f_.y), r); j.brilha.append([Vector2(d[1] + px, d[2] - s.y + a[1] * 1.5 + f_.y * .5), cl, 150.0 + 10.0 * sin(tt * 1.9), .5])
+	elif d[0] == 6: j.brilha.append([Vector2(d[1], d[2] - s.y * .78), cl, 150.0, .5])
+## barrado de pedra embaixo dos tetos
+func barra(x: int, p: Vector2, c: Color) -> void: poe("base", p, reg("base", posmod(x, 4) * 32, 32), c)
 ## folhas, pétalas ou flocos que caem girando
 func folhas(ci: CanvasItem, o: Vector2) -> void:
+	if cast: # dentro: só poeira fina na luz, devagar
+		var tl_: Vector2 = j.tela; var q_ := j.q / 60.0
+		for i in 14: var b_ := Vector2(i * 173.7 + sin(q_ * .5 + i) * 40 - o.x * .9, i * 91.3 - q_ * (9 + i % 4 * 4) * (1.0 if w != 5 else 3.0) - o.y * .9); var al_ := .22 + .20 * sin(q_ * 1.3 + i * 1.9); ci.draw_rect(Rect2(o + Vector2(fposmod(b_.x, tl_.x + 40) - 20, fposmod(b_.y, tl_.y + 40) - 20), Vector2(3, 3)), Color(m.luz[0], m.luz[1], m.luz[2], al_))
+		return
 	if j.f.info.get("tipo", "") == "caverna" and w in [2, 8]: return
 	var tl: Vector2 = j.tela; var t := j.q / 60.0; var cs: Array = FOLHA[w]; var A := tl + Vector2(80, 80); var sobe := w == 5
 	for i in 16:

@@ -1,5 +1,7 @@
 tema=lava
 caixas=22:13:gelo;61:19:eletrico;168:16:gelo
+interior=c_5
+piso=c5
 tipo=castelo
 nome=Coliseu da Caldeira
 fundo=5_9

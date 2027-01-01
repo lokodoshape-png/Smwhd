@@ -60,7 +60,7 @@ func busca(lim: int) -> Array:
 				if r.poder == "capa" and r.voo > 0 and m[1] >= 40: c.p = true
 				if r.borda > 0: c = {"d": 0, "p": false, "c": false, "b": false, "u": true}
 				cs.append(c); passo_sim(r, c, no[1] + k)
-				if r.esp_dano or r.y > g.f.alt * 48 + 30 or g.f.em(floori(r.x / 48), floori((r.y - 14) / 48)) == Fase.LAVA: break
+				if r.esp_dano or r.esp_lado != 0 or r.y > g.f.alt * 48 + 30 or g.f.em(floori(r.x / 48), floori((r.y - 14) / 48)) == Fase.LAVA: break
 				if not r.chao and not r.escada: no_ar = true
 				var al := alvo_de(r)
 				if al >= 0 and k > 1:

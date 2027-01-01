@@ -1,6 +1,8 @@
 tema=colinas
 ped=capa
 caixas=12:46:ninja;43:39:cabeludo
+interior=c_1
+piso=c1
 tipo=castelo
 nome=Estúdio do Grito
 fundo=1_9

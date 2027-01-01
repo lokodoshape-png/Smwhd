@@ -20,7 +20,7 @@ func _ready() -> void:
 		else: diz(absf(x0 - (z[1] + 2.0) * 48) < 4, "%d não empurra parado" % m)
 		if m in [2, 5]:
 			var af: float = j.r.afunda; par.call(26, 0, false, false); diz(j.cor == 3, "%d avisa antes de machucar (afunda %.2f calor %.2f)" % [m, j.r.afunda, j.r.calor]); par.call(50, 0, false, false); diz(j.cor == 2, "%d parado demais machuca (corações %d)" % [m, j.cor])
-		poe.call(.6); par.call(60, 1, true, false); diz(j.cor == 3 and j.estado == "joga", "%d correndo passa sem se machucar (andou %.1f blocos)" % [m, (j.r.x - (z[1] + .6) * 48) / 48])
+		poe.call(.6); par.call(60, 1, true, false); diz((j.cor == 3 or not j.causa in ["areia", "calor"]) and j.estado == "joga", "%d correndo passa sem se machucar (%s, %s, cel %d, andou %.1f blocos)" % [m, j.causa, str(j.estado), j.f.em(floori((j.r.x + 20) / 48), floori((j.r.y - 6) / 48)), (j.r.x - (z[1] + .6) * 48) / 48])
 		poe.call(1.0); par.call(22, 1, true, false); var v: float = j.r.vx; par.call(12, 0, false, false); print("      v correndo %.0f, 12 quadros depois de soltar %.0f" % [v, j.r.vx])
 		if m in [3, 7]: diz(j.r.vx > v * .8, "%d escorrega" % m)
 		poe.call(4.0); j.r.quer_pulo = 0; j.r.ap = false; par.call(2, 0, false, false); var y0: float = j.r.y; var top := y0

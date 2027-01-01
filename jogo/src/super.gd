@@ -4,7 +4,7 @@ class_name Super extends RefCounted
 const RECARGA := 3600; const USOS := 2
 const TAB := {
 	"": {"nome": "Chuva de Like", "papel": "Ataque e cura", "txt": "Corações caem na tela inteira e derrubam os inimigos. Pegue 4 deles para ganhar um coração.", "dur": 330, "para": 45, "chefe": 1, "voz": "Chuva de like!", "som": "sup_luz"},
-	"cabeludo": {"nome": "Tocha Viva", "papel": "Ataque em movimento", "txt": "O corpo vira fogo por 8 segundos: quem encosta queima e nada machuca você.", "dur": 480, "para": 0, "chefe": 2, "voz": "Tô pegando fogo!", "som": "sup_tocha"},
+	"cabeludo": {"nome": "Tocha Viva", "papel": "Ataque em movimento", "txt": "O corpo vira fogo por 8 segundos: quem encosta queima e nada machuca você.", "dur": 480, "para": 26, "chefe": 2, "voz": "Tô pegando fogo!", "som": "sup_tocha"},
 	"eletrico": {"nome": "Tempestade", "papel": "Ataque na tela toda", "txt": "Parado, com as mãos para o céu, ele chama raios que castigam a tela inteira sem parar.", "dur": 330, "para": 330, "chefe": 2, "voz": "TEMPESTADE!", "som": "sup_tempestade"},
 	"gelo": {"nome": "Era do Gelo", "papel": "Controle", "txt": "Congela todos os inimigos da tela, até o chefe, por um bom tempo. Não machuca: aproveite para passar ou bater.", "dur": 420, "para": 40, "chefe": 0, "voz": "Era do gelo!", "som": "sup_nevasca"},
 	"ninja": {"nome": "Mil Cortes", "papel": "Execução", "txt": "O tempo para, ele some e corta cada inimigo da tela, um por um.", "dur": 150, "para": 150, "chefe": 2, "voz": "Mil cortes!", "som": "corte"},
@@ -59,6 +59,10 @@ func passo(j) -> bool:
 					if pegos == 4: j.cor = mini(j.cor + 1, Loja.coracoes()); j.som("cura"); j.efeito("fx_luz", r.x, r.y - 38, 1.3)
 				if some or c.y > j.cam.y + j.tela.y + 20 or c.y > j.cam.y + 60 and j.f.duro_em(c.x, c.y + 16): Morte.solta(j, "px_amor", c.x, c.y, 24, 1.1); L.remove_at(k)
 		"cabeludo":
+			if t <= 30: # pega fogo dos pés à cabeça
+				var hy: float = r.y - t * 2.7; if t % 2 == 0: for z in 2: Morte.solta(j, "fogo_r", r.x + (z * 2 - 1) * (10 + t % 5), hy + j.rng.randf_range(-4, 8), 20, 1.5, 0, -40)
+				if t == 30: Morte.solta(j, "px_brasa", r.x, r.y + 4, 30, 1.6); j.som("fogo"); j.treme = 6; j.clarao = .35
+			if t > 440 and t % 5 == 0: Morte.solta(j, "puf", r.x + j.rng.randf_range(-12, 12), r.y - j.rng.randf_range(20, 70), 20, .9, 0, -50)
 			if t % 4 == 0: Morte.solta(j, "fogo_r", r.x - r.dir * 10 + j.rng.randf_range(-12, 12), r.y - j.rng.randf_range(10, 66), 18, 1.3, -r.vx * .05, -50)
 			if t % 9 == 0 and r.chao and absf(r.vx) > 40: Morte.solta(j, "px_fogo", r.x - r.dir * 20, r.y + 4, 26, .28)
 			j.brilha.append([Vector2(r.x, r.y - 40), Color(1, .5, .15), 200.0, .16 + .04 * sin(t * .4)]); apaga_tiros(j, r.x, r.y - 38, 84)

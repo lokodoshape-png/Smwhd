@@ -52,7 +52,25 @@ func sp(ci: CanvasItem, nome: String, i: int, x: float, y: float, dir := 1.0, es
 	if grava: visto_sp[nome] = true
 	var m: Dictionary = meta[nome]; var q: Array = m.q[i % m.q.size()]
 	if px > 0: x = roundf(x * px) / px; y = roundf(y * px) / px
+	if m.has("vivo"): _vivas(ci, m, i, Transform2D(rot, Vector2(float(m.k) * esc * dir, float(m.k) * esc * sy), 0, Vector2(x, y)), cor, true)
 	ci.draw_set_transform(Vector2(x, y), rot, Vector2(float(m.k) * esc * dir, float(m.k) * esc * sy)); ci.draw_texture_rect_region(fo(m.folha), Rect2(-q[4], -q[5], q[2], q[3]), Rect2(q[0], q[1], q[2], q[3]), cor); ci.draw_set_transform(Vector2.ZERO)
+	if m.has("vivo"): _vivas(ci, m, i, Transform2D(rot, Vector2(float(m.k) * esc * dir, float(m.k) * esc * sy), 0, Vector2(x, y)), cor, false); ci.draw_set_transform(Vector2.ZERO)
+## partes vivas: fogo, lava, capa, cabelo. Cada camada tem relógio próprio e continua viva com o corpo parado.
+## no cadastro do sprite: vivo = [{n: sprite da camada, atras, fps, vento: quanto deita com a velocidade, ps: [[x, y, giro] por quadro do corpo]}] ou {n, pulso} para brilho por cima
+var embalo := 0.0 # velocidade de quem está sendo desenhado (quem chama avisa; volta a zero sozinho)
+var deita := {}; var relogio := -1.0 # filme de teste manda a hora
+func _vivas(ci: CanvasItem, m: Dictionary, i: int, base: Transform2D, cor: Color, atras: bool) -> void:
+	var t := relogio if relogio >= 0 else Time.get_ticks_msec() * .001; var p := base.origin; var dir := -1.0 if base.determinant() < 0 else 1.0
+	for v in m.vivo:
+		if bool(v.get("atras", 0)) != atras or not meta.has(v.n): continue
+		var mv: Dictionary = meta[v.n]; var nq: int = mv.q.size(); var q: Array; var c := cor; var local := Transform2D.IDENTITY
+		if v.has("pulso"): # mesma pose do corpo, acendendo e apagando como brasa
+			q = mv.q[i % nq]; var b := .5 + .5 * sin(t * 3.4 + p.x * .01) * (.75 + .25 * sin(t * 11.0)); c = Color(cor.r * 1.9, cor.g * 1.7, cor.b * 1.3, cor.a * (.12 + .50 * b))
+		else:
+			var ps: Array = v.ps[i % v.ps.size()]; q = mv.q[int(t * float(v.get("fps", 10)) + p.y * .01) % nq]
+			var ch := "%s%d" % [v.n, ci.get_instance_id()]; var alvo := clampf(-embalo * dir * float(v.get("vento", 0.0)), -.5, .5); deita[ch] = lerpf(float(deita.get(ch, 0.0)), alvo, .12); local = Transform2D(float(ps[2]) + float(deita[ch]) + sin(t * 2.3) * .03, Vector2.ONE, 0, Vector2(ps[0], ps[1]))
+		ci.draw_set_transform_matrix(base * local); ci.draw_texture_rect_region(fo(mv.folha), Rect2(-q[4], -q[5], q[2], q[3]), Rect2(q[0], q[1], q[2], q[3]), c)
+	if not atras: embalo = 0.0
 ## desenha centrado numa caixa
 func ic(ci: CanvasItem, nome: String, c: Vector2, alt: float, cor := Color.WHITE, i := 0) -> void:
 	if alt <= 44 and i == 0 and meta.has("mi_" + nome): nome = "mi_" + nome # versão miúda, na grade do jogo

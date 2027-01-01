@@ -80,7 +80,7 @@ func _draw() -> void:
 	_bt(_r("voltar"), "Voltar", false, 16); for k in ABA.size(): _bt(_r("a%d" % k), ABA[k], k == aba, 15)
 	var c := _r("card"); c.position.x += lado * troca * troca * 90; var am := 1 - troca * .7; draw_style_box(Estilo.caixa(Color(.09, .07, .24, .95), Color("8f8be6"), 4, 16, 16), c)
 	if x.has("vazio"): _vazio(c)
-	elif _s() == "heroi" and x.id != "ricky" and not x.has("golpes"): _forma(c, x)
+	elif _s() == "heroi" and (x.id == "ricky" or not x.has("golpes")): _forma(c, x)
 	elif _s() in ["heroi", "chefes"]: _card(c, x, ab)
 	elif _s() == "historia": _cap(c, x, ab)
 	elif _s() == "inimigos": _inim(c, x)
@@ -131,28 +131,60 @@ func _vitrine(r: Rect2, mu: int, cor: Color) -> float:
 	return y
 func _sombra(p: Vector2, l: float) -> void: draw_set_transform(p, 0, Vector2(1, .22)); draw_circle(Vector2.ZERO, l, Color(0, 0, 0, .38)); draw_set_transform(Vector2.ZERO)
 func _legenda(r: Rect2, s: String) -> void: var w := Dados.fonte.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 24; draw_style_box(Estilo.lisa(Color(.06, .03, .16, .85), Estilo.OURO, 2, 9), Rect2(r.position + Vector2(10, 10), Vector2(w, 28))); Dados.txt(self, r.position + Vector2(10 + w * .5, 29), s, 14, Color.WHITE, 1, 3)
+## o Riky mostra os movimentos básicos; cada forma mostra só o que ela tem de diferente: [pose, legenda, tiro ou efeito, segundos]
+const MOSTRA := {
+	"ricky": [["parado", "PARADO", "", 2.0], ["anda", "ANDANDO", "", 2.0], ["corre", "CORRENDO", "", 2.0], ["pula", "PULO", "", 1.3], ["bunda", "BUNDADA", "", 1.3], ["combo", "SOCO, SOCO E GANCHO", "", 1.6], ["olha", "OLHAR PARA CIMA", "", 1.2], ["nada", "NADANDO", "", 2.2], ["escada", "ESCADA", "", 1.6], ["transf", "ESPECIAL: CHUVA DE LIKE", "", 1.6]],
+	"cabeludo": [["lanca", "BOLA DE FOGO", "fogo", 1.5], ["lanca", "BOLA DE FOGO", "fogo", 1.5], ["r13_tocha_corre", "ESPECIAL: TOCHA VIVA", "", 2.6]],
+	"capa": [["giro", "GIRO DA CAPA: ABRE BLOCOS", "", 1.3], ["capa_voa", "VOO", "", 2.4], ["capa_vela", "PLANAR", "", 2.0], ["transf", "ESPECIAL: FURACÃO", "", 1.6]],
+	"eletrico": [["golpe", "RAIO QUE ATRAVESSA", "bola_raio", 1.5], ["corre", "CORRE MAIS", "", 1.8], ["transf", "ESPECIAL: TEMPESTADE", "", 1.7]],
+	"gelo": [["golpe", "BOLA DE GELO", "bola_gelo", 1.5], ["golpe", "CONGELA ÁGUA E LAVA", "bola_gelo", 1.5], ["transf", "ESPECIAL: ERA DO GELO", "", 1.7]],
+	"blindado": [["golpe", "SOCO QUE QUEBRA ROCHA", "px_bate", 1.5], ["bunda", "PISA EM ESPINHO", "", 1.4], ["transf", "ESPECIAL: FORTALEZA", "", 1.7]],
+	"ninja": [["k18_golpe", "CORTE DE KATANA", "px_corte", 1.2], ["salto2", "PULO DUPLO", "", 1.5], ["k18_gruda", "GRUDA NA PAREDE", "", 2.0], ["corre", "O MAIS RÁPIDO", "", 1.6], ["transf", "ESPECIAL: MIL CORTES", "", 1.6]],
+	"submarino": [["nada", "NADO LIVRE", "", 2.4], ["lanca", "JATO D'ÁGUA", "jato_ponta", 1.5], ["transf", "ESPECIAL: TSUNAMI", "", 1.7]],
+	"mineiro": [["golpe", "PICARETA", "px_bate", 1.5], ["agacha", "CAVA O CHÃO", "", 1.4], ["transf", "ESPECIAL: DINAMITE", "", 1.7]],
+	"mini": [["corre", "PASSA PELA FRESTA", "", 2.0], ["pula", "PULO LEVE", "", 1.4], ["transf", "ESPECIAL: ATAQUE DOS MINIS", "", 1.7]],
+	"nuvem": [["pula", "CRIA UMA NUVEM PARA PISAR", "", 1.7], ["lanca", "NUVEM DE TEMPESTADE", "nuvinha", 1.7], ["transf", "ESPECIAL: CÉU ABERTO", "", 1.7]],
+	"gigante": [["golpe", "MURRO GIGANTE", "px_bate", 1.5], ["bunda", "PISADA QUE TREME TUDO", "", 1.4], ["transf", "ESPECIAL: TERREMOTO", "", 1.7]]}
 func _forma(c: Rect2, x: Dictionary) -> void:
 	var r := Rect2(c.position + Vector2(18, 18), Vector2(c.size.x * .52, c.size.y - 36)); var cor: Color = Jogo.COR_F.get(x.id, Color("ffc526")); var mu: int = {"ricky": 1, "cabeludo": 1, "capa": 6, "eletrico": 8, "gelo": 3, "blindado": 5, "ninja": 4, "submarino": 7, "mineiro": 7, "mini": 2, "nuvem": 6, "gigante": 9, "rickanjo": 9}[x.id]; var y := _vitrine(r, mu, cor)
-	var F := [["parado", "PARADO", 1.6], ["corre", "CORRENDO", 2.0], ["pula", "PULANDO", 1.1], ["bunda", "BUNDADA", 1.0], ["especial", "GOLPE ESPECIAL", 1.3], ["morte", "CAIU!", 1.6]]; var tt := fposmod(t, 8.6); var k := 0; while tt > F[k][2]: tt -= F[k][2]; k += 1
-	var a: String = F[k][0]; var u: float = tt / F[k][2]; var es := 2.1 if x.id != "gigante" else 1.75; var px := r.get_center().x; var py := y + 3; var pf: String = "r13_" + x.id + "_"; var n: String = pf + a; var q := int(t * (12 if a == "corre" else 6)); var ro := 0.0
-	if a == "parado": q = [0, 0, 0, 1, 1, 0, 0, 2][int(t * 3) % 8]
-	if a == "pula": py -= sin(u * PI) * 120; n = pf + ("pula" if u < .5 else "cai"); q = int(fposmod(u, .5) * 2 * Dados.meta[n].q.size())
-	elif a == "bunda": q = 1 if u < .62 else 2; py -= maxf(0, 1 - u / .62) * 150
-	elif a == "especial": n = pf + "transf"; q = [1, 2, 2, 3][mini(3, int(u * 4))]
-	elif a == "morte": q = mini(Dados.meta[n].q.size() - 1, int(tt * 7))
-	if a == "especial": var f: String = Jogo.ESP.get(x.id if x.id != "ricky" else "", "fx_luz"); if u < .7: Dados.sp(self, f, int(u / .7 * int(Dados.meta[f].q.size())), px + 92, y + 4 - (0 if f in ["fx_gelo", "fx_terra", "fx_boom", "fx_agua"] else 90), 1, 1.7)
-	_sombra(Vector2(px, y + 4), 44 * es * .6)
-	if x.id == "rickanjo" and a != "morte": Cena.asas(self, Vector2(px, py), 1, es, t, true)
-	Dados.sp(self, n, q % Dados.meta[n].q.size(), px, py, 1, es, Color.WHITE, ro); if x.id == "rickanjo" and a != "morte": Cena.aureola(self, Vector2(px + 3, py - 90 * es), es, t)
-	if a == "bunda" and u > .62: Dados.sp(self, "fx_terra", mini(7, int((u - .62) / .38 * 8)), px, y + 4, 1, 1.5)
+	var F: Array = MOSTRA[x.id]; var som_: float = 0.0; for z in F: som_ += z[3]
+	var tt := fposmod(t, som_); var k := 0; while tt > F[k][3]: tt -= F[k][3]; k += 1
+	var a: String = F[k][0]; var u: float = tt / F[k][3]; var es := 1.9 if x.id != "gigante" else 1.55; var px := r.get_center().x - (r.size.x * .14 if F[k][2] != "" else 0.0); var py := y + 3; var pf: String = "r13_" + x.id + "_"; var n: String = a if Dados.meta.has(a) else pf + a; var nq: int = Dados.meta[n].q.size(); var fx_: String = F[k][2]
+	var q: int = {"corre": int(t * 10), "anda": int(t * 8), "fala": int(t * 6), "nada": int(t * 7), "escada": int(t * 6)}.get(a, int(t * 7))
+	match a:
+		"parado": q = [0, 0, 0, 1, 1, 0, 0, 2][int(t * 2.4) % 8]
+		"pula", "salto2": py -= sin(u * PI) * 105; n = pf + ("pula" if u < .5 else "cai"); q = int(fposmod(u, .5) * 2 * Dados.meta[n].q.size())
+		"bunda": q = 1; py -= maxf(0, 1 - u / .55) * 130
+		"combo": q = mini(nq - 1, int(u * nq))
+		"golpe", "lanca", "k18_golpe": q = mini(nq - 1, int(u * 1.5 * nq)) if u < .66 else 0
+		"capa_voa", "capa_vela", "r13_tocha_corre": py -= (54 + sin(t * 2.2) * 10) if a != "r13_tocha_corre" else 0.0
+		"r13_capa_giro", "giro": q = int(u * nq * 1.4) % nq
+		"transf": q = [1, 2, 2, 3][mini(3, int(u * 4))]
+	if a == "nada": py -= 46
+	if a == "k18_gruda": draw_rect(Rect2(px + 2, r.position.y + 30, 26, y - r.position.y - 30), Color(.16, .13, .24)); draw_rect(Rect2(px + 2, r.position.y + 30, 4, y - r.position.y - 30), Color(.4, .36, .55)); py -= 70 - 14 * u
+	if a == "salto2" and u > .3 and u < .62: n = pf + "salto2"; q = 0
+	_sombra(Vector2(px, y + 4), 44 * es * .5)
+	if a == "transf": var f: String = Jogo.ESP.get(x.id if x.id != "ricky" else "", "fx_luz"); if u < .7: Dados.sp(self, f, int(u / .7 * int(Dados.meta[f].q.size())), px + 92, y + 4 - (0 if f in ["fx_gelo", "fx_terra", "fx_boom", "fx_agua"] else 90), 1, 1.5)
+	if a == "salto2" and x.id == "ninja" and u > .32 and u < .95: draw_arc(Vector2(px, py - 60), 40, u * 9, u * 9 + 4.2, 20, Color(1, .6, .8, .7), 4)
+	var ro := u * TAU * 2 if n == pf + "salto2" else 0.0; if ro != 0.0: py -= 40
+	if x.id == "nuvem" and a == "pula" and u > .45: Dados.sp(self, "nuvinha", int(t * 5) % 4, px, y - 30, 1, 1.5)
+	Dados.sp(self, n, q % Dados.meta[n].q.size(), px, py, 1, es, Color.WHITE, ro)
+	if fx_ != "" and Dados.meta.has(fx_) and u > .24: # o tiro de verdade daquela forma, saindo da mão e batendo num alvo
+		var v := (u - .24) / .76; var x1 := px + 54 + v * r.size.x * .62; var fq: int = Dados.meta[fx_].q.size()
+		if fx_.begins_with("px_") or fx_.begins_with("fx_"): if v < .6: Dados.sp(self, fx_, int(v / .6 * fq), px + 62 * es * .62, py - (44 * es if fx_.begins_with("px_") else -2.0), 1, 1.2)
+		else: if x1 < r.end.x - 16: Dados.sp(self, fx_, int(t * 12) % fq, x1, py - 42 * es + (absf(sin(v * 9)) * -26 + 34 if fx_ in ["fogo", "bola_gelo"] else 0.0), 1, 1.5)
+	if a == "bunda" and u > .55: Dados.sp(self, "fx_terra", mini(7, int((u - .55) / .45 * 8)), px, y + 4, 1, 1.5)
 	_legenda(r, F[k][1]); var X := r.end.x + 26; var lw := c.end.x - X - 20; Dados.txt(self, Vector2(X, c.position.y + 60), x.nome, 32, cor.lightened(.3), 0, 8); var yy := _par(x.texto, Vector2(X, c.position.y + 98), lw, 19, Color.WHITE)
 	if Jogo.ITEM.has(x.id): Dados.ic(self, Jogo.ITEM[x.id], Vector2(X + 34, yy + 34), 56); Dados.txt(self, Vector2(X + 76, yy + 42), "Item da transformação", 16, Color("ffe08a"), 0, 4); yy += 78
 	yy += 14; var se: Dictionary = Super.TAB.get(x.id if x.id != "ricky" else "", {}); if se.is_empty(): return
 	Dados.txt(self, Vector2(X, yy), "Especial: " + se.nome, 18, cor.lightened(.3), 0, 4); Dados.txt(self, Vector2(X, yy + 20), se.papel, 14, Color("ffe08a"), 0, 3); _par(se.txt + " Aperte o botão ESPECIAL. São 2 por fase.", Vector2(X, yy + 44), lw, 15, Color(.92, .94, 1))
 func _inim(c: Rect2, x: Dictionary) -> void:
-	var r := Rect2(c.position + Vector2(18, 18), Vector2(c.size.x * .52, c.size.y - 36)); var mu: int = (x.mundos[0] if x.mundos.size() else 0) + 1; var cor := Color(Palco.FOLHA[mu][0]).lightened(.15); var y := _vitrine(r, mu, cor); var tt := fposmod(t, 5.2); var at := tt > 3.6; var es := 2.6 if x.tab[1] < 50 else 2.1
-	var px := r.get_center().x + (sin(tt / 3.6 * TAU) * r.size.x * .24 if not at else 0.0); var di := 1 if at or cos(tt / 3.6 * TAU) > 0 else -1; var py := y + 3 - ((80 + sin(t * 3) * 14) if x.voa else 0.0); var n: String = x.id + ("_ataca" if at else "_anda"); _sombra(Vector2(px, y + 4), x.tab[0] * es * .5)
-	Dados.sp(self, n, int(t * (9 if at else 10)) % Dados.meta[n].q.size(), px, py, di, es); _legenda(r, "ATACANDO" if at else ("VOANDO" if x.voa else "ANDANDO"))
+	var r := Rect2(c.position + Vector2(18, 18), Vector2(c.size.x * .52, c.size.y - 36)); var mu: int = (x.mundos[0] if x.mundos.size() else 0) + 1; var cor := Color(Palco.FOLHA[mu][0]).lightened(.15); var y := _vitrine(r, mu, cor)
+	# tamanho e passo do jogo: anda até a beirada, para, ataca e volta
+	var VEL := 62.0; var mei: float = r.size.x * .5 - x.tab[0] * .5 - 26; var ida: float = mei * 2 / VEL; var cic: float = (ida + 1.7) * 2; var tt := fposmod(t, cic); var vo: bool = tt > cic * .5; if vo: tt -= cic * .5
+	var at: bool = tt > ida; var di := -1 if vo else 1; var px: float = r.get_center().x + di * (-mei + minf(tt, ida) * VEL); var py: float = y + 3 - ((74 + sin(t * 3) * 12) if x.voa else 0.0); var n: String = x.id + ("_ataca" if at and Dados.meta.has(x.id + "_ataca") else "_anda"); _sombra(Vector2(px, y + 4), x.tab[0] * .5); var nq: int = Dados.meta[n].q.size()
+	var qi := int((tt - ida) / 1.7 * nq) if at else int((t * 7) if x.voa else minf(tt, ida) * VEL / (x.tab[0] * 1.7) * nq)
+	Dados.sp(self, n, qi % nq, px, py, di, 1.0); _legenda(r, "ATACANDO" if at else ("VOANDO" if x.voa else "ANDANDO"))
 	var X := r.end.x + 26; var lw := c.end.x - X - 20; var yy := _par(x.nome, Vector2(X, c.position.y + 58), lw, 29, cor.lightened(.3)); if x.tab.size() > 6: yy = _par(x.tab[6], Vector2(X, yy + 2), lw, 18, Color.WHITE)
 	yy += 16; for i in int(x.tab[2]): Dados.ic(self, "ui_coracao", Vector2(X + 10 + i * 26, yy), 22)
 	yy += 38; for z in [["Pisão", x.tab[3]], ["Fogo", x.tab[4]]]: Estilo._icone(self, "i_ok" if z[1] else "i_x", Vector2(X + 14, yy), 24); Dados.txt(self, Vector2(X + 38, yy + 6), z[0] + (" funciona" if z[1] else " não funciona"), 17, Color.WHITE, 0, 4); yy += 38

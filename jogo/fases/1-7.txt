@@ -1,10 +1,11 @@
 tema=colinas
 ped=capa,capa
 caixas=82:26:cabeludo;37:28:capa
+piso=m
 tipo=casa
 nome=Cabana dos Cipós Sussurrantes
 fundo=1_6
-hora=noite
+hora=dia
 marcos=g_colinas_cerca,g_colinas_arvore1,g_colinas_arvore2
 poder=cabeludo,capa
 id=1-7
@@ -24,6 +25,7 @@ inimigo=besouro 67 31
 inimigo=maoleve 68 26
 inimigo=balao 28 11
 inimigo=sapo 50 17
+interior=i_1
 ---
 ..........................................................................................................
 ..........................................................................................................

@@ -1,5 +1,6 @@
 tema=final
 caixas=14:29:cabeludo;28:9:nuvem
+piso=c9
 tipo=forte
 nome=Galeria dos Campeões
 fundo=9_6

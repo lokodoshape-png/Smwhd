@@ -1,5 +1,6 @@
 tema=ceu
 caixas=7:55:nuvem;60:50:gelo;137:37:ninja;153:37:nuvem
+piso=c6
 tipo=castelo
 nome=Santuário do Brilho Celeste
 fundo=6_9
@@ -13,8 +14,7 @@ arena=195 219
 surpresa=143:40:apagao
 estrutura=rodas e plataformas móveis
 inimigo=bode 16 57
-inimigo=besouro 34 59
-inimigo=cogumelo 47 56
+inimigo=cogumelo 49 57
 inimigo=bode 61 55
 inimigo=planta 65 55
 inimigo=besouro 87 50

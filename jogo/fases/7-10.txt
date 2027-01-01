@@ -1,6 +1,8 @@
 tema=cristal
 ped=capa,capa
 caixas=17:74:mineiro;93:66:ninja;126:57:nuvem
+interior=c_7
+piso=c7
 tipo=castelo
 nome=Catedral dos Ecos
 fundo=7_9

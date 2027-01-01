@@ -1,5 +1,6 @@
 tema=deserto
 caixas=12:41:capa;51:34:ninja;74:41:capa;119:41:nuvem;199:37:gelo
+piso=c2
 tipo=castelo
 nome=Pirâmide do Curso
 fundo=2_9

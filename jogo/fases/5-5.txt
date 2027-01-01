@@ -1,5 +1,7 @@
 tema=lava
 caixas=11:108:gelo;21:53:gelo
+interior=f_5
+piso=c5
 tipo=forte
 nome=Fortaleza das Correntes
 fundo=5_7

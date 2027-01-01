@@ -1,6 +1,8 @@
 tema=gelo
 ped=capa
 caixas=8:59:gelo;60:59:cabeludo;84:52:ninja
+interior=c_3
+piso=c3
 tipo=castelo
 nome=Observatório das Quatro Estações
 fundo=3_9

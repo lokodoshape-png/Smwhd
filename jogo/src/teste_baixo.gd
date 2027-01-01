@@ -16,7 +16,7 @@ func _ready() -> void:
 		c.c = true; j.ctl = c; r.inv = 9; j.passo(); e(r.baixo > 0, fm + ": agachado + ação começa o golpe baixo"); e(r.esp_t == 0 and j.sup == null, fm + ": agachado + ação não gasta o especial"); e(ini.morre > 0 or ini.hp < Inimigo.TAB.cogumelo[2], fm + ": acerta quem está na frente"); var n := j.tiros.size(); e(n == 0, fm + ": agachado não atira")
 		c.c = false
 		for i in 5: j.ctl = c; r.inv = 0; j.passo()
-		Dados.visto_sp.clear(); Dados.grava = true; j.cam = Vector2(r.x - 300, r.y - 400) if j.cam is Vector2 else j.cam; j.queue_redraw(); await get_tree().process_frame; await RenderingServer.frame_post_draw; Dados.grava = false; e(Dados.visto_sp.keys().any(func(k): return str(k).ends_with("_desliza")), fm + ": pose do golpe baixo")
+		Dados.visto_sp.clear(); Dados.grava = true; j.cam = Vector2(r.x - 300, r.y - 400) if j.cam is Vector2 else j.cam; j.queue_redraw(); await get_tree().process_frame; await RenderingServer.frame_post_draw; Dados.grava = false; e(Dados.visto_sp.keys().any(func(k): return str(k).ends_with("_desliza") or str(k) == "k18_baixo"), fm + ": pose do golpe baixo")
 		var im := get_viewport().get_texture().get_image(); fotos.append(im)
 		for i in 30: j.ctl = c; r.inv = 0; j.passo()
 		e(r.baixo == 0 and r.agachado and not r.trava > 0, fm + ": termina e continua agachado"); j.inim.clear()

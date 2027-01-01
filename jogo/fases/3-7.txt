@@ -1,10 +1,11 @@
 tema=gelo
 ped=capa
 caixas=21:57:gelo;65:43:cabeludo;16:52:blindado
+piso=m
 tipo=casa
 nome=Chalé da Última Vela
 fundo=3_1
-hora=noite
+hora=dia
 marcos=g_gelo_cogumelo,g_gelo_arvore,g_gelo_pinheiro
 poder=gelo,cabeludo
 id=3-7
@@ -21,6 +22,7 @@ inimigo=pingente 16 32
 inimigo=lobo 56 18
 inimigo=boneco 57 13
 inimigo=raio 31 15
+interior=i_3
 ---
 ..................................................................................
 ..................................................................................

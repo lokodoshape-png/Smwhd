@@ -1,6 +1,7 @@
 tema=metal
 ped=capa,capa
 caixas=30:65:eletrico;44:51:gelo;65:36:blindado
+piso=c8
 tipo=castelo
 nome=Fundição dos Autômatos
 fundo=8_9
