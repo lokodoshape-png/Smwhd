@@ -1307,7 +1307,7 @@ func _texto() -> void:
 	if zoom > 0: h.draw_rect(Rect2(0, 0, W, H), Color(.05, .02, .12, zoom * .5))
 func _dica_rumo(h: Control, W: float, H: float) -> void:
 	var k := _alvo_no(); if k <= 0 or entrando: return
-	var s: String = ("Próximo mundo: %s" % Dados.MUNDOS[k - 1][0]) if _praca() else ("Tudo vencido aqui! Volte pela praça." if k == 23 else "Próxima fase: %s  %s" % [_id(k), info[_id(k)].nome]); Dados.txt(h, Vector2(W * .5, H - 24), s, 17, Color("ffe9a3"), 1, 6)
+	var s: String = ("Próximo mundo: %s" % Dados.MUNDOS[k - 1][0]) if _praca() else ((("Falta só a fase %s! A chave dela está na lojinha deste mundo." % _id(14)) if _trancada(14) else "Tudo vencido aqui! Volte pela praça.") if k == 23 else "Próxima fase: %s  %s" % [_id(k), info[_id(k)].nome]); Dados.txt(h, Vector2(W * .5, H - 24), s, 17, Color("ffe9a3"), 1, 6)
 func _mostra(h: Control, W: float, H: float) -> void:
 	h.draw_rect(Rect2(0, 0, W, H), Color(.03, .02, .10, .55)); var r := Rect2(W * .5 - 260, 84, 520, 340); h.draw_style_box(Estilo.caixa(Color(.13, .09, .33, .97), Estilo.LILAS, 5, 14, 14), r); var j: Dictionary = Dados.jog
 	Dados.txt(h, Vector2(W * .5, r.position.y + 48), "SEGREDOS DO MUNDO %d" % (mundo + 1) if painel == "seg" else "JOIAS DO MUNDO %d" % (mundo + 1), 25, Color("ffd83a"), 1, 7)

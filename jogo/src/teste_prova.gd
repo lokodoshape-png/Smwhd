@@ -76,7 +76,10 @@ func _ready() -> void:
 	# 5. troca de velocidade não pode pular quadro da animação do chefe nem do inimigo
 	var pulos := 0
 	for id in Chefe.NOVO:
-		var b := Chefe.novo(id, 400, 400, false); b.golpe = "anda"; var ant: int = b.quadro()[1]; var tam: int = Dados.meta[id + "_anda"].q.size()
-		for i in 400: b.vx = 90.0 if i / 37 % 2 else 0.0; b.t += 1; b.et = 200 + i; b.anima(); var k: int = b.quadro()[1]; var dq := posmod(k - ant, tam); pulos += 1 if dq > 1 else 0; ant = k
+		var b := Chefe.novo(id, 400, 400, false); b.golpe = "anda"; var ant: int = b.quadro()[1]; var tam: int = Dados.meta[id + "_anda"].q.size(); var nq: String = b.quadro()[0]
+		for i in 400:
+			b.vx = 90.0 if i / 37 % 2 else 0.0; b.t += 1; b.et = 200 + i; b.anima(); var k: int = b.quadro()[1]; var dq := posmod(k - ant, Dados.meta[b.quadro()[0]].q.size())
+			if dq > 1 and b.quadro()[0] == nq: pulos += 1; print("   pulo ", id, " ", nq, " ", ant, " ", k, " i ", i)
+			ant = k; nq = b.quadro()[0]
 	e(pulos == 0, "chefes: %d quadros pulados ao mudar de velocidade" % pulos)
 	print("PROVA %d/%d" % [ok, ok + ruim]); get_tree().quit()

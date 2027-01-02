@@ -11,6 +11,7 @@ func _ready() -> void:
 		if p.jogo: p.jogo.queue_free()
 		p._inicia("1-1"); await get_tree().process_frame; var j: Jogo = p.jogo; j.licoes = []; j.titulo = 0; j.set_physics_process(false); j.set_process(false); j.estado = "joga"; Dados.sem_vento = modo == "antes"; j.hud.visible = false
 		Jogo.antigo = modo == "antes"
+		if p.arg.has("troca"): Dados.meta.r13_capa_giro = Dados.meta[str(p.arg.troca)]
 		if modo == "antes" and FileAccess.file_exists("/home/claude/rw/capa/sprites_original.json"):
 			var so: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/home/claude/rw/capa/sprites_original.json"))
 			for kk in so: if str(kk).begins_with("r13_capa") or str(kk).begins_with("capa_"): Dados.meta[kk] = so[kk]

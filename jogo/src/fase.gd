@@ -74,7 +74,18 @@ func _base() -> void:
 		for z in range(y + 1, alt): if em(x, z) != VAZIO or moedas.has(z * larg + x): livre = false
 		if not livre or plats.any(func(o): return absf(o.x0 - (x + .5) * T) < 100 and o.y0 > y * T): continue
 		if em(x, y) == SOLIDO and not (em(x - 1, y) in [SOLIDO, LAVA] or em(x + 1, y) in [SOLIDO, LAVA]): continue
+		if _passa_por_baixo(x, y, -1) and _passa_por_baixo(x, y, 1): continue # teto em cima de um buraco: fechar aqui taparia o caminho
 		for z in range(y + 1, alt): t[z * larg + x] = SOLIDO
+## saindo desta coluna para o lado, debaixo da linha y, chega-se num chão? (então ali embaixo é corredor, não base do mapa)
+func _passa_por_baixo(x: int, y: int, d: int) -> bool:
+	for k in range(1, 13):
+		var c := x + d * k; if c < 0 or c >= larg: return false
+		for z in range(y + 1, alt):
+			if moedas.has(z * larg + c) or em(c, z) in [VAZIO]: continue
+			if z == y + 1 or em(c, z) == LAVA: return false
+			if em(c, z) in [SOLIDO, PLAT]: return true
+			break
+	return false
 func _linha(s: String) -> void:
 	var y := alt; alt += 1
 	for x in larg:

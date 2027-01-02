@@ -31,6 +31,7 @@ func _alcance() -> void:
 			var a: String = fl.pop_back()
 			if sai.has(a): continue
 			sai[a] = true; fl.append_array(volta.get(a, []))
+		if arg.has("zona"): print("ZONA ", " ".join(e.lugar.values().filter(func(l): return absf(l[1].x / 48 - float(arg.zona)) < 14).map(func(l): return "%s%d,%d" % [l[0], l[1].x / 48, l[1].y / 48])))
 		var pre: Array = e.visto.keys().filter(func(a): return not sai.has(a))
 		print("ALCANCE %s %s moedas_fora=%d nos=%d ms=%d presos=%d so_perdendo=%d %s | %s | %s" % [id, "OK" if gra.is_empty() else "FALTA", moe.size(), e.visto.size(), Time.get_ticks_msec() - t0, pre.size(), sai.size() - ok.size(), " ".join(gra), " ".join(moe.slice(0, 12)), "; ".join(pre.slice(0, 8)) + ("  SO_PERDENDO " + "; ".join(sai.keys().filter(func(a): return not ok.has(a)).slice(0, 40)) if arg.has("ver") else "")])
 	print("ALCANCE ruins=%d" % ruins); get_tree().quit()
@@ -87,13 +88,14 @@ func _percorre(id: String, cam: Array, sem: int) -> Array:
 		elif fim[0] != "": break
 	var bom: bool = fim[0] == "venceu"; var tx := "seg=%d mortes=%d danos=%d caminho=%d/%d x=%d %s" % [n / 60, g.mortes, g.danos, topo, cam.size(), g.r.x / 48, " ".join(hist)]; g.free(); return [bom, tx]
 ## verifica, com a física de verdade, tudo o que o Ricky alcança na fase: saída, joias, moedas, chave, retornos e plataformas
-func explora(id: String, junto := "", de_ped := {}) -> Dictionary:
+func explora(id: String, junto := "", de_ped := {}, mais := []) -> Dictionary:
 		var f := Fase.abre(id); if junto != "": f.peds.append({"x": f.inicio.x, "y": f.inicio.y, "t": 0, "k": junto})
 		var visto := {}; var formas := {"": true}; var ini := _ch("", f.inicio)
 		if arg.has("leve"): f.peds = f.peds.filter(func(z): return not z.k in ["capa", "submarino"])
 		if not de_ped.is_empty(): formas = {de_ped.k: true}; f.peds.clear(); ini = _ch(de_ped.k, Vector2(de_ped.x, de_ped.y))
 		var fila2 := [["", f.inicio, ini]] if de_ped.is_empty() else [[de_ped.k, Vector2(de_ped.x, de_ped.y), ini]]; var falta := {}
 		var lig := {}; var pai := {ini: ""}; var lugar := {ini: ["", f.inicio, []]}; var fim := {}; var mata := {}; var i0 := 0; visto[ini] = true
+		for p in mais: _nova("", p, "x", visto, pai, lugar, fila2)
 		for p in f.plats.duplicate():
 			if p.k == "Q": continue
 			for s in [-1.0, -.5, .5, 1.0]: var n: Dictionary = p.duplicate(); n.x += s * 100 if p.k == "M" else 0.0; n.y += s * 90 if p.k == "V" else 0.0; f.plats.append(n)
@@ -111,6 +113,8 @@ func explora(id: String, junto := "", de_ped := {}) -> Dictionary:
 		for y in f.alt: for x in f.larg: if f.em(x, y) == Fase.PLAT and f.em(x - 1, y) != Fase.PLAT: var w := 1; while f.em(x + w, y) == Fase.PLAT: w += 1
 		var mapas := {}
 		while i0 < fila2.size():
+			if arg.has("so_fim") and not falta.keys().any(func(k): return not k.begins_with("moeda")): break
+			if arg.has("teto") and visto.size() > int(arg.teto): falta["TETO"] = Rect2(); break
 			var no: Array = fila2.pop_back() if arg.has("fundo") else fila2[i0]; i0 += 0 if arg.has("fundo") else 1; var pd: String = no[0]; var de: String = no[2]; if not lig.has(de): lig[de] = {}
 			if not mapas.has(pd):
 				var c := f.copia_leve(); var hb: Array = Fase.regras.habilidades.get(pd, [])
@@ -128,6 +132,9 @@ func explora(id: String, junto := "", de_ped := {}) -> Dictionary:
 				if corre >= 9: man.append([d, 455.0, 99, true])
 				man.append([d, 0.0, 99, false])
 			man.append([0, 0.0, 99, false]); man.append([0, 0.0, -1, false]); man.append([0, 0.0, -2, false])
+			if arg.has("rapido"):
+				var esc: bool = mp.em(cx, cy) == Fase.ESCADA or mp.em(cx, cy + 1) in [Fase.ESCADA, Fase.PLAT, Fase.CHAO_F] or mp.em(cx, cy - 1) == Fase.ESCADA or no[1].y < 0
+				man = man.filter(func(m): return m[1] != 455.0 and not (m[1] == 195.0 and m[2] in [5, 13]) and not (m[1] == 0.0 and m[0] != 0 and not m[2] == 99) and (m[2] >= 0 or esc))
 			for m in man:
 				var r := Ricky.new(); r.x = no[1].x; r.y = no[1].y; r.poder = pd; r.dir = m[0] if m[0] != 0 else 1; r.vx = m[0] * m[1]; r.chao = true; r.sim = true; r.coiote = 6; if m[1] > 400: r.embalo = 80
 				for p in mp.plats: if absf(p.x - r.x) < 50 and absf(p.y - r.y) < 2: r.plat = p; break

@@ -21,7 +21,7 @@ func _ready() -> void:
 		ok += 1 if bom else 0; print("FIM %s %s passos=%d ms=%d %s" % [id, "OK" if bom else "PRESA", cam.size(), Time.get_ticks_msec() - t0, tx])
 	print("FIM total %d/%d" % [ok, ids.size()]); get_tree().quit()
 func mapa() -> void: # o mesmo terreno, com o que esta forma quebra já aberto (na hora de verdade ela quebra)
-	var k := g.r.poder + str(g.f.t.hash() if g.f.t is PackedByteArray else hash(g.f.t))
+	var k := g.r.poder + str(hash(g.f.t))
 	if k != chave_mapa or f2 == null:
 		chave_mapa = k; f2 = g.f.copia_leve(); f2.t = g.f.t.duplicate(); f2.requer = g.f.requer; var hb: Array = Fase.regras.habilidades.get(g.r.poder, [])
 		for a in f2.t.size():
@@ -39,7 +39,10 @@ func alvo_de(r: Ricky) -> int:
 	return -1
 func busca(lim: int) -> Array:
 	mapa(); var r0: Ricky = g.r.copia(); r0.sim = true
-	if g.r.plat != null: var ix := -1; for a in g.f.plats.size(): if is_same(g.f.plats[a], g.r.plat): ix = a
+	if g.r.plat != null:
+		var ix := -1
+		for a in g.f.plats.size():
+			if is_same(g.f.plats[a], g.r.plat): ix = a
 		r0.plat = f2.plats[ix] if ix >= 0 else null
 	var visto := {}; var fila := [[r0, 0, -1, []]]; var a0 := 0; var forca := maxi(1, lim / 90)
 	while a0 < fila.size() and fila.size() < lim:

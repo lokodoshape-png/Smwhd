@@ -195,7 +195,7 @@ func passo(j) -> void:
 				var a: float = atan2(dy - 30, dx); x += cos(a) * 78 * vv / 60; y += sin(a) * 78 * vv / 60; ataca = 2 if (et / 6) % 2 == 0 else 0
 				if et > 200 or (ad < 46 and absf(dy - 30) < 40 and et > 30): j.explode(x, y - 18, 78); some = true
 		"polvo":
-			dir = frente; vx = 0 if chao else dir * 70.0; f.anda(self, Ricky.DT)
+			dir = frente; vx = 0.0 if chao or f.chao(x + dir * (w * .5 + 12), y - 8, 9) == INF else dir * 70.0; f.anda(self, Ricky.DT) # não pula para fora do chão
 			if chao and t % 130 == 0: vy = -760; chao = false
 			if not chao and vy > -30 and vy < 12 and ad < 460: ataca = 26; for k in ([-1, 0, 1] if not g else [-2, -1, 0, 1, 2]): j.tiro("tiro_azul", x, y - 20, dir * 190, k * 95.0, 0)
 		"aranha":

@@ -177,7 +177,7 @@ static func perigo(g, c: Rect2, x: Dictionary) -> void:
 	var ap := 1.0 if T.size() < 4 else (.86 if T.size() == 4 else .74) # cinco textos cabem na mesma ficha
 	for z in T:
 		Dados.txt(g, Vector2(X, yy), z[0], int(18 * ap), cor.lightened(.3), 0, 5); yy = g._par(z[1], Vector2(X, yy + 24 * ap), lw, maxi(12, int(15 * ap)), Color(.94, .95, 1)) + 12 * ap * ap
-	_conta(g, c)
+	if T.size() < 5: _conta(g, c) # com cinco textos a ficha vai até embaixo; as bolinhas já dizem a página
 ## castelo ou forte: por fora, o salão e, nos castelos, o trono com o dono sentado
 static func casa(g, c: Rect2, x: Dictionary) -> void:
 	var r := Rect2(c.position + Vector2(18, 18), Vector2(c.size.x * .62, c.size.y - 36)); var cast: bool = x.tipo == "castelo"; var D := 5.0; var k := int(g.t / D) % (3 if cast else 2); var cor := Color(Palco.FOLHA[x.w][0]).lightened(.1); var fx_ := minf(1, fposmod(g.t, D) * 3); var leg := "POR FORA"

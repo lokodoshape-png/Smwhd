@@ -24,6 +24,7 @@ func _ready() -> void:
 	if arg.has("desceteste"): add_child(load("res://src/teste_desce.gd").new()); return
 	if arg.has("corpos"): add_child(load("res://src/teste_fisica.gd").new()); return
 	if arg.has("alcance") or arg.has("rota"): add_child(load("res://src/teste_rota.gd").new()); return
+	if arg.has("troco"): add_child(load("res://src/teste_troco.gd").new()); return
 	if arg.has("fluidez"): _fluidez(); return
 	if arg.has("fase"):
 		if arg.has("poder"): Dados.jog.poder = arg.poder
@@ -48,6 +49,8 @@ func _ready() -> void:
 		else: mostra(arg.get("tela", "tela_titulo"))
 		if arg.has("anda"): (func(): atual.rota = atual._caminho(int(arg.anda))).call_deferred()
 	if arg.has("fimteste"): add_child(load("res://src/teste_fim.gd").new())
+	if arg.has("vista"): add_child(load("res://src/teste_vista.gd").new())
+	if arg.has("tour"): add_child(load("res://src/teste_tour.gd").new())
 	if arg.has("entrateste"): add_child(load("res://src/teste_entra.gd").new())
 	if arg.has("f18teste"): add_child(load("res://src/teste_f18.gd").new())
 	if arg.has("presoteste"): add_child(load("res://src/teste_preso.gd").new())
@@ -90,6 +93,8 @@ func _ready() -> void:
 	if arg.has("panoteste"): add_child(load("res://src/teste_pano.gd").new())
 	if arg.has("bundateste"): add_child(load("res://src/teste_bunda.gd").new())
 	if arg.has("canteste"): add_child(load("res://src/teste_can.gd").new())
+	if arg.has("dbg"): add_child(load("res://src/teste_dbg.gd").new())
+	if arg.has("movidoteste"): add_child(load("res://src/teste_movido.gd").new())
 	if arg.has("ponteteste"): add_child(load("res://src/teste_ponte.gd").new())
 	if arg.has("baixoteste"): add_child(load("res://src/teste_baixo.gd").new())
 	if arg.has("nevteste"): add_child(load("res://src/teste_nev.gd").new())
