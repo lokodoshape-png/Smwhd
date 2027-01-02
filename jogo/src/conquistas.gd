@@ -5,7 +5,7 @@ const LISTA := [
 	["primeira", "st_live", "Ao vivo, enfim", "Termine a primeira fase.", "fases", 1],
 	["fases25", "st_foguete", "Engajamento orgânico", "Termine 25 fases.", "fases", 25],
 	["fases60", "st_estrela", "Rotina de criador", "Termine 60 fases.", "fases", 60],
-	["fases126", "st_trofeu", "Zerou de verdade", "Termine todas as 134 fases, com as do mundo secreto.", "fases", 134],
+	["fases126", "st_trofeu", "Zerou de verdade", "Termine as 134 fases, até as secretas.", "fases", 134],
 	["chefe1", "ret_trollzito", "Não alimente o troll", "Vença o Trollzito.", "chefe_1", 1],
 	["chefes4", "st_troll", "Bloqueado e denunciado", "Vença 4 chefes.", "chefes", 4],
 	["chefes8", "st_anel", "Painel de haters", "Vença 8 chefes.", "chefes", 8],
