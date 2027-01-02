@@ -46,15 +46,50 @@ var px := 0.0
 ## desenha um sprite com o pivô nos pés
 var roupa := "" # "nv_" enquanto o Ricky Nuvem é desenhado: troca cada pose pela versão com roupa de nuvem
 var grava := false; var visto_sp := {}; var visto_som := {} # só nos testes: anota cada desenho usado
+## a capa balança em todo desenho do Riky de capa, no ritmo de cada pose; no jogo pausado, para
+var parou := -1; var sem_vento := false
+func vento(m: Dictionary) -> int: return (parou if parou >= 0 else Time.get_ticks_msec()) / int(m.ms)
 func sp(ci: CanvasItem, nome: String, i: int, x: float, y: float, dir := 1.0, esc := 1.0, cor := Color.WHITE, rot := 0.0, sy := 1.0) -> void:
 	if roupa != "" and meta.has(roupa + nome): nome = roupa + nome
 	if not meta.has(nome) or folha.is_empty(): return
 	if grava: visto_sp[nome] = true
-	var m: Dictionary = meta[nome]; var q: Array = m.q[i % m.q.size()]
+	var m: Dictionary = meta[nome]; var q: Array = m.q[i % m.q.size()]; var fl: String = m.folha
+	if m.has("f") and not sem_vento: var fr: Array = m.f[i % m.q.size()]; q = fr[vento(m) % fr.size()]; fl = m.ff
 	if px > 0: x = roundf(x * px) / px; y = roundf(y * px) / px
 	if m.has("vivo"): _vivas(ci, m, i, Transform2D(rot, Vector2(float(m.k) * esc * dir, float(m.k) * esc * sy), 0, Vector2(x, y)), cor, true)
-	ci.draw_set_transform(Vector2(x, y), rot, Vector2(float(m.k) * esc * dir, float(m.k) * esc * sy)); ci.draw_texture_rect_region(fo(m.folha), Rect2(-q[4], -q[5], q[2], q[3]), Rect2(q[0], q[1], q[2], q[3]), cor); ci.draw_set_transform(Vector2.ZERO)
+	ci.draw_set_transform(Vector2(x, y), rot, Vector2(float(m.k) * esc * dir, float(m.k) * esc * sy)); ci.draw_texture_rect_region(fo(fl), Rect2(-q[4], -q[5], q[2], q[3]), Rect2(q[0], q[1], q[2], q[3]), cor); ci.draw_set_transform(Vector2.ZERO)
 	if m.has("vivo"): _vivas(ci, m, i, Transform2D(rot, Vector2(float(m.k) * esc * dir, float(m.k) * esc * sy), 0, Vector2(x, y)), cor, false); ci.draw_set_transform(Vector2.ZERO)
+## boca do mundo + jato saindo de DENTRO dela: a boca inteira, o jato cortado na linha da boca e a borda da frente por cima
+## kj: relógio de 0 a 179 (90 a 124 avisa, 125 a 179 jorra)
+const CAI := [1, 2, 3, 4] # água, areia, gelo e gosma voltam para o buraco; fogo, vento, cristal, vapor e raio se soltam e somem no ar
+## a nascente mora dentro do terreno: boca afundada no chão, o que escorre pela frente e as peças do mundo dos dois lados (lados: 1 esquerda, 2 direita)
+func jorra(ci: CanvasItem, w: int, kj: int, rel: int, x: float, y: float, d := 1.0, esc := 1.0, lados := 3, teto := 999.0) -> void:
+	_corte = teto; _jorra(ci, w, kj, rel, x, y, d, esc); var b := "bo%d_" % w
+	if meta.has(b + "s"): sp(ci, b + "s", rel / (6 if kj < 90 else 4), x, y, 1, esc)
+	var tr := lados & 4 # algumas nascentes trocam as peças de lado e viram o desenho, para não repetir o arranjo
+	if lados & 1: sp(ci, b + ("e1" if tr else "e0"), 0, x - (36 if lados & 8 else 40) * esc, y + 3 * esc, -1 if tr else 1, esc)
+	if lados & 2: sp(ci, b + ("e0" if tr else "e1"), 0, x + (43 if lados & 8 else 39) * esc, y + 3 * esc, -1 if tr else 1, esc)
+var _corte := 999.0 # altura livre até o teto
+func _jorra(ci: CanvasItem, w: int, kj: int, rel: int, x: float, y: float, d: float, esc: float) -> void:
+	var b := "bo%d_" % w; var j := "jn%d_" % w; var bc: Array = meta[b + "t"].boca; var bx := x + float(bc[0]) * esc; var by := y - (float(bc[1]) - 1.5) * esc; var alto := 174.0
+	if kj < 90: sp(ci, b + "v", rel / 7, x, y, 1, esc); return
+	if kj < 125:
+		sp(ci, b + "c", mini(7, (kj - 90) * 8 / 35), x, y, 1, esc); var f_ := (kj - 90) / 35.0
+		if kj > 100: _jn(ci, j + "b", rel / 3, bx, by, d, alto - (5.0 + 15.0 * f_) * (.45 + .55 * absf(sin(kj * .42))), esc); sp(ci, b + "f", 0, x, y, 1, esc) # borbulha na beira antes de jorrar
+		return
+	var t := kj - 125; sp(ci, b + ("t" if t < 50 else "v"), rel / 3, x, y, 1, esc)
+	if t < 9: _jn(ci, j + "b", rel / 3, bx, by, d, alto * pow(1.0 - (t + 1) / 9.0, 2.0), esc)
+	elif t < 44: _jn(ci, j + "b", rel / 3, bx, by, d, 3.0 + 3.0 * sin(t * .5), esc)
+	elif w in CAI: _jn(ci, j + "b", rel / 3, bx, by, d, alto * pow((t - 43) / 11.0, 1.7), esc)
+	else: _jn(ci, j + "m", mini(5, (t - 44) / 2), bx, by, d, 0, esc)
+	sp(ci, b + "f", 0, x, y, 1, esc)
+func _jn(ci: CanvasItem, nome: String, i: int, x: float, y: float, d: float, desce: float, esc: float) -> void:
+	if not meta.has(nome) or folha.is_empty(): return
+	if grava: visto_sp[nome] = true
+	var m: Dictionary = meta[nome]; var q: Array = m.q[i % m.q.size()]; var k: float = float(m.k) * esc; var s := roundf(desce / float(m.k)); var h := minf(float(q[3]), float(q[5]) - s)
+	var c := maxf(0.0, ceilf(float(q[5]) - s - (_corte + 2.0) / float(m.k))); h -= c # o que passaria do teto não aparece
+	if h < 1: return
+	ci.draw_set_transform(Vector2(x, y), 0, Vector2(k * d, k)); ci.draw_texture_rect_region(fo(m.folha), Rect2(-q[4], -(float(q[5]) - s) + c, q[2], h), Rect2(q[0], q[1] + c, q[2], h)); ci.draw_set_transform(Vector2.ZERO)
 ## partes vivas: fogo, lava, capa, cabelo. Cada camada tem relógio próprio e continua viva com o corpo parado.
 ## no cadastro do sprite: vivo = [{n: sprite da camada, atras, fps, vento: quanto deita com a velocidade, ps: [[x, y, giro] por quadro do corpo]}] ou {n, pulso} para brilho por cima
 var embalo := 0.0 # velocidade de quem está sendo desenhado (quem chama avisa; volta a zero sozinho)

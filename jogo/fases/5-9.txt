@@ -9,7 +9,7 @@ poder=blindado,gelo
 id=5-9
 surpresa=150:16:presente
 estrutura=ilhas
-inimigo=vulcao 21 36
+inimigo=vulcao 22 36
 inimigo=caranguejo 19 36
 inimigo=chama 36 29
 inimigo=toupeira 46 29
@@ -20,7 +20,7 @@ inimigo=brasa 98 20
 inimigo=morcego 95 15
 inimigo=morcego 166 10
 inimigo=morcego 171 10
-inimigo=vulcao 189 27
+inimigo=vulcao 191 27
 inimigo=chama 155 16
 inimigo=toupeira 180 16
 ---

@@ -165,5 +165,126 @@
    "O seu alcance caiu! Igual a você!",
    "Eu nunca durmo! Eu só atualizo!"
   ]
+ },
+ "cogumelo": {
+  "marcos": [
+   "Ô, menino... eu tava quase dormindo. Agora você vai ver só.",
+   "Acabou a paciência! No meu tempo, visita batia na porta!",
+   "Acabou a paciência! No meu tempo, visita batia na porta!",
+   "Até que enfim... um pouco de sossego pra dormir."
+  ],
+  "luta": [
+   "Só um minutinho... vou descansar a vista.",
+   "Respira fundo! Esporo faz bem pra saúde!",
+   "Sai do meu canteiro, moleque!",
+   "Ai, minhas costas... essa mocidade não para quieta."
+  ]
+ },
+ "escaravelho": {
+  "marcos": [
+   "Olha o tamanho desse braço! Olha! Tá olhando?",
+   "Agora eu vou usar os dois braços!",
+   "Agora eu vou usar os dois braços!",
+   "Meu treino... eu pulei... o dia de perna."
+  ],
+  "luta": [
+   "Segura essa bola! Ela tá numa dieta de areia!",
+   "Mais uma série! Bora!",
+   "Isso aqui é só o aquecimento!",
+   "Tá com inveja do meu casco, né?"
+  ]
+ },
+ "pinguim": {
+  "marcos": [
+   "Sentido! Invasor no meu gelo sem crachá!",
+   "Pelotão! Dobrar a formação! Isso é uma ordem!",
+   "Pelotão! Dobrar a formação! Isso é uma ordem!",
+   "Tropa... o comandante... vai tirar uma folga."
+  ],
+  "luta": [
+   "Pelotão! Deslizar!",
+   "Marcha direito, recruta! Que vergonha!",
+   "Sardinha em dobro pra quem pegar o invasor!"
+  ]
+ },
+ "lanterna": {
+  "marcos": [
+   "Boa noite... a sua cova já tá arrumadinha.",
+   "Quem acendeu essa coragem? Eu apago.",
+   "Quem acendeu essa coragem? Eu apago.",
+   "Não... apaga... a minha luz..."
+  ],
+  "luta": [
+   "Vamos brincar no escuro?",
+   "Não corre... o chão daqui puxa o pé.",
+   "Mais um passo... e eu fecho a tampa."
+  ]
+ },
+ "caranguejo": {
+  "marcos": [
+   "Chegou na hora do ensaio! Aguenta esse batuque?",
+   "Sobe o som, bateria! Agora é fogo no tambor!",
+   "Sobe o som, bateria! Agora é fogo no tambor!",
+   "Ai... desafinei... para a bateria..."
+  ],
+  "luta": [
+   "Olha o ritmo! Pula, pula, pula!",
+   "Tá fora do compasso, menino!",
+   "Segura o repique, moleque!",
+   "Aqui é nota dez, do começo ao fim!"
+  ]
+ },
+ "abelha": {
+  "marcos": [
+   "Zzz... você pisou no meu tapete. Ajoelhe-se.",
+   "Guardas! Tirem esse menino do meu palácio! Agora!",
+   "Guardas! Tirem esse menino do meu palácio! Agora!",
+   "A coroa... a minha coroa... que vexame!"
+  ],
+  "luta": [
+   "Guardas! Ataquem!",
+   "A plebe não senta na minha mesa.",
+   "Que ferroada elegante, não acha?"
+  ]
+ },
+ "quartzo": {
+  "marcos": [
+   "No canto roxo... pesando duas toneladas... eu!",
+   "Agora eu lapidei a minha raiva!",
+   "Agora eu lapidei a minha raiva!",
+   "Eu rachei... mas rachei bonito."
+  ],
+  "luta": [
+   "Aplaude o músculo, plateia!",
+   "Você é cascalho, garoto!",
+   "Um! Dois! Três! Lona!"
+  ]
+ },
+ "vigia": {
+  "marcos": [
+   "Tique-taque, tique-taque... Você chegou três segundos atrasado!",
+   "Alerta! Hora extra! Ninguém sai sem bater o ponto!",
+   "Alerta! Hora extra! Ninguém sai sem bater o ponto!",
+   "Meu turno... acabou..."
+  ],
+  "luta": [
+   "Meio-dia em ponto! Abaixa a cabeça!",
+   "Eu vejo tudo... até o que você vai fazer amanhã.",
+   "Eu faço ronda até no teto!",
+   "Sem barulho depois das dez!"
+  ]
+ },
+ "cavaleiro": {
+  "marcos": [
+   "Ajoelhe-se, pequeno. O vácuo já me levou o nome. Vai levar o seu.",
+   "Que a fenda se abra... e engula a luz!",
+   "Que a fenda se abra... e engula a luz!",
+   "Enfim... silêncio. Obrigado... pequeno herói."
+  ],
+  "luta": [
+   "Nenhuma sombra escapa da minha lâmina.",
+   "Atravesse a fenda, se tiver coragem!",
+   "A minha espada não erra duas vezes."
+  ]
  }
 }

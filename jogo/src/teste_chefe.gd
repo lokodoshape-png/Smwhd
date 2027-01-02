@@ -19,8 +19,8 @@ func _ready() -> void:
 			var b: Chefe = j.chefe; if i == 1200 or i == 1800: b.hp = maxi(1, int(b.maxhp * (.6 if i == 1200 else .3)))
 			var qd: Array = b.quadro(); golpes[b.golpe] = 1; var tam: int = Dados.meta[qd[0]].q.size()
 			if qd[0] == ant[0] and qd[1] != ant[1]:
-				var dq := posmod(qd[1] - ant[1], tam); if dq > 2 and dq < tam - 1 and qd[1] != 0: pula += 1
-				if ant2[0] == qd[0] and ant2[1] == qd[1] and i - ultf < 4: pisca += 1
+				var dq := posmod(qd[1] - ant[1], tam); if dq > 2 and dq < tam - 1 and qd[1] != 0: pula += 1; print("   CHEFE pulo ", b.golpe, " et ", b.et, " ", qd[0], " ", ant[1], ">", qd[1])
+				if ant2[0] == qd[0] and ant2[1] == qd[1] and i - ultf < 4: pisca += 1; print("   CHEFE pisca ", b.golpe, " et ", b.et, " ", qd, " ", ant)
 				ant2 = ant; ultf = i
 			elif qd[0] != ant[0]:
 				if nomes[0][0] == qd[0] and i - nomes[1][1] < 7 and qd[0] != "": strobo += 1; print("   troca ", i, " ", nomes[1][0], " ", qd, " ", b.golpe, " ", b.ataca)

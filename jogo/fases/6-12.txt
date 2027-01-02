@@ -19,11 +19,11 @@ inimigo=planta 16 74
 inimigo=cogumelo 7 55
 inimigo=planta 21 59
 inimigo=cogumelo 21 34
-inimigo=bode 12 23
-inimigo=besouro 20 23
+inimigo=bode 14 23
+inimigo=besouro 23 23
 inimigo=planta 4 7
 inimigo=cogumelo 9 44
-inimigo=besouro 24 44
+inimigo=besouro 23 44
 inimigo=planta 7 16
 inimigo=cogumelo 23 16
 ---

@@ -16,7 +16,7 @@ inimigo=clone 32 18
 inimigo=morcristal 29 12
 inimigo=lesma 36 21
 inimigo=peixe 54 29
-inimigo=peixe 62 26
+inimigo=peixe 64 26
 inimigo=aguaviva 61 25
 inimigo=morcristal 98 15
 inimigo=morcristal 103 15
@@ -27,7 +27,7 @@ inimigo=peixe 170 27
 inimigo=clone 198 21
 inimigo=geodo 233 12
 inimigo=peixe 250 17
-inimigo=peixe 259 17
+inimigo=peixe 261 17
 inimigo=aguaviva 258 19
 ---
 ..............................................................................................................................................................................................................................................................................................

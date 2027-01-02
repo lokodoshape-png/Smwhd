@@ -13,7 +13,7 @@ id=5-10
 arena=257 281
 surpresa=163:19:moedas
 estrutura=castelo
-inimigo=chama 22 16
+inimigo=chama 18 16
 inimigo=caranguejo 47 22
 inimigo=rochedo 48 28
 inimigo=morcego 80 18
@@ -21,7 +21,7 @@ inimigo=morcego 146 13
 inimigo=morcego 151 13
 inimigo=chama 175 19
 inimigo=caranguejo 213 19
-inimigo=brasa 228 19
+inimigo=brasa 229 19
 inimigo=chama 132 19
 inimigo=vulcao 195 19
 ---

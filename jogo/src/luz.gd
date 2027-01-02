@@ -43,7 +43,7 @@ func _luzes() -> void:
 	if r.estrela > 0: c = Color.from_hsv(fmod(q * .02, 1), .5, 1); forte = true
 	lz.append([Vector2(r.x, r.y - 40), c, (210.0 if forte else 190.0) * (1.6 if j.f.info.has("escuro") else 1.0), (.62 if forte else .36) * (2.2 if j.f.info.has("escuro") else 1.0) * fl.call(0)])
 	var res := []
-	for t in j.tiros: if not t.k in ["t_espinho", "t_veneno", "t_poca", "t_peixe", "t_neve", "t_sorvete", "t_pena", "t_caroco", "t_bala", "t_osso", "t_faixa"]: res.append([Vector2(t.x, t.y), Color(1, .6, .25) if t.k in ["fogo", "tiro_verm", "bomba"] else (Color(.6, .8, 1) if t.k in ["bola_gelo", "bola_raio", "neve", "tiro_azul"] else Color(.8, .6, 1)), 120.0, .6])
+	for t in j.tiros: if not t.k in ["t_espinho", "t_veneno", "t_poca", "t_peixe", "t_neve", "t_sorvete", "t_pena", "t_caroco", "t_bala", "t_osso", "t_faixa", "t_torta"]: res.append([Vector2(t.x, t.y), Color(1, .6, .25) if t.k in ["fogo", "tiro_verm", "bomba"] else (Color(.6, .8, 1) if t.k in ["bola_gelo", "bola_raio", "neve", "tiro_azul"] else Color(.8, .6, 1)), 120.0, .6])
 	for p in j.f.peds: res.append([Vector2(p.x, p.y - 44), Jogo.COR_F.get(p.k, Color.WHITE), 150.0, .55])
 	for b in j.f.bandeiras.size(): if b <= j.marco: res.append([j.f.bandeiras[b] - Vector2(0, 60), Color(1, .85, .5), 130.0, .4])
 	for jo in j.f.joias: if not (j.pego >> jo.n) & 1: res.append([Vector2(jo.x, jo.y), [Color(.4, 1, .6), Color(.4, .7, 1), Color(.9, .5, 1)][jo.n], 110.0, .5])
@@ -58,7 +58,7 @@ func _luzes() -> void:
 	lz.append_array(res); var v := []; var cs := []
 	for l in lz: var u: Vector2 = (l[0] - o) / tl; v.append(Vector4(u.x, u.y, l[2] / tl.y, l[3])); cs.append(Vector3(l[1].r, l[1].g, l[1].b))
 	while v.size() < 12: v.append(Vector4.ZERO); cs.append(Vector3.ZERO)
-	var am: Color = tem[0]; if j.apagao > 0: var fa_ := minf(1, minf(j.apagao, 420 - j.apagao) / 24.0) * (.86 if not (j.apagao % 97 < 5) else .3); am = Color(am.r * (1 - fa_), am.g * (1 - fa_), am.b * (1 - fa_ * .92))
+	var am: Color = tem[0]; if j.apagao > 0: var fa_ := minf(1, minf(j.apagao, 420 - j.apagao) / 24.0) * ((.86 if j.chefe == null or j.chefe.id != "lanterna" else .68) if not (j.apagao % 97 < 5) else .3); am = Color(am.r * (1 - fa_), am.g * (1 - fa_), am.b * (1 - fa_ * .92))
 	mat.set_shader_parameter("amb", Vector3(am.r, am.g, am.b)); mat.set_shader_parameter("luz", v); mat.set_shader_parameter("lcor", cs); mat.set_shader_parameter("nl", lz.size()); mat.set_shader_parameter("asp", tl.x / tl.y)
 func _halo(p: Vector2, raio: float, c: Color) -> void: draw_texture_rect(bola, Rect2(p - Vector2(raio, raio), Vector2(raio, raio) * 2), false, c)
 func _draw() -> void:

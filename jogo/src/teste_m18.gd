@@ -13,9 +13,10 @@ func roda(j: Jogo, d: Dictionary, n: int) -> void:
 func _ready() -> void:
 	var p := get_parent(); await get_tree().create_timer(.3).timeout; p.set_physics_process(false); var j: Jogo = await abre(p, "4-2")
 	var fl: Dictionary = j.f.flores[0]; j.r.x = fl.x - 60; j.r.y = fl.y; j.cor = 3; roda(j, {}, 20); for i in 40: if j.flor.is_empty(): roda(j, {"d": 1}, 1)
-	e(not j.flor.is_empty(), "a flor prende quem pisa"); var c0 := j.cor; for i in 6: roda(j, {"p": true}, 2); roda(j, {}, 2)
+	e(not j.flor.is_empty(), "a flor prende quem pisa"); var c0 := j.cor; roda(j, {}, 14); for i in 6: roda(j, {"p": true}, 2); roda(j, {}, 2)
+	roda(j, {}, 20)
 	e(j.flor.is_empty() and j.cor == c0, "apertar pular solta sem machucar"); roda(j, {}, 200); j.r.x = fl.x - 60; j.r.y = fl.y; j.r.vx = 0; fl.t = 0; j.r.inv = 0; for i in 40: if j.flor.is_empty(): roda(j, {"d": 1}, 1)
-	roda(j, {}, 130); e(j.flor.is_empty() and (j.cor < c0 or j.r.inv > 0), "sem apertar, ela morde e solta")
+	roda(j, {}, 170); e(j.flor.is_empty() and (j.cor < c0 or j.r.inv > 0), "sem apertar, ela morde e solta")
 	j = await abre(p, "8-1"); var l: Dictionary = j.f.luzes[0]; j.veste("eletrico"); j.r.x = l.x * 48 - 110; j.r.y = (l.y + 1) * 48.0; j.r.dir = 1; roda(j, {}, 50); var c: Array = l.c[0]; e(j.f.em(c[0], c[1]) == Fase.VAZIO, "antes do raio não há degrau"); roda(j, {"c": true}, 1); roda(j, {}, 60); e(j.f.em(c[0], c[1]) == Fase.PLAT, "o raio acende a lâmpada e cria os degraus"); e(j.f.moedas.has((c[1] - 1) * j.f.larg + c[0]), "com moedas em cima")
 	# sobe os degraus de verdade
 	j.r.poder = ""; j.r.x = (c[0] - .8) * 48; j.r.y = (l.y + 1) * 48.0; j.r.vx = 0; roda(j, {}, 10); roda(j, {"p": true, "d": 1}, 34); roda(j, {"d": 0}, 40); e(j.r.y <= c[1] * 48 + 2, "dá para subir no primeiro degrau (y %.0f, degrau %d)" % [j.r.y, c[1] * 48])

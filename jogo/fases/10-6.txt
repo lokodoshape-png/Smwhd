@@ -23,16 +23,16 @@ inimigo=cbbomba 18 61
 inimigo=cbrato 28 61
 inimigo=cbtv 29 54
 inimigo=cbninja 15 43
-inimigo=cbcao 28 43
+inimigo=cbcao 27 43
 inimigo=cbbomba 14 34
-inimigo=cbdrone 29 28
+inimigo=cbdrone 30 28
 inimigo=cbcaveira 22 19
 inimigo=cbbomba 3 83
 inimigo=cbrato 14 97
 inimigo=cbninja 29 117
 inimigo=cbtv 12 81
 inimigo=cbcaveira 27 30
-inimigo=cbdrone 38 39
+inimigo=cbdrone 39 39
 ---
 .....................................................
 .....................................................

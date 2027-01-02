@@ -16,21 +16,21 @@ inimigo=mumia 45 15
 inimigo=escorpiao 71 23
 inimigo=maoleve 61 14
 inimigo=peixe 94 27
-inimigo=peixe 104 27
+inimigo=peixe 106 27
 inimigo=aguaviva 103 26
 inimigo=tornado 135 22
 inimigo=mumia 134 17
 inimigo=escorpiao 152 22
 inimigo=peixe 178 28
-inimigo=peixe 188 27
+inimigo=peixe 190 27
 inimigo=aguaviva 187 29
 inimigo=peixe 198 28
-inimigo=peixe 208 27
+inimigo=peixe 210 27
 inimigo=aguaviva 207 28
-inimigo=tornado 235 18
+inimigo=tornado 235 19
 inimigo=mumia 262 14
 inimigo=peixe 292 22
-inimigo=peixe 302 19
+inimigo=peixe 304 19
 inimigo=aguaviva 301 20
 ---
 ........................................................................................................................................................................................................................................................................................................................................

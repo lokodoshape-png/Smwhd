@@ -19,7 +19,7 @@ inimigo=cacto 228 17
 inimigo=mumia 238 17
 inimigo=escaravelho 236 8
 inimigo=corvo 63 5
-inimigo=cacto 194 22
+inimigo=cacto 193 17
 inimigo=maoleve 116 8
 inimigo=mumia 134 13
 ---

@@ -22,7 +22,7 @@ const TAB := {
 	"cegonha": [54, 46, 1, true, true, "Cegonha Entregadora", "Solta ovos que viram slime."],
 	"tatu": [54, 36, 2, true, false, "Tatu de Cristal", "Devolve qualquer tiro. Vá de pisão."],
 	"impressora": [50, 42, 2, true, true, "Impressora", "Imprime cópias dela mesma."],
-	"garcom": [42, 54, 1, true, true, "Garçom Cereja", "Arremessa beijo venenoso em arco."],
+	"garcom": [42, 54, 1, true, true, "Garçom Cereja", "Arremessa torta de cereja em arco. Abaixe ou pule para o lado."],
 	"camera": [46, 48, 1, true, true, "Câmera Fofoqueira", "O flash paralisa. Vire de costas para ela."],
 	"arbusto": [44, 42, 1, false, true, "Moita Espinhenta", "Fogo do Cabeludo queima esta e as vizinhas."],
 	"mumia": [36, 56, 1, true, true, "Múmia Teimosa", "Sempre levanta de novo, a não ser que queime."],
@@ -231,7 +231,9 @@ static func passo(e, j, r: Ricky, f: Fase, dx: float, dy: float, ad: float, vv: 
 				if k >= 2.0 or f.duro_em(e.x + e.dir * 20, e.y - 16): e._est(3)
 			else: e.x = lerpf(e.x, e.x0 + sin(e.t * .018) * 90, .035); e.y = lerpf(e.y, e.y0 + sin(e.t * .043) * 18, .05); e.giro = lerpf(e.giro, 0.0, .08); if e.et > 80: e._est(0)
 		"geodo": # soco de pedra: arma, avisa e bate só na frente
-			if e.ataca == 0: e._patrulha(j, 32 * vv); if e.et > 120 and ad < 105 and perto and e.chao: e.ataca = 42; e.et = 0; e.dir = fr
+			if e.ataca == 0:
+				e._patrulha(j, 32 * vv)
+				if e.et > 120 and ad < 105 and perto and e.chao: e.ataca = 42; e.et = 0; e.dir = fr
 			else: _para(e, f)
 			if e.ataca == 15: j.som("impacto"); j.treme = maxi(j.treme, 3); if dx * e.dir > 0 and ad < 92 and perto: j.machuca("soco de pedra")
 		"bateria":
@@ -268,7 +270,7 @@ static func passo(e, j, r: Ricky, f: Fase, dx: float, dy: float, ad: float, vv: 
 			if e.t % 140 == 139 and ad < 420: j.tiro("t_sorvete", e.x, e.y - 58, clampf(dx, -320, 320), -400, 900); j.som("cospe"); e.ataca = 20
 		"garcom":
 			e._patrulha(j, 48 * vv); if e.t % 125 > 100: e.ataca = 2; e.vx = 0; e.dir = fr
-			if e.t % 125 == 124 and ad < 420: j.tiro("geleia", e.x + fr * 16, e.y - 50, clampf(dx * 1.05, -330, 330), -420, 900); j.som("cospe")
+			if e.t % 125 == 124 and ad < 420: j.tiro("t_torta", e.x + fr * 16, e.y - 50, clampf(dx * 1.05, -330, 330), -420, 900); j.som("cospe")
 		"camera":
 			var c: int = e.t % 200; e._patrulha(j, 48 * vv if c < 140 else 0.0)
 			if c > 140: e.ataca = 2; e.dir = fr; if c % 8 == 0: j.som("clique", 1.5)

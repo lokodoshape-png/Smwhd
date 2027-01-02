@@ -7,13 +7,13 @@ const MOLE := {1: [0, 1, 5], 2: [0], 3: [0, 1], 4: [0, 1], 5: [0, 1], 6: [0, 1, 
 const LUZ := {10: {0: Color(.3, 1, .8), 1: Color(.6, .5, 1), 2: Color(.9, .4, 1), 3: Color(.3, .9, 1), 4: Color(1, .35, 1), 6: Color(1, .8, .4), 7: Color(1, .4, .9)}, 1: {6: Color(1, .75, .35)}, 2: {6: Color(1, .75, .35)}, 3: {5: Color(.4, .85, 1), 6: Color(1, .75, .35)}, 4: {0: Color(1, .7, .2), 5: Color(.75, .4, 1), 6: Color(1, .75, .35), 7: Color(1, .55, .15)}, 5: {2: Color(1, .4, .1), 5: Color(1, .3, .15), 6: Color(1, .55, .15), 7: Color(1, .5, .15)}, 6: {6: Color(1, .85, .5)}, 7: {0: Color(1, .45, .8), 1: Color(.35, .9, 1), 2: Color(.4, .9, .9), 5: Color(.3, .7, 1), 6: Color(.6, .7, 1), 7: Color(.8, .5, 1)}, 8: {0: Color(1, .55, .2), 5: Color(.45, .75, 1), 6: Color(1, .75, .4)}, 9: {6: Color(1, .75, .4)}}
 const FOLHA := {10: ["ff50d0", "50f0ff", "b080ff"], 1: ["7ad03a", "b8e860", "f0d060"], 2: ["f0d090", "e8b860"], 3: ["ffffff", "d8f0ff"], 4: ["9a50d0", "6ad0b0"], 5: ["ff9030", "ffd050"], 6: ["ffb0d0", "ffe0ec"], 7: ["f0a0ff", "90f0ff"], 8: ["ffb050", "c8d0d8"], 9: ["ff2a3a", "c01020", "ff8088"]}
 static var json := {}
-var j: Jogo; var w := 1; var m := {}; var tx: Texture2D; var bg := ""; var dec := []; var pronto := false; var n := 8; var quedas := []; var cast := false # dentro de castelo, forte ou casa: piso, parede e moveis proprios (arte/mundo_cN.png)
+var j: Jogo; var w := 1; var pk := "1"; var m := {}; var tx: Texture2D; var bg := ""; var dec := []; var pronto := false; var n := 8; var quedas := []; var cast := false # dentro de castelo, forte ou casa: piso, parede e moveis proprios (arte/mundo_cN.png)
 
 static func novo(jg: Jogo) -> Palco:
 	var p := Palco.new(); p.j = jg
 	if json.is_empty(): json = JSON.parse_string(FileAccess.get_file_as_string("res://arte/mundos.json"))
 	var s: String = jg.f.id.split("-")[0]; p.w = clampi(int(s), 1, 10) if s.is_valid_int() else maxi(1, ["", "colinas", "deserto", "gelo", "sombra", "lava", "ceu", "cristal", "metal", "final", "cyber"].find(jg.tema))
-	var pk: String = jg.f.info.get("piso", str(p.w)); p.cast = pk != str(p.w); p.m = json[pk]; p.n = int(p.m.meio[2]) / 32; p.bg = "%d_%s" % [p.w, "b" if jg.f.info.get("tipo", "") in ["caverna", "forte", "casa", "castelo"] or jg.f.info.has("escuro") else "a"]
+	var pk: String = jg.f.info.get("piso", str(p.w)); p.cast = pk != str(p.w); p.pk = pk; p.m = json[pk]; p.n = int(p.m.meio[2]) / 32; p.bg = "%d_%s" % [p.w, "b" if jg.f.info.get("tipo", "") in ["caverna", "forte", "casa", "castelo"] or jg.f.info.has("escuro") else "a"]
 	if jg.f.info.has("interior"): p.bg = jg.f.info.interior # por dentro do lugar que o nome da fase conta
 	if p.w == 10 and not jg.f.info.has("interior"): p.bg = "10_" + jg.f.info.get("vista", "a")
 	if DisplayServer.get_name() != "headless": p.tx = Dados.textura("mundo_" + pk)
@@ -103,6 +103,7 @@ func rampa(p: Vector2, a: float, b: float, x: int, y: int) -> void:
 # ---- enfeites: escolhidos uma vez, em conjuntos, só onde a peça inteira tem chão e espaço
 func _arranja() -> void:
 	pronto = true; var g := RandomNumberGenerator.new(); g.seed = hash(j.f.id + "palco"); var f := j.f; 
+	var limpa: bool = j.arena.x > 0 and str(f.info.get("interior", "")).begins_with("f_") # salão de subchefe: a luta fica limpa, sem móvel atrás de ninguém
 	var evita := []; for l in [f.peds, f.molas, f.bandeiras, f.jatos]: for z in l: evita.append(Vector2(z.x, z.y))
 	for z in [f.saida, f.segredo, f.chave]: if z.x < 1e8: evita.append(z)
 	var ordem := [0, 5, 3, 2, 1, 7, 5, 6, 0, 2, 4, 3, 5, 1, 6, 7]; var k := g.randi_range(0, 15)
@@ -120,6 +121,7 @@ func _arranja() -> void:
 					var ok := true
 					for xx in range(int(c / 48), int((c + lw) / 48) + 1): for yy in range(1, ceili((lh - 16) / 48.0) + 1): if f.em(xx, y - yy) != 0 and f.em(xx, y - yy) != Fase.PLAT: ok = false
 					for z in evita: if absf(z.y - y * 48) < 150 and z.x > c - 46 and z.x < c + lw + 46: ok = false
+					if limpa and c + lw > j.arena.x - 20 and c < j.arena.y + 20: ok = false
 					if not ok: continue
 					dec.append([i, c + lw * .5, y * 48.0 + 4, -1 if g.randf() < .5 and i != 6 else 1, g.randf() * 9.0]); k += tenta + 1; pos = true
 					# árvore ganha uma moita ao pé, para não ficar solta

@@ -14,23 +14,23 @@ inimigo=besouro 22 25
 inimigo=maoleve 33 22
 inimigo=sapo 46 24
 inimigo=peixe 99 34
-inimigo=peixe 109 30
+inimigo=peixe 111 30
 inimigo=peixe 108 31
 inimigo=arbusto 138 25
 inimigo=besouro 139 17
 inimigo=sapo 153 16
 inimigo=peixe 170 23
-inimigo=peixe 179 23
+inimigo=peixe 181 23
 inimigo=peixe 178 22
 inimigo=peixe 188 24
 inimigo=peixe 196 23
 inimigo=peixe 195 20
-inimigo=arbusto 221 16
+inimigo=arbusto 226 16
 inimigo=besouro 238 16
 inimigo=maoleve 250 16
 inimigo=balao 244 12
 inimigo=peixe 272 24
-inimigo=peixe 280 21
+inimigo=peixe 282 21
 inimigo=peixe 279 21
 ---
 ....................................................................................................................................................................................................................................................................................................................

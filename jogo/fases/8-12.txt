@@ -24,7 +24,7 @@ inimigo=ima 25 49
 inimigo=impressora 10 38
 inimigo=bateria 23 38
 inimigo=ima 12 32
-inimigo=patrulha 24 32
+inimigo=patrulha 23 32
 inimigo=panela 9 25
 inimigo=torre 24 25
 ---

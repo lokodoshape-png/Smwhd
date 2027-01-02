@@ -1,9 +1,10 @@
 class_name Morte extends RefCounted
 ## Como cada um se despede: os inimigos têm uma morte para cada jeito de serem vencidos; cada chefe tem a sua, no próprio estilo.
 ## Tudo parte do último quadro vivo do personagem, fatiado e tingido, com os efeitos mt_* (tools/mortes91.py) por cima.
-const DUR := {"pisao": 38, "soco": 46, "fogo": 54, "gelo": 48, "raio": 46, "vento": 46, "corte": 46, "esmaga": 50, "pedra": 50, "bolha": 62, "luz": 56}
+const DUR := {"pisao": 56, "soco": 46, "fogo": 54, "gelo": 48, "raio": 46, "vento": 46, "corte": 46, "esmaga": 66, "pedra": 50, "bolha": 62, "luz": 56}
 static func tipo(j, de: String) -> String:
 	var p: String = j.r.poder
+	if (Bundada.ativa or j.r.bunda > 0) and de in ["pisao", "capa"]: return "esmaga"
 	match de:
 		"raio": return "raio"
 		"pisao": return "esmaga" if j.r.bunda > 0 or p == "gigante" else "pisao"
@@ -12,6 +13,7 @@ static func tipo(j, de: String) -> String:
 		"capa": return "luz" if j.r.estrela > 0 else {"capa": "vento", "ninja": "corte", "gigante": "esmaga"}.get(p, "soco")
 		"especial": return {"": "soco", "mini": "soco", "nuvem": "luz", "cabeludo": "fogo", "gelo": "gelo", "eletrico": "raio", "submarino": "bolha", "ninja": "corte", "capa": "vento", "mineiro": "pedra", "blindado": "pedra", "gigante": "esmaga", "rickanjo": "luz"}.get(p, "vento")
 	return "soco"
+const CAI := ["abelha", "morcego", "toupeira", "corvo", "lobo", "pinguim", "brasa", "bode", "camaleao", "foca", "cegonha", "coruja", "elefante", "aranha", "maoleve", "mumia", "cbrato", "cbcao", "ourico"] # caem de costas, tontos
 const ICE := 9 # quadro em que o bloco de gelo se parte
 static func h(n: int) -> float: return fposmod(sin(n * 12.9898 + 4.1) * 43758.5453, 1.0)
 ## desenha um pedaço (em fração) do sprite; p é o centro do pedaço no mundo
@@ -29,11 +31,11 @@ static func solta(j, n: String, x: float, y: float, d := 24, e := 1.0, vx := 0.0
 
 # ---------------------------------------------------------------- inimigos comuns
 static func comeca(j, e, de: String) -> void:
-	e.como = tipo(j, de); e.morre = 1; e.vx = 0; e.vy = 0; j.som("mt_" + e.como); var cy: float = e.y - e.h * .5; var lado := 1 if e.x >= j.r.x else -1; e.lado = lado
+	e.como = tipo(j, de); e.morre = 1; e.pod = j.r.poder if e.como == "esmaga" else ""; e.vx = 0; e.vy = 0; j.som("mt_" + e.como); var cy: float = e.y - e.h * .5; var lado := 1 if e.x >= j.r.x else -1; e.lado = lado
 	match e.como:
-		"pisao": solta(j, "px_bate", e.x, e.y - e.h * .4, 30, .9)
+		"pisao": solta(j, "px_bate", e.x, e.y - e.h * .4, 16, .5)
 		"soco": e.vx = lado * 330.0; e.vy = -430.0; solta(j, "px_crit", e.x, cy, 34, 1.0, lado * .01); j.congela_t = maxi(j.congela_t, 4)
-		"esmaga": solta(j, "px_baque", e.x, chao_(j, e) + 4, 66, .9); j.treme = maxi(j.treme, 8); j.congela_t = maxi(j.congela_t, 3)
+		"esmaga": solta(j, "px_bate", e.x, e.y - e.h * .3, 14, .45); j.treme = maxi(j.treme, 8 if e.pod != "mini" else 2); j.congela_t = maxi(j.congela_t, 3); Bundada.bate(j, e)
 		"pedra": solta(j, "px_bate", e.x, cy, 30, 1.0); j.treme = maxi(j.treme, 6)
 		"corte": solta(j, "px_corte", e.x, cy, 34, 1.15 * maxf(1, e.esc), lado * .01); j.congela_t = maxi(j.congela_t, 5)
 		"raio": j.congela_t = maxi(j.congela_t, 3); solta(j, "px_zap", e.x, cy, 34, 1.0, lado * .01)
@@ -49,7 +51,7 @@ static func passo(j, e) -> void:
 		"pisao", "esmaga", "pedra", "fogo", "raio", "corte":
 			if g < INF and e.y < g - 1: e.vy += 40; e.y = minf(g, e.y + e.vy / 60)
 			elif g < INF: e.y = minf(e.y, g)
-			if e.como == "pisao" and u == 22: solta(j, "px_poof", e.x, e.y + 4, 50, .85)
+			if e.como in ["pisao", "esmaga"] and u == int(DUR[e.como]) - 8: solta(j, "px_poof", e.x, e.y + 4, 50, .85)
 			if e.como == "fogo" and u == 28: solta(j, "px_brasa", e.x, e.y + 4, 60, 1.0)
 			if e.como == "fogo" and u > 12 and u % 6 == 0: solta(j, "puf", e.x + (h(u) - .5) * e.w, e.y - e.h * .8, 26, .8, 0, -40)
 			if e.como == "raio" and u == 20: j.som("quebra")
@@ -64,10 +66,15 @@ static func des(j, e) -> void:
 	var n: String = e.qm[0]; var i: int = e.qm[1]; if n == "" or not Dados.meta.has(n): return
 	var u: int = e.morre; var k: float = e.esc; var d: int = e.dir if e.dir != 0 else 1; var y: float = e.y + 2; var H := alt(n, i, k); var W := Color.WHITE; var tom: Color = e.tom; var tudo := Rect2(0, 0, 1, 1); var ef := clampf(H / 58.0, .7, 2.6)
 	match e.como:
-		"pisao": # amassa, treme e some numa fumacinha com estrelinhas
-			var s := .22 + .16 * exp(-u * .16) * cos(u * .8); if u < 3: s = .55
-			if u < 26: Dados.sp(j, n, i, e.x, y, d, k * (1.45 - .12 * minf(1, u / 6.0)), tom if u > 3 else Color(3, 3, 3), 0, s / 1.35)
-			if u > 5 and u < 24: Dados.sp(j, "px_tonto", u / 4, e.x, y - H * .30 - 12, 1, 1.0)
+		"pisao", "esmaga": # cada corpo apanha do jeito dele (tools/esmaga.py): mole espalha, bicho quica, casca racha, máquina sanfona, osso desmonta
+			var ne := "es_" + str(e.fam); var dura: int = DUR[e.como]; var pd := str(e.pod); var c: Color = tom * Bundada.TINTA.get(pd, Color.WHITE) if u > 3 else Color(3, 3, 3)
+			if pd == "eletrico" and u < 34 and (u / 2) % 3 == 0: c = Color(2.6, 2.8, 3)
+			if Dados.meta.has(ne):
+				var m: int = Dados.meta[ne].q.size(); var i2 := mini(m - 1, u / 3 if e.como == "pisao" or pd != "gigante" else maxi(0, u - 9) / 3); var some := u > dura - 12
+				if not some or u % 4 < 2: Dados.sp(j, ne, i2, e.x, y + 2, d, k * (1.25 if e.g else 1.0), c)
+				if CAI.has(e.fam) and u > 33 and not some: Dados.sp(j, "px_tonto", u / 4, e.x, y - H * .75 - 8, 1, 1.0)
+			elif u < 26: Dados.sp(j, n, i, e.x, y, d, k * 1.2, c, 0, .6)
+			if pd != "": Bundada.volta(j, e, u, dura, H)
 		"soco": # voa girando com o clarão da pancada
 			var c := centro(n, i, tudo, e.x, y, d, k); if u < 42: fatia(j, n, i, tudo, c, d, k, Color(3, 3, 3) if u < 5 else tom, e.giro)
 			if u > 4 and u < 24 and u % 2 == 0: solta(j, "puf", c.x, c.y, 16, .55)
@@ -105,9 +112,6 @@ static func des(j, e) -> void:
 				for l in 2:
 					var cx := .22 + .56 * (y0 + .06); var s := Rect2(0, y0, cx, .125) if l == 0 else Rect2(cx, y0, 1 - cx, .125); var p := centro(n, i, s, e.x, y, d, k); var o := Vector2(-d * t * .7, minf(t * .35, 7)) if l == 0 else Vector2(d * t * .95, -sin(clampf(t / 26.0, 0, 1) * PI) * 16 + maxf(0, t - 14) * .5)
 					fatia(j, n, i, s, p + o, d, k, Color(c, a_))
-		"esmaga": # folha de papel no chão, que levanta e sai flutuando
-			if u < 26: Dados.sp(j, n, i, e.x, y + 1, d, k * (1.9 - .15 * exp(-u * .3)), tom if u > 3 else Color(3, 3, 3), 0, .07)
-			else: var v := (u - 26) / 24.0; var c := Vector2(e.x + sin(u * .22) * 22, y - v * 74); fatia(j, n, i, tudo, c, d, k, Color(tom, 1 - v * v), sin(u * .22) * .35, Vector2(1.25, .35 + .25 * absf(sin(u * .2))))
 		"pedra": # vira estátua, racha e desmorona
 			if u < 16: Dados.sp(j, n, i, e.x + (sin(u * 2.9) * 2 if u > 8 else 0.0), y, d, k, tom.lerp(Color(.55, .52, .50), clampf(u / 6.0, 0, 1)))
 			else:
@@ -132,12 +136,47 @@ static func passo_chefe(j, e) -> void:
 	var bum := func(n: int, r: float) -> void: j.explode(e.x + (h(u * 3) - .5) * e.w * 1.3, e.y - h(u * 7) * e.h, 0); if n > 0: j.treme = maxi(j.treme, n)
 	var cx: float = e.x; var cy: float = e.y - e.h * .55
 	if Chefe.NOVO.has(e.id) and not e.mini: _passo_novo(j, e, u, cx, cy); e.vy = minf(e.vy + 40, 900); e.y = minf(g, e.y + e.vy / 60) if e.y < g else g; return
-	match e.id if not e.mini else "":
+	match e.id if not e.mini else "sub_" + e.id:
 		"rainha", "rainha2", "rainha3": # as curtidas abandonam a Feiticeira
 			cai.call(); if u % 24 == 0 and u < 100: j.som("pix"); solta(j, "px_mana", cx + (h(u) - .5) * 60, cy, 50, .9); j.treme = 5
 		"rainhaf":
 			cai.call(); if u % 14 == 0 and u < 90: j.som("quebra"); j.treme = 6; solta(j, "px_bate", cx + (h(u) - .5) * e.w, e.y - h(u * 3) * e.h, 34, 1.3)
 			if u == 90: j.som("ch_bomba"); j.clarao = 1.0; j.treme = 18; solta(j, "px_bum", cx, e.y + 6, 110, 1.3)
+		"sub_cogumelo":
+			cai.call(); if u in [8, 20, 32]: j.som("ch_incha", 1.1 + u * .01)
+			if u == 42: j.som("ch_bomba", 1.2); j.treme = 12; solta(j, "px_bate", cx, e.y - 100, 40, 1.4)
+			if u in [90, 102, 114]: j.som("ch_murcha", 1.6 + (u - 90) * .01)
+		"sub_escaravelho":
+			cai.call(); if u == 36: j.som("ch_queda"); j.treme = 13
+			if u in [64, 84, 104]: j.som("ch_murcha", .7); j.poeira(cx - 20, e.y)
+		"sub_pinguim":
+			cai.call(); if u in [4, 20, 36]: j.som("gelo", .9 + u * .008)
+			if u in [56, 66, 74]: j.som("ab_cristal", .9 + u * .004)
+			if u == 80: j.som("quebra"); j.som("gelo", .8); j.treme = 14; j.clarao = .5
+		"sub_lanterna":
+			cai.call(); if u == 48: j.som("quebra"); j.som("ab_cristal", .8); j.treme = 9
+			if u == 56: j.som("some", 1.3)
+			if u == 92: j.som("some", 1.6)
+		"sub_caranguejo":
+			cai.call(); if u in [4, 24, 44]: j.som("ch_murcha", 1.3)
+			if u in [84, 100]: j.som("ch_queda"); j.treme = 8
+			if u == 104: j.som("ch_bomba", .8); j.treme = 14
+		"sub_abelha":
+			cai.call(); if u in [8, 24, 40]: j.som("asa", 1.5)
+			if u == 56: j.som("agua", .7); j.som("ch_queda"); j.treme = 11
+			if u in [88, 104]: j.som("ch_moedas", 1.3)
+		"sub_quartzo":
+			cai.call(); if u in [12, 28, 40, 52, 62, 70]: j.som("ab_cristal", .8 + u * .006); j.treme = 4
+			if u == 80: j.som("ch_bomba"); j.som("quebra"); j.clarao = 1.0; j.treme = 20
+			if u == 128: j.som("ch_moedas", .9)
+		"sub_vigia":
+			cai.call(); if u % 9 == 0 and u < 66: j.som("bn_tique", 1.0 + u * .01)
+			if u in [20, 44, 62]: j.som("ch_moedas", 1.2); j.faisca(cx, e.y - 70, Color(1, .8, .4), 12, 260)
+			if u == 96: j.som("ch_queda"); j.treme = 13
+		"sub_cavaleiro":
+			cai.call(); if u == 16: j.som("some")
+			if u in [40, 52, 64, 76]: j.som("ch_queda", 1.2); j.treme = 6
+			if u == 88: j.som("corte", .7); j.som("impacto"); j.treme = 11; j.faisca(cx + 34, e.y - 4, Color(.85, .8, 1), 14, 260)
 		_: # guardiões de forte: três baques e a queda
 			cai.call(); if u in [10, 26, 42]: j.som("ch_erup"); j.treme = 8; solta(j, "px_crit", cx + (h(u) - .5) * 40, cy, 34, 1.3)
 			if u == 70: j.som("ch_queda"); j.treme = 14; solta(j, "px_baque", cx, e.y + 4, 70, 1.3); solta(j, "px_bum", cx, e.y + 6, 80, .8)
@@ -145,6 +184,8 @@ static func des_chefe(j, e) -> void:
 	var n: String = e.qm[0]; var i: int = e.qm[1]; if n == "" or not Dados.meta.has(n): return
 	var u: int = e.morre; var k: float = e.esc; var d: int = e.dir if e.dir != 0 else 1; var x: float = e.x; var y: float = e.y + 3; var H := alt(n, i, k); var T := Rect2(0, 0, 1, 1); var B := Color(3, 3, 3); var W := Color.WHITE; var fim: String = e.id + "_morto"; if not Dados.meta.has(fim) or e.mini: fim = n
 	if Chefe.NOVO.has(e.id) and not e.mini: _des_novo(j, e, u, x, y, d, k); return
+	if e.mini and Dados.meta.has(e.id + "G_cai"): # cada subchefe tem a morte dele, desenhada inteira: 36 desenhos
+		j.brilha.append([Vector2(x, e.y - 60), e.cor_luz.lerp(Color.WHITE, .5), 210.0, .55]); Dados.sp(j, e.id + "G_cai", clampi(u / 4, 0, 35), x, e.y + 3, d, 1.0, Color(3, 3, 3) if u < 4 else Color.WHITE); return
 	match e.id if not e.mini else "":
 		"rainha", "rainha2", "rainha3":
 			for b in 8: var s := Rect2(0, b / 8.0, 1, .125); fatia(j, n, i, s, centro(n, i, s, x + (h(b + u / 3) - .5) * (26 if u % 18 < 6 else 3), y, d, k), d, k, Color(2, .7, 1) if u % 18 < 4 else W)

@@ -9,16 +9,16 @@ poder=cabeludo,capa
 id=1-2
 surpresa=140:17:moedas
 estrutura=molas e vento
-inimigo=besouro 18 26
+inimigo=besouro 20 26
 inimigo=abelha 28 19
 inimigo=arbusto 44 19
-inimigo=besouro 85 17
+inimigo=besouro 82 13
 inimigo=abelha 76 7
 inimigo=cogumelo 113 17
 inimigo=arbusto 114 9
 inimigo=besouro 151 17
 inimigo=cogumelo 170 17
-inimigo=arbusto 169 12
+inimigo=arbusto 169 8
 inimigo=abelha 193 13
 ---
 ...........................................................................................................................................................................................................................

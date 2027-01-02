@@ -13,7 +13,7 @@ bandeiras=24,12;42,22
 surpresa=48:12:emboscada
 estrutura=labirinto de salas
 inimigo=cogumelo 14 22
-inimigo=ourico 11 12
+inimigo=ourico 5 12
 inimigo=abelha 30 8
 inimigo=cogumelo 33 32
 ---

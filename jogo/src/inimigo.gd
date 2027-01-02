@@ -18,7 +18,8 @@ const IA := {"cbdrone": "drone", "cbrato": "lobo", "cbtv": "patrulha", "cbcao": 
 var ia := ""; var at0 := 0; var at1 := 0
 const FIXO := ["torre", "cacto", "rochedo", "aranha", "peixe", "pipa", "aguaviva", "mimico", "arbusto", "vulcao", "toupeira", "impressora"]
 const VOA := ["abelha", "morcego", "lanterna", "corvo", "peixe", "aranha", "olho", "morcristal", "drone", "raio", "vigia", "areia", "morangovoa"]
-var alvo_x := 0.0; var alvo_y := 0.0
+var trilha := [] # toupeira: terra levantada por onde ela passou: [x, y, idade, peça]
+var alvo_x := 0.0; var alvo_y := 0.0; var pod := ""
 var fam := ""; var x := 0.0; var y := 0.0; var x0 := 0.0; var y0 := 0.0; var vx := 0.0; var vy := 0.0; var w := 40.0; var h := 32.0
 var dir := -1; var hp := 1; var t := 0; var est := 0; var et := 0; var chao := false; var rampa := false; var g := false; var esc := 1.0
 var pisa := true; var fogo := true; var fere := true; var inv := 0; var morre := 0; var ataca := 0; var some := false; var giro := 0.0; var voa := false; var alfa := 1.0; var gelo := 0; var recuo := 0.0; var tom := Color.WHITE; var roubo := 0; var como := ""; var qm := ["", 0]; var lado := 1; var fim := false
@@ -128,27 +129,38 @@ func passo(j) -> void:
 			y += sin(t * .06) * .5
 		"lesma": # recolhe na casca e sai numa cabeçada curta
 			pisa = true
-			if ataca == 0: _patrulha(j, (26 if hp > 1 else 14) * vv); if et > 110 and ad < 130 and absf(dy) < 60 and chao: ataca = 40; et = 0; dir = frente
+			if ataca == 0:
+				_patrulha(j, (26 if hp > 1 else 14) * vv)
+				if et > 110 and ad < 130 and absf(dy) < 60 and chao: ataca = 40; et = 0; dir = frente
 			else: vx = dir * (190.0 if ataca < 16 and ataca > 5 else 0.0); if _beira(f): vx = 0
 			if ataca > 0: f.anda(self, Ricky.DT)
 		"toupeira":
-			if est == 0: # debaixo da terra
+			Toca.envelhece(self)
+			if est == 0: # debaixo da terra: só o monte e a trilha aparecem
 				fere = false; pisa = false; alfa = 0; vx = clampf(dx * 1.4, -110, 110) if ad < 340 else 0.0
 				if _beira_em(f, signf(vx)): vx = 0
-				f.anda(self, Ricky.DT); if chao and absf(vx) > 20 and t % 8 == 0: j.poeira(x, y)
+				var x_ := x; f.anda(self, Ricky.DT)
+				if chao and absf(x - x_) > .3:
+					Toca.cava(j, self)
+					if t % 9 == 0: Toca.torroes(j, x - signf(vx) * 10, y, 1, -int(signf(vx)), .6)
 				if et > 90 and ad < 120 and chao: _est(1); alfa = 1; dir = frente
-			elif est == 1:
-				if et > 22:
+			elif est == 1: # a terra estufa e racha, saem as garras, o capacete e o corpo
+				vx = 0
+				if et in [3, 7]: Toca.torroes(j, x, y, 2, 0, .6)
+				if et == 10: Toca.torroes(j, x, y, 6); j.som("quebra")
+				if et > Toca.SOBE:
 					vy = -640
 					fere = true
 					pisa = true
 					chao = false
-					j.som("quebra")
+					Toca.torroes(j, x, y, 6, 0, 1.2)
 					_est(2)
-			elif est == 2: vx = dir * 60.0; f.anda(self, Ricky.DT); if chao and et > 90: _est(3); j.som("tr_broca")
-			else: # cava de volta
-				vx = 0; fere = et < 12; pisa = et < 12; f.anda(self, Ricky.DT); if et % 4 == 0: j.poeira(x + (et % 3 - 1) * 12, y, 1)
-				if et > 30: _est(0)
+			elif est == 2:
+				vx = dir * 60.0; f.anda(self, Ricky.DT)
+				if chao and et > 90: _est(3); j.som("tr_broca")
+			else: # cava de volta: as garras jogam terra para trás e ela afunda
+				vx = 0; fere = et < 12; pisa = et < 12; f.anda(self, Ricky.DT); if et < 30 and et % 5 == 0: Toca.torroes(j, x - dir * 12, y, 2, -dir, .9)
+				if et > Toca.DESCE: _est(0)
 		"caranguejo":
 			var c := t % 210
 			if c < 140: ataca = 0; pisa = true; _patrulha(j, 125 * vv)
@@ -402,8 +414,13 @@ func quadro() -> Array:
 	var p := fam + ("G" if g and Dados.meta.has(fam + "G_anda") else "")
 	if morre > 0 or (fam == "esqueleto" and est == 1): return [p + "_morto" if Dados.meta.has(p + "_morto") else p + "_anda", 0]
 	if fam == "toupeira" and est == 0: return ["", 0]
+	if fam == "toupeira" and est == 2 and not chao and Dados.meta.has(p + "_ataca"): return [p + "_ataca", 3] # salto para fora do buraco
 	if fam == "pinguim" and est == 1: return [p + "_anda", 0]
 	if fam == "mimico" and est == 0: return [p + "_anda", 5 % Dados.meta[p + "_anda"].q.size()]
+	if fam == "bode" and est > 0 and Dados.meta.has("bode_corre"): # berra e risca o chão; galopa de chifre baixo; bateu na parede, fica tonto
+		if est == 1: return ["bode_prepara", mini(et * 10 / 34, 9)]
+		if est == 2: return ["bode_corre", _passo(Dados.meta.bode_corre)]
+		return ["bode_tonto", et / 5 % 12]
 	if ataca == 0 and _golpe() >= 0 and Dados.meta.get(p + "_ataca", {"q": []}).q.size() == 8: return [p + "_ataca", _golpe()]
 	if ataca > 0 and Dados.meta.has(p + "_ataca"):
 		var na: int = Dados.meta[p + "_ataca"].q.size()
@@ -412,5 +429,15 @@ func quadro() -> Array:
 		if at0 > 4: # golpe com começo, meio e fim: arma, acerta e volta
 			var u := 1.0 - ataca / float(at0); return [p + "_ataca", (5 + int(u * 3.0)) if fam in ["planta", "torre", "polvo"] else (int(u / .62 * 5.0) if u < .62 else 5 + int((u - .62) / .38 * 3.0))]
 		return [p + "_ataca", mini(at1 / 4, 4)]
-	if chao and absf(vx) < 8 and fam in PERNAS and Dados.meta.get(p + "_ataca", {"q": []}).q.size() == 8: return [p + "_ataca", 0] # parado: em guarda, sem marchar no lugar
-	return [p + "_anda", int(rel) % Dados.meta[p + "_anda"].q.size()]
+	return _vive(p)
+## parado respira, pisca e olha em volta; andando, a pata acompanha o chão (o desenho depende de onde o bicho está, então o pé não desliza)
+func _vive(p: String) -> Array:
+	var m: Dictionary = Dados.meta[p + "_anda"]; var n: int = m.q.size()
+	if chao and absf(vx) < 8 and Dados.meta.has(p + "_parado"): return [p + "_parado", int(t * .15 + absf(x0) * .07) % Dados.meta[p + "_parado"].q.size()]
+	if chao and absf(vx) < 8 and fam in PERNAS and Dados.meta.get(p + "_ataca", {"q": []}).q.size() == 8: return [p + "_ataca", 0]
+	if chao and m.has("ciclo"): return [p + "_anda", _passo(m)]
+	return [p + "_anda", int(rel * n / 8.0) % n]
+func _passo(m: Dictionary) -> int:
+	var c: float = float(m.ciclo) * float(m.k) * esc * (1.25 if g else 1.0); var n: int = m.q.size()
+	if absf(vx) > c * 3.4: return int(t / 60.0 * 3.4 * n) % n # rápido demais para a perna: gira no limite
+	return int(fposmod(x * dir / c, 1.0) * n) % n

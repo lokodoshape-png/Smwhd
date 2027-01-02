@@ -264,6 +264,12 @@
    "texto": "Os oito chefes e as quatro formas da Feiticeira em ação."
   },
   {
+   "id": "a_subchefes",
+   "nome": "Os nove guardiões",
+   "texto": "O primeiro desenho dos subchefes, antes de ganharem movimento e voz.",
+   "fase": "9-5"
+  },
+  {
    "id": "a_tiktreta",
    "nome": "As cinco formas do TikTreta",
    "texto": "O dono de Neon TikCity não desiste na primeira.",

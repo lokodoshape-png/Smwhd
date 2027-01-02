@@ -17,10 +17,11 @@ func _process(d: float) -> void:
 	queue_redraw()
 ## a Kyra tem boca, piscada e sorriso próprios: fala com os quadros de boca aberta e descansa nos outros
 func _quadro(n: int, fala_on: bool) -> int:
-	if n < 8: return int(t * (6.5 if fala_on else 2.6)) % n
-	if ft < 1.1 and not fala_on: return 4
-	if fala_on: return [1, 2, 1, 6, 2, 1, 4, 2][int(t * 6.5) % 8]
-	return 3 if fposmod(t, 3.4) < .16 else (5 if fposmod(t, 9.0) > 7.6 else 0)
+	if pula > 0: return 48 + int(t * 9.0) % 6 # vendeu: comemora
+	if ft < 1.3 and not fala_on: return 26 + mini(9, int(ft * 7.7)) # chega acenando
+	if fala_on: return 36 + int((fposmod(t, 6.0) - 4.4) * 7.5) if fposmod(t, 6.0) > 4.4 and fposmod(t, 6.0) < 6.0 else 12 + int(t * 8.0) % 12
+	var u := fposmod(t, 9.0); if u > 7.3: return 36 + mini(11, int((u - 7.3) * 7.0)) # o gesto de cada um
+	return 24 if fposmod(t, 3.4) < .15 else int(t * 7.0) % 12
 func _abre() -> float: return clampf(t / .22, 0, 1) if saindo <= 0 else 1.0 - clampf(saindo / .2, 0, 1)
 # ---- áreas
 func _cx() -> Rect2: var L := minf(size.x - 40, 900.0); var H := minf(size.y - 24, 500.0); return Rect2(size.x * .5 - L * .5, size.y * .5 - H * .5, L, H)

@@ -50,7 +50,9 @@ func _um() -> void:
 	e(foco() == "novo" or foco() == "creditos", "navegação chega ao fim da lista"); while foco() != "creditos": await tecla(KEY_DOWN)
 	await tecla(KEY_ENTER); await w(1.6); e(pr.nome == "creditos", "abre CRÉDITOS"); await fot("4_creditos"); await pad(JOY_BUTTON_B); await w(); e(pr.nome == "menu_principal", "botão B do controle volta")
 	while foco() != "galeria": await tecla(KEY_DOWN)
-	await tecla(KEY_ENTER); await w(1.0); e(pr.nome == "galeria", "abre a GALERIA"); await tecla(KEY_RIGHT); await tecla(KEY_DOWN); await tecla(KEY_DOWN); await w(.2); e(pr.atual._s() == "historia", "troca de seção na galeria"); await tecla(KEY_ENTER); await w(1.0); e(pr.nome == "cena" and pr.filmezinho != null, "capítulo da história toca"); await tecla(KEY_ESCAPE); await w(1.0); e(pr.nome == "galeria", "pular volta para a galeria"); await pad(JOY_BUTTON_B); await w(1.0); e(pr.nome == "menu_principal", "controle sai da galeria")
+	await tecla(KEY_ENTER); await w(1.0); e(pr.nome == "galeria", "abre a GALERIA"); await tecla(KEY_RIGHT)
+	for z in 9: if pr.atual._s() != "historia": await tecla(KEY_DOWN)
+	await w(.2); e(pr.atual._s() == "historia", "troca de seção na galeria"); await tecla(KEY_ENTER); await w(1.0); e(pr.nome == "cena" and pr.filmezinho != null, "capítulo da história toca"); await tecla(KEY_ESCAPE); await w(1.0); e(pr.nome == "galeria", "pular volta para a galeria"); await pad(JOY_BUTTON_B); await w(1.0); e(pr.nome == "menu_principal", "controle sai da galeria")
 	while foco() != "novo": await pad(JOY_BUTTON_DPAD_DOWN if foco() != "creditos" else JOY_BUTTON_DPAD_UP)
 	# três campanhas, uma por tipo de controle
 	await tecla(KEY_ENTER); await w(); e(pr.nome == "selecionar_save" and pr.atual.modo == "novo", "NOVO JOGO pede o arquivo"); await tecla(KEY_ENTER); await _pulac(); e(pr.nome == "mapa" and Dados.vaga == 0, "teclado cria o SAVE 01 e abre o mapa"); await _mapa(); await _vai(4); await _avanca(0, "cabeludo", 7, 1347, 31000.0); await fot("5_jogo")

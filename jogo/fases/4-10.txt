@@ -26,8 +26,8 @@ inimigo=olho 8 36
 inimigo=esqueleto 29 68
 inimigo=abobora 25 54
 inimigo=coruja 59 64
-inimigo=lesma 73 40
-inimigo=toupeira 76 40
+inimigo=lesma 72 40
+inimigo=toupeira 69 40
 lampadas=52:40:55,38 56,38 57,38 59,35 60,35 61,35 63,32 64,32 65,32
 ---
 ......................................................................................................................

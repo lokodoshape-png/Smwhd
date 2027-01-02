@@ -112,10 +112,17 @@ func _amigo(g: Array, B: Transform2D) -> void:
 	if perto and amigo_ja != g[0] and quem_fala.is_empty() and loja == null and painel == "" and not entrando:
 		amigo_ja = g[0]; var l: Array = AMIGO[g[2]][1]; var k := int(amigo_n.get(g[0], 0)); amigo_n[g[0]] = k + 1; papo = l[k % l.size()]; quem_fala = {"a": g[1], "p": Vector2.ZERO, "topo": g[1] - Vector2(0, 80 * U), "h": 80.0 * U, "am": g[0], "ve": 1.0}; papo_t = 0.0; papo_d = maxf(Som.voz(g[0], papo) + .7, 1.6 + papo.length() * .055); Som.abaixa(.4)
 	elif not perto and amigo_ja == g[0]: amigo_ja = ""
-## largura do castelo do chefe (0 se este ponto do mapa não é um castelo)
+## construção própria deste ponto do mapa: o castelo do chefe ou o forte do subchefe (vazio se for um portal comum)
+func _constr(k: int) -> String:
+	if _praca() or k > 20: return ""
+	var n: String = {"castelo": "cas_%d", "forte": "fot_%d"}.get(Dados.tipos(mundo + 1).get(k, ""), "")
+	if n == "": return ""
+	n = n % (mundo + 1); return n if Dados.meta.has(n) else ""
+## largura da construção (0 se este ponto do mapa é um portal comum)
 func _larg_cas(k: int) -> float:
-	if _praca() or k > 20 or Dados.tipos(mundo + 1).get(k, "") != "castelo" or not Dados.meta.has("cas_%d" % (mundo + 1)): return 0.0
-	var mc: Dictionary = Dados.meta["cas_%d" % (mundo + 1)]; return float(mc.q[0][2]) * float(mc.k) * CASTELO_E
+	var n := _constr(k)
+	if n == "": return 0.0
+	var mc: Dictionary = Dados.meta[n]; return float(mc.q[0][2]) * float(mc.k) * CASTELO_E
 func _corpos() -> Array:
 	var ch := "%d_%d_%d" % [mundo, Dados.jog.abertas.size(), Dados.jog.feitas.size()]
 	if ch == corpos_k: return corpos
@@ -773,7 +780,9 @@ func _trevas(ve: Rect2, B: Transform2D, cima: bool) -> void:
 			if u > 0: continue
 			var w := fposmod(t * .16 + b * 9.0, 1.0); if w > .42: continue
 			i = [0, 1, 2, 3, 3, 4, 4, 3, 5, 5, 3, 7, 3, 6, 1, 0][mini(15, int(w / .42 * 16))]; es *= .8
-		elif u > 0: n = "tv_fumo_x" if fumo else "tv_flor"; i = mini(7, int(u * 8)); cor = Color.WHITE; cor.a = 1.0 if ver_t < 3.1 else clampf((3.6 - ver_t) * 2, 0, 1); draw_set_transform_matrix(B); if u < .7: _brilha(p, 34 * U, Color(1, .85, .4), .10 * sin(u / .7 * PI))
+		elif u > 0:
+			n = "tv_fumo_x" if fumo else "tv_flor"; i = mini(7, int(u * 8)); cor = Color.WHITE; cor.a = 1.0 if ver_t < 3.1 else clampf((3.6 - ver_t) * 2, 0, 1); draw_set_transform_matrix(B)
+			if u < .7: _brilha(p, 34 * U, Color(1, .85, .4), .10 * sin(u / .7 * PI))
 		else: i = int(t * (4.0 if fumo else 3.2) + a * 40) % 8; if fumo: p += Vector2(sin(t * .5 + a * TAU) * 7, sin(t * .37 + b * TAU) * 4) * U
 		var mt: Dictionary = Dados.meta[n]; var q: Array = mt.q[i]; var k: float = float(mt.k) * es * U * .62; draw_set_transform_matrix(B * Transform2D(0, Vector2(1 if b > .5 else -1, 1), 0, p)); draw_texture_rect_region(Dados.fo(mt.folha), Rect2(-Vector2(q[4], q[5]) * k, Vector2(q[2], q[3]) * k), Rect2(q[0], q[1], q[2], q[3]), cor)
 	draw_set_transform_matrix(B)
@@ -801,14 +810,18 @@ func _no_chao(x: Array, B: Transform2D) -> void:
 			if not _praca() and k == 21: var ch := c + Vector2(0, -14 * U); _deita_n("casa_%d" % (mundo + 1), 0, ch, 1, B, .98); _pe(ch, 62 * U, B); var pv := c + Vector2(66 * U, 2 * U); _deita_n("np_" + str(Loja.ONDE[mundo]), _lento(t), pv, 1 if pos.x >= pv.x else -1, B); _pe(pv, 13 * U, B); return
 			if not _praca() and k == 22: _deita_n("mp_cav", 0, c, 1, B, 1.05); _pe(c, 40 * U, B); return
 			var tp: String = "" if _praca() or k == 23 else Dados.tipos(mundo + 1)[k]; var e := {"castelo": 1.28, "secreta": .86, "bonus": .82}.get(tp, .92) as float; if _praca(): e = .52
-			if tp == "castelo" and Dados.meta.has("cas_%d" % (mundo + 1)): _pe(c + Vector2(0, -6 * U), 96 * U, B); return # o castelo tem corpo próprio: no chão fica só a sombra
+			if _constr(k) != "": _pe(c + Vector2(0, -6 * U), (96 if tp == "castelo" else 66) * U, B); return # o castelo tem corpo próprio: no chão fica só a sombra
 			var b := c + Vector2(0, -8 * U); _deita_n("pt_praca" if k == 23 else "pt_%d" % (k if _praca() else mundo + 1), 0, b, 1, B, e); _pe(b, 48 * U * e / .92, B)
 		"enf": var a: Array = x[2]; var p := Vector2(a[1], a[2]) * E; var bt: float = brotou.get(int(a[3]), -9.0); if t - bt > .5: var n := "df%d_%d" % [mundo + 1, int(a[0])]; _deita_n(n, 0, p, 1, B, .92); if Dados.meta.has(n): _pe(p, clampf(float(Dados.meta[n].q[0][2]) * .19, 12, 34) * U / .84, B, .28)
 		"mato": var q: Array = m.mat[x[2]]; if q[0] != "": var p := Vector2(q[1], q[2]) * E; var mt: Dictionary = Dados.meta[q[0]]; var a: Array = mt.q[int(q[4]) % mt.q.size()]; _deita(Dados.fo(mt.folha), Rect2(a[0], a[1], a[2], a[3]), p, Vector2(a[4], a[5]), mt.k * U * .95, 1, B, .22); _pe(p, a[2] * mt.k * U * .34, B, .26)
 		"mon" when x[2][0] == "mon11_0": pass # a estátua da praça é peça da própria pintura
 		"mon": var mt: Dictionary = _mon(x[2][0]); var p := Vector2(x[2][1], x[2][2]) * E; var q: Array = mt.q; var k: float = MK * U / .84; _deita(mon_tex, Rect2(q[0], q[1], q[2], q[3]), p, Vector2(mt.px, mt.py), k, 1, B); _pe(p, float(mt.l) * k * .50, B, .30)
 		"bau": _pe(_p(24), 26 * U, B)
-		"vivo": var z: Dictionary = x[2]; var pz := _pe_vivo(z); var f: float = 1.0 / (1.0 + z.z * .012); _pe(pz, z.h * .30 * f, B, .34 * f); if z.z < 2: _deita_n(z.n, int(z.andou / (5.5 * U)) if z.ac == "anda" else 0, pz, int(z.d), B, z.e)
+		"vivo":
+			var z: Dictionary = x[2]; var pz := _pe_vivo(z); var f: float = 1.0 / (1.0 + z.z * .012)
+			if z.get("sub", 0.0) < .5:
+				_pe(pz, z.h * .30 * f, B, .34 * f)
+				if z.z < 2: var gs := _gesto(z, z.ve > .02, z.ac == "anda" and z.ve <= .02, false); _deita_n(z.n if gs.is_empty() else gs[0], 0 if gs.is_empty() else gs[1], pz, int(z.d), B, z.e)
 		"riky": _riky_sombra(B)
 ## monumentos: poucos e grandes, com base sólida; cada um tem uma parte viva
 const MK := 1.0 / 1.7; static var mons := {}; static var mon_tex: Texture2D = null; var perto_mon := {}
@@ -870,6 +883,7 @@ func _nasce() -> void:
 		if not Dados.meta.has(o[0]): continue
 		var z := {"n": o[0], "a": Vector2(o[1], o[2]) * E, "e": float(o[3]), "ps": o[4], "i": 0, "u": 0.0, "p": Vector2.ZERO, "z": 0.0, "d": 1, "ac": "olha", "leva": "", "topo": Vector2.ZERO, "gem": 0, "falou": false, "fala": "", "mon": o[6], "ve": 0.0, "s": _acaso(o[1] + o[5] * 7.0 + o[3]) * 9.0, "andou": 0.0, "h": 0.0}
 		var q: Array = Dados.meta[o[0]].q[0]; z.h = float(q[3]) * float(Dados.meta[o[0]].k) * z.e * U / .92
+		if z.n == "toupeira_anda": z.sub = 0.0; z.tr = []
 		_ajeita(z)
 		for w0 in z.ps:
 			if w0[0] == "v": z.p = Vector2(w0[1], w0[2]) * U / .84; z.z = float(w0[4]) * U; break
@@ -893,7 +907,14 @@ func _chao_solto(p: Vector2) -> bool:
 	for o in [Vector2.ZERO, Vector2(-15, 0), Vector2(15, 0), Vector2(0, 10), Vector2(0, -8)]: if _reg(p + o * U) & 127 == 0: return false
 	return true
 func _rotina(z: Dictionary, d: float) -> void:
-	var p: Array = z.ps[z.i]; z.u += d
+	var p: Array = z.ps[z.i]
+	if z.has("sub"):
+		for o in z.tr: o[1] += d
+		while not z.tr.is_empty() and z.tr[0][1] > 5: z.tr.pop_front()
+		var q := 1.0 if p[0] == "v" and z.leva == "" else 0.0
+		if z.sub != q and p[0] != "L": z.sub = move_toward(z.sub, q, d * 1.15); z.ac = "entra" if q > 0 else "sai"; z.fala = ""; return
+		if z.sub >= 1 and (z.tr.is_empty() or z.tr[-1][0].distance_to(z.a + z.p) > 9 * U): z.tr.append([z.a + z.p, 0.0, z.tr.size() * 5 % 6])
+	z.u += d
 	match p[0]:
 		"v":
 			var alvo := Vector2(p[1], p[2]) * U / .84; var falta: Vector2 = alvo - z.p; var v: float = float(p[3]) * U; var l := falta.length(); z.ac = "anda"; z.fala = ""
@@ -915,6 +936,7 @@ func _vive(d: float) -> void:
 		if _parado(z.a + z.p): z.ve = 0.0; continue # congelado até a luz voltar
 		var o: Vector2 = pos - z.a - z.p; var pt: bool = (o * Vector2(1, 1.5)).length() < 44 * U and passa_t < 0 or is_same(z, quem_fala)
 		z.ve = move_toward(z.ve, 1.0 if pt else 0.0, d * 3)
+		if pt and z.get("sub", 0.0) > 0: z.sub = move_toward(z.sub, 0.0, d * 1.15); z.ac = "sai"; continue # o Riky chegou: ela sai do buraco para conversar
 		if not pt: _rotina(z, d)
 		elif absf(o.x) > 5: z.d = 1 if o.x > 0 else -1
 		if pt and z.z < 12 * U and vel.length() > 20 * U and o.length() < 34 * U: # o Riky quer passar: ele abre caminho
@@ -981,10 +1003,9 @@ func _pulo_vivo(z: Dictionary) -> float:
 ## vendedores: cada pose dura o bastante para ser vista; respiram em vez de trocar de pose sem parar
 func _lento(x: float) -> int:
 	var u := fposmod(x, 26.0) # parado (com piscada) por um bom tempo, depois um gesto inteiro, outro descanso e o aceno
-	if u < 9.0: return 10 if fposmod(u, 4.3) > 4.14 else int(u / 1.6) % 3
-	if u < 13.5: return 18 + int((u - 9.0) / 4.5 * 9.0)
-	if u < 21.0: return 10 if fposmod(u, 4.3) > 4.14 else 27 + int((u - 13.5) / 1.6) % 6
-	return 36 + int((u - 21.0) / 5.0 * 9.0)
+	if u >= 9.0 and u < 10.9: return 36 + mini(11, int((u - 9.0) * 6.3))
+	if u >= 20.0 and u < 21.9: return 26 + mini(9, int((u - 20.0) * 5.2))
+	return 24 if fposmod(u, 4.3) > 4.14 else int(u * 5.5) % 12
 ## morador parado em três partes: os pés ficam no chão, o peito respira e a cabeça olha em volta; sentado, as pernas dobram
 func _respira(z: Dictionary, i: int, pe: Vector2, B: Transform2D, c: Color, sy: float) -> void:
 	var mt: Dictionary = Dados.meta[z.n]; var q: Array = mt.q[i % mt.q.size()]; var k: float = float(mt.k) * float(z.e) * U / .92; var s: float = z.s; var tx: Texture2D = Dados.fo(mt.get("folha", "novos")); var H: float = q[3]
@@ -996,6 +1017,42 @@ func _respira(z: Dictionary, i: int, pe: Vector2, B: Transform2D, c: Color, sy: 
 	draw_texture_rect_region(tx, Rect2(x0, y0 + cab + baixa - tr, q[2], H - cab - per + tr + .5), Rect2(q[0], q[1] + cab, q[2], H - cab - per), c)
 	draw_texture_rect_region(tx, Rect2(x0 + hx, y0 + baixa - tr - hy, q[2], cab + .8 + maxf(0, hy)), Rect2(q[0], q[1], q[2], cab), c)
 	draw_set_transform_matrix(B)
+## o desenho certo para o que o morador está fazendo: [folha, quadro]. Andando, a pata acompanha o chão
+func _gesto(z: Dictionary, ve: bool, an: bool, voa: bool) -> Array:
+	var b := str(z.n).trim_suffix("_anda"); var ma: Dictionary = Dados.meta[z.n]; var na: int = ma.q.size()
+	if not str(ma.folha).begins_with("bichos/") and not Dados.meta.has(b + "_parado"): return []
+	if voa and not z.ac in ["bebe", "solda", "danca"]: return [z.n, int(t * (12.0 if na > 8 else 14.0) + z.s * 3) % na]
+	if an:
+		if ma.has("ciclo"): return [z.n, int(fposmod(z.andou / (float(ma.ciclo) * float(ma.k) * float(z.e) * U / .92), 1.0) * na) % na]
+		return [z.n, int(z.andou / (5.5 * U) * na / 8.0) % na]
+	var ac: String = ("fala" if is_same(z, quem_fala) else "parado") if ve else str(z.ac)
+	if z.fala != "" and not ve and not Dados.meta.has(b + "_" + ac): ac = "fala"
+	if not Dados.meta.has(b + "_" + ac): ac = "parado"
+	var n := b + "_" + ac; if not Dados.meta.has(n): return [z.n, int(t * 8 + z.s * 3) % na]
+	var q: int = Dados.meta[n].q.size()
+	match ac:
+		"pega", "solta", "come": return [n, mini(int(z.u * (7.0 if ac == "come" else 9.0)), q - 1)]
+		"pula": return [n, int(fposmod(z.u * 6.0 / PI, 1.0) * q) % q]
+		"danca": return [n, int(fposmod(t * 5.2 / TAU + .25, 1.0) * q) % q]
+		"dorme", "senta": return [n, int(t * 6 + z.s * 5) % q]
+		"fala", "palmas", "cava", "sopra", "solda", "joga": return [n, int((t if ve else z.u) * 10) % q]
+		"carrega", "foto": return [n, int(z.u * 6) % q]
+	return [n, int(t * 9 + z.s * 7) % q]
+func _gesto_des(z: Dictionary, g: Array, p: Vector2, B: Transform2D, c: Color) -> void:
+	var u: float = z.get("sub", 0.0); var pp := p - Vector2(0, z.z + _pulo_vivo(z))
+	if u <= 0: _spm(g[0], g[1], pp, int(z.d), B, z.e, c); return
+	# entrando ou saindo da terra: o corpo aparece do chão para cima, com as garras cavando
+	var mt: Dictionary = Dados.meta.toupeira_ataca; var q: Array = mt.q[[4, 5, 6][int(t * 11) % 3] if z.ac == "entra" else 2]; var k: float = float(mt.k) * float(z.e) * U / .92; var v: float = q[3] * (1.0 - smoothstep(.15, .95, u))
+	if v > 1: draw_set_transform_matrix(B * Transform2D(0, Vector2(k * z.d, k), 0, p + Vector2(sin(t * 38) * .6, 2) * U)); draw_texture_rect_region(Dados.fo(mt.folha), Rect2(-q[4], -v, q[2], v), Rect2(q[0], q[1], q[2], v), c); draw_set_transform_matrix(B)
+## toupeira no mapa: a trilha de terra levantada, o buraco e o monte que anda
+func _toca_vivo(z: Dictionary, B: Transform2D, c: Color) -> void:
+	var w := mundo + 1; var e: float = z.e * .74; var p := _pe_vivo(z); c = Color(c.r * 1.85, c.g * 1.65, c.b * 1.9, c.a) # o chão do mapa é mais claro que o das fases
+	for o in z.tr: var f: float = minf(1, o[1] * 8) * smoothstep(0, 1.6, 5.0 - o[1]); if f > .06: _spm(Toca.nome("t", w), o[2], o[0], 1 if int(o[2]) % 2 else -1, B, e, c, f)
+	if z.sub <= 0: return
+	if z.sub < 1: _spm(Toca.nome("b", w), 0, p - Vector2(0, 2 * U), 1, B, e, c, smoothstep(0, .2, z.sub) * smoothstep(1, .86, z.sub))
+	else: _spm(Toca.nome("m", w), int(t * 9), p + Vector2(sin(t * 50) * .7 * U, 0), int(z.d), B, e, c, .82 + .08 * sin(t * 24))
+func _toca_frente(z: Dictionary, B: Transform2D, c: Color) -> void:
+	if z.get("sub", 0.0) > 0 and z.sub < 1: _spm(Toca.nome("f", mundo + 1), 0, _pe_vivo(z) + Vector2(0, 2.5 * U), 1, B, z.e * .74, c, smoothstep(0, .2, z.sub) * smoothstep(1, .86, z.sub))
 func _vivo(z: Dictionary, B: Transform2D) -> void:
 	var p := _pe_vivo(z); var mt: Dictionary = Dados.meta[z.n]; var ve: bool = z.ve > .02; var an: bool = z.ac == "anda" and not ve; var voa: bool = z.z > 2
 	var i := int(z.andou / (5.5 * U)) if an and not voa else (int(t * 14 + z.s) if voa else (0 if not z.ac in ["cava", "solda", "sino", "sopra", "joga"] else int(t * 7)))
@@ -1008,10 +1065,16 @@ func _vivo(z: Dictionary, B: Transform2D) -> void:
 		"uiva": sy = 1.06 + sin(z.u * 9) * .01
 		"pega", "solta", "cava": sy = 1.0 - absf(sin(z.u * 5.0)) * .12
 	if ve: sy = 1.0
-	if an or voa or z.ac in ["dorme", "cava", "solda", "danca", "pula"]: _spm(z.n, i, p - Vector2(0, z.z + _pulo_vivo(z)), int(z.d), B, z.e, c, sy)
+	var gt := _gesto(z, ve, an, voa)
+	if not gt.is_empty():
+		sy = 1.0; if z.get("sub", 0.0) > 0 or z.has("sub") and not z.tr.is_empty(): _toca_vivo(z, B, c)
+		if z.get("sub", 0.0) < 1: _gesto_des(z, gt, p, B, c)
+		_toca_frente(z, B, c)
+		if z.get("sub", 0.0) > 0: return
+	elif an or voa or z.ac in ["dorme", "cava", "solda", "danca", "pula"]: _spm(z.n, i, p - Vector2(0, z.z + _pulo_vivo(z)), int(z.d), B, z.e, c, sy)
 	else: _respira(z, i, p - Vector2(0, _pulo_vivo(z)), B, c, sy)
 	var topo := p - Vector2(0, z.z + z.h * sy)
-	if z.leva != "" and Dados.meta.has(z.leva): var ml: Dictionary = Dados.meta[z.leva]; var ql: Array = ml.q[0]; var kl := 22.0 * U / float(ql[3]); draw_texture_rect_region(Dados.fo(ml.folha), Rect2(topo + Vector2(-ql[2] * kl * .5, -ql[3] * kl + 4 + sin(t * 10) * (1.2 if an else 0.0)), Vector2(ql[2], ql[3]) * kl), Rect2(ql[0], ql[1], ql[2], ql[3]), c)
+	if z.leva != "" and Dados.meta.has(z.leva): var ml: Dictionary = Dados.meta[z.leva]; var ql: Array = ml.q[0]; var kl := 22.0 * U / float(ql[3]); draw_texture_rect_region(Dados.fo(ml.folha), Rect2(topo + Vector2(-ql[2] * kl * .5, -ql[3] * kl + z.h * (.17 if z.n == "bode_anda" else .05) + sin(t * 10) * (1.2 if an else 0.0)), Vector2(ql[2], ql[3]) * kl), Rect2(ql[0], ql[1], ql[2], ql[3]), c)
 	if not voa: _franja(p + Vector2(0, U), z.h * .62)
 	if gelado: return
 	z.topo = topo; if ve: return
@@ -1123,7 +1186,7 @@ func _portal(k: int, B: Transform2D) -> void:
 		_spm("mp_cav_a" if cheia else "mp_cav", int(t * 6), c, 1, B, 1.05, _tom(c)); draw_rect(Rect2(c.x - 25, c.y + 4, 50, 17), Color("1a1030")); Dados.txt(self, c + Vector2(7, 17), "%d/42" % Loja.joias_mundo(mundo + 1), 12, Color(.7, 1, .8) if cheia else Color.WHITE, 1, 0); Dados.ic(self, "gema_a", c + Vector2(-17, 12), 11); return
 	if _praca() and k == 23: return # a casa já está na pintura
 	var tp: String = "" if _praca() or k == 23 else Dados.tipos(mundo + 1)[k]; var fe := _feita(k) and k != 23 and not _praca(); var w := k if _praca() else mundo + 1; var n := "pt_praca" if k == 23 else "pt_%d" % w; var e := {"castelo": 1.28, "secreta": .86, "bonus": .82}.get(tp, .92) as float; if _praca(): e = .52
-	if tp == "castelo" and Dados.meta.has("cas_%d" % w): n = "cas_%d" % w; e = CASTELO_E # cada chefe tem o castelo dele: a porta é o portal
+	if _constr(k) != "": n = _constr(k); e = CASTELO_E # cada chefe tem o castelo dele: a porta é o portal
 	var b := c + Vector2(0, -8 * U); var mt: Dictionary = Dados.meta[n]; var q: Array = mt.q[0]; var kk: float = mt.k * e * u; var va: Array = mt.vao; var r := Rect2(b.x - q[4] * kk + va[0] * q[2] * kk, b.y - q[5] * kk + va[1] * q[3] * kk, va[2] * q[2] * kk, va[3] * q[3] * kk)
 	if _praca() and not ab: return
 	var tranca := not _praca() and k != 23 and _trancada(k)
@@ -1138,13 +1201,13 @@ func _portal(k: int, B: Transform2D) -> void:
 	if k == 23: # casinha gravada na pedra de cima: a volta para a praça
 		for z in [[Color(1, 1, 1, .45), Vector2(1.5, 1.5)], [Color("2b3350"), Vector2.ZERO]]: for y in 7: for x in 9: if CASINHA[y][x] == "#": draw_rect(Rect2(pc + Vector2(x - 4.5, y - 3.5) * 1.5 + z[1], Vector2(1.5, 1.5)), z[0])
 		return
-	if n.begins_with("cas_"): # plaquinha de pedra por cima do portão
+	if n.begins_with("cas_") or n.begins_with("fot_"): # plaquinha de pedra por cima do portão
 		if ab: pc = Vector2(r.get_center().x, r.position.y - 13); draw_rect(Rect2(pc - Vector2(25, 10), Vector2(50, 20)), Color("17131f")); draw_rect(Rect2(pc - Vector2(23, 8), Vector2(46, 16)), Color(LUZP[w - 1][0], 1).darkened(.45)); _grava(pc, _id(k), w, 14, false)
 	elif ab: _grava(pc, _id(k), w, 13 if e < 1 else 17, false)
 	if tp == "castelo" and ab and not fe: _im(self, "coroa", Vector2(c.x, topo - 14 + sin(t * 2.5) * 3), .8)
 	elif tp == "bonus": Dados.ic(self, "moeda", Vector2(c.x, topo - 12 + sin(t * 2.5) * 3), 24)
 	elif tp == "secreta": _spm("orbe", int(t * 8), Vector2(c.x, topo - 6 + sin(t * 2) * 2), 1, B, .9, Color("c08aff"))
-	elif tp in ["caverna", "forte", "casa", "ar"] and ab and not fe: _spm("mi%d_%s" % [mundo, tp], 0, Vector2(c.x, topo - (4 if w in [1, 9] else 0)), 1, B, .8)
+	elif tp in ["caverna", "forte", "casa", "ar"] and ab and not fe and _constr(k) == "": _spm("mi%d_%s" % [mundo, tp], 0, Vector2(c.x, topo - (4 if w in [1, 9] else 0)), 1, B, .8)
 	if ab and fe: var v := int(Dados.jog.joias.get(_id(k), 0)); for g in 3: _spm("estrela_m", 0 if (v >> g) & 1 else 1, Vector2(c.x + (g - 1) * 18, topo - 4 - (5 if g == 1 else 0)), 1, B)
 ## número gravado na peça que cada portal tem na própria pintura: um fio de luz embaixo e o talho por cima; nos mundos de luz, ele brilha
 const TALHO := [["1c241f", "c4d0c0"], ["6b3410", "ffe9a8"], ["11508f", "f4feff"], ["2a120a", "d08a56"], ["ffb02e", "7a2408"], ["2b3f80", "ffffff"], ["4f1470", "ffd6ff"], ["4a2408", "fff2a8"], ["ff4a55", "4a0a14"], ["8ff6ff", "0a4a9c"]]

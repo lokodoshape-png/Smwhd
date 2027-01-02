@@ -168,7 +168,7 @@ func pose() -> Array:
 		"eletrico", "gelo", "submarino", "nuvem": if parado(): return ["r13_%s_ceu" % p, t / 6 % 4]
 		"": if parado(): return ["r13_ricky_ceu", t / 6 % 4]
 		"gigante": var u := (t - 0) % 54; return ["r13_gigante_pula", 1] if u < 24 and t < 160 else ["r13_gigante_bunda", 1] if u < 34 else ["r13_gigante_parado", 0]
-		"capa": return ["r13_capa_giro", t / 2 % 16]
+		"capa": return ["r13_capa_giro", 7 + t / 2 % 6] # só o miolo do pião, que emenda
 		"mineiro": if t < 150 and t % 18 < 12: return ["r13_mineiro_golpe", [0, 2, 4, 5, 6, 7][t % 18 / 2]]
 	return []
 func pulo() -> float: return -absf(sin(((t % 54) / 26.0) * PI)) * 64 if p == "gigante" and t % 54 < 26 and t < 160 else 0.0
