@@ -31,7 +31,7 @@ static func _sala(w: int, n: int) -> String:
 		if l.begins_with("interior="): r = l.substr(9)
 	return r
 static func listas(d: Dictionary) -> void:
-	d.subs = []; d.moradores = []; d.perigos = []; d.casas = []; var w := 0
+	d.subs = []; d.moradores = []; d.perigos = []; d.casas = []; d.truques = GaleriaTruques.lista(); var w := 0
 	for k in Chefe.MINI:
 		w += 1; var s: Array = SUB[k]; d.subs.append({"id": k, "nome": Chefe.MINI[k][0], "titulo": s[0], "texto": s[1], "golpes": s[2], "dica": s[3], "w": w, "fase": "%d-5" % w, "casa": _nome_fase(w, 5), "sala": "f_%d" % w})
 	var p: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://fases/moradores.json")); var onde := {}; var ditos := {}
@@ -55,9 +55,10 @@ static func listas(d: Dictionary) -> void:
 		var n := 8 if m == 10 else 10; d.casas.append({"id": "castelo%d" % m, "w": m, "tipo": "castelo", "fase": "%d-%d" % [m, n], "nome": _nome_fase(m, n), "dono": CHEFE[m], "sala": _sala(m, n), "fora": "cas_%d" % m})
 ## só o que já foi vivido: subchefe e castelo vencidos, moradores e perigos dos mundos em que alguma fase foi vencida
 static func filtra(d: Dictionary, feitas: Dictionary, tot: Dictionary) -> void:
-	for k in ["subs", "moradores", "perigos", "casas"]: tot[k] = d[k].size()
+	for k in ["subs", "moradores", "perigos", "casas", "truques"]: tot[k] = d[k].size()
 	var foi := func(m: int) -> bool: return range(1, 15).any(func(n): return feitas.has("%d-%d" % [m, n]))
 	d.subs = d.subs.filter(func(z): return feitas.has(z.fase)); d.casas = d.casas.filter(func(z): return feitas.has(z.fase))
+	var us: Array = Dados.jog.get("engen", []); d.truques = d.truques.filter(func(z): return z.k in us)
 	d.perigos = d.perigos.filter(func(z): return foi.call(z.w)); d.moradores = d.moradores.filter(func(z): return z.mundos.any(func(m): return foi.call(m) if m < 11 else false))
 
 # ---- desenho

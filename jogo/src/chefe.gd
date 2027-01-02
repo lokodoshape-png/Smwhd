@@ -504,14 +504,14 @@ func leva(j, de: String, n := 1) -> bool:
 	elif golpe != "voo": golpe = "tonto"; et = 36
 	return true
 func anima() -> void:
-	if (mini and _prancha() != "") or (Dados.meta.get(id + "_anda", {}).has("ciclo") and not mini and id != "rainha") or (id in ["tiktreta", "rainha"] and _prancha() != ""): # boneco articulado: o passo acompanha o chão, então o pé não desliza
-		var mb: Dictionary = Dados.meta[_passo_b()]; rel += minf(.45, absf(vx) / 60.0 / float(mb.ciclo) * mb.q.size()) if mb.has("ciclo") else mb.q.size() / 84.0; return
+	if (mini and _prancha() != "") or (Dados.meta.get(id + "_anda", {}).has("ciclo") and not mini and id != "rainha") or (id in ["tiktreta", "rainha", "rainhaf"] and _prancha() != ""): # boneco articulado: o passo acompanha o chão, então o pé não desliza
+		var mb: Dictionary = Dados.meta[_passo_b()]; rel += minf(.45, absf(vx) / 60.0 / float(mb.ciclo) * mb.q.size()) if mb.has("ciclo") else mb.q.size() / (44.0 if pb.ends_with("_corre") else 84.0); return
 	rel += 1.0 / 9.0 if id == "tiktreta" else (clampf(absf(vx) / 640.0, .13, .33) * Dados.meta[id + "_anda"].q.size() / 16.0 if NOVO.has(id) and not mini else clampf(absf(vx) / 900.0, .07, .17))
 ## peso no corpo: recua para pegar impulso, projeta no impacto, volta amortecido. É uma mola, então nunca dá tranco entre um golpe e outro
 var g_rot := 0.0; var g_sy := 1.0; var gv_r := 0.0; var gv_s := 0.0
 const LEVES := ["climatico", "haterzinho"]
 func _gesto() -> void:
-	var ar := 0.0; var as_ := 1.0; var ativo: bool = ataca > 0 and atp > 3 or golpe in ["murro", "canhao", "guarda", "bote", "socao", "dislike", "pernada", "leque", "lencos", "teleg"] and et < 60
+	var ar := 0.0; var as_ := 1.0; var ativo: bool = _batendo() or golpe in ["murro", "canhao", "guarda", "bote", "socao", "dislike", "pernada", "leque", "lencos", "teleg"] and et < 60
 	if golpe in ["ocupa", "nota", "pose", "quebra", "vencida", "entra", "cochilo", "tambor", "ponteiro", "musculo"] or morre > 0: pass
 	elif golpe == "tonto": ar = sin(t * .09) * .07; as_ = .98
 	elif golpe in ESPECIAIS: # carrega encolhido, solta esticado, sustenta vibrando
@@ -533,14 +533,14 @@ func _gesto() -> void:
 ## boneco articulado: parado respira, devagar anda, na investida corre
 var pb := ""; var pb_t := 0
 func _passo_b() -> String:
-	var v := absf(vx); var b_ := "tt1" if id == "tiktreta" else (_prancha() if mini and _prancha() != "" else id); var n := b_ + ("_corre" if v > 190 and Dados.meta.has(b_ + "_corre") else ("_parado" if v < 10 and Dados.meta.has(b_ + "_parado") else "_anda"))
-	if n != pb and (pb == "" or t - pb_t > 12 or t < pb_t): pb = n; pb_t = t # segura a pose um instante: não pisca entre parado e andando
+	var v := absf(vx); var b_ := _prancha() if (mini or id in ["tiktreta", "rainha"]) and _prancha() != "" else id; var n := b_ + ("_corre" if v > 190 and Dados.meta.has(b_ + "_corre") else ("_parado" if v < 10 and Dados.meta.has(b_ + "_parado") else "_anda"))
+	if n != pb and (pb == "" or not pb.begins_with(b_ + "_") or t - pb_t > 12 or t < pb_t): pb = n; pb_t = t # segura a pose um instante: não pisca entre parado e andando
 	return pb
 ## chefe com prancha completa (todas as ações desenhadas com as peças dele). Devolve o nome da folha, ou vazio
 func _prancha() -> String:
 	if mini: return id + "G" if Dados.meta.has(id + "G_salta") else ""
-	if id == "tiktreta": return "tt1" if fa == 0 and Dados.meta.has("tt1_salta") else ""
-	if id == "rainha": return "rainha" if fa == 0 and Dados.meta.has("rainha_salta") else ""
+	if id == "tiktreta": var q_ := "tt%d" % (fa + 1); return q_ if Dados.meta.has(q_ + "_salta") else ""
+	if id == "rainha": var q_: String = ["rainha", "rainha2", "rainha3"][fa]; return q_ if Dados.meta.has(q_ + "_salta") else ""
 	return id if Dados.meta.has(id + "_salta") else ""
 ## reações que valem para todos: apanhou, tonto e no ar
 func _reage(p: String) -> Array:
@@ -552,16 +552,23 @@ func _reage(p: String) -> Array:
 		if chao: return [p + "_salta", 0 if et < 40 else 4]
 		return [p + "_salta", 1 if vy < -260 else (2 if vy < 120 else 3)]
 	return []
+## golpe em andamento: de uma vez só (salto) ou sustentado quadro a quadro (a maioria). Na arrancada quem aparece é a corrida
+func _batendo() -> bool: return ataca > 0 and (atp > 3 or at1 > 2 and absf(vx) < 90)
 func _anda_q() -> Array: var n := _passo_b(); return [n, int(rel) % Dados.meta[n].q.size()]
 func quadro() -> Array:
 	if Trono.sentado(self): return [id + "_senta", (t / 8) % 8]
 	if golpe == "quebra": return Trono.pose(self)
 	var pr := _prancha()
 	if pr != "": var re := _reage(pr); if not re.is_empty(): return re
+	if golpe == "muda" and not mini and id in ["tiktreta", "rainha"] and pr != "": # a forma nova se encolhe, estoura e urra
+		return [pr + "_especial", clampi(et / 6, 0, Dados.meta[pr + "_especial"].q.size() - 1)] if et < 36 else [pr + "_esp_l", (et - 36) / 5 % Dados.meta[pr + "_esp_l"].q.size()]
 	var p := id + ("G" if mini and Dados.meta.has(id + "G_anda") else ""); if id == "rainha": p = ["rainha", "rainha2", "rainha3"][fa]
 	if id == "tiktreta":
 		p = "tt%d" % (fa + 1); var g2: bool = golpe in ["teclado", "presentes", "enxame", "clones", "penas", "voo", "vazio", "espiral", "grade", "cortina", "cruzado"] and Dados.meta.has(p + "_golpe2") # mãos à obra: cada tipo de golpe tem a sua coreografia
-		if ataca > 0 and atp > 3 and morre == 0: return [p + ("_golpe2" if g2 else "_ataca"), mini(7, at1 / 6) if at1 < 48 else 5 + (at1 / 10) % 3]
+		if _batendo() and morre == 0:
+			var ga := p + ("_golpe2" if g2 else "_ataca")
+			if Dados.meta[ga].q.size() == 16: return [ga, at1 / 3 if at1 < 36 else 10 + _vv((at1 - 36) / 5, 4)] # dois desenhos por pose; no fim sustenta o golpe indo e voltando
+			return [ga, mini(7, at1 / 6) if at1 < 48 else 5 + (at1 / 10) % 3]
 		if pr != "": return _anda_q()
 		return [p + "_anda", int(rel) % 8]
 	if NOVO.has(id) and not mini: return _quadro_novo()
@@ -573,8 +580,9 @@ func quadro() -> Array:
 		if id == "caranguejo" and Dados.meta.has(p + "_tambor"): return [p + "_tambor", (t / 5) % 12]
 		if FAZ.get(id, [""])[0] == "malha" and et % 150 > 80: return [p + "_ataca", mini((et % 150 - 80) / 3, 3) if et % 150 < 92 else (3 + _vv((et % 150 - 92) / 8, 5) if et % 150 < 138 else maxi(0, 3 - (et % 150 - 138) / 3))]
 		return [p + "_parado", (t / 8) % Dados.meta[p + "_parado"].q.size()] if Dados.meta.has(p + "_parado") else [p + "_anda", 0]
-	if ataca > 0 and atp > 3 and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (at1 / (8 if golpe != "giro" else 5)) % Dados.meta[p + "_ataca"].q.size()]
-	if p == id and not mini and Dados.meta.has(id + "_parado"): return _anda_q()
+	if _batendo() and not mini and Dados.meta.has(p + "_ataca") and Dados.meta[p + "_ataca"].q.size() == 16: return [p + "_ataca", (at1 / 4 if golpe != "giro" else at1 * 2 / 5) % 16]
+	if _batendo() and Dados.meta.has(p + "_ataca"): return [p + "_ataca", (at1 / (8 if golpe != "giro" else 5)) % Dados.meta[p + "_ataca"].q.size()]
+	if not mini and (p == id or pr == p) and Dados.meta.has(p + "_parado"): return _anda_q()
 	return [p + "_anda", int(rel) % Dados.meta[p + "_anda"].q.size()]
 ## subchefe: arma o golpe, acerta no instante em que o tiro sai e volta a respirar. O ataque tem 16 desenhos: 8 armando, 4 no golpe e 4 voltando
 const BATE_SUB := {"esporos": [46, 92], "rola": [40, 78], "geiser": [24, 84], "espadas": [38, 80], "invoca": [40]}
@@ -640,10 +648,10 @@ func _quadro_novo() -> Array:
 	if golpe == "ocupa" and FAZ.get(id, [""])[0] in ["bate", "conta"]: var nq: int = Dados.meta[id + "_ataca"].q.size(); var uq := et % 65; return [id + "_ataca", clampi(uq * _bate() / 30, 0, nq - 1)] if uq < 44 and FAZ[id][0] == "bate" else _anda_q()
 	if golpe in ESPECIAIS or (golpe == "salto" and ataca > 0):
 		var e0 := et if golpe != "muda" else et * 2; return [id + "_especial", mini(ne - 1, e0 * ne / 38)] if e0 < 38 else [id + "_esp_l", (e0 - 38) / (5 if nl > 8 else (6 if nl == 6 else 10)) % nl]
-	if ataca > 0 and atp > 3 or (golpe in ["murro", "canhao", "guarda", "bote", "socao", "dislike", "pernada", "leque", "lencos", "teleg"] and et < 60):
+	if _batendo() or (golpe in ["murro", "canhao", "guarda", "bote", "socao", "dislike", "pernada", "leque", "lencos", "teleg"] and et < 60):
 		var n: int = Dados.meta[id + "_ataca"].q.size(); var im: int = _bate(); var u := et
 		if golpe == "investida": return _anda_q()
-		if u > 60: u = 10 + (u - 60) * 3 / 2 # segunda pancada: recolhe e repete
+		if u > 60: u = (u - 60) * 2 # segunda pancada: recomeça da guarda e acerta no mesmo instante de antes
 		return [id + "_ataca", clampi(u * im / 38 if u < 38 else im + (u - 38) * (n - 1 - im) / 22, 0, n - 1)]
 	return _anda_q()
 

@@ -1,8 +1,8 @@
 extends Control
 ## Artbook vivo: chefes, história, formas do Ricky, inimigos e pranchas, todos animados. Abre pelo menu principal.
 signal voltar; signal ver(id: String)
-const ABA := ["HERÓI", "CHEFES", "SUBCHEFES", "INIMIGOS", "MORADORES", "PERIGOS", "CASTELOS", "HISTÓRIA", "ARTE"]; const CH := ["heroi", "chefes", "subs", "inimigos", "moradores", "perigos", "casas", "historia", "arte"]
-static var aba := 0; static var it := [0, 0, 0, 0, 0, 0, 0, 0, 0]
+const ABA := ["HERÓI", "CHEFES", "SUBCHEFES", "INIMIGOS", "MORADORES", "PERIGOS", "TRUQUES", "CASTELOS", "HISTÓRIA", "ARTE"]; const CH := ["heroi", "chefes", "subs", "inimigos", "moradores", "perigos", "truques", "casas", "historia", "arte"]
+static var aba := 0; static var it := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 var d := {}; var t := 0.0; var troca := 0.0; var lado := 1; var feitas := {}; var zoom := false; var pz := Vector2(.5, .5); var arr := false; var andou := 0.0; var tex := {}
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT); focus_mode = FOCUS_ALL; texture_filter = TEXTURE_FILTER_NEAREST; d = JSON.parse_string(FileAccess.get_file_as_string("res://fases/galeria.json"))
@@ -88,7 +88,7 @@ func _par(s: String, p: Vector2, w: float, tam: int, cor: Color, salto := 0.0) -
 func _draw() -> void:
 	var W := size.x; var H := size.y; draw_rect(Rect2(0, 0, W, H), Color(.05, .03, .14, .62)); var x: Dictionary = _i(); var ab := _aberto(x)
 	if zoom: _arte_zoom(); return
-	_bt(_r("voltar"), "Voltar", false, 16); for k in ABA.size(): _bt(_r("a%d" % k), ABA[k], k == aba, 13)
+	_bt(_r("voltar"), "Voltar", false, 16); for k in ABA.size(): _bt(_r("a%d" % k), ABA[k], k == aba, 13 if _r("a0").size.x > 104 else 12)
 	var c := _r("card"); c.position.x += lado * troca * troca * 90; var am := 1 - troca * .7; draw_style_box(Estilo.caixa(Color(.09, .07, .24, .95), Color("8f8be6"), 4, 16, 16), c)
 	if x.has("vazio"): _vazio(c)
 	elif _s() == "heroi" and (x.id == "ricky" or not x.has("golpes")): _forma(c, x)
@@ -98,11 +98,12 @@ func _draw() -> void:
 	elif _s() == "subs": GaleriaMais.sub(self, c, x)
 	elif _s() == "moradores": GaleriaMais.morador(self, c, x)
 	elif _s() == "perigos": GaleriaMais.perigo(self, c, x)
+	elif _s() == "truques": GaleriaTruques.carta(self, c, x)
 	elif _s() == "casas": GaleriaMais.casa(self, c, x)
 	else: _arte(c, x)
 	for s in [-1, 1]: var q := _r("esq" if s < 0 else "dir").get_center() + Vector2(s * sin(t * 5) * 3, 0); draw_colored_polygon(PackedVector2Array([q + Vector2(s * 20, 0), q + Vector2(-s * 14, -28), q + Vector2(-s * 14, 28)]), Color(.06, .04, .12)); draw_colored_polygon(PackedVector2Array([q + Vector2(s * 14, 0), q + Vector2(-s * 10, -20), q + Vector2(-s * 10, 20)]), Estilo.OURO)
 	var n := _l().size(); for k in n: draw_circle(Vector2((W - n * _pt()) * .5 + _pt() * .5 + k * _pt(), H - 46), 8 if k == it[aba] else 5, Estilo.OURO if k == it[aba] else Color(.9, .82, .68, .6))
-	if tot.has(_s()) or _s() == "heroi": var kk := "formas" if _s() == "heroi" else _s(); if tot.has(kk): Dados.txt(self, Vector2(W - 20, H - 40), "%s: %d de %d" % [{"formas": "Formas", "chefes": "Chefes", "inimigos": "Inimigos", "subs": "Subchefes", "moradores": "Moradores", "perigos": "Perigos", "casas": "Castelos e fortes"}[kk], 0 if x.has("vazio") else n, tot[kk]], 15, Color("ffe08a"), 2, 5)
+	if tot.has(_s()) or _s() == "heroi": var kk := "formas" if _s() == "heroi" else _s(); if tot.has(kk): Dados.txt(self, Vector2(W - 20, H - 40), "%s: %d de %d" % [{"formas": "Formas", "chefes": "Chefes", "inimigos": "Inimigos", "subs": "Subchefes", "moradores": "Moradores", "perigos": "Perigos", "truques": "Truques", "casas": "Castelos e fortes"}[kk], 0 if x.has("vazio") else n, tot[kk]], 15, Color("ffe08a"), 2, 5)
 	var ds := [["dir", "Virar"], ["mundos", "Seções"], ["voltar", "Voltar"]]; if _s() == "historia": ds.insert(0, ["ok", "Assistir"]) 
 	if _s() == "arte": ds.insert(0, ["ok", "Ampliar"])
 	if _s() in ["subs", "chefes"] and not x.has("vazio"):
@@ -230,7 +231,7 @@ func _inim(c: Rect2, x: Dictionary) -> void:
 	# tamanho e passo do jogo: anda até a beirada, para, ataca e volta
 	var VEL := 62.0; var mei: float = r.size.x * .5 - x.tab[0] * .5 - 26; var ida: float = mei * 2 / VEL; var esp: float = 1.6 if Dados.meta.has(x.id + "_parado") and not x.voa else 0.0; var ap: float = 1.9 if Dados.meta.has("es_" + x.id) else 0.0; var cic: float = (ida + esp + 1.7 + ap) * 2; var volta := int(t / cic * 2.0); var tt := fposmod(t, cic); var vo: bool = tt > cic * .5; if vo: tt -= cic * .5
 	var at: bool = tt > ida + esp; var par: bool = tt > ida and not at; var di := -1 if vo else 1; var px: float = r.get_center().x + di * (-mei + minf(tt, ida) * VEL); var py: float = y + 3 - ((74 + sin(t * 3) * 12) if x.voa else 0.0); var n: String = x.id + ("_ataca" if at and Dados.meta.has(x.id + "_ataca") else ("_parado" if par else "_anda")); _sombra(Vector2(px, y + 4), x.tab[0] * .5); var nq: int = Dados.meta[n].q.size()
-	var qi := int((tt - ida - esp) / 1.7 * nq) if at else int(tt * 9) if par else int((t * 7) if x.voa else minf(tt, ida) * VEL / (x.tab[0] * 1.7) * nq)
+	var qi := int((tt - ida - esp) / 1.7 * nq) if at else int(tt * 9) if par else int((t * (7 if nq < 16 else 16)) if x.voa else minf(tt, ida) * VEL / (x.tab[0] * 1.7) * nq)
 	if tt > ida + esp + 1.7: # levou a bundada: cada volta mostra um poder diferente
 		var fe := (tt - ida - esp - 1.7) * 60.0; var pw: String = ["", "eletrico", "gelo", "cabeludo", "submarino", "capa", "ninja"][volta % 7]; var ev: String = Bundada.EV.get(pw, ""); var ix := mini(17, int(fe / 4.0)); var ch := y + 3
 		if fe < 98 or int(fe) % 8 < 4: Dados.sp(self, "es_" + x.id, ix, px, ch, di, 1.0, Bundada.TINTA.get(pw, Color.WHITE))
@@ -245,10 +246,10 @@ func _inim(c: Rect2, x: Dictionary) -> void:
 	Dados.txt(self, Vector2(c.end.x - 24, c.end.y - 22), "%d / %d" % [it[aba] + 1, _l().size()], 15, Color("e8d2ad"), 2, 4)
 func _card(c: Rect2, x: Dictionary, ab: bool) -> void:
 	var lp := c.size.x * .44; var r := Rect2(c.position + Vector2(18, 18), Vector2(lp, c.size.y - 36)); var cor := Color(Cena.COR.get(x.id, "ffd23a")); var mu: int = {"trollzito": 1, "moneycoach": 2, "climatico": 3, "teorico": 4, "ragegamer": 5, "guruzinha": 6, "haterzinho": 7, "botnet": 8, "rainha": 9, "rainhaf": 9, "rickanjo": 9, "tiktreta": 10}.get(x.id, 1); var y := _vitrine(r, mu, cor)
-	var nfo: int = {"tiktreta": 5, "rainha": 3}.get(x.id, 1); var tf_ := fposmod(t, LONGA + 7.0 * (nfo - 1)) if nfo > 1 else t; var fo_ := 0 if tf_ < LONGA or nfo == 1 else 1 + int((tf_ - LONGA) / 7.0) # a primeira forma mostra todos os movimentos; as outras vêm depois
+	var nfo: int = {"tiktreta": 5, "rainha": 3}.get(x.id, 1); var tf_ := fposmod(t, LONGA + OUTRA * (nfo - 1)) if nfo > 1 else t; var fo_ := 0 if tf_ < LONGA or nfo == 1 else 1 + int((tf_ - LONGA) / OUTRA) # a primeira forma mostra todos os movimentos; as outras vêm depois
 	var b: String = "tt%d" % (fo_ + 1) if x.id == "tiktreta" else (x.id if x.id != "rainha" else ["rainha", "rainha2", "rainha3"][fo_]); var es := 1.75 if x.id in ["ricky", "rickanjo"] else (1.45 if x.id != "rainhaf" else 1.25); var tt := fposmod(t if fo_ == 0 else tf_ - LONGA, 7.0); var pe := Vector2(r.get_center().x, y + 4); var fase_ := 0 if tt < 2.6 else (1 if tt < 5.0 else 2); var n: String = b + ["_anda", "_fala" if x.id != "tiktreta" else "_golpe2", "_ataca"][fase_]; var dr := 1; var nov: bool = Chefe.NOVO.has(x.id); var t9 := fposmod(t, 11.0 if feitas.has("%d-10" % mu) else 7.0) # a derrota só aparece para quem já venceu este chefe
 	if nov: fase_ = 0 if t9 < 2.6 else (2 if t9 < 4.6 else (3 if t9 < 7.0 else 4)); n = b + ["_anda", "", "_ataca", "_especial" if t9 < 5.3 else "_esp_l", "_cai" if t9 < 9.2 else "_caido"][fase_]; tt = t9 if t9 < 2.6 else (5.0 + (t9 - 2.6) if t9 < 4.6 else 5.0); es = 1.25
-	if ab and Chefe.TAB.has(x.id) and Dados.meta.has(b + "_parado") and Dados.meta.has(x.id + "_senta"): _chefe_mov(r, x, b, y, tf_, feitas.has("%d-10" % mu) or x.id == "tiktreta"); _card_txt(c, r, x, ab, cor); return
+	if ab and Chefe.TAB.has(x.id) and Dados.meta.has(b + "_parado") and (Dados.meta.has(x.id + "_senta") or Dados.meta.has(b + "_salta")): _chefe_mov(r, x, b, y, tf_ if fo_ == 0 else tf_ - LONGA - OUTRA * (fo_ - 1), feitas.has("%d-10" % mu) or x.id == "tiktreta"); _card_txt(c, r, x, ab, cor); return
 	var gk := int((tt - 5.0) * 12) % 20; var soca: bool = x.id == "ricky" and fase_ == 2 # direita, esquerda e gancho, como na fase
 	if x.id == "rickanjo" and fase_ == 2: n = b + "_especial"
 	if x.id in ["ricky", "rickanjo"]: n = "r13_%s_%s" % [x.id, ["anda", "fala", "combo" if soca else "lanca"][fase_]]
@@ -270,9 +271,10 @@ func _card(c: Rect2, x: Dictionary, ab: bool) -> void:
 		_legenda(r, ["ANDANDO", "FALANDO", "ATACANDO" if not soca else "SOCOS E GANCHO", "ESPECIAL", "DERROTA"][fase_])
 	_card_txt(c, r, x, ab, cor)
 ## o chefe mostra tudo o que sabe fazer, um movimento de cada vez; a derrota só aparece para quem já venceu
-const LONGA := 15.8
+const LONGA := 15.8; const OUTRA := 15.6 # a primeira forma e cada uma das outras
 func _chefe_mov(r: Rect2, x: Dictionary, b: String, y: float, tempo: float, venceu: bool) -> void:
 	var F := [["senta", "NO TRONO", 2.6], ["parado", "PARADO", 1.6], ["anda", "ANDANDO", 2.8], ["corre", "CORRENDO", 1.8], ["ataca", "ATACANDO", 1.8], ["salta", "SALTANDO", 1.0], ["especial", "ESPECIAL", .8], ["esp_l", "ESPECIAL", 1.9], ["tonto", "TONTO", 1.5]]
+	if b != "tt1" and (b != x.id or x.id == "rainhaf"): F = F.filter(func(z): return z[0] != "senta"); F.insert(4, ["golpe2", "OUTRO GOLPE", 1.8]); F.insert(5, ["fala", "FALANDO", 1.8]); F.append(["dano", "APANHOU", .6]); venceu = false
 	if venceu: F += [["cai", "DERROTA", 1.3], ["caido", "DERROTA", 1.6]]
 	F = F.filter(func(z): return Dados.meta.has((x.id if z[0] == "senta" else b) + "_" + z[0])); var som_ := 0.0; for z in F: som_ += z[2]
 	var tt := fposmod(tempo, som_); var k := 0
@@ -280,7 +282,7 @@ func _chefe_mov(r: Rect2, x: Dictionary, b: String, y: float, tempo: float, venc
 	var a: String = F[k][0]; var u: float = tt / F[k][2]; var n: String = (x.id if a == "senta" else b) + "_" + a; var nq: int = Dados.meta[n].q.size(); var px := r.get_center().x; var py := y + 4; var dr := 1; var q := int(tt * 8); var es := 1.25
 	match a:
 		"anda", "corre": px += sin(u * TAU) * r.size.x * .20; dr = 1 if cos(u * TAU) > 0 else -1; q = int(tt * (8 if a == "anda" else 12))
-		"ataca", "especial", "cai": q = mini(nq - 1, int(u * 1.1 * nq))
+		"ataca", "golpe2", "fala", "especial", "cai": q = mini(nq - 1, int(u * 1.1 * nq))
 		"salta": q = mini(nq - 1, int(u * nq)); py -= sin(u * PI) * 80
 		"senta": es = 1.12; dr = -1; Dados.sp(self, "trono_" + x.id, 0, px, py + 3, 1, es)
 	if a != "senta": _sombra(Vector2(px, y + 4), 46 * es)

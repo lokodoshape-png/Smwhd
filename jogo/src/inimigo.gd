@@ -15,7 +15,7 @@ const TAB := {
 	"cbninja": [46, 62, 2, true, true, "Ninja Holográfico"], "cbcaveira": [42, 44, 1, true, true, "Caveira Bugada"], "cbtanque": [62, 66, 3, true, true, "Tanque de Spam"], "cbbomba": [40, 44, 1, true, true, "Bomba Saltadora"]}
 ## robôs da cidade secreta: cada um pensa como um inimigo conhecido, com corpo próprio
 const IA := {"cbdrone": "drone", "cbrato": "lobo", "cbtv": "patrulha", "cbcao": "escorpiao", "cbninja": "cavaleiro", "cbcaveira": "olho", "cbtanque": "quartzo", "cbbomba": "cogumelo"}
-var ia := ""; var at0 := 0; var at1 := 0
+var ia := ""; var at0 := 0; var at1 := 0; var junta := 0
 const FIXO := ["torre", "cacto", "rochedo", "aranha", "peixe", "pipa", "aguaviva", "mimico", "arbusto", "vulcao", "toupeira", "impressora"]
 const VOA := ["abelha", "morcego", "lanterna", "corvo", "peixe", "aranha", "olho", "morcristal", "drone", "raio", "vigia", "areia", "morangovoa"]
 var trilha := [] # toupeira: terra levantada por onde ela passou: [x, y, idade, peça]
@@ -252,7 +252,11 @@ func passo(j) -> void:
 			if est == 2 and et > 70 or est == 3 and et > 60: _est(0)
 		"areia":
 			var c := t % 240; fere = c < 160; alfa = 1.0 if c < 160 else maxf(0, 1 - (c - 160) / 20.0) if c < 200 else (c - 200) / 40.0
-			x = x0 + sin(t * .025) * 130 * vv; y = y0 + sin(t * .11) * 8; dir = 1 if cos(t * .025) > 0 else -1; ataca = 2 if fere else 0
+			x = x0 + sin(t * .025) * 130 * vv; y = y0 + sin(t * .11) * 8; dir = 1 if cos(t * .025) > 0 else -1
+			if ataca == 0 and c > 30 and c < 110 and ad < 130 and absf(dy) < 90 and frente == dir: ataca = 46; j.som("ab_vup", .8) # puxa os punhos para trás e dá um soco
+			if c >= 160: ataca = 0
+			if at1 >= 24 and at1 < 36 and dx * dir > 0 and ad < 62 and dy > -34 and dy < 50: j.machuca("soco de areia")
+			if at1 == 24: j.som("ab_soco", .9); j.poeira(x + dir * 40, y - 20, 3)
 		"lobo":
 			if chao:
 				if ad < 380 and absf(dy) < 120:
@@ -300,7 +304,8 @@ func passo(j) -> void:
 			else: _patrulha(j, 34 * vv); if t % 170 == 0 and ad < 340: ataca = 46; dir = frente
 		"drone":
 			dir = frente; vx = lerpf(vx, clampf(dx, -130, 130) if ad < 420 else 0.0, .03); x += vx / 60; y = y0 + sin(t * .06) * 10
-			if t % 140 == 0 and ad < 110 and dy > 0: j.tiro("bomba", x, y + 14, 0, 0, 900)
+			if t % 140 == 116 and ad < 130 and dy > 0 and ataca == 0: ataca = 40; j.som("bn_tique", 1.4) # abre a escotilha, mostra a bomba e pisca antes de soltar
+			if at1 == 24: j.tiro("bomba", x, y + 14, 0, 0, 900)
 		"patrulha":
 			if ataca > 0:
 				vx = 0
@@ -389,7 +394,8 @@ func leva(j, de: String, n := 1) -> bool:
 const PERNAS := ["esqueleto", "mumia", "sorvete", "pinguim", "cavaleiro", "lobo", "brasa", "escorpiao", "caranguejo", "aranha", "escaravelho", "tatu", "geodo", "bateria"]
 var rel := 0.0
 func _ritmo() -> float:
-	if voa: return .2
+	if voa: return .2 if not fam in ["drone", "areia"] else .15
+	if fam == "tornado": return .17 + .2 * minf(junta / 20.0, 1.0) # junta força: gira mais depressa
 	if fam in PERNAS: return clampf(absf(vx) / 60.0 * 8.0 / (w * 1.7), 0.0, .55)
 	return .13 if fam != "lesma" else .10
 ## quadro do golpe para quem ataca por estado: -1 deixa a regra comum decidir. 0 guarda, 1 a 4 arma, 5 acerta, 6 segue, 7 volta
@@ -410,6 +416,15 @@ func _golpe() -> int:
 		"brasa": return -1 if ataca == 0 or at0 < 5 else (mini((40 - ataca) / 2, 4) if ataca > 33 else (5 if ataca > 6 else 6))
 		"boneco", "pinguim", "sorvete", "planta", "torre", "polvo", "tatu": return -1 if ataca == 0 or est == 1 and fam in ["tatu", "boneco"] else (segura if at0 < 5 else (5 if ataca > at0 * .55 else (6 if ataca > 5 else 7)))
 	return -1
+## golpe de 16 quadros: 0 a 4 arma, 5 a 8 acerta, 9 a 15 volta
+func _golpe16() -> int:
+	match fam:
+		"corvo":
+			if est == 1: return mini(et / 4, 4) if et < 18 else (5 + mini((et - 18) / 4, 1) if et < 26 and vy >= 40 else (7 + t / 7 % 2 if vy >= 40 else 9 + t / 8 % 2))
+			return 10 + et / 4 if est == 2 and et < 22 else -1
+		"tornado": return mini(5 + at1 * 10 / 32, 15) if ataca > 0 else (mini(junta / 4, 4) if junta > 0 else -1)
+		"drone", "areia": return -1 if ataca == 0 else (mini(at1 * 5 / 24, 4) if at1 < 24 else mini(5 + (at1 - 24) * 11 / maxi(1, at0 - 24), 15))
+	return -1
 func quadro() -> Array:
 	var p := fam + ("G" if g and Dados.meta.has(fam + "G_anda") else "")
 	if morre > 0 or (fam == "esqueleto" and est == 1): return [p + "_morto" if Dados.meta.has(p + "_morto") else p + "_anda", 0]
@@ -421,6 +436,7 @@ func quadro() -> Array:
 		if est == 1: return ["bode_prepara", mini(et * 10 / 34, 9)]
 		if est == 2: return ["bode_corre", _passo(Dados.meta.bode_corre)]
 		return ["bode_tonto", et / 5 % 12]
+	if Dados.meta.get(p + "_ataca", {"q": []}).q.size() == 16: var g16 := _golpe16(); return [p + "_ataca", g16] if g16 >= 0 else _vive(p)
 	if ataca == 0 and _golpe() >= 0 and Dados.meta.get(p + "_ataca", {"q": []}).q.size() == 8: return [p + "_ataca", _golpe()]
 	if ataca > 0 and Dados.meta.has(p + "_ataca"):
 		var na: int = Dados.meta[p + "_ataca"].q.size()

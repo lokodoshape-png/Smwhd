@@ -105,6 +105,8 @@ func _arranja() -> void:
 	pronto = true; var g := RandomNumberGenerator.new(); g.seed = hash(j.f.id + "palco"); var f := j.f; 
 	var limpa: bool = j.arena.x > 0 and str(f.info.get("interior", "")).begins_with("f_") # salão de subchefe: a luta fica limpa, sem móvel atrás de ninguém
 	var evita := []; for l in [f.peds, f.molas, f.bandeiras, f.jatos]: for z in l: evita.append(Vector2(z.x, z.y))
+	for en in f.engenhos: # as mecânicas ficam limpas, sem enfeite atrás
+		if en.k in ["dente", "ampulheta", "concha", "roda", "espelho", "bolona"]: evita.append(Vector2(en.x, en.y)); if en.k == "espelho": evita.append(Vector2(en.x2, en.y2))
 	for z in [f.saida, f.segredo, f.chave]: if z.x < 1e8: evita.append(z)
 	var ordem := [0, 5, 3, 2, 1, 7, 5, 6, 0, 2, 4, 3, 5, 1, 6, 7]; var k := g.randi_range(0, 15)
 	for y in range(2, f.alt):

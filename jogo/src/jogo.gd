@@ -16,6 +16,7 @@ func monta(id: String) -> void:
 	fila.sort_custom(func(a, b): return a.x < b.x)
 	if not mudo: for e in fila: if Dados.meta.has(e.fam + "_anda"): Dados.fo(Dados.meta[e.fam + "_anda"].folha) # a folha de cada bicho da fase entra antes, sem engasgo
 	if f.info.get("chefe", "") in ["rainha", "rainhaf"]: Dados.fo("chefes") # 34 MB que só a Feiticeira usa
+	for z in {"tiktreta": ["tt1", "tt2", "tt3", "tt4", "tt5"], "rainha": ["rainha", "rainha2", "rainha3"], "rainhaf": ["rainhaf"]}.get(f.info.get("chefe", ""), []): if not mudo: Dados.fo(Dados.meta[z + "_anda"].folha) # as formas seguintes entram antes, sem engasgo na troca
 	if f.info.has("chefe") and Chefe.NOVO.has(f.info.chefe): Dados.fo(Dados.meta[f.info.chefe + "_anda"].folha)
 	if f.info.has("arena"): var a: PackedStringArray = f.info.arena.split(" "); arena = Vector2(float(a[0]) * 48, float(a[1]) * 48)
 	pego = int(Dados.jog.joias.get(id, 0)) & 7; var mk: Dictionary = Dados.jog.marco
@@ -172,6 +173,7 @@ func _tem_liq(p: Dictionary) -> bool:
 	p.liq_ = false; for z in range(1, 12): if f.em(floori(p.x0 / 48), floori(p.y0 / 48) + z) in [Fase.LAVA, Fase.AGUA]: p.liq_ = true
 	return p.liq_
 func _des_plat(p: Dictionary) -> void:
+	if p.k == "E": return # quem desenha é o engenho
 	if p.k == "N": # nuvem do Ricky Nuvem: incha ao nascer, balança e se desfaz piscando
 		var v := clampf(p.cai / 9.0, 0, 1); var fi := 260 - int(p.cai); if fi < 50 and (q / 4) % 2 == 0: return
 		var af := 3.0 if r.plat != null and is_same(r.plat, p) else 0.0; Dados.sp(self, "nv_plat", q / 7, p.x, p.y + af, 1, .5 + .5 * v + .14 * sin(v * PI), Color.WHITE, 0.0, 1.0 - af * .03); return
@@ -348,7 +350,7 @@ func renasce() -> void:
 	for e in f.inimigos: if e.x > volta.x - 900 or f.alt > 30: fila.append(Inimigo.novo(e.fam, e.x, e.y, e.g))
 	fila.sort_custom(func(a, b): return a.x < b.x); _melhorias()
 	for p in f.plats: p.cai = 0; p.vy = 0; if p.k == "Q": p.y = p.y0
-	_restaura()
+	_restaura(); Engenho.zera(self)
 	cam = _alvo(); titulo = 0
 	if not mudo: Som.atual = ""; _ready_musica()
 ## depois de morrer, blocos quebrados, paredes, caixas e transformações voltam ao lugar (moedas e joias pegas continuam pegas)
@@ -461,9 +463,12 @@ func passo() -> void:
 	r.empurra = sopro() * 14.0 if not r.molhado else 0.0
 	if sup != null and sup.parado(): ctl = {"d": 0, "p": false, "c": false, "b": false, "u": false}
 	if f.bate_pisca(q): som("clique"); _desprende() # o bloco pode ter nascido em volta dele
-	f.move_plats(q); Nascente.passo(self)
+	if tempo_p == 0: f.move_plats(q)
+	else: for p in f.plats: p.vx = 0.0; p.vy = 0.0 # a ampulheta parou tudo
+	Nascente.passo(self); Engenho.passo(self)
 	if not flor.is_empty(): flor.p = ctl.p; flor.c = ctl.c; flor.dd = ctl.d; ctl = {"d": 0, "p": false, "c": false, "b": false, "u": false}
-	r.passo(ctl, f); _eventos(); Nascente.mundo(self); Nascente.marca(self); _sons_corpo(); _canhoes(); _flores(); _treno(); _ameaca(); _surpresas()
+	r.passo(ctl, f); _eventos(); Engenho.depois(self); Nascente.mundo(self); Nascente.marca(self); _sons_corpo(); if tempo_p == 0: _canhoes()
+	_flores(); _treno(); _ameaca(); _surpresas()
 	if lutando: r.x = clampf(r.x, arena.x + 18, arena.y - 18)
 	if anjo: r.y = maxf(r.y, arena_y() - 300)
 	if liq > 0: _luz_liq()
@@ -478,7 +483,8 @@ func passo() -> void:
 	if not mudo: _tensao()
 	if not chuva_m.is_empty(): _chuva_moedas()
 	_coleta(cx, cy)
-	if sup != null and sup.para_tempo(): _itens()
+	if tempo_p > 0: _itens(); _chefe()
+	elif sup != null and sup.para_tempo(): _itens()
 	else:
 		_inimigos(); _tiros(); _itens(); if sup == null or not sup.prende_chefe(): _chefe()
 	if sup != null: if estado != "joga" or rev > 0 or liq != 0 or sup.passo(self): sup = null
@@ -709,6 +715,7 @@ func _pontes(o: Vector2) -> void:
 			Dados.sp(self, "el_on" if on else "el_off", q / 4 + (3 if s[1] < 0 else 0), s[0], y, s[1], 1.0, Color.WHITE if on else Color(.80, .80, .88))
 			if on: brilha.append([Vector2(s[0], y), Color(.6, .92, 1), 80.0, .5])
 			elif q % 74 == (11 if s[1] > 0 else 48) and not pausado: faisca(s[0], y, Color(.6, .9, 1), 2, 70) # avisa que ali cabe energia
+var eng := {}; var eng_p := false; var eng_c := {"d": 0, "p": false, "c": false, "b": false, "u": false}; var tempo_p := 0; var larga := {}; var empurra := 0; var espelha := 0; var festeja := 0 # mecânicas de cada mundo (engenho.gd)
 var lampadas := {} # lâmpadas gigantes já acesas
 func reage(x: int, y: int, hab: String) -> bool:
 	var c := f.em(x, y); var ab := f.reage(x, y, hab)
@@ -1187,6 +1194,7 @@ func _cena() -> void:
 	for j in f.joias: if not (pego >> j.n) & 1: Dados.ic(self, ["gema_v", "gema_a", "gema_l"][j.n], Vector2(j.x, j.y + sin(q * .06 + j.n) * 4), 34, Color.WHITE, (q / 7 + j.n * 3) % (Dados.meta.gema_a.q.size() as int))
 	for t in itens: Dados.sp(self, ITEM.get(t.k, t.k), q / 7, t.x, t.y - 2 + sin(q * .1) * 2, 1, .85)
 	if sup != null: sup.atras(self, o)
+	Engenho.des(self, o, false)
 	_avisos(o)
 	for e in inim: if e.morre == 0 and e.alfa > .4: _sombra(e.x, e.y, e.w)
 	if chefe and chefe.morre == 0: _sombra(chefe.x, chefe.y, chefe.w * chefe.alfa)
@@ -1201,6 +1209,7 @@ func _cena() -> void:
 	for t in tiros: _des_tiro(t)
 	for c in capins: if not fincado.has(Vector2i(c[1] / 48.0)): palco.capim(c[0], c[1])
 	if na_quina: _des_ricky()
+	Engenho.des(self, o, true)
 	if not flor.is_empty(): _des_flor(flor.f)
 	_agua(o); _sala(o, 1)
 	for m in chuva_m + ima: Dados.ic(self, "moeda", Vector2(m[0], m[1]), 34, Color.WHITE, (q / 5) % 8)
@@ -1689,7 +1698,7 @@ func _solta_poder(a: int) -> void:
 		faisca(r.x, r.y - 38, cor_p().lightened(.35), 30, 380); efeito("fx_luz", r.x, r.y - 38, 1.3); treme = maxi(treme, 6)
 		for i in 8: var an := i * TAU / 8; fx.append({"k": "ef", "n": "puf", "x": r.x + cos(an) * 16, "y": r.y - 36 + sin(an) * 16, "vx": cos(an) * 90, "vy": sin(an) * 70 - 20, "t": 0, "d": 30, "e": 1.1, "dr": 1, "r": 1, "c": Color.WHITE})
 func _des_ricky() -> void:
-	if not flor.is_empty() and flor.t >= 8: return # está dentro da flor
+	if not flor.is_empty() and flor.t >= 8 or Engenho.esconde(self): return # está dentro da flor ou da concha
 	var y_ := r.y; r.y = Nascente.borda(f, r.x, r.y) + (minf(flor.t * 1.2, 7.0) if not flor.is_empty() else 0.0); _des_ricky0(); Nascente.corpo(self); Nascente.casca(self); r.y = y_ # pisa na borda de pedra das nascentes
 ## pião de capa: 0 a 23 é o giro solto; 24 a 59 são três laços de uma volta (o vento cresce). Segurando o botão as três voltas emendam sem parar
 func _piao(t: int) -> int:
@@ -1729,6 +1738,7 @@ func _des_ricky2() -> void:
 		if sup.some(): return
 		var ps: Array = sup.pose(); if ps.size() and Dados.meta.has(ps[0]): Dados.sp(self, ps[0], ps[1], r.x, r.y + 2 + sup.pulo(), r.dir); return
 	if r.inv % 8 > 4 and estado == "joga" and transf == 0 and rev == 0 or estado == "venceu" and seg: return
+	if estado == "joga" and transf == 0 and Engenho.pose(self): return
 	var a := absf(r.vx); var n := _pose("parado"); var i := q / 11; if _nova("parado") != "": i = [0, 0, 1, 1, 2, 2, 3, 4, 4, 0, 1, 1, 2, 2, 3, 0, 0, 1, 5, 5, 5, 6, 7, 7][(q / 9) % 24]
 	var tinge := Nascente.tinta(r) if estado == "joga" else Color.WHITE; var rot := 0.0; var d := r.dir; var py := r.y + 2 + mole; var e := 1.0; var sy := 1.0; var px_ := 0.0
 	if transf > 0: # pisca entre a forma de antes e a nova, junta força, salta e termina na pose

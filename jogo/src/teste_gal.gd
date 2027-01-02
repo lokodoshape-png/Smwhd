@@ -15,9 +15,9 @@ func _ready() -> void:
 			elif a == 3:
 				for q in ["_anda", "_ataca"]: if not Dados.meta.has(x.id + q): ruim = x.id + q
 				if x.mundos.is_empty(): ruim = x.id + " sem mundo"
-			elif a == 8 and g._tx(x.id) == null: ruim = "imagem " + x.id
+			elif a == 9 and g._tx(x.id) == null: ruim = "imagem " + x.id
 			if ruim != "": falhas += 1; print("GAL FALHA ", ruim)
-			if a in [0, 1, 2, 3, 4, 5, 6]:
+			if a in [0, 1, 2, 3, 4, 5, 6, 7]:
 				Dados.grava = true
 				for z in 12: g.t = z * .8; g.queue_redraw(); await get_tree().process_frame
 				Dados.grava = false

@@ -74,7 +74,8 @@ def linhas(n,L,PO,cw,ch,fd):
     grava(n,V)
 def formas():
     L=[('ricky','Riky'),('cabeludo','Cabeludo'),('capa','Capa'),('eletrico','Elétrico'),('gelo','Gelo'),('blindado','Blindado'),('ninja','Ninja'),('submarino','Submarino'),('mineiro','Mineiro'),('mini','Mini'),('nuvem','Nuvem'),('gigante','Gigante'),('rickanjo','Rikanjo')]
-    linhas('a_formas',L,[('parado',0),('anda',.1),('anda',.6),('corre',.2),('corre',.7),('pula',.4),('agacha',.9),('soco',.5),('especial',.5),('festa',.5),('nada/dano',.3)],150,150,['tela_%d'%w for w in(1,1,6,8,3,5,4,7,2,1,6,2,9)])
+    L=[('r13_'+a,b) for a,b in L]
+    linhas('a_formas',L,[('parado',0),('anda',.1),('anda',.6),('corre',.2),('corre',.7),('pula',.4),('agacha',.9),('desliza',.6),('combo/golpe/giro/lanca',.5),('transf',.7),('festa',.5),('nada/dano',.3)],150,150,['tela_%d'%w for w in(1,1,6,8,3,5,4,7,2,1,6,2,9)])
 def chefes():
     L=[('trollzito','Trollzito'),('moneycoach','Moneycoach'),('climatico','Climático'),('teorico','Teórico'),('ragegamer','Ragegamer'),('guruzinha','Mimizinha'),('haterzinho','Haterzinho'),('botnet','BotNÉT'),('rainha','Feiticeira|1ª forma'),('rainha2','Feiticeira|2ª forma'),('rainha3','Feiticeira|3ª forma'),('rainhaf','Feiticeira|4ª forma')]
     linhas('a_chefes',L,[('anda',0),('anda',.35),('anda',.7),('fala',.4),('ataca',.25),('ataca',.7),('especial/ataca',.5),('cai/caido/morto',.7)],215,200,['%d_9'%w for w in(1,2,3,4,5,6,7,8,9,9,9,9)])

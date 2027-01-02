@@ -179,7 +179,7 @@ func _gesto(k: String, a: Dictionary) -> Array:
 	if id.begins_with("pos_") and Dados.meta.has(b + "_caido"): return [b + "_caido", int(ft * 5.5) % 8 if fal.get("q", "") == k and _soa() else int(t * 2.6) % (Dados.meta[b + "_caido"].q.size() as int)] # derrotado: de joelhos, ofegante
 	if not Dados.meta.has(f) or not (a.s.ends_with("_parado") or a.s.ends_with("_anda") or a.s == "rickanjo_cai"): return _quadro(a.s)
 	if an.any(func(z): return is_same(z.o, a) and z.k == "x"): return _quadro(b + "_anda")
-	if fal.get("q", "") == k and _soa(): return [f, int(ft * 9) % 8]
+	if fal.get("q", "") == k and _soa(): var nf_: int = Dados.meta[f].q.size(); return [f, int(ft * 9 * maxi(1, nf_ / 8)) % nf_]
 	return [f, 0] if b != "ricky" else _quadro("ricky_parado")
 ## a boca só mexe enquanto a voz soa; fala sem voz acompanha as letras
 func _soa() -> bool: return Som.boca() > .07 if float(fal.get("v", 0.0)) > 0 else ft * 42 < fal.s.length() + 14

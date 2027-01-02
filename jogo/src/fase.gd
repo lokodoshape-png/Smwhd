@@ -42,11 +42,13 @@ static func abre(nome: String) -> Fase:
 			f.luzes.append({"x": int(u[0]), "y": int(u[1]), "c": cs}); f.t[int(u[1]) * f.larg + int(u[0])] = TERMINAL
 	if f.info.has("flores"): for z in f.info.flores.split(";"): var u: PackedStringArray = z.split(":"); f.flores.append({"x": (float(u[0]) + .5) * T, "y": (float(u[1]) + 1) * T, "t": 0})
 	f._assenta(); f._base()
+	f.mundo = maxi(1, int(nome.split("-")[0])) # as mecânicas escolhem a pintura pelo mundo
+	if f.info.has("engenhos"): f.engenhos = Engenho.le(f.info.engenhos); Engenho.monta(f)
 	f.grav = float(f.info.get("grav", "1")); f._salas(); f.gelo = f.info.has("gelo"); f.mundo = maxi(1, int(nome.split("-")[0])); f.sopro = float(f.info.get("vento", "0"))
 	return f
 
 ## bandeira, pedestal, mola e jato sempre com os pés em chão de verdade: quem ficou no ar vai para o piso mais perto
-var movidos := []; var flores := []; var luzes := []
+var movidos := []; var flores := []; var luzes := []; var engenhos := []
 func _assenta() -> void:
 	for i in bandeiras.size(): bandeiras[i] = _piso_perto(bandeiras[i], "bandeira")
 	for l in [peds, molas, jatos]:
@@ -200,6 +202,7 @@ static func plat_em(p: Dictionary, q: int) -> Vector2:
 	if p.k == "M": return Vector2(p.x0 + sin(a) * 108.0, p.y0)
 	if p.k == "R": var b: float = (q / 60.0 / 6.4 * p.s + p.fase) * TAU; return Vector2(p.x0 + cos(b) * 132.0, p.y0 + sin(b) * 132.0)
 	if p.k == "V": return Vector2(p.x0, p.y0 + sin(a) * 96.0)
+	if p.k == "E": return Vector2(p.nx, p.ny) # levada por uma mecânica (engenho.gd)
 	return Vector2(p.x, p.y)
 ## blocos que piscam: os rosas e os azuis trocam de lugar a cada batida. bate: 0..PISCA
 const PISCA := 132

@@ -213,8 +213,9 @@ static func passo(e, j, r: Ricky, f: Fase, dx: float, dy: float, ad: float, vv: 
 		"rochedo": e._patrulha(j, 26 * vv)
 		"tornado":
 			e.fere = false; var al: float = e.x0 + sin(e.t * .016) * 110; e.vx = (al - e.x) * 6; if e._beira_em(f, signf(e.vx)): e.vx = 0
-			f.anda(e, Ricky.DT); e.dir = 1 if (e.t / 5) % 2 == 0 else -1; if e.t % 4 == 0: j.faisca(e.x, e.y - randf() * 50, Color(.9, .75, .45), 1, 120)
-			if ad < 30 and dy <= 4 and dy > -66 and r.vy > -500 and r.voo == 0 and r.poder != "gigante" and r.borda == 0: r.vy = -860; r.chao = false; r.coiote = 0; r.bunda = 0; r.pulos = 0; j.som("voo")
+			f.anda(e, Ricky.DT); e.dir = 1 if cos(e.t * .016) >= 0 else -1; if e.t % 4 == 0: j.faisca(e.x, e.y - randf() * 50, Color(.9, .75, .45), 1, 120)
+			if ad < 30 and dy <= 4 and dy > -66 and r.vy > -500 and r.voo == 0 and r.poder != "gigante" and r.borda == 0: r.vy = -860; r.chao = false; r.coiote = 0; r.bunda = 0; r.pulos = 0; j.som("voo"); e.ataca = 33
+			e.junta = clampi(e.junta + (1 if e.ataca == 0 and ad < 96 and absf(dy) < 70 else -2), 0, 20) # encolhe juntando força quando alguém chega perto
 		"pipa": # plana, avisa tremendo e faz o rasante: desce em arco até o Ricky e sobe do outro lado
 			if e.est == 0:
 				e.x = lerpf(e.x, e.x0 + sin(e.t * .018) * 90, .12); e.y = lerpf(e.y, e.y0 + sin(e.t * .043) * 18, .12)
